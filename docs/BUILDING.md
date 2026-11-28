@@ -142,12 +142,19 @@ maps of unmodified decomp builds of the new commit in `$PORT_DECOMP_DIR`, by def
 
 The game is compiled as US Rev 2 (`VERSION_US_REV2`) whichever ROM the player loads, so the tables come from the
 decomp's `us_rev2` build (`build/us_rev2/pokestadium-us_rev2.map`, `assets/us_rev2`). `tools/gen_rom_layouts.py` also
-reads the maps of every other accepted ROM (`us`, `us_rev1`, `eu`, `eu_rev1`, `fr`, `de`, `es`, `it`): it writes
+reads the maps of every other accepted ROM (`us`, `us_rev1`, `eu`, `eu_rev1`, `fr`, `de`, `es`, `it`) and of the
+Japanese release (`jp`, read only as an extra ROM for restored content): it writes
 `src/port/generated/rom_layouts.c`, where each piece of the Rev 2 ROM is in those ROMs, which
 `src/port/rom_version.cpp` uses to read them. Build them all in the decomp first, each with its own
-`baseroms/<version>/baserom.z64`: `make init VERSION=us && make VERSION=us`, then
-`make extract VERSION=<version> && make VERSION=<version>` for each of the others (the European ones build the code
-they change from assembly). After regenerating, run `tools/test_rom_layouts.py`, and with your ROMs
+`baseroms/<version>/baserom.z64` (for `jp`, the No-Intro "Pokemon Stadium 2 (Japan)" dump): `make init VERSION=us &&
+make VERSION=us`, then `make extract VERSION=<version> && make VERSION=<version>` for each of the others (the European
+ones build the code they change from assembly). On macOS, add `RUN_CC_CHECK=0` (Apple clang rejects the decomp's
+Japanese-only Game Boy Tower sources in its syntax check), and for `jp` also `ICONV=<a converter>`: the system `iconv`
+turns `\` into a full-width backslash in EUC-JP, which breaks every `\n` in the Japanese strings and moves everything
+after them. GNU iconv, or a three-line Python script that re-encodes its input from UTF-8 to EUC-JP, works; the `jp`
+build then matches the ROM's checksum. `tools/gen_rom_layouts.py` refuses a map whose segments do not start where
+the decomp's `pokestadium-<version>.yaml` says (a build that came out a different size would put every piece after the
+difference at the wrong offset). After regenerating, run `tools/test_rom_layouts.py`, and with your ROMs
 `tools/test_rom_layouts.py --rom-dir DIR`: it checks that the main segment's rows stay out of the pieces after it and
 that the Game Boy Tower's data is found in every ROM.
 

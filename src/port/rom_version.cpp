@@ -189,10 +189,6 @@ uint32_t Port_ExtraRomRaw(int slot, uint32_t gameOffset) {
     return Mark(slot, OffsetIn(gExtra[slot].layout, gameOffset));
 }
 
-uint32_t Port_RomRawIn(int slot, uint32_t romOffset) {
-    return Mark(slot, romOffset);
-}
-
 uint32_t Port_RomRangeEndToRaw(uint32_t gameStart, uint32_t gameEnd) {
     if (gameEnd & PORT_ROM_RAW) {
         return gameEnd;

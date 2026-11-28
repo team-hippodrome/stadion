@@ -51,10 +51,8 @@ uint32_t Port_RomToRaw(uint32_t gameOffset);
 // The end, in the loaded ROM and marked, of the Rev 2 range [gameStart, gameEnd): an end that is a piece's end (or
 // the next piece's start) is that piece's end (or start) in the loaded ROM, so the range covers the whole piece.
 uint32_t Port_RomRangeEndToRaw(uint32_t gameStart, uint32_t gameEnd);
-// The marked offset in the extra ROM in slot of a Rev 2 offset (0 when the slot is empty), and the marked offset of
-// romOffset in that ROM's own layout (for a release with no layout table, such as the Japanese one).
+// The marked offset in the extra ROM in slot of a Rev 2 offset (0 when the slot is empty).
 uint32_t Port_ExtraRomRaw(int slot, uint32_t gameOffset);
-uint32_t Port_RomRawIn(int slot, uint32_t romOffset);
 // A link address read from the loaded ROM's code (a fragment image: jump targets) as the Rev 2 link address the
 // port's tables use. fragmentRom is the Rev 2 ROM offset of the fragment the address is in (0: main segment).
 uint32_t Port_RomCodeAddrToGame(uint32_t fragmentRom, uint32_t addr);

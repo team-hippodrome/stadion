@@ -8,7 +8,9 @@ piece's reads by the main segment's delta, which is how the European ROMs once r
 0x30 bytes late and crashed decompressing garbage.
 
 With --rom-dir (a folder holding "Pokemon Stadium (<release>).z64" for each release): the Yay0 data the GB Tower
-loads (its UI graphics and the three SGB borders) is found where the lookup sends each ROM's reads.
+loads (its UI graphics and the three SGB borders) is found where the lookup sends each ROM's reads. The Japanese
+release (No-Intro "Pokemon Stadium 2 (Japan)") is only read for restored content (restored_content.cpp): its check is
+that the Pokémon model and icon archives are found.
 
 Usage: tools/test_rom_layouts.py [--rom-dir DIR]   (exit status 1 when a check fails)"""
 import argparse, pathlib, re, sys
@@ -26,11 +28,14 @@ ROMS = {
     "de": "Pokemon Stadium (Germany).z64",
     "es": "Pokemon Stadium (Spain).z64",
     "it": "Pokemon Stadium (Italy).z64",
+    "jp": "Pokemon Stadium 2 (Japan).z64",
 }
 REV2 = "Pokemon Stadium (USA) (Rev 2).z64"
 # Rev 2 offsets of the GB Tower's Yay0 files (gb_tower_emulator.h: fragment1_misc_yay0_ROM_START + offset)
 FRAGMENT1_MISC_YAY0 = 0xADE70
 GB_TOWER_YAY0 = {"border tier 0": 0x46CA0, "border tier 1": 0x477D0, "border tier 2": 0x501C0, "UI graphics": 0x54F20}
+# Rev 2 offsets of the archives restored content reads from the Japanese release (restored_content.cpp)
+ARCHIVES = {"Pokémon models": 0x919000, "menu icons": 0x81D000}
 
 
 def tables():
@@ -76,6 +81,13 @@ def check_roms(name, rows, rom_dir, rev2):
         return [], f"{name}: skipped ({path.name} not in {rom_dir})"
     rom = path.read_bytes()
     errors = []
+    if name == "jp":
+        for what, game in ARCHIVES.items():
+            at = lookup(rows, game)
+            # an archive starts with a word 0 and ends its 0x10-byte header with the file count (the same in both)
+            if rom[at:at + 4] != rev2[game:game + 4] or rom[at + 12:at + 16] != rev2[game + 12:game + 16]:
+                errors.append(f"{name}: {what} archive (Rev 2 0x{game:X}) read at 0x{at:X}, which does not hold it")
+        return errors, None
     for what, off in GB_TOWER_YAY0.items():
         game = FRAGMENT1_MISC_YAY0 + off
         at = lookup(rows, game)
