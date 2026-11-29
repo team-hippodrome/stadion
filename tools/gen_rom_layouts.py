@@ -31,6 +31,7 @@ VERSIONS = {
     "de": "PORT_ROM_DE",
     "es": "PORT_ROM_ES",
     "it": "PORT_ROM_IT",
+    "jp": "PORT_ROM_JP",  # only an extra ROM: the pieces both releases have (the Pokémon archives) are what is read
 }
 SYM = re.compile(r"^\s+0x([0-9a-f]{8,16})\s+(?:PROVIDE \()?([A-Za-z_]\w*)\s*(?:=.*)?$")
 
@@ -106,8 +107,23 @@ def owner(ranges, addr):
     return None
 
 
+def check_against_yaml(ver, syms):
+    """every segment of the decomp's splat yaml for ver starts where the map puts it: a build whose code came out a
+    different size (a toolchain difference) moves every piece after it, and its table would point at the wrong bytes"""
+    yaml = decomp_paths.DECOMP / f"pokestadium-{ver}.yaml"
+    if not yaml.exists():
+        return []
+    starts = re.findall(r"^  - name: (\S+)\n(?:    .*\n)*?    start: (0x[0-9A-Fa-f]+)", yaml.read_text(), re.M)
+    return [f"{ver}: {name} at 0x{syms[name + '_ROM_START']:X}, the ROM has it at {start}" for name, start in starts
+            if name + "_ROM_START" in syms and syms[name + "_ROM_START"] != int(start, 16)]
+
+
 def main():
     maps = {v: symbols(p) for v, p in decomp_paths.MAPS.items()}
+    moved = [m for v, syms in maps.items() for m in check_against_yaml(v, syms)]
+    if moved:
+        sys.exit("the decomp's build does not match its ROM layout (docs/BUILDING.md, \"The vendored game\"):\n  " +
+                 "\n  ".join(moved[:10]))
     code = maps[CODE]
     code_segs = segments(code)
     code_code = code_ranges(code)

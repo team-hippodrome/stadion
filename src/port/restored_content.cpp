@@ -37,9 +37,6 @@ constexpr uint32_t kAlbumUi[2] = { 0x69E3A0, 0x6AAA60 };       // album_ui
 constexpr uint32_t kSnapSelectUi[2] = { 0x6AF4E0, 0x6B22C0 };  // snap_select_ui
 constexpr uint32_t kModelArchive = 0x919000;                   // Pokémon models, one file per species (dex - 1)
 constexpr uint32_t kIconArchive = 0x81D000;                    // menu icons, the same
-// where the Japanese release keeps them (it has no layout table: rom_version.h)
-constexpr uint32_t kJpModelArchive = 0x920000;
-constexpr uint32_t kJpIconArchive = 0x818000;
 constexpr int kNidoqueenFile = 31 - 1;
 constexpr int kJynxFile = 124 - 1;
 
@@ -116,15 +113,8 @@ int EnvChoice(const char* name, const char* first, const char* second) {
 }
 
 // the Rev 2 archive's file `index` in the ROM in slot: its marked start and size (false when it cannot be read)
-bool ArchiveFileIn(int slot, uint32_t rev2Archive, uint32_t jpArchive, int index, uint32_t* start, uint32_t* size) {
-    uint32_t archive;
-    if (slot == 0) {
-        archive = Port_RomToRaw(rev2Archive);
-    } else if (slot == gJapanSlot) {
-        archive = Port_RomRawIn(slot, jpArchive);
-    } else {
-        archive = Port_ExtraRomRaw(slot, rev2Archive);
-    }
+bool ArchiveFileIn(int slot, uint32_t rev2Archive, int index, uint32_t* start, uint32_t* size) {
+    const uint32_t archive = slot == 0 ? Port_RomToRaw(rev2Archive) : Port_ExtraRomRaw(slot, rev2Archive);
     if (archive == 0) {
         return false;
     }
@@ -270,10 +260,7 @@ int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, ui
     if (slot <= 0) {
         return 0; // the loaded ROM's own
     }
-    return ArchiveFileIn(slot, models ? kModelArchive : kIconArchive, models ? kJpModelArchive : kJpIconArchive, index,
-                         start, size)
-               ? 1
-               : 0;
+    return ArchiveFileIn(slot, models ? kModelArchive : kIconArchive, index, start, size) ? 1 : 0;
 }
 
 } // extern "C"

@@ -17,6 +17,8 @@ MAPS = {
 # the European releases (each a matching build of its own C; see the decomp's Makefile)
 for _v in ("eu", "eu_rev1", "fr", "de", "es", "it"):
     MAPS[_v] = DECOMP / f"build/{_v}/pokestadium-{_v}.map"
+# the Japanese release, read only as an extra ROM for restored content (restored_content.cpp)
+MAPS["jp"] = DECOMP / "build/jp/pokestadium-jp.map"
 # the version the port's game code is compiled as (VERSION_US_REV2 in CMakeLists.txt)
 CODE_VERSION = "us_rev2"
 CODE_MAP = MAPS[CODE_VERSION]
