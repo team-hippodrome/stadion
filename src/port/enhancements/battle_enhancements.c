@@ -360,6 +360,17 @@ static s32 MemberOf(s32 s, s32 m) {
 }
 
 // The card of the Pokémon in battle (`shown`: the one the HUD shows, whose trainer the thumbnail follows).
+// Whether the battle's runtime (its live stats) is card i's Pokémon. The battle runs ahead of the screen: a switch
+// loads the incoming Pokémon into the runtime (Battle_InitPokemonRuntimeState) while the HUD, rosterIndex and the active
+// card still show the one leaving. Species (the Transform target while transformed), level and max HP tell them apart
+// (Transform copies neither level nor max HP).
+static s32 RuntimeIsCard(s32 s, s32 i) {
+    const BattleMonRuntime* rt = &sActivePokemon[s]->state.runtime;
+    const BattleMon* mon = sCardMon[s][i];
+    return mon != NULL && rt->id == sSides[s].cards[i].model_species && rt->unk_26 == mon->level &&
+           rt->maxHp == mon->maxHp;
+}
+
 static s32 CardOf(s32 s, s32 shown) {
     const ActivePokemon* a = sActivePokemon[s];
     s32 m = MemberOf(s, shown ? a->thumbnail.tagTeam : a->state.teamMemberIndex);
@@ -631,7 +642,7 @@ static void Publish(void) {
                 }
             }
             // speed as the turn order compares it now: stage and paralysis applied to the active one
-            if (i == active && (c->flags & HU_CARD_F_ACTIVE)) {
+            if (i == active && (c->flags & HU_CARD_F_ACTIVE) && RuntimeIsCard(s, i)) {
                 if (s == sViewer && !(c->flags & HU_CARD_F_TRANSFORMED) && !(rt->uniqueStatusFlags & 8)) {
                     sr = hu_speed_exact(rt->modifiedSpeed);
                 } else {
