@@ -385,6 +385,16 @@ static hu_speed_mods ModsOf(const BattleMonRuntime* rt) {
     return m;
 }
 
+// Whether the engine's runtime holds card c's Pokémon. On a switch the battle loads the incoming Pokémon into the
+// runtime (Battle_InitPokemonRuntimeState, from actionChosen) before rosterIndex follows it
+// (BattleScene_RebindParticipantTeamMember), so for a while the card on screen is the one leaving while the runtime's
+// Speed, stages and status are already the incoming one's. Transform keeps the runtime's species, level and max HP.
+static s32 RuntimeIsCard(s32 s, s32 c, const BattleMonRuntime* rt) {
+    const BattleMon* mon = (c >= 0 && c < HU_SIDE_MAX) ? sCardMon[s][c] : NULL;
+    return mon != NULL && rt != NULL && rt->id == mon->species.id && rt->unk_26 == mon->level &&
+           rt->maxHp == mon->maxHp;
+}
+
 static s32 IsSwitch(u8 used_move) {
     return used_move == 0 || (used_move & 0xF0) == 0xF0;
 }
@@ -429,7 +439,9 @@ static void Poll(void) {
                 if (c < 0) continue;
                 // (Toxic is the active one's poison with its counter running; the party entry keeps plain poison)
                 hu_side_set_hp(side, c, bm->hp);
-                hu_side_set_status(side, c, StatusOf(bm->statusCondition, c == active && rt->toxicCounter != 0));
+                hu_side_set_status(side, c,
+                                   StatusOf(bm->statusCondition,
+                                            c == active && rt->toxicCounter != 0 && RuntimeIsCard(s, c, rt)));
                 if (bm->hp == 0) {
                     hu_side_faint(side, c);
                 }
@@ -630,8 +642,9 @@ static void Publish(void) {
                     v.moveTypes[s][i][k] = HU_TYPE_UNKNOWN;
                 }
             }
-            // speed as the turn order compares it now: stage and paralysis applied to the active one
-            if (i == active && (c->flags & HU_CARD_F_ACTIVE)) {
+            // speed as the turn order compares it now: stage and paralysis applied to the active one, once the runtime
+            // holds it (during a switch it already holds the incoming one while the card is still the one leaving)
+            if (i == active && (c->flags & HU_CARD_F_ACTIVE) && RuntimeIsCard(s, i, rt)) {
                 if (s == sViewer && !(c->flags & HU_CARD_F_TRANSFORMED) && !(rt->uniqueStatusFlags & 8)) {
                     sr = hu_speed_exact(rt->modifiedSpeed);
                 } else {
