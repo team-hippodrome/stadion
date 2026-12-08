@@ -33,7 +33,7 @@ patched ROMs, and byte-swapped `.n64` or `.v64` files are not accepted.
 Under **Enhancements → Restored content** the launcher accepts up to three more ROMs of other Stadium releases you
 own. They are only read for content the loaded ROM lacks:
 
-- **Nintendo Cup**: Needs a Japanese ROM (SHA-1 `074582744c71d7f0569ce960964a7bbe947efd3c`)
+- **Nintendo Cup**: Needs a Japanese ROM (SHA-1 `074582744c71d7f0569ce960964a7bbe947efd3c`, ポケモンスタジアム２)
 - **Gallery**: the French, German, Spanish and Italian releases have no Gallery. With an English (US or European) ROM
   beside them, the Gallery opens with that ROM's graphics and your release's text.
 - **Jynx's colour**: *Original* (USA 1.0, Japan) or *Purple* (later releases), when ROMs with both are present.
