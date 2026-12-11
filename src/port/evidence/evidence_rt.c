@@ -349,8 +349,8 @@ static NOINST void Init(void) {
 }
 
 static NOINST void Ctx(char* out, size_t n) {
-    BattleScene* sc = sBattleScene.unk_00;
-    snprintf(out, n, "%d/%d/%d:%d/%d/%u", sc ? sc->unk_1C : -1, sc ? (int)sc->unk_2C : -1,
+    BattleScene* sc = sBattleScene.scene;
+    snprintf(out, n, "%d/%d/%d:%d/%d/%u", sc ? sc->mode : -1, sc ? (int)sc->actingSide : -1,
              sBattleUser ? sBattleUser->id : -1, sBattleUser ? sBattleUser->usedMove : -1,
              sBattleTarget ? sBattleTarget->id : -1, (unsigned)sBattleDamage);
 }
@@ -374,7 +374,7 @@ static NOINST void Watch(const char* what, uintptr_t fn, uintptr_t site) {
     Hex(sSeq, "target", sBattleTarget, 0x64);
     Hex(sSeq, "st0", sActivePokemon[0] ? (void*)&sActivePokemon[0]->state : NULL, 0xC8);
     Hex(sSeq, "st1", sActivePokemon[1] ? (void*)&sActivePokemon[1]->state : NULL, 0xC8);
-    Hex(sSeq, "scene", sBattleScene.unk_00, 0xDC);
+    Hex(sSeq, "scene", sBattleScene.scene, 0xDC);
     fprintf(sSeq, " dmg=%u\n", (unsigned)sBattleDamage);
 }
 
