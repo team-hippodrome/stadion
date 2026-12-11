@@ -11,12 +11,13 @@
 #include "src/DDC0.h"
 #include "src/memory.h"
 #include "src/stage_loader.h"
+#include "StadionPort.h" // PORT: Continues in GLC's Cup
 
 #if !defined(VERSION_JP)
 static char** sUiText;
 static char** sTrainerNameText;
 #endif
-static GymLeaderCastleTrainer sCurrentNodeTrainers[4];
+static GymLeaderCastleTrainer sCurrentNodeTrainers[8]; // PORT: 8 for Continues in GLC's Cup (was 4)
 static BinArchive* sTrainerDataArchive;
 static BinArchive* sPortraitArchive;
 static BinArchive* sBackgroundArchive;
@@ -97,6 +98,60 @@ static s16 sCursorMoveTimer = 0;
 static s16 D_84A030E8 = 0xFF;
 static s16 sRoomDescriptionHeight = 0;
 static s16 sEliteFourTransition = 0;
+
+// PORT: Continues in GLC's Cup (src/port/enhancements/glc_continues.c) fights a gym pair, or the Elite Four and the
+// rival's room, as one cup: the map shows the two rooms as one. The cursor stays on the cup's first room (the one it
+// is entered from) and is drawn on both, with both info panels, the first above; it passes over the second room.
+// GlcCupPartner: the other room of the node's cup (-1: none, or not Cup).
+static s16 sGlcPanelDy = 0;
+// PORT: the trainer cards of the intro: 4, or in Cup the cup's 8 (its first room's above, over the castle's logo)
+static s16 sGlcIntroPanels = 4;
+// PORT: the castle's logo and the Round 2 icon fade out under that upper row (GymLeaderCastle_DrawMapBorder)
+static s16 sGlcLogoAlpha = 0xFF;
+#define GLC_CUP_ELITE_4_LABEL_X 400
+
+static s32 GlcCupPartner(s32 node) {
+    if (!PortEnh_GlcCup()) {
+        return -1;
+    }
+    if (node < GLC_TO_ELITE_4) {
+        return node ^ 1;
+    }
+    if (node == ELITE_4) {
+        return CHAMPION;
+    }
+    if (node == CHAMPION) {
+        return ELITE_4;
+    }
+    return -1;
+}
+
+static s32 GlcCupFirstRoom(s32 node) {
+    s32 partner = GlcCupPartner(node);
+
+    return ((partner >= 0) && (partner < node)) ? partner : node;
+}
+
+// A node's neighbour in direction dir (0 up, 1 down, 2 left, 3 right), or -1
+static s32 GlcNeighbor(s32 node, s32 dir) {
+    s8 n;
+
+    switch (dir) {
+        case 0:
+            n = sCastleMapNodes[node].upNeighbor;
+            break;
+        case 1:
+            n = sCastleMapNodes[node].downNeighbor;
+            break;
+        case 2:
+            n = sCastleMapNodes[node].leftNeighbor;
+            break;
+        default:
+            n = sCastleMapNodes[node].rightNeighbor;
+            break;
+    }
+    return n - 1;
+}
 
 void GymLeaderCastle_DrawBackgroundCrossFade(u8* fade_in_texture, u8* fade_out_texture, u8 alpha) {
     s32 i;
@@ -219,20 +274,26 @@ void GymLeaderCastle_DrawTrainerIntroPanels(void) {
     UNUSED s32 pad[3];
     s32 i;
     char* boss_title;
-    CastleMapNode* hovered_map_node = &sCastleMapNodes[sSelectedMapNode];
+    CastleMapNode* hovered_map_node;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < sGlcIntroPanels; i++) {
+        // PORT: Continues in GLC's Cup: cards 4-7 are the cup's second room's, in the original row; 0-3 go above
+        s32 card = i & 3;
+        s32 room = (i >= 4) ? GlcCupPartner(sSelectedMapNode) : sSelectedMapNode;
+        s16 dy = ((sGlcIntroPanels > 4) && (i < 4)) ? -200 : 0;
+
+        hovered_map_node = &sCastleMapNodes[room];
         if (sCurrentNodeTrainers[i].loaded != 0) {
             s16 trainer_portrait_x = sCurrentNodeTrainers[i].portraitX;
 
             gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 
-            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x, 240, 128, 64, 128, D_3009290, 2.0f);
-            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x, 304, 128, 64, 128, D_300A290, 2.0f);
-            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x, 368, 128, 64, 128, D_300B290, 2.0f);
-            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x + 8, 312, 112, 56, 128,
+            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x, 240 + dy, 128, 64, 128, D_3009290, 2.0f);
+            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x, 304 + dy, 128, 64, 128, D_300A290, 2.0f);
+            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x, 368 + dy, 128, 64, 128, D_300B290, 2.0f);
+            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x + 8, 312 + dy, 112, 56, 128,
                                                   sCurrentNodeTrainers[i].portrait + 520, 2.0f);
-            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x + 8, 368, 112, 56, 128,
+            GymLeaderCastle_DrawScaledTextureRgba(trainer_portrait_x + 8, 368 + dy, 112, 56, 128,
                                                   sCurrentNodeTrainers[i].portrait + 4104, 2.0f);
 
             gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
@@ -260,7 +321,7 @@ void GymLeaderCastle_DrawTrainerIntroPanels(void) {
                         sCurrentNodeTrainers[i].name);
             Font_EndTexturedTextRendering();
 #else
-            if ((sSelectedMapNode >= GLC_TO_ELITE_4) || (i == 3)) {
+            if ((room >= GLC_TO_ELITE_4) || (card == 3)) {
                 Font_SetActive(8, 0);
 
                 if (hovered_map_node->bossTitle >= 0) {
@@ -269,21 +330,21 @@ void GymLeaderCastle_DrawTrainerIntroPanels(void) {
                     boss_title = " ";
                 }
 
-                Font_Printf((trainer_portrait_x - (Font_MeasureTextExtent(8, 0, boss_title) / 2)) + 64, 244,
+                Font_Printf((trainer_portrait_x - (Font_MeasureTextExtent(8, 0, boss_title) / 2)) + 64, 244 + dy,
                             boss_title);
             }
 
             Font_SetActive(4, 0);
 
-            if ((i == 3) && (sSelectedMapNode < GLC_TO_ELITE_4)) {
-                Font_Printf(trainer_portrait_x + 8, 268, Text_GetString(NULL, 0, sUiText, 8));
+            if ((card == 3) && (room < GLC_TO_ELITE_4)) {
+                Font_Printf(trainer_portrait_x + 8, 268 + dy, Text_GetString(NULL, 0, sUiText, 8));
             } else {
-                Font_Printf(trainer_portrait_x + 8, 268, Text_GetString(NULL, 0, sUiText, 0xF));
+                Font_Printf(trainer_portrait_x + 8, 268 + dy, Text_GetString(NULL, 0, sUiText, 0xF));
             }
 
             Font_SetActive(0x10, 0);
             Font_Printf((trainer_portrait_x - (Font_MeasureTextExtent(0x10, 0, sCurrentNodeTrainers[i].name) / 2)) + 64,
-                        284, sCurrentNodeTrainers[i].name);
+                        284 + dy, sCurrentNodeTrainers[i].name);
             Font_EndTexturedTextRendering();
 #endif
         }
@@ -297,9 +358,22 @@ void GymLeaderCastle_DrawMapBorder(void) {
     s16 i;
     s16 var_s1 = (D_84A030F4 / 4) + 34;
 
-    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+    // PORT: Continues in GLC's Cup: the castle's logo (and the Round 2 icon) fades out while the intro's upper row of cards is out (it would
+    // cover their first two), and back in after
+    s32 upper_row = 0;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 4; i++) {
+        if ((sGlcIntroPanels > 4) && sCurrentNodeTrainers[i].loaded) {
+            upper_row = 1;
+        }
+    }
+    sGlcLogoAlpha += upper_row ? -32 : 32;
+    sGlcLogoAlpha = (sGlcLogoAlpha < 0) ? 0 : ((sGlcLogoAlpha > 0xFF) ? 0xFF : sGlcLogoAlpha);
+
+    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+    gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, sGlcLogoAlpha);
+
+    for (i = 0; (sGlcLogoAlpha > 0) && (i < 9); i++) {
         Gfx_DrawTextureRgba16(36, var_s1, 228, 8, D_3011A30 + i * 3648, 228, 0);
         var_s1 += 8;
     }
@@ -405,8 +479,21 @@ void GymLeaderCastle_DrawRoomLabels(void) {
             } else {
                 label = " ";
             }
-            tmp = node->labelX - (Font_MeasureTextExtent(4, 0, label) / 2);
-            Font_Printf(tmp, node->labelY, label);
+            {
+                // PORT: Continues in GLC's Cup: the Elite Four's label moves left of the stacked info panels, and the
+                // rival's room, whose node has no label position (0, 0: the screen's corner), gets one under its ring
+                s16 label_x = node->labelX;
+                s16 label_y = node->labelY;
+
+                if (PortEnh_GlcCup() && (node->index == ELITE_4)) {
+                    label_x = GLC_CUP_ELITE_4_LABEL_X;
+                } else if (PortEnh_GlcCup() && (node->index == CHAMPION)) {
+                    label_x = node->markerX + node->markerWidth;
+                    label_y = node->markerY + node->markerHeight * 2 + 4;
+                }
+                tmp = label_x - (Font_MeasureTextExtent(4, 0, label) / 2);
+                Font_Printf(tmp, label_y, label);
+            }
         }
     }
 #endif
@@ -426,8 +513,9 @@ void GymLeaderCastle_DrawGymLeaderInfoPanel(CastleMapNode* node, u8 alpha1, u8 a
         gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
         gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, alpha1);
 
-        GymLeaderCastle_DrawScaledTextureRgba(502, 352, 96, 48, 96, node->infoPanelTexture, 1.5f);
-        GymLeaderCastle_DrawScaledTextureRgba(502, 400, 96, 48, 96, node->infoPanelTexture + 0x1000, 1.5f);
+        GymLeaderCastle_DrawScaledTextureRgba(502, 352 + sGlcPanelDy, 96, 48, 96, node->infoPanelTexture, 1.5f);
+        GymLeaderCastle_DrawScaledTextureRgba(502, 400 + sGlcPanelDy, 96, 48, 96, node->infoPanelTexture + 0x1000,
+                                              1.5f);
 
         gSPDisplayList(gDisplayListHead++, D_8006F558);
         gDPSetEnvColor(gDisplayListHead++, node->color.r, node->color.g, node->color.b, (alpha2 * 0x96) / 255);
@@ -436,8 +524,8 @@ void GymLeaderCastle_DrawGymLeaderInfoPanel(CastleMapNode* node, u8 alpha1, u8 a
         Gfx_DrawTextureIa16(378, 372, 16, 76, D_300C290, 0x10, 0);
         Gfx_DrawTexturedRectClipped(394, 372, 108, 76, 480, 0, 0, 0x400, 0);
 #else
-        Gfx_DrawTextureIa16(358, 372, 16, 76, D_300C290, 0x10, 0);
-        Gfx_DrawTexturedRectClipped(374, 372, 128, 76, 480, 0, 0, 0x400, 0);
+        Gfx_DrawTextureIa16(358, 372 + sGlcPanelDy, 16, 76, D_300C290, 0x10, 0);
+        Gfx_DrawTexturedRectClipped(374, 372 + sGlcPanelDy, 128, 76, 480, 0, 0, 0x400, 0);
 #endif
 
         gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
@@ -461,7 +549,7 @@ void GymLeaderCastle_DrawGymLeaderInfoPanel(CastleMapNode* node, u8 alpha1, u8 a
         } else {
             string = " ";
         }
-        Font_Printf(430 - (Font_MeasureTextExtent(8, 0, string) / 2), 378, string);
+        Font_Printf(430 - (Font_MeasureTextExtent(8, 0, string) / 2), 378 + sGlcPanelDy, string);
         Font_SetActive(0x20, 0);
 
         if (node->fileNumber >= 30) {
@@ -472,7 +560,7 @@ void GymLeaderCastle_DrawGymLeaderInfoPanel(CastleMapNode* node, u8 alpha1, u8 a
             string = " ";
         }
 
-        Font_Printf(430 - (Font_MeasureTextExtent(32, 0, string) / 2), 406, string);
+        Font_Printf(430 - (Font_MeasureTextExtent(32, 0, string) / 2), 406 + sGlcPanelDy, string);
 #endif
         Font_DisableTwoCycleTexturing();
         Font_EndTexturedTextRendering();
@@ -489,11 +577,11 @@ void GymLeaderCastle_DrawEliteFourRoomInfoPanel(CastleMapNode* node, u8 alpha1, 
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
     gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, alpha1);
 
-    GymLeaderCastle_DrawScaledTextureRgba(470, 318, 128, 26, 128, node->infoPanelTexture, 1.28f);
-    GymLeaderCastle_DrawScaledTextureRgba(470, 344, 128, 26, 128, node->infoPanelTexture + 4000, 1.28f);
-    GymLeaderCastle_DrawScaledTextureRgba(470, 370, 128, 26, 128, node->infoPanelTexture + 8000, 1.28f);
-    GymLeaderCastle_DrawScaledTextureRgba(470, 396, 128, 26, 128, node->infoPanelTexture + 12000, 1.28f);
-    GymLeaderCastle_DrawScaledTextureRgba(470, 422, 128, 26, 128, node->infoPanelTexture + 16000, 1.28f);
+    GymLeaderCastle_DrawScaledTextureRgba(470, 318 + sGlcPanelDy, 128, 26, 128, node->infoPanelTexture, 1.28f);
+    GymLeaderCastle_DrawScaledTextureRgba(470, 344 + sGlcPanelDy, 128, 26, 128, node->infoPanelTexture + 4000, 1.28f);
+    GymLeaderCastle_DrawScaledTextureRgba(470, 370 + sGlcPanelDy, 128, 26, 128, node->infoPanelTexture + 8000, 1.28f);
+    GymLeaderCastle_DrawScaledTextureRgba(470, 396 + sGlcPanelDy, 128, 26, 128, node->infoPanelTexture + 12000, 1.28f);
+    GymLeaderCastle_DrawScaledTextureRgba(470, 422 + sGlcPanelDy, 128, 26, 128, node->infoPanelTexture + 16000, 1.28f);
 
     gSPDisplayList(gDisplayListHead++, D_8006F558);
     gDPSetEnvColor(gDisplayListHead++, node->color.r, node->color.g, node->color.b, (alpha2 * 0x96) / 255);
@@ -501,11 +589,11 @@ void GymLeaderCastle_DrawEliteFourRoomInfoPanel(CastleMapNode* node, u8 alpha1, 
                         G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 
 #if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
-    Gfx_DrawTexturedRectClipped(314, 372, 16, 76, 0, 0, 0x400, 0x400, 0);
-    Gfx_DrawTexturedRectClipped(330, 372, 140, 76, 480, 0, 0, 0x400, 0);
+    Gfx_DrawTexturedRectClipped(314, 372 + sGlcPanelDy, 16, 76, 0, 0, 0x400, 0x400, 0);
+    Gfx_DrawTexturedRectClipped(330, 372 + sGlcPanelDy, 140, 76, 480, 0, 0, 0x400, 0);
 #else
-    Gfx_DrawTexturedRectClipped(346, 372, 16, 76, 0, 0, 0x400, 0x400, 0);
-    Gfx_DrawTexturedRectClipped(362, 372, 108, 76, 480, 0, 0, 0x400, 0);
+    Gfx_DrawTexturedRectClipped(346, 372 + sGlcPanelDy, 16, 76, 0, 0, 0x400, 0x400, 0);
+    Gfx_DrawTexturedRectClipped(362, 372 + sGlcPanelDy, 108, 76, 480, 0, 0, 0x400, 0);
 #endif
 
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
@@ -530,13 +618,30 @@ void GymLeaderCastle_DrawEliteFourRoomInfoPanel(CastleMapNode* node, u8 alpha1, 
     }
 
 #if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
-    Font_Printf((156 - Font_MeasureTextExtent(16, 0, string)) / 2 + 314, 406, string);
+    Font_Printf((156 - Font_MeasureTextExtent(16, 0, string)) / 2 + 314, 406 + sGlcPanelDy, string);
 #else
-    Font_Printf(408 - (Font_MeasureTextExtent(16, 0, string) / 2), 406, string);
+    Font_Printf(408 - (Font_MeasureTextExtent(16, 0, string) / 2), 406 + sGlcPanelDy, string);
 #endif
 #endif
     Font_DisableTwoCycleTexturing();
     Font_EndTexturedTextRendering();
+}
+
+// PORT: a node's info panel; in Cup, the cup's two rooms', in the order they are fought, top to bottom (the second
+// where a room's panel is drawn)
+static void GlcDrawRoomInfoPanel(s32 index, u8 alpha1, u8 alpha2) {
+    s32 partner = GlcCupPartner(index);
+
+    if (partner >= 0) {
+        GymLeaderCastle_DrawGymLeaderInfoPanel(&sCastleMapNodes[partner], alpha1, alpha2);
+        sGlcPanelDy = -100;
+    }
+    if (index == ELITE_4) {
+        GymLeaderCastle_DrawEliteFourRoomInfoPanel(&sCastleMapNodes[index], alpha1, alpha2);
+    } else {
+        GymLeaderCastle_DrawGymLeaderInfoPanel(&sCastleMapNodes[index], alpha1, alpha2);
+    }
+    sGlcPanelDy = 0;
 }
 
 void GymLeaderCastle_UpdateRoomInfoPanelFade(void) {
@@ -544,31 +649,14 @@ void GymLeaderCastle_UpdateRoomInfoPanelFade(void) {
 
     if (D_84A030E8 > 0) {
         if (D_84A030E8 < 0xFF) {
-            if (sSelectedMapNode == ELITE_4) {
-                GymLeaderCastle_DrawEliteFourRoomInfoPanel(&sCastleMapNodes[sSelectedMapNode], D_84A030E8, D_84A030E8);
-            } else {
-                GymLeaderCastle_DrawGymLeaderInfoPanel(&sCastleMapNodes[sSelectedMapNode], D_84A030E8, D_84A030E8);
-            }
+            GlcDrawRoomInfoPanel(sSelectedMapNode, D_84A030E8, D_84A030E8);
         } else if (sCursorMoveTimer == 0) {
-            if (sSelectedMapNode == ELITE_4) {
-                GymLeaderCastle_DrawEliteFourRoomInfoPanel(&sCastleMapNodes[sSelectedMapNode], 0xFF, 0xFF);
-            } else {
-                GymLeaderCastle_DrawGymLeaderInfoPanel(&sCastleMapNodes[sSelectedMapNode], 0xFF, 0xFF);
-            }
+            GlcDrawRoomInfoPanel(sSelectedMapNode, 0xFF, 0xFF);
         } else {
             var_sp1F = ((sCursorMoveTimer * 0xFF) / 4) & 0xFF;
-            if (sSelectedMapNode == ELITE_4) {
-                GymLeaderCastle_DrawEliteFourRoomInfoPanel(&sCastleMapNodes[sSelectedMapNode], 0xFF, 0xFF - var_sp1F);
-            } else {
-                GymLeaderCastle_DrawGymLeaderInfoPanel(&sCastleMapNodes[sSelectedMapNode], 0xFF, 0xFF - var_sp1F);
-            }
+            GlcDrawRoomInfoPanel(sSelectedMapNode, 0xFF, 0xFF - var_sp1F);
 
-            if (sCurrentHoverNodeIndex == 10) {
-                GymLeaderCastle_DrawEliteFourRoomInfoPanel(&sCastleMapNodes[sCurrentHoverNodeIndex], var_sp1F,
-                                                           var_sp1F);
-            } else {
-                GymLeaderCastle_DrawGymLeaderInfoPanel(&sCastleMapNodes[sCurrentHoverNodeIndex], var_sp1F, var_sp1F);
-            }
+            GlcDrawRoomInfoPanel(sCurrentHoverNodeIndex, var_sp1F, var_sp1F);
         }
     }
 }
@@ -597,6 +685,14 @@ void GymLeaderCastle_UpdateMapCursor(void) {
     }
 
     Ui_DrawAnimatedTextureMarker(x - 3, y);
+
+    // PORT: Continues in GLC's Cup: the cup's other room is hovered too
+    if ((sCursorMoveTimer == 0) && (GlcCupPartner(sSelectedMapNode) >= 0) &&
+        (sCastleMapNodes[GlcCupPartner(sSelectedMapNode)].nodeState != 0)) {
+        CastleMapNode* partner = &sCastleMapNodes[GlcCupPartner(sSelectedMapNode)];
+
+        Ui_DrawAnimatedTextureMarker(partner->cursorX - 0x20 - 3, partner->cursorY - 13);
+    }
 }
 
 void GymLeaderCastle_Draw(void) {
@@ -620,6 +716,7 @@ void GymLeaderCastle_Draw(void) {
 
     if (gSessionContext.inRound2 == 1) {
         gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+        gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, sGlcLogoAlpha); // PORT: Cup's intro fades it out
 
         Gfx_DrawTextureRgba16(556, 40, 36, 36, D_3019C38, 36, 0);
 
@@ -650,6 +747,7 @@ s32 GymLeaderCastle_SelectRoom(void) {
     changed = 2;
 
     while (changed == 2) {
+        s32 move_dir = -1; // PORT: Continues in GLC's Cup passes over a cup's second room
         node_to_move_to = -1;
         node = &sCastleMapNodes[sSelectedMapNode];
 
@@ -677,12 +775,33 @@ s32 GymLeaderCastle_SelectRoom(void) {
                         }
                     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DUP) && (node->upNeighbor != 0)) {
                         node_to_move_to = node->upNeighbor - 1;
+                        move_dir = 0;
                     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DDOWN) && (node->downNeighbor != 0)) {
                         node_to_move_to = node->downNeighbor - 1;
+                        move_dir = 1;
                     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DLEFT) && (node->leftNeighbor != 0)) {
                         node_to_move_to = node->leftNeighbor - 1;
+                        move_dir = 2;
                     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DRIGHT) && (node->rightNeighbor != 0)) {
                         node_to_move_to = node->rightNeighbor - 1;
+                        move_dir = 3;
+                    }
+
+                    // PORT: Continues in GLC's Cup: a step onto the cup's other room goes on past it (or nowhere),
+                    // and the cursor rests on a cup's first room
+                    if ((node_to_move_to >= 0) && (move_dir >= 0) && (GlcCupPartner(sSelectedMapNode) >= 0)) {
+                        if (node_to_move_to == GlcCupPartner(sSelectedMapNode)) {
+                            node_to_move_to = GlcNeighbor(node_to_move_to, move_dir);
+                            if (node_to_move_to == sSelectedMapNode) {
+                                node_to_move_to = -1;
+                            }
+                        }
+                        if (node_to_move_to >= 0) {
+                            node_to_move_to = GlcCupFirstRoom(node_to_move_to);
+                            if (node_to_move_to == sSelectedMapNode) {
+                                node_to_move_to = -1;
+                            }
+                        }
                     }
 
                     if ((node_to_move_to >= 0) && (sCastleMapNodes[node_to_move_to].nodeState != 0)) {
@@ -697,7 +816,7 @@ s32 GymLeaderCastle_SelectRoom(void) {
                 }
 
                 if (sSelectedMapNode == ELITE_4_TO_GLC) {
-                    sSelectedMapNode = GIOVANNI;
+                    sSelectedMapNode = GlcCupFirstRoom(GIOVANNI); // PORT: Cup: Viridian's cup starts at Cinnabar
                 }
                 StageFade_StartFromOpaque(8);
             }
@@ -740,12 +859,30 @@ void GymLeaderCastle_LoadTrainerPanels(void) {
         sCurrentNodeTrainers[i].name = trainer_data[i].name1;
         sCurrentNodeTrainers[i].portrait = BinArchive_GetFile(sPortraitArchive, portrait_file_index);
     }
+
+    // PORT: Continues in GLC's Cup: the cup's second room's four too (the rival room's: the rival, Blue, Gary, Oak)
+    sGlcIntroPanels = 4;
+    if ((trainer_count == 4) && (GlcCupPartner(sSelectedMapNode) > sSelectedMapNode)) {
+        s32 partner = GlcCupPartner(sSelectedMapNode);
+
+        trainer_file_index = ((partner < GLC_TO_ELITE_4) ? partner + 12 : partner + 10) +
+                             ((gSessionContext.inRound2 != 0) ? 0x1F : 0);
+        trainer_data = BinArchive_GetFile(sTrainerDataArchive, trainer_file_index);
+        for (i = 0; (trainer_data != NULL) && (i < 4); i++) {
+            portrait_file_index = ((u8*)&trainer_data[i].gfx_file_index)[0];
+            sCurrentNodeTrainers[4 + i].loaded = 1;
+            sCurrentNodeTrainers[4 + i].portraitX = 640;
+            sCurrentNodeTrainers[4 + i].name = trainer_data[i].name1;
+            sCurrentNodeTrainers[4 + i].portrait = BinArchive_GetFile(sPortraitArchive, portrait_file_index);
+        }
+        sGlcIntroPanels = 8;
+    }
 }
 
 void GymLeaderCastle_ClearTrainerPanels(void) {
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 8; i++) { // PORT: 8 (was 4)
         sCurrentNodeTrainers[i].loaded = 0;
     }
 }
@@ -756,6 +893,7 @@ void GymLeaderCastle_SlideTrainerPanels(s16 panels_start, s16 panels_end, s16 ti
     while (timer-- > 0) {
         for (i = panels_start; i <= panels_end; i++) {
             sCurrentNodeTrainers[i].portraitX += x_delta;
+            sCurrentNodeTrainers[i + 4].portraitX += x_delta; // PORT: Cup: the card below moves with it
         }
         Controller_PollInputs();
         GymLeaderCastle_Draw();
@@ -872,11 +1010,18 @@ s32 GymLeaderCastle_AdvanceRoom(void) {
         sCastleMapNodes[11].nodeState = 60;
     } else {
         sCastleMapNodes[D_84A03180.castleClears].nodeState = 60;
+        // PORT: Continues in GLC's Cup opens the next cup's two rooms
+        if (GlcCupPartner(D_84A03180.castleClears) >= 0) {
+            sCastleMapNodes[GlcCupPartner(D_84A03180.castleClears)].nodeState = 60;
+        }
     }
 
     if (D_84A03180.castleClears == 8) {
         sCastleMapNodes[9].nodeState = 60;
         sCastleMapNodes[10].nodeState = 60;
+        if (PortEnh_GlcCup()) {
+            sCastleMapNodes[11].nodeState = 60; // PORT: Cup: the Elite Four's cup includes the rival's room
+        }
     }
 
     for (i = 3; i >= 0; i--) {
@@ -960,7 +1105,20 @@ s16 GymLeaderCastle_InitMenu(s16 arg0) {
         sCastleMapNodes[10].nodeState = 1;
     }
 
-    for (i = 0; i < 4; i++) {
+    // PORT: Continues in GLC's Cup: a cup's rooms open together, and the cursor starts on a cup's first room (after a
+    // clear, AdvanceRoom moves it on from the cleared one, the cup's second)
+    if (PortEnh_GlcCup()) {
+        for (i = 0; i < 12; i++) {
+            if ((GlcCupPartner(i) >= 0) && (sCastleMapNodes[i].nodeState != 0)) {
+                sCastleMapNodes[GlcCupPartner(i)].nodeState = 1;
+            }
+        }
+        if (arg0 != 1) {
+            sSelectedMapNode = GlcCupFirstRoom(sSelectedMapNode);
+        }
+    }
+
+    for (i = 0; i < 8; i++) { // PORT: 8 (was 4)
         sCurrentNodeTrainers[i].loaded = 0;
     }
 

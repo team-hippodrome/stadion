@@ -373,14 +373,14 @@ void OpponentLadder_RenderCastleCard(OpponentLadder* ladder, s16 slot, char* nam
     Gfx_DrawTextureRgba16(0, 0x20, 0x40, 0x20, D_3013000, 0x40, 0x200000);
     Gfx_DrawTextureRgba16(0, 0x40, 0x40, 0x20, D_3014000, 0x40, 0x200000);
 
-    if ((gSessionContext.modeSelection < 9) || (slot == 0)) {
+    if ((gSessionContext.modeSelection < 9) || (slot == 0) || PortEnh_GlcCup()) { // PORT: Cup: four trainers
         Gfx_DrawTextureRgba16(4, 0x24, 0x38, 0x1C, ladder->portraits[slot] + 0x208, 0x40, 0x200000);
         Gfx_DrawTextureRgba16(4, 0x40, 0x38, 0x1C, ladder->portraits[slot] + 0x1008, 0x40, 0x200000);
     }
 
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 
-    if ((gSessionContext.modeSelection < 9) || (slot == 0)) {
+    if ((gSessionContext.modeSelection < 9) || (slot == 0) || PortEnh_GlcCup()) { // PORT: Cup: four trainers
 #if defined(VERSION_JP)
         Font_BeginTranslucentTextRendering();
         Font_SetLineHeight(0xC);

@@ -3102,7 +3102,7 @@ void Audio_StartBattleMusicSequence(void) {
                 Audio_QueueSequenceId(VOICE(0xCA));
                 return;
             }
-            if ((D_80078408 == 5) && (*D_80078390 != 0)) {
+            if ((D_80078408 == 5) && (*D_80078390 != 0) && PortEnh_GlcCastleFinale()) { // PORT: only Prof. Oak in Cup
                 Audio_QueueSequenceId(VOICE(0xCB));
                 return;
             }

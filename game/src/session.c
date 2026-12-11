@@ -515,6 +515,8 @@ void Team_LoadOpponentPreset(void) {
                 break;
         }
     }
+    // PORT: Continues in GLC's Cup: the rival's room holds four trainers, fought in order
+    var_s0 = PortEnh_GlcCupRivalSlot(var_s0);
 
     main_pool_push_state('RIVL');
 

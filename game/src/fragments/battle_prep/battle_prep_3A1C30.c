@@ -11,6 +11,7 @@
 #include "src/memmap.h"
 #include "src/memory.h"
 #include "src/text_system.h" // Text_SetNumberToken (Rev 2)
+#include "StadionPort.h"    // PORT: Continues in GLC
 
 static BattlePrepRuleWindowLayout gBattlePrepRuleWindowLayouts[] = {
     {
@@ -291,9 +292,12 @@ void BattlePrep_DrawCupLossMenu(BattlePrepRuleWindow* text_window, BattlePrepRul
     Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);
     BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 0, has_continues, "コンティニューする"); // Continue
-    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 1, has_continues, "ちゅうだんする"); // Suspend
+    // PORT: Continues in GLC: no suspending against the rival
+    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 1, has_continues && !PortEnh_GlcRivalBattle(), "ちゅうだんする"); // Suspend
     BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 2, on_first_trainer, "エントリーしなおす"); // Re-enter
-    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 3, 1, "さいしょから"); // From the start
+    // PORT: Continues in GLC: the castle's Re-start at this GYM
+    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 3, 1,
+                              (gSessionContext.mode == 7) ? "このジムのさいしょから" : "さいしょから"); // From the start
     BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 4, 1, "やめる"); // Quit
     Font_SetActive(1, -1);
     Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #ffffff
@@ -316,11 +320,14 @@ void BattlePrep_DrawCupLossMenu(BattlePrepRuleWindow* text_window, BattlePrepRul
     Font_SetActive(2, 0);
     BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 0, has_continues,
                               BattlePrep_GetString(45));
-    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 1, has_continues,
-                              BattlePrep_GetString(46));
+    // PORT: Continues in GLC: no suspending against the rival
+    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 1,
+                              has_continues && !PortEnh_GlcRivalBattle(), BattlePrep_GetString(46));
     BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 2, on_first_trainer,
                               BattlePrep_GetString(47));
-    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 3, 1, BattlePrep_GetString(48));
+    // PORT: Continues in GLC: the castle's Re-start at this GYM
+    BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 3, 1,
+                              BattlePrep_GetString((gSessionContext.mode == 7) ? 50 : 48));
     BattlePrep_DrawRuleOption(text_window, window_layout->x + 26, window_layout->y + 6, 4, 1, BattlePrep_GetString(49));
     Font_SetActive(1, 0);
     Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #ffffff
@@ -546,6 +553,12 @@ void BattlePrep_DrawCastleProgressHeader(BattlePrepRuleWindow* text_window, Batt
             Font_Printf((window_layout->x - (text_length / 2)) + 100, window_layout->y + 38,
                         BattlePrep_GetString(gSessionContext.modeSelection + 29));
         }
+    } else if (PortEnh_GlcCup()) {
+        // PORT: Continues in GLC's Cup: the rival's room has four trainers; name the one this battle is against
+        const char* name = PortEnh_GlcCupRoundName();
+
+        text_length = Font_MeasureTextExtent(4, 0, name);
+        Font_Printf((window_layout->x - (text_length / 2)) + 100, window_layout->y + 38, name);
     }
 
     Font_DisableTwoCycleTexturing();
@@ -1024,6 +1037,10 @@ void BattlePrep_InitRuleWindow(BattlePrepRuleWindow* text_window, s16 layout_ind
         }
         if (gSessionContext.sessionFlags & 0x2) {
             window_layout->disabledRows &= ~0x4;
+        }
+        // PORT: Continues in GLC: the suspend data has no place for the rival battle
+        if (PortEnh_GlcRivalBattle()) {
+            window_layout->disabledRows &= ~0x2;
         }
     } else if (layout_index - 1 == 3) {
         if (gSessionContext.sessionFlags & 0x2) {

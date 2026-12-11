@@ -1168,6 +1168,14 @@ void* BinArchive_GetFile(BinArchive* archive, s32 file_number) {
         return NULL; // PORT: archive failed to open
     }
 
+    // PORT: Continues in GLC's Cup builds a trainer file and Prof. Oak's portrait (a file past the archive's last)
+    {
+        void* glc = PortEnh_GlcArchiveFile(archive, file_number);
+        if (glc != NULL) {
+            return glc;
+        }
+    }
+
     if (PORT_GETENV_ONCE("PORT_TRACE"))
         fprintf(stderr, "[archive] %p file=%d flags=0x%x id=%d n=%u unk04=0x%x off=0x%x size=0x%x u08=0x%x\n",
                 (void*)archive, file_number, archive->unk_00, archive->unk_02, archive->num_files, archive->unk_04,

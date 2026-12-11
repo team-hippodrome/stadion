@@ -59,6 +59,10 @@ s32 PortEnh_TmKeyForSession(hu_tm_key* key) {
     if (slot == 0xFF) {
         return 0;
     }
+    // Continues in GLC's Cup: the rival room's four trainers under keys of their own (PortEnh_GlcCupMemorySlot)
+    if (PortEnh_GlcCup() && (gSessionContext.modeSelection == GLC_RIVAL)) {
+        slot = PortEnh_GlcCupMemorySlot(slot);
+    }
     *key = PortEnh_TmKey(mode, gSessionContext.modeSelection, gSessionContext.inRound2, slot);
     return 1;
 }
@@ -106,6 +110,17 @@ s32 PortEnh_TmScreenKeys(hu_tm_key* keys, s32 max) {
             break;
         case SESSION_MODE_GYM_LEADER_CASTLE:
             if (division < 0 || division > GLC_ELITE_FOUR) break;
+            if (PortEnh_GlcCup()) {
+                // Continues in GLC's Cup: the cup's eight, its first room's four then its second's (the rival room's
+                // under their own keys)
+                s32 first = division & ~1;
+                for (i = 0; i < 4 && n < max; i++) keys[n++] = PortEnh_TmKey(mode, first, round2, i);
+                for (i = 0; i < 4 && n < max; i++) {
+                    keys[n++] = PortEnh_TmKey(mode, first + 1, round2,
+                                              (first + 1 == GLC_RIVAL) ? PortEnh_GlcCupMemorySlot(i) : i);
+                }
+                break;
+            }
             // a gym: three trainers, then its leader; the Elite Four: four, then the rival, who is met with the same
             // team (Team_SelectTeams skips the select screen for it)
             for (i = 0; i < 4 && n < max; i++) keys[n++] = PortEnh_TmKey(mode, division, round2, i);
@@ -168,6 +183,12 @@ void PortEnh_TmLoadPortraits(const hu_tm_key* keys, const u8* want, s32 n, s32* 
         const u8* file;
         s32 f = TrainerFile(keys[i]);
         if (!want[i] || f < 0 || f >= trainers->num_files) continue;
+        if (keys[i].cup == SESSION_MODE_GYM_LEADER_CASTLE && keys[i].division == GLC_RIVAL &&
+            keys[i].trainer >= RIVAL_SLOTS) {
+            // Continues in GLC's Cup's Blue, Gary and Prof. Oak, who are in no file of the ROM
+            out[i] = (keys[i].trainer == PORT_GLC_MEMORY_OAK) ? PORT_GLC_OAK_PORTRAIT : 14;
+            continue;
+        }
         file = (const u8*)BinArchive_GetFile(trainers, f);
         if (file != NULL) {
             out[i] = file[keys[i].trainer * TRAINER_SLOT_BYTES + TRAINER_PICTURE_AT];
@@ -180,7 +201,9 @@ void PortEnh_TmLoadPortraits(const hu_tm_key* keys, const u8* want, s32 n, s32* 
             pictures = ASSET_LOAD2(battle_portraits, 1, 1);
             if (pictures == NULL) break;
         }
-        img = (out[i] < pictures->num_files) ? (const u8*)BinArchive_GetFile(pictures, out[i]) : NULL;
+        img = (out[i] < pictures->num_files || out[i] == PORT_GLC_OAK_PORTRAIT) // (Oak's: built, past the last file)
+                  ? (const u8*)BinArchive_GetFile(pictures, out[i])
+                  : NULL;
         if (img == NULL) {
             out[i] = -1;
             continue;

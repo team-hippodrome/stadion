@@ -171,6 +171,17 @@ int Port_Enh_RivalLookup(uint64_t key); // -1: not known
 int Port_Enh_HarderMewtwo(void);
 void Port_Enh_SetHarderMewtwo(int tier);
 
+// Continues in the Gym Leader Castle (CONTINUES_IN_GLC.md): gEnhancements.GlcContinues, one of PORT_GLC_* (On by
+// default; PORT_GLC_CONTINUES=off / on / cup or the number overrides it). On: a castle battle won without a Pokémon
+// fainting earns a continue, as in the Stadium Cups, and a loss can spend one (glc_continues.c). Cup: the same, with
+// the castle fought as cups of 8 (two gyms, or the Elite Four then the rival, Blue, Gary and Prof. Oak).
+#define PORT_GLC_OFF 0
+#define PORT_GLC_ON 1
+#define PORT_GLC_CUP 2
+#define PORT_GLC_MODES 3
+int Port_Enh_GlcContinues(void);
+void Port_Enh_SetGlcContinues(int mode);
+
 // PORT_ENH_LOG=1: what the enhancements do, on stderr (tests).
 int Port_Enh_Log(void);
 
