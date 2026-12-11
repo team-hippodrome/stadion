@@ -479,6 +479,12 @@ void PortEnh_GlcRivalTeamSelect(int continues_before);
 // GlcCupRoundName: that trainer's name (the castle header). GlcArchiveFile: BinArchive_GetFile's hook: the Cup's
 // rival-room trainer file and Prof. Oak's portrait (portrait file PORT_GLC_OAK_PORTRAIT), else NULL.
 #define PORT_GLC_OAK_PORTRAIT 54
+// Trainer memory keys of the Cup's rival room (GlcCupMemorySlot: its slot 0-3 to the key's trainer number): the rival
+// keeps the castle's rental-team slot (6), Blue and Gary their team's slot plus PORT_GLC_MEMORY_RGB (apart from the
+// castle's own rival battle, who has the same teams under the name RIVAL), Prof. Oak PORT_GLC_MEMORY_OAK.
+#define PORT_GLC_MEMORY_RGB 10
+#define PORT_GLC_MEMORY_OAK 16
+int PortEnh_GlcCupMemorySlot(int cup_slot);
 int PortEnh_GlcCup(void);
 int PortEnh_GlcCupHalfDone(void);
 int PortEnh_GlcRunCleared(void);

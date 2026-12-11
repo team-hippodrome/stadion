@@ -158,6 +158,23 @@ static void GlcCupRivalSlots(int* blue, int* gary) {
     }
 }
 
+int PortEnh_GlcCupMemorySlot(int cup_slot) {
+    int blue;
+    int gary;
+
+    GlcCupRivalSlots(&blue, &gary);
+    switch (cup_slot) {
+        case 0:
+            return GLC_SLOT_RENTAL; // the rental-team rival, as in the castle's own rival battle
+        case 1:
+            return PORT_GLC_MEMORY_RGB + blue;
+        case 2:
+            return PORT_GLC_MEMORY_RGB + gary;
+        default:
+            return PORT_GLC_MEMORY_OAK;
+    }
+}
+
 // `text` (the game's encoding) into room bytes with its terminator, never cutting a two-byte character
 static void GlcPutName(u8* dst, int room, const char* text) {
     int n = 0;
