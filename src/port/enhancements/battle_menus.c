@@ -16,8 +16,9 @@
 // picked (BattleScene_ApplyCpuChoice), so a pick on frame 9 starts the turn exactly as early as mashing the buttons
 // does, and the frames before it are the time Z has to take the order back. An order that can no longer be given (the
 // Pokémon fainted, is asleep, frozen or locked into a move, the move has no PP left or is disabled, the party member
-// fainted) is dropped. Only in battles against the COM: with a human on both sides the window would show your next
-// order on the shared screen.
+// fainted) is dropped. After the side's Pokémon fainted, the order can be queued as soon as the replacement is picked:
+// it is for the replacement (its moves show) while it is sent out. Only in battles against the COM: with a human on
+// both sides the window would show your next order on the shared screen.
 #include <stdio.h>
 #include <string.h>
 
@@ -77,9 +78,55 @@ static s32 MoveUsable(ActivePokemon* a, s32 slot) { // a move the C button can p
     return m != 0 && m < STRUGGLE + 1;
 }
 
+// The party slot of the replacement that is on its way in: the side's Pokémon fainted, the replacement was picked
+// (BattleScene_HandlePlayerForcedActionState), and the battle has not loaded it yet (Battle_LoadOwnerModelForSwitchIn
+// clears replacementState and BattleScene_RebindParticipantTeamMember sets rosterIndex). Until then the side's
+// ActivePokemon still describes the fainted Pokémon. -1 when no replacement is on its way.
+static s32 IncomingSlot(ActivePokemon* a) {
+    const ActivePokemonState* st = &a->state;
+    TeamRoster* team = a->sessionTeams->tagTeamMember[0];
+    s32 slot = (s32)st->actionChosen;
+    if (st->replacementState != 0x10 || st->selectedCommandOption != 3 || slot < 0 ||
+        slot >= team->numberOfPokemonBrought || slot == st->rosterIndex || team->pokemonPicked[slot].hp == 0) {
+        return -1;
+    }
+    return slot;
+}
+
+// The Pokémon a queued order is for: the replacement on its way in, else the one that is out.
+static s32 OrderMon(ActivePokemon* a) {
+    s32 in = IncomingSlot(a);
+    return (in >= 0) ? in : a->state.rosterIndex;
+}
+
+// The order's Pokémon's moves and PP (a replacement on its way in: its party record's; it comes in with no move
+// disabled).
+static void OrderMoves(ActivePokemon* a, u8 moves[4], u8 pp[4], u8* disabled) {
+    s32 in = IncomingSlot(a);
+    s32 i;
+    if (in >= 0) {
+        const BattleMon* mon = &a->sessionTeams->tagTeamMember[0]->pokemonPicked[in];
+        for (i = 0; i < 4; i++) {
+            moves[i] = mon->moves[i];
+            pp[i] = mon->pp[i];
+        }
+        *disabled = 0;
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        moves[i] = a->state.runtime.moves[i];
+        pp[i] = a->state.runtime.pp[i];
+    }
+    *disabled = a->state.runtime.disabledMoveState;
+}
+
 static s32 MoveLegal(ActivePokemon* a, s32 slot) { // and that BattleScene_ValidateSelectedMove takes
-    u8 flags = a->state.runtime.disabledMoveState;
-    if (!MoveUsable(a, slot) || !(a->state.runtime.pp[slot] & 0x3F)) {
+    u8 moves[4], pp[4], flags;
+    if (slot < 0 || slot > 3) {
+        return 0;
+    }
+    OrderMoves(a, moves, pp, &flags);
+    if (moves[slot] == 0 || moves[slot] >= STRUGGLE + 1 || !(pp[slot] & 0x3F)) {
         return 0;
     }
     return !((flags & 0xF) && ((flags >> 4) == slot));
@@ -88,7 +135,7 @@ static s32 MoveLegal(ActivePokemon* a, s32 slot) { // and that BattleScene_Valid
 static s32 SwitchLegal(ActivePokemon* a, s32 slot) { // a party member BattleScene_HandlePartySlotCursorInput sends in
     TeamRoster* team = a->sessionTeams->tagTeamMember[0];
     return slot >= 0 && slot < team->numberOfPokemonBrought && team->pokemonPicked[slot].hp != 0 &&
-           slot != a->state.rosterIndex;
+           slot != OrderMon(a);
 }
 
 // The side's menu gradient (a window of the battle menus' own colours)
@@ -395,11 +442,11 @@ static void Drop(s32 s, const char* why) {
 static s32 OrderLegal(ActivePokemon* a, ActivePokemon* foe, s32 s, s32 at_menu) {
     hu_order_queue* q = &sQueue[s];
     const BattleMonRuntime* rt = &a->state.runtime;
-    if (a->state.replacementState == 0x10 || rt->currentHp == 0) {
-        return 0; // fainted: the next menu is the forced replacement
+    if (IncomingSlot(a) < 0 && (a->state.replacementState == 0x10 || rt->currentHp == 0)) {
+        return 0; // fainted, and no replacement picked yet: the next menu is the forced replacement
     }
-    if (sQueuedRoster[s] >= 0 && a->state.rosterIndex != sQueuedRoster[s]) {
-        return 0; // a different Pokémon is out now
+    if (sQueuedRoster[s] >= 0 && OrderMon(a) != sQueuedRoster[s]) {
+        return 0; // a different Pokémon is out (or on its way in) now
     }
     if (at_menu && ((rt->volatileStatusFlags & 0x60) || (rt->immobilizedReason & IMMOBILIZED_ACTION_LOCKED))) {
         return 0; // the second turn of Fly, Dig, Solar Beam..., a rampage or recharging: no menu at all this turn
@@ -571,7 +618,7 @@ static void QueueInput(ActivePokemon* a, ActivePokemon* foe, s32 s) {
         back = changed = hu_oq_l(q);
     }
     if (hu_oq_queued(q)) {
-        sQueuedRoster[s] = a->state.rosterIndex;
+        sQueuedRoster[s] = OrderMon(a);
     }
     if (changed) {
         if (back) {
@@ -611,7 +658,10 @@ static void DrawQueuedBar(ActivePokemon* a, s32 s, s32 x, s32 y, s32 port) {
 
     MenuWindow(port, x, y, 200, 16);
     if (q->state == HU_OQ_MOVE_QUEUED || sQueueShown[s] == HU_OQ_MOVE_QUEUED) {
-        s32 m = (q->slot >= 0) ? a->state.runtime.moves[q->slot & 3] : 0;
+        u8 moves[4], pp[4], disabled;
+        s32 m;
+        OrderMoves(a, moves, pp, &disabled);
+        m = (q->slot >= 0) ? moves[q->slot & 3] : 0;
         what = (m > 0 && m <= STRUGGLE) ? Text_GetString(NULL, 0, sMoveNameTable, m - 1) : "";
     } else {
         TeamRoster* team = a->sessionTeams->tagTeamMember[0];
@@ -627,6 +677,26 @@ static void DrawQueuedBar(ActivePokemon* a, s32 s, s32 x, s32 y, s32 port) {
     Font_Printf(x + 200 - 6 - Font_MeasureTextExtent(1, 0, hint), y + 3, hint);
     Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF);
     Font_EndTexturedTextRendering();
+}
+
+// The fight menu's move list for the order's Pokémon. While a replacement is on its way in, the side's ActivePokemon
+// still holds the fainted Pokémon, so the list is drawn from a copy that holds the replacement's moves and PP.
+static void DrawMoveList(ActivePokemon* a, s32 x, s32 y, s32 port) {
+    static ActivePokemon sIncoming;
+    s32 in = IncomingSlot(a);
+    s32 i;
+    if (in < 0) {
+        BattleHud_DrawMoveSelectMenu(a, x, y, port);
+        return;
+    }
+    sIncoming = *a;
+    sIncoming.state.rosterIndex = in;
+    sIncoming.state.runtime.uniqueStatusFlags &= ~8; // (Transform's and Mimic's moves were the fainted Pokémon's)
+    OrderMoves(a, sIncoming.state.runtime.moves, sIncoming.state.runtime.pp, &sIncoming.state.runtime.disabledMoveState);
+    for (i = 0; i < 4; i++) {
+        sIncoming.state.moveSlotIllegality[i] = 0;
+    }
+    BattleHud_DrawMoveSelectMenu(&sIncoming, x, y, port);
 }
 
 static void DrawQueue(ActivePokemon* a, s32 s) {
@@ -670,7 +740,7 @@ static void DrawQueue(ActivePokemon* a, s32 s) {
             DrawFightPokemonBar(a, x, y, port);
             break;
         case HU_OQ_MOVE_SELECT:
-            BattleHud_DrawMoveSelectMenu(a, x, y, port);
+            DrawMoveList(a, x, y, port);
             break;
         case HU_OQ_SWITCH_SELECT:
             if (three) {
@@ -718,7 +788,9 @@ static void OrderQueueFrame(void) {
             }
             sLive[s] = 0; // the side is not being asked for its action: the turn plays out
         }
-        resolving = sCommandSeen && !sLive[s] && sBattleScene.scene->winner == 0 && sBattleScene.scene->mode != 1;
+        // Open from the frame after the side's order is locked in until its next command menu takes input (the
+        // turn-start camera shots and the iris before the menu included, as Diaulos does)
+        resolving = sCommandSeen && !sLive[s] && sBattleScene.scene->winner == 0;
         if (resolving) {
             QueueInput(a, foe, s);
         } else if (!sLive[s] && q->state != HU_OQ_HIDDEN && !q->entering && sBattleScene.scene->winner != 0) {
