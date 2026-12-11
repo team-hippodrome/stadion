@@ -106,6 +106,9 @@ static s16 sEliteFourTransition = 0;
 static s16 sGlcPanelDy = 0;
 // PORT: the trainer cards of the intro: 4, or in Cup the cup's 8 (its first room's above, over the castle's logo)
 static s16 sGlcIntroPanels = 4;
+// PORT: the castle's logo and the Round 2 icon fade out under that upper row (GymLeaderCastle_DrawMapBorder)
+static s16 sGlcLogoAlpha = 0xFF;
+#define GLC_CUP_ELITE_4_LABEL_X 400
 
 static s32 GlcCupPartner(s32 node) {
     if (!PortEnh_GlcCup()) {
@@ -355,9 +358,8 @@ void GymLeaderCastle_DrawMapBorder(void) {
     s16 i;
     s16 var_s1 = (D_84A030F4 / 4) + 34;
 
-    // PORT: Continues in GLC's Cup: the castle's logo fades out while the intro's upper row of cards is out (it would
+    // PORT: Continues in GLC's Cup: the castle's logo (and the Round 2 icon) fades out while the intro's upper row of cards is out (it would
     // cover their first two), and back in after
-    static s16 sGlcLogoAlpha = 0xFF;
     s32 upper_row = 0;
 
     for (i = 0; i < 4; i++) {
@@ -477,8 +479,21 @@ void GymLeaderCastle_DrawRoomLabels(void) {
             } else {
                 label = " ";
             }
-            tmp = node->labelX - (Font_MeasureTextExtent(4, 0, label) / 2);
-            Font_Printf(tmp, node->labelY, label);
+            {
+                // PORT: Continues in GLC's Cup: the Elite Four's label moves left of the stacked info panels, and the
+                // rival's room, whose node has no label position (0, 0: the screen's corner), gets one under its ring
+                s16 label_x = node->labelX;
+                s16 label_y = node->labelY;
+
+                if (PortEnh_GlcCup() && (node->index == ELITE_4)) {
+                    label_x = GLC_CUP_ELITE_4_LABEL_X;
+                } else if (PortEnh_GlcCup() && (node->index == CHAMPION)) {
+                    label_x = node->markerX + node->markerWidth;
+                    label_y = node->markerY + node->markerHeight * 2 + 4;
+                }
+                tmp = label_x - (Font_MeasureTextExtent(4, 0, label) / 2);
+                Font_Printf(tmp, label_y, label);
+            }
         }
     }
 #endif
@@ -701,6 +716,7 @@ void GymLeaderCastle_Draw(void) {
 
     if (gSessionContext.inRound2 == 1) {
         gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+        gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, sGlcLogoAlpha); // PORT: Cup's intro fades it out
 
         Gfx_DrawTextureRgba16(556, 40, 36, 36, D_3019C38, 36, 0);
 
