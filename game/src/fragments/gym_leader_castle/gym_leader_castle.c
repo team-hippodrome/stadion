@@ -355,9 +355,23 @@ void GymLeaderCastle_DrawMapBorder(void) {
     s16 i;
     s16 var_s1 = (D_84A030F4 / 4) + 34;
 
-    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+    // PORT: Continues in GLC's Cup: the castle's logo fades out while the intro's upper row of cards is out (it would
+    // cover their first two), and back in after
+    static s16 sGlcLogoAlpha = 0xFF;
+    s32 upper_row = 0;
 
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < 4; i++) {
+        if ((sGlcIntroPanels > 4) && sCurrentNodeTrainers[i].loaded) {
+            upper_row = 1;
+        }
+    }
+    sGlcLogoAlpha += upper_row ? -32 : 32;
+    sGlcLogoAlpha = (sGlcLogoAlpha < 0) ? 0 : ((sGlcLogoAlpha > 0xFF) ? 0xFF : sGlcLogoAlpha);
+
+    gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+    gDPSetEnvColor(gDisplayListHead++, 255, 255, 255, sGlcLogoAlpha);
+
+    for (i = 0; (sGlcLogoAlpha > 0) && (i < 9); i++) {
         Gfx_DrawTextureRgba16(36, var_s1, 228, 8, D_3011A30 + i * 3648, 228, 0);
         var_s1 += 8;
     }
