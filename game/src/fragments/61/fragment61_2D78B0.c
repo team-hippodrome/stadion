@@ -850,8 +850,12 @@ s32 Team_SelectTeams(void) {
     s16 var_s2;
 
     if ((gSessionContext.mode == 7) && (gSessionContext.modeSelection == 9)) {
+        // PORT: Continues in GLC: the rival is fought with the continues left from the Elite Four
+        u8 continues = gSessionContext.continueCount;
+
         TeamSelection_FadeOut(0);
         Team_ResetOpponentHistory();
+        PortEnh_GlcRivalTeamSelect(continues);
         return 1;
     }
 

@@ -460,6 +460,15 @@ void PortEnh_MemoryScreenEnd(void);
 void PortEnh_RivalRegisterSource(int source);
 void PortEnh_RivalTeamSaved(void* team);
 void PortEnh_RivalTeamPicked(void* team);
+// Continues in the Gym Leader Castle (glc_continues.c; hippodrome-utils docs/specs/CONTINUES_IN_GLC.md).
+// Active: a castle battle with the option on (battle_prep: perfect wins, Keep battling?, the loss menu). LastBattle: the
+// castle battle is the last of its run (the gym leader or the rival: no extra continue label). RivalBattle: active and
+// against the rival (the loss menu's Save is not offered). RivalTeamSelect: Team_SelectTeams has reset the count for
+// the rival; give back the Elite Four's.
+int PortEnh_GlcContinuesActive(void);
+int PortEnh_GlcLastBattle(void);
+int PortEnh_GlcRivalBattle(void);
+void PortEnh_GlcRivalTeamSelect(int continues_before);
 // Harder vs Mewtwo (src/port/enhancements/harder_mewtwo.c, heal_bell.c; hippodrome-utils
 // docs/specs/game_specific/1/HARDER_VS_MEWTWO.md). The ActivePokemon arguments are void* here so the port's C++ can
 // include this header; each hook does nothing outside the harder Vs. Mewtwo battle.

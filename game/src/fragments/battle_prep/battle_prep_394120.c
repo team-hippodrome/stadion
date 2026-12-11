@@ -799,7 +799,8 @@ void BattlePrep_RunPerfectResultReveal(void) {
     BattlePrepResultBanner_Launch(&sResultBanner2, &sBattlePrepState.displayObjects[0x1E],
                                   &sBattlePrepState.displayObjects[0x20]);
 
-    if (gSessionContext.roundOrDemoId < 8) {
+    // PORT: in the castle (Continues in GLC), no extra continue after the last battle of the run
+    if (PortEnh_GlcContinuesActive() ? !PortEnh_GlcLastBattle() : (gSessionContext.roundOrDemoId < 8)) {
         for (i = 0; i < 16; i++) {
             BattlePrep_UpdateResultScene();
         }
@@ -920,7 +921,8 @@ s32 BattlePrep_PromptKeepBattling(void) {
     s32 choice;
     s32 overwrite_choice;
 
-    if (gSessionContext.mode == 7) {
+    // PORT: with Continues in GLC the castle's prompt shows the continues left, as the cups' does
+    if ((gSessionContext.mode == 7) && !PortEnh_GlcContinuesActive()) {
         BattlePrep_InitRuleWindow(&sResultUi.mainWindow, 2);
     } else {
         BattlePrep_InitRuleWindow(&sResultUi.mainWindow, 1);
@@ -1181,6 +1183,72 @@ s32 BattlePrep_ShowCupResult(void) {
 }
 
 /**
+ * PORT: Continues in GLC (src/port/enhancements/glc_continues.c): the castle's loss menu as the cups' one (rule window
+ * kind 3 under the castle header, kind 8): Continue fights the same trainer again and Save suspends the run, each
+ * spending a continue; Re-enter, Re-start at this GYM and Quit are the castle's own. Returns the next phase.
+ */
+static s32 BattlePrep_ShowCastleLossWithContinues(void) {
+    s32 next_phase = 4;
+    s32 menu_open = 1;
+    s32 choice;
+
+    while (menu_open != 0) {
+        BattlePrep_InitRuleWindow(&sResultUi.mainWindow, 8);
+        BattlePrep_InitRuleWindow(&sResultUi.menuWindow, 3);
+
+        choice = BattlePrep_PollRuleWindow(&sResultUi.menuWindow);
+        while (choice == -1) {
+            BattlePrep_UpdateResultScene();
+            choice = BattlePrep_PollRuleWindow(&sResultUi.menuWindow);
+        }
+
+        switch (choice) {
+            case 0:
+                next_phase = 1;
+                gSessionContext.continueCount--;
+                menu_open = 0;
+                break;
+
+            case 1:
+                if (BattlePrep_SpendContinueAndSave() != 0) {
+                    menu_open = 0;
+                    gSessionContext.transitionFlags |= 0x41;
+                }
+                break;
+
+            case 2:
+                menu_open = 0;
+                gSessionContext.transitionFlags |= 0x21;
+                break;
+
+            case 3:
+                menu_open = 0;
+                gSessionContext.transitionFlags |= 0x801;
+                break;
+
+            case 4:
+                menu_open = 0;
+                gSessionContext.transitionFlags |= 1;
+                break;
+        }
+    }
+
+    if (next_phase == 4) {
+        BattlePrepResultBanner_StartExit(&sResultBanner);
+        BattlePrep_ScatterTeamPanelsExit();
+        BattlePrep_FadeOutScene();
+        // as the castle's own menu: after losing to the rival, the next attempt starts at the Elite Four
+        if (gSessionContext.modeSelection == 9) {
+            gSessionContext.modeSelection = 8;
+        }
+    } else {
+        BattlePrep_FadeOutResultPanels();
+        BattlePrep_ResetAllDisplayObjects();
+    }
+    return next_phase;
+}
+
+/**
  * Gym Leader Castle (mode 7) result. A win shows Keep battling? or, after a gym leader or the
  * rival, returns phase 3. A loss shows Re-enter / Re-start at this GYM / Quit. Observed
  * transitionFlags: 0x501 after the Elite Four clear and 0x201 after the rival clear.
@@ -1191,10 +1259,25 @@ s32 BattlePrep_ShowCastleResult(void) {
     s32 next_phase = 4;
     s32 choice;
 
-    BattlePrep_RunResultReveal();
+    // PORT: Continues in GLC: a perfect win shows the cups' PERFECT reveal (sBattlePrepState.perfectWin is only set
+    // while the option is on)
+    if (sBattlePrepState.perfectWin != 0) {
+        BattlePrep_RunPerfectResultReveal();
+    } else {
+        BattlePrep_RunResultReveal();
+    }
     BattlePrep_RunOpponentLadderResult();
 
     if (gSessionContext.battleSides[0].wonBattle == 1) {
+        // PORT: Continues in GLC: the continue it earned, as in BattlePrep_ShowCupResult
+        if (sBattlePrepState.perfectWin != 0) {
+            if (gSessionContext.continueCount < 99) {
+                gSessionContext.continueCount++;
+            }
+            if (!PortEnh_GlcLastBattle()) {
+                BattlePrepResultLabel_StartShrink(&sResultUi.extraContinueLabel);
+            }
+        }
         if ((gSessionContext.roundOrDemoId == 4) || (gSessionContext.modeSelection == 9)) {
             BattlePrep_MarkModeCleared();
             BattlePrep_UpdateClearProgress();
@@ -1239,6 +1322,8 @@ s32 BattlePrep_ShowCastleResult(void) {
             gSessionContext.roundOrDemoId++;
             next_phase = 1;
         }
+    } else if (PortEnh_GlcContinuesActive()) {
+        next_phase = BattlePrep_ShowCastleLossWithContinues();
     } else {
         BattlePrep_InitRuleWindow(&sResultUi.mainWindow, 8);
         BattlePrep_InitRuleWindow(&sResultUi.menuWindow, 4);
@@ -1336,7 +1421,8 @@ u8 BattlePrep_IsPerfectCupWin(void) {
     s32 i;
     u8 is_perfect = 0;
 
-    if ((gSessionContext.mode > 0) && (gSessionContext.mode < 7)) {
+    // PORT: and castle battles under Continues in GLC
+    if (((gSessionContext.mode > 0) && (gSessionContext.mode < 7)) || PortEnh_GlcContinuesActive()) {
         if (gSessionContext.battleSides[0].wonBattle == 1) {
             is_perfect = 1;
             for (i = 0; i < 3; i++) {

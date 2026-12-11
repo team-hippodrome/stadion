@@ -2404,11 +2404,11 @@ class LauncherWindow : public Ship::GuiWindow {
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("Gallery, Nidoqueen's animation and Jynx's colour from other Stadium releases you provide");
         }
-        if (Button("Mewtwo and rival", x + w - 416, y + 9, 146, 26)) {
+        if (Button("Mewtwo and castle", x + w - 416, y + 9, 146, 26)) {
             mMewtwoRival = true;
         }
         if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Harder vs Mewtwo and the Gym Leader Castle rival fix");
+            ImGui::SetTooltip("Harder vs Mewtwo, the Gym Leader Castle rival fix and continues in the castle");
         }
         dl->AddRectFilled(P(x, y + 44), P(x + w, y + 45), Hex(Theme::cardBorder));
         const float lx = x + 14, cx = x + 190, tx = x + 370;
@@ -2488,15 +2488,16 @@ class LauncherWindow : public Ship::GuiWindow {
         }
     }
 
-    // launcher > Graphics > Enhancements > Mewtwo and rival: the enhancements of this game's own battles
+    // launcher > Graphics > Enhancements > Mewtwo and castle: the enhancements of this game's own battles
     // (hippodrome-utils docs/specs/game_specific/1): Harder vs Mewtwo (HARDER_VS_MEWTWO.md; its labels are the spec's)
-    // and the rival fix (RIVAL_BUG_FIX.md)
+    // and the rival fix (RIVAL_BUG_FIX.md), and Continues in GLC (docs/specs/CONTINUES_IN_GLC.md; its labels and
+    // description are the spec's)
     void MewtwoRivalPanel(float x, float y, float w, float h) {
         ImDrawList* dl = ImGui::GetWindowDrawList();
         dl->AddRectFilled(P(x, y), P(x + w, y + h), Hex(Theme::card), 8 * mScale);
         dl->AddRect(P(x, y), P(x + w, y + h), Hex(Theme::cardBorder), 8 * mScale);
-        Text(x + 14, y + 14, "MEWTWO AND RIVAL", gFonts.body, Theme::text);
-        Text(x + 180, y + 15, "Enhancements of the Vs. Mewtwo battle and the Gym Leader Castle's rival.", gFonts.small,
+        Text(x + 14, y + 14, "MEWTWO AND CASTLE", gFonts.body, Theme::text);
+        Text(x + 180, y + 15, "Enhancements of the Vs. Mewtwo battle and the Gym Leader Castle.", gFonts.small,
              Theme::dim);
         if (Button("Back", x + w - 108, y + 9, 94, 26)) {
             mMewtwoRival = false;
@@ -2533,6 +2534,18 @@ class LauncherWindow : public Ship::GuiWindow {
                  gFonts.small, Theme::dim);
             const int c = Choice("rival", { "On", "Off" }, Port_Enh_RivalFixEnabled() != 0 ? 0 : 1, cx, ry);
             if (c >= 0) Port_Enh_SetRivalFixEnabled(c == 0);
+            ry += 58;
+        }
+        {
+            static const int kModes[2] = { PORT_GLC_OFF, PORT_GLC_ON };
+            const int mode = Port_Enh_GlcContinues();
+            Text(lx, ry + 5, "Continues in GLC", gFonts.body);
+            const int c = Choice("glc", { "Off", "On" }, mode == PORT_GLC_ON ? 1 : 0, cx, ry);
+            if (c >= 0) Port_Enh_SetGlcContinues(kModes[c]);
+            Text(lx, ry + 33,
+                 "Rewards continues for clearing GLC fights without a single Pokemon fainting. \"On\" keeps the current "
+                 "format.",
+                 gFonts.small, Theme::dim);
             ry += 58;
         }
     }

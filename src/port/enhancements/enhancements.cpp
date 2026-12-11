@@ -159,6 +159,34 @@ extern "C" int Port_Enh_RivalLookup(uint64_t key) {
     return it == gRival.end() ? -1 : it->second;
 }
 
+// ---- Continues in the Gym Leader Castle ----
+
+namespace {
+const char* const kGlcModeNames[PORT_GLC_MODES] = { "off", "on", "cup" };
+} // namespace
+
+extern "C" int Port_Enh_GlcContinues(void) {
+    const char* v = getenv("PORT_GLC_CONTINUES");
+    int mode;
+    if (v != nullptr && *v != '\0') {
+        for (int i = 0; i < PORT_GLC_MODES; i++) {
+            if (SameAsciiFull(v, kGlcModeNames[i])) {
+                return i;
+            }
+        }
+        mode = atoi(v);
+    } else {
+        mode = CVarGetInteger("gEnhancements.GlcContinues", PORT_GLC_ON);
+    }
+    // PORT_GLC_CUP arrives with the Cup format (CONTINUES_IN_GLC.md "Cup"); until then only Off and On exist
+    return (mode == PORT_GLC_ON) ? PORT_GLC_ON : PORT_GLC_OFF;
+}
+
+extern "C" void Port_Enh_SetGlcContinues(int mode) {
+    CVarSetInteger("gEnhancements.GlcContinues", mode);
+    CVarSave();
+}
+
 // ---- Harder vs Mewtwo ----
 
 namespace {
