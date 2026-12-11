@@ -79,6 +79,17 @@ int PortEnh_GlcCup(void) {
     return (gSessionContext.mode == SESSION_MODE_GYM_LEADER_CASTLE) && (Port_Enh_GlcContinues() == PORT_GLC_CUP);
 }
 
+int PortEnh_GlcCastleFinale(void) {
+    // The rival room's music category (0xD, index 5) also brings the castle-clear announcer line and victory fanfare.
+    // In Cup the room holds four trainers, so only Prof. Oak (round 4) gets them.
+    int finale = !(PortEnh_GlcCup() && (gSessionContext.modeSelection == GLC_RIVAL) && (gSessionContext.roundOrDemoId < 4));
+    if (Port_Enh_Log()) {
+        fprintf(stderr, "[glc-cup] castle finale audio: %s (round %d)\n", finale ? "yes" : "no",
+                (int)gSessionContext.roundOrDemoId);
+    }
+    return finale;
+}
+
 int PortEnh_GlcCupHalfDone(void) {
     return PortEnh_GlcCup() && !(gSessionContext.modeSelection & 1) && (gSessionContext.roundOrDemoId >= 4);
 }

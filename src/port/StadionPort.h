@@ -486,6 +486,8 @@ void PortEnh_GlcRivalTeamSelect(int continues_before);
 #define PORT_GLC_MEMORY_OAK 16
 int PortEnh_GlcCupMemorySlot(int cup_slot);
 int PortEnh_GlcCup(void);
+// GlcCastleFinale: the castle-clear announcer line and fanfare may play (false for the Cup rival room's rounds 1-3).
+int PortEnh_GlcCastleFinale(void);
 int PortEnh_GlcCupHalfDone(void);
 int PortEnh_GlcRunCleared(void);
 void PortEnh_GlcAdvanceRound(void);

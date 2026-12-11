@@ -131,7 +131,8 @@ s32 Audio_StartMusicTrack(s32 track_id) {
     if (track_id == 0x32) {
         if ((D_80078404 < 0xC) && (D_80078390[0] > 0) && (D_80078390[1] == 0) && (D_80078408 == 8)) {
             track_id = 0x3C;
-        } else if ((D_80078404 == 0xD) && (D_80078390[0] > 0) && (D_80078390[1] == 0) && (D_80078408 == 5)) {
+        } else if ((D_80078404 == 0xD) && (D_80078390[0] > 0) && (D_80078390[1] == 0) && (D_80078408 == 5) &&
+                   PortEnh_GlcCastleFinale()) { // PORT: only Prof. Oak in Cup's rival room
             track_id = 0x3E;
 #if !defined(VERSION_JP)
             D_800FF9B4 = 0x3E;
@@ -141,7 +142,8 @@ s32 Audio_StartMusicTrack(s32 track_id) {
         }
     }
 
-    if ((track_id == 0x3F) && (D_80078404 == 0xD) && (D_80078408 == 5)) {
+    if ((track_id == 0x3F) && (D_80078404 == 0xD) && (D_80078408 == 5) &&
+        PortEnh_GlcCastleFinale()) { // PORT: only Prof. Oak in Cup's rival room
         track_id = 0x41;
     }
 
