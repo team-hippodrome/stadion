@@ -949,7 +949,12 @@ s32 BattlePrep_PromptKeepBattling(void) {
             }
         }
         if (choice == 1) {
-            gSessionContext.roundOrDemoId = gSessionContext.roundOrDemoId + 1;
+            // PORT: Continues in GLC's Cup saves the second half's first battle after the first half
+            if (gSessionContext.mode == 7) {
+                PortEnh_GlcAdvanceRound();
+            } else {
+                gSessionContext.roundOrDemoId = gSessionContext.roundOrDemoId + 1;
+            }
             Session_SaveContinueData();
             Save_FlushBank(2);
         }
@@ -1237,10 +1242,12 @@ static s32 BattlePrep_ShowCastleLossWithContinues(void) {
         BattlePrepResultBanner_StartExit(&sResultBanner);
         BattlePrep_ScatterTeamPanelsExit();
         BattlePrep_FadeOutScene();
-        // as the castle's own menu: after losing to the rival, the next attempt starts at the Elite Four
+        // as the castle's own menu: after losing to the rival, the next attempt starts at the Elite Four; in Cup, at
+        // the cup's first half
         if (gSessionContext.modeSelection == 9) {
             gSessionContext.modeSelection = 8;
         }
+        PortEnh_GlcCupRestart();
     } else {
         BattlePrep_FadeOutResultPanels();
         BattlePrep_ResetAllDisplayObjects();
@@ -1278,7 +1285,8 @@ s32 BattlePrep_ShowCastleResult(void) {
                 BattlePrepResultLabel_StartShrink(&sResultUi.extraContinueLabel);
             }
         }
-        if ((gSessionContext.roundOrDemoId == 4) || (gSessionContext.modeSelection == 9)) {
+        // PORT: Continues in GLC's Cup clears a run after its second half (PortEnh_GlcRunCleared)
+        if (PortEnh_GlcRunCleared()) {
             BattlePrep_MarkModeCleared();
             BattlePrep_UpdateClearProgress();
             BattlePrep_SaveVictoryPalaceRecords();
@@ -1319,7 +1327,7 @@ s32 BattlePrep_ShowCastleResult(void) {
             Audio_PlayCategory11SoundCommand(0x0110000D, 0, 0);
             BattlePrep_ScatterTeamPanelsExit();
             Audio_StopMusic(0x50);
-            gSessionContext.roundOrDemoId++;
+            PortEnh_GlcAdvanceRound(); // PORT: Cup goes on to the second half after the first's 4th battle
             next_phase = 1;
         }
     } else if (PortEnh_GlcContinuesActive()) {

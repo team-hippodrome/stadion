@@ -8,6 +8,7 @@
 #include "src/gb_save.h"
 #include "src/jpeg_stream.h"
 #include "src/audio_sfx.h"
+#include "StadionPort.h" // PORT: Port_LabOakArt
 #include "src/audio_loop_point.h"
 #include "src/memmap.h"
 #include "src/memory.h"
@@ -3278,4 +3279,12 @@ s32 Lab_Main(s32 arg0, UNUSED s32 arg1) {
     main_pool_pop_state('LABO');
 
     return sp3C;
+}
+
+// PORT: Prof. Oak's art for the trainer portrait Continues in GLC's Cup builds (src/port/enhancements/glc_continues.c):
+// the bust, then the eyes and mouth Lab_DrawAnimatedIconWidget draws over it (open eyes, closed mouth)
+void Port_LabOakArt(const u32** base, const u32** eyes, const u32** mouth) {
+    *base = D_88002898;
+    *eyes = D_8800CAB0;
+    *mouth = D_8800EAC0;
 }

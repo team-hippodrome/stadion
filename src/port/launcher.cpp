@@ -2537,16 +2537,20 @@ class LauncherWindow : public Ship::GuiWindow {
             ry += 58;
         }
         {
-            static const int kModes[2] = { PORT_GLC_OFF, PORT_GLC_ON };
             const int mode = Port_Enh_GlcContinues();
             Text(lx, ry + 5, "Continues in GLC", gFonts.body);
-            const int c = Choice("glc", { "Off", "On" }, mode == PORT_GLC_ON ? 1 : 0, cx, ry);
-            if (c >= 0) Port_Enh_SetGlcContinues(kModes[c]);
+            const int c = Choice("glc", { "Off", "On", "Cup" }, mode, cx, ry);
+            if (c >= 0) Port_Enh_SetGlcContinues(c); // the choices are PORT_GLC_OFF, _ON and _CUP in order
             Text(lx, ry + 33,
                  "Rewards continues for clearing GLC fights without a single Pokemon fainting. \"On\" keeps the current "
-                 "format.",
+                 "format, while \"Cup\" redesigns",
                  gFonts.small, Theme::dim);
-            ry += 58;
+            Text(lx, ry + 49,
+                 "the GLC to behave like the Stadium Cups, where players fight trainers in sets of 8 in a row. "
+                 "Additional trainers are added to ensure",
+                 gFonts.small, Theme::dim);
+            Text(lx, ry + 65, "that each cup in the GLC has 8 trainers.", gFonts.small, Theme::dim);
+            ry += 90;
         }
     }
 

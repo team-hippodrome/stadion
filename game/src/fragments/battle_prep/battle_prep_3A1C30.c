@@ -553,6 +553,12 @@ void BattlePrep_DrawCastleProgressHeader(BattlePrepRuleWindow* text_window, Batt
             Font_Printf((window_layout->x - (text_length / 2)) + 100, window_layout->y + 38,
                         BattlePrep_GetString(gSessionContext.modeSelection + 29));
         }
+    } else if (PortEnh_GlcCup()) {
+        // PORT: Continues in GLC's Cup: the rival's room has four trainers; name the one this battle is against
+        const char* name = PortEnh_GlcCupRoundName();
+
+        text_length = Font_MeasureTextExtent(4, 0, name);
+        Font_Printf((window_layout->x - (text_length / 2)) + 100, window_layout->y + 38, name);
     }
 
     Font_DisableTwoCycleTexturing();

@@ -1319,7 +1319,12 @@ void BattlePrepBanner_LoadTextures(BattlePrepBanner* banner) {
                 break;
 
             case 9:
-                banner->roundLabelTexture = Util_ConvertAddrToVirtAddr(D_302EA70);
+                // PORT: Continues in GLC's Cup: Prof. Oak, the rival's room's 4th trainer, is no rival
+                if (PortEnh_GlcCup() && (gSessionContext.roundOrDemoId == 4)) {
+                    banner->roundLabelTexture = Util_ConvertAddrToVirtAddr(D_302BA70);
+                } else {
+                    banner->roundLabelTexture = Util_ConvertAddrToVirtAddr(D_302EA70);
+                }
                 break;
         }
     } else {

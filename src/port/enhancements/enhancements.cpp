@@ -178,8 +178,7 @@ extern "C" int Port_Enh_GlcContinues(void) {
     } else {
         mode = CVarGetInteger("gEnhancements.GlcContinues", PORT_GLC_ON);
     }
-    // PORT_GLC_CUP arrives with the Cup format (CONTINUES_IN_GLC.md "Cup"); until then only Off and On exist
-    return (mode == PORT_GLC_ON) ? PORT_GLC_ON : PORT_GLC_OFF;
+    return (mode >= PORT_GLC_OFF && mode < PORT_GLC_MODES) ? mode : PORT_GLC_ON;
 }
 
 extern "C" void Port_Enh_SetGlcContinues(int mode) {
