@@ -29,20 +29,4 @@ jobs:
           python3 tools/macos_launcher_regressions.py --bin "$RUNNER_TEMP/macos-launcher" --out "$RUNNER_TEMP/macos-launcher-evidence"
 
   android-build:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-      - name: Android toolchain
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.31.6'
-      - name: Build Android launcher
-        working-directory: android
-        run: sh gradlew --no-daemon assembleDebug
+    uses: ./.github/workflows/android.yml

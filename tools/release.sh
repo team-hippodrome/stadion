@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds a release on this Mac, the way .github/workflows/release.yml does on GitHub, plus the Android APK.
+# Builds a release on this Mac, the way .github/workflows/release.yml does on GitHub.
 # Runs on any Apple Silicon Mac that tools/release_host_setup.sh has set up (Homebrew packages, Android SDK, the two
 # OrbStack machines).
 #

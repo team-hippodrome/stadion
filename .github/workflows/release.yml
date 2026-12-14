@@ -1,7 +1,4 @@
-# Manual release: builds Linux, macOS and Windows (build.yml), tags the commit as v<version> and moves the "latest"
-# tag to it, and publishes a GitHub release: the Linux AppImage, the macOS app (zipped) and a zip per Windows
-# architecture. Run it from the Actions tab on main. The builds carry the version (Info.plist, AppImage, the .exe's
-# file version).
+# Builds all platforms, tags the commit as v<version> and latest, and publishes the packages.
 name: Release
 
 on:
@@ -46,13 +43,26 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - name: Install Android signing tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+      - name: Sign and verify Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p dist
+          bash tools/sign_android.sh artifacts/stadion-android-arm64/app-release-unsigned.apk \
+            "dist/stadion-android-arm64-v${{ needs.version.outputs.version }}.apk"
       - name: Package
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          mkdir -p dist
           for dir in artifacts/*/; do
             name=$(basename "$dir")
+            if [ "$name" = stadion-android-arm64 ]; then
+              continue
+            fi
             if [ -n "$(find "$dir" -maxdepth 1 -name '*.AppImage')" ]; then
               # Linux: the AppImage on its own (made executable after download: chmod +x)
               cp "$dir"/*.AppImage "dist/${name%-x64}-x86_64-v${VERSION}.AppImage"
@@ -82,4 +92,4 @@ jobs:
           git tag -f latest "$GITHUB_SHA"
           git push -f origin latest
           gh release create "v$VERSION" dist/* --title "v$VERSION" --target "$GITHUB_SHA" \
-            --notes "Builds for Linux (x86_64 AppImage), macOS (Apple Silicon, stadion.app) and Windows (x64 and arm64). No game data included: you need your own Pokémon Stadium (USA) ROM. See README.md."
+            --notes "Builds for Android (arm64, Android 10+, signed APK), Linux (x86_64 AppImage), macOS (Apple Silicon, stadion.app) and Windows (x64 and arm64). No game data included: you need your own Pokémon Stadium (USA) ROM. See README.md."

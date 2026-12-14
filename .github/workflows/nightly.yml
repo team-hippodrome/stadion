@@ -50,13 +50,26 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - name: Install Android signing tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+      - name: Sign and verify Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p dist
+          bash tools/sign_android.sh artifacts/stadion-android-arm64/app-release-unsigned.apk \
+            "dist/stadion-android-arm64-nightly.apk"
       - name: Package
         env:
           TAG: nightly-${{ needs.check.outputs.date }}
         run: |
-          mkdir -p dist
           for dir in artifacts/*/; do
             name=$(basename "$dir")
+            if [ "$name" = stadion-android-arm64 ]; then
+              continue
+            fi
             if [ -n "$(find "$dir" -maxdepth 1 -name '*.AppImage')" ]; then
               cp "$dir"/*.AppImage "dist/${name%-x64}-x86_64-nightly.AppImage"
               continue
