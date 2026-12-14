@@ -87,12 +87,17 @@ The version (Windows file version, AppImage, `Info.plist`) is the `project()` ve
 and publishes a GitHub release. Both run by hand from the Actions tab.
 
 Build produces an unsigned ARM64 APK. Release and Nightly sign it with `tools/sign_android.sh` before publishing.
+Gradle strips native debug information from the release APK. Download the `android-native-symbols` artifact
+from the same Actions run for crash analysis. Save a copy before the artifact expires. Debug APKs keep
+the symbols in `libmain.so`.
 The Android version name comes from `-PportVersion` and the version code from the commit timestamp in seconds.
 Both workflows use the repository secrets `ANDROID_KEYSTORE_BASE64` (base64-encoded PKCS12, alias `stadion`)
 and `ANDROID_KEYSTORE_PASSWORD`. The script checks the certificate against the v0.1.0 signing fingerprint.
 Back up saves before switching from a debug build, since Android requires uninstalling apps signed by a different key.
 
-`tools/release.sh <version>` builds locally on a Mac and uses a debug-signed APK. It builds a
+`tools/release.sh <version>` builds locally on a Mac. It signs the stripped release APK with the local debug key
+and stores Android symbols in the release directory under `symbols/`. The Linux and macOS packagers strip
+the copies in the AppImage and app bundle. Windows strips the executable before packaging. The script builds a
 clean checkout of `origin/main` (or `--ref`), never the working tree. macOS and Android build on the Mac. Windows (x64,
 arm64) and Linux build in two OrbStack machines that see the Mac's `/Users`: their tool setup is described at the top
 of the script. The files land in `../releases/v<version>/dist` with a `SHA256SUMS`. `--publish` then tags the commit,

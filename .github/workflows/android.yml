@@ -43,3 +43,11 @@ jobs:
           name: stadion-android-arm64
           path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
+      - name: Archive native crash symbols
+        if: inputs.release
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-native-symbols
+          path: android/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip
+          compression-level: 0
+          if-no-files-found: error

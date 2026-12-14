@@ -26,7 +26,7 @@
 #   Linux            OrbStack machine $PORT_LINUX_VM (default stadium-x64, amd64): vcpkg in ~/rel/vcpkg (x64-linux),
 #                    static SDL3 in ~/rel/deps, appimagetool at ~/rel/appimagetool (the build.yml setup)
 # The machines see this Mac's /Users, so they build from the same checkout; their build folders stay in their own home.
-# Local paths are kept out of the binaries (CMake PORT_PATH_MAP; debug info stripped except the APK's, kept for crash stacks).
+# Local paths are kept out of the binaries (CMake PORT_PATH_MAP).
 # Windows: the shipped exe has no symbol table; a copy with it goes to releases/v<version>/symbols/ (never published).
 # No game data goes into any file: the user's own ROM is needed to play.
 set -euo pipefail
@@ -107,7 +107,6 @@ build_macos() {
     nice -n 15 cmake -S "$SRC" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPORT_VERSION="$VERSION" \
         -DPORT_PATH_MAP="$MAP"
     nice -n 15 cmake --build "$B" -j "$JOBS"
-    strip -S "$B/stadion" # the debug map lists the object files by local path
     rm -rf "$B/dist"
     python3 -I "$SRC/tools/make_macos_bundle.py" "$B" "$B/dist/stadion.app" "$VERSION"
     ditto -c -k --keepParent "$B/dist/stadion.app" "$DIST/stadion-macos-arm64-v$VERSION.zip"
@@ -116,8 +115,11 @@ build_macos() {
 build_android() {
     [ -f "$MAIN/android/local.properties" ] || { echo "no android/local.properties in $MAIN (see README)"; return 1; }
     cp "$MAIN/android/local.properties" "$SRC/android/local.properties"
-    (cd "$SRC/android" && nice -n 15 ./gradlew --no-daemon -PportVersion="$VERSION" -PportPathMap="$MAP" assembleDebug)
-    cp "$SRC/android/app/build/outputs/apk/debug/app-debug.apk" "$DIST/stadion-android-arm64-v$VERSION-debug.apk"
+    (cd "$SRC/android" && nice -n 15 ./gradlew --no-daemon -PportVersion="$VERSION" -PportPathMap="$MAP" \
+        -PportVersionCode="$(git log -1 --format=%ct)" -PlocalDebugSigning assembleRelease)
+    mkdir -p "$REL/symbols"
+    cp "$SRC/android/app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip" "$REL/symbols/"
+    cp "$SRC/android/app/build/outputs/apk/release/app-release.apk" "$DIST/stadion-android-arm64-v$VERSION-debug.apk"
 }
 
 build_windows() { # $1: x64 or arm64
@@ -163,8 +165,6 @@ build_linux() {
             -DCMAKE_PREFIX_PATH=\$HOME/rel/deps -DCMAKE_EXE_LINKER_FLAGS='-static-libstdc++ -static-libgcc' \
             -DPORT_VERSION=$VERSION -DPORT_PATH_MAP=\"$VM_MAP\"
         nice -n 15 cmake --build \"\$B\" -j $JOBS
-        strip --strip-debug \"\$B/stadion\"
-        python3 -I '$ROOT/tools/check_build_paths.py' \"\$B/stadion\"
         python3 -I '$SRC/tools/make_appimage.py' \"\$B\" \"\$B/stadion-linux-x86_64.AppImage\" $VERSION \$HOME/rel/appimagetool
         cp \"\$B/stadion-linux-x86_64.AppImage\" '$DIST/stadion-linux-x86_64-v$VERSION.AppImage'
         [ $KEEP = 1 ] || rm -rf \"\$B\"

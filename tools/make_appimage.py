@@ -81,7 +81,8 @@ def main():
     icons = os.path.join(appdir, "usr", "share", "icons", "hicolor", "256x256", "apps")
     for d in (bindir, apps, icons):
         os.makedirs(d)
-    shutil.copy2(exe_src, os.path.join(bindir, "stadion"))
+    exe = shutil.copy2(exe_src, os.path.join(bindir, "stadion"))
+    subprocess.run(["strip", "--strip-unneeded", exe], check=True)
     icon = os.path.join(root, "tools", "launcher", "assets", "stadion.png")
     shutil.copy2(icon, os.path.join(icons, "stadion.png"))
     shutil.copy2(icon, os.path.join(appdir, "stadion.png"))
