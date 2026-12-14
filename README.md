@@ -1,5 +1,7 @@
 # stadion
-stadion is a native PC and Android port of an N64 game, built on a fork of [libultraship](https://github.com/team-hippodrome/libultraship) and our decomp [pokestadium](https://github.com/team-hippodrome/pokestadium). The game is now available to be played on:
+> Stadium - From Latin stadium (“a measure of length, a race course”) (commonly one-eighth of a Roman mile; translated in early English Bibles by furlong), from Ancient Greek στάδιον (**stádion**, “a measure of length, a running track”), especially the track at Olympia, which was one stadium in length.
+
+Stadion is a native PC and Android port of an N64 game, built on a fork of [libultraship](https://github.com/team-hippodrome/libultraship) and our decomp [pokestadium](https://github.com/team-hippodrome/pokestadium). The game is now available to be played on:
 - Windows (x64 and ARM64)
 - macOS (Apple Silicon)
 - Linux (x86_64 AppImage)
