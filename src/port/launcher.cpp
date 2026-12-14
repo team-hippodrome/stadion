@@ -2408,7 +2408,7 @@ class LauncherWindow : public Ship::GuiWindow {
         dl->AddRectFilled(P(x, y), P(x + w, y + h), Hex(Theme::card), 8 * mScale);
         dl->AddRect(P(x, y), P(x + w, y + h), Hex(Theme::cardBorder), 8 * mScale);
         Text(x + 14, y + 14, "ENHANCEMENTS", gFonts.body, Theme::text);
-        Text(x + 140, y + 15, "Additions to the original game. On by default; turn off any you do not want.", gFonts.small, Theme::dim);
+        Text(x + 140, y + 15, Handheld() ? "Optional changes to the original game." : "Additions to the original game. On by default; turn off any you do not want.", gFonts.small, Theme::dim);
         if (Button("Done", x + w - 108, y + 9, 94, 26)) {
             mEnhancements = mStatDifficulty = mRestored = mMewtwoRival = false;
         }
@@ -3159,6 +3159,10 @@ class LauncherWindow : public Ship::GuiWindow {
     // while held. A presses the focused item (NavItem), B leaves the page.
     void NavBeginFrame() {
         NavInput in = ReadNavInput();
+        if (in.up || in.down || in.left || in.right || in.accept || in.back || ImGui::IsMouseDown(0) ||
+            ImGui::IsMouseClicked(0)) {
+            mAutoPlayDeadline = 0;
+        }
         auto edge = [](bool now, bool& was) {
             bool pressed = now && !was;
             was = now;
@@ -3227,21 +3231,45 @@ class LauncherWindow : public Ship::GuiWindow {
         mPage = page;
         mControls = page == kPageControls;
         mGraphics = page == kPageGraphics;
+        mEnhancements = page == kPageEnhancements;
+        mStatDifficulty = mRestored = mMewtwoRival = false;
         mSound = page == kPageSound;
         mCheats = page == kPageCheats;
         mFocus = -1; // the page's default item
         mNavItems.clear();
     }
 
+    void BackFromSettings() {
+        if (mStatDifficulty || mRestored || mMewtwoRival) {
+            GoToPage(kPageEnhancements);
+        } else {
+            GoToPage(kPageHome);
+        }
+    }
+
+    // Touch devices need a way back to settings without holding Shift at startup.
+    // A negative deadline marks the first launcher frame. Zero cancels this launch only.
+    double mAutoPlayDeadline = -1;
+
     void DrawHandheld() {
         NavBeginFrame();
+        if (mAutoPlayDeadline < 0) {
+            mAutoPlayDeadline = 0;
+            const State& s = *mState;
+            if (s.autoPlay && !getenv("PORT_FORCE_LAUNCHER") && !ImGui::GetIO().KeyShift && CheckRom(s.rom).empty()) {
+                const auto check = Port::CheckLauncherFiles(fs::u8path(Ship::Context::GetAppDirectoryPath()),
+                                                           s.save, PreflightSlots(s));
+                if (check.errors.empty() && check.warnings.empty()) mAutoPlayDeadline = ImGui::GetTime() + 3.0;
+            }
+        }
         Tools();
-        if (mNavBack && mPage != kPageHome) {
+        if (mNavBack && mPage != kPageHome && mPage != kPageSaveEditor) {
             mTools = false;
-            GoToPage(kPageHome);
+            BackFromSettings();
             mNavBack = false;
         }
         if ((mPage == kPageControls && !mControls) || (mPage == kPageGraphics && !mGraphics) ||
+            (mPage == kPageEnhancements && !mEnhancements) ||
             (mPage == kPageSound && !mSound) || (mPage == kPageCheats && !mCheats)) { // the panel's Done button
             GoToPage(kPageHome);
         }
@@ -3262,7 +3290,7 @@ class LauncherWindow : public Ship::GuiWindow {
         const char* pageName = mPage == kPageTransferPak ? "Transfer Pak" : mPage == kPageControls ? "Controls"
                                : mPage == kPageGraphics ? "Graphics" : mPage == kPageSound ? "Sound"
                                : mPage == kPageTools ? "Files & help" : mPage == kPageSaveEditor ? "Save editor"
-                               : mPage == kPageCheats ? "Cheats" : "";
+                               : mPage == kPageEnhancements ? "Enhancements" : mPage == kPageCheats ? "Cheats" : "";
         Text(220, 17, pageName, gFonts.body, Theme::dim);
         dl->AddRectFilled(P(0, 50), P(DesignW(), 51), Hex(Theme::cardBorder));
 
@@ -3280,6 +3308,13 @@ class LauncherWindow : public Ship::GuiWindow {
             if (Button("Back", 16, 444, 160, 48, gFonts.game)) {
                 GoToPage(kPageHome);
             }
+        } else if (mPage == kPageEnhancements) {
+            if (mStatDifficulty) StatDifficultyPanel(16, 62, DesignW() - 32, 366);
+            else if (mRestored) RestoredPanel(16, 62, DesignW() - 32, 366);
+            else if (mMewtwoRival) MewtwoRivalPanel(16, 62, DesignW() - 32, 366);
+            else EnhancementsPanel(16, 62, DesignW() - 32, 366);
+            mDefaultFocus = 2;
+            if (Button("Back##settings", 16, 444, 160, 48, gFonts.game)) BackFromSettings();
         } else if (mPage == kPageGraphics || mPage == kPageSound) {
             if (mPage == kPageGraphics) GraphicsPanel(16, 62, DesignW() - 32, 366);
             else SoundPanel(16, 62, DesignW() - 32, 366);
@@ -3313,7 +3348,18 @@ class LauncherWindow : public Ship::GuiWindow {
     void HandheldHome() {
         State& s = *mState;
         ImDrawList* dl = ImGui::GetWindowDrawList();
-        // the Stadium cartridge: picture, ROM and save
+        Check("Debug", &s.debug, 672, 14);
+        Check("Auto-play", &s.autoPlay, 534, 14);
+        if (mAutoPlayDeadline > 0) {
+            const double remaining = mAutoPlayDeadline - ImGui::GetTime();
+            if (remaining <= 0) {
+                mAutoPlayDeadline = 0;
+                RequestPlay(s);
+            } else {
+                Text(216, 16, "Play in " + std::to_string((int)std::ceil(remaining)) + "s  ·  Tap to cancel",
+                     gFonts.body, Theme::green);
+            }
+        }
         const float cx = 24, cy = 66, cw = 440, ch = 426;
         dl->AddRectFilled(P(cx, cy), P(cx + cw, cy + ch), Hex(Theme::card), 10 * mScale);
         dl->AddRect(P(cx, cy), P(cx + cw, cy + ch), Hex(Theme::cardBorder), 10 * mScale);
@@ -3326,6 +3372,7 @@ class LauncherWindow : public Ship::GuiWindow {
         std::string saveName = "Save: " + FileName(s.save);
         if (saveName.size() > 40) saveName = saveName.substr(0, 37) + "...";
         Text(cx + 24, cy + 296, saveName, gFonts.body, Theme::dim);
+        const int romFocus = (int)mNavItems.size();
         if (Button(s.rom.empty() ? "Load ROM" : "Change ROM", cx + 24, cy + 340, 190, 56, gFonts.game)) {
             Pick(&s.rom, false, kRomFilter, 2);
         }
@@ -3374,6 +3421,10 @@ class LauncherWindow : public Ship::GuiWindow {
             GoToPage(kPageSound);
         }
         y += bh + 14;
+        if (Button("Enhancements", rx, y, rw, bh, gFonts.game)) {
+            GoToPage(kPageEnhancements);
+        }
+        y += bh + 8;
         // what Graphics is set to, at a glance
         const Port::ResolutionSetting r = Port::GetResolutionSetting();
         const int cur = ResIndex(r);
@@ -3382,7 +3433,7 @@ class LauncherWindow : public Ship::GuiWindow {
                                 (s.smooth ? "on" : "off"), gFonts.small, Theme::dim);
         Text(rx + 4, y + 28, "Save editor, setup check and exports: Files & help.", gFonts.small, Theme::dim);
         if (mDefaultFocus < 0) {
-            mDefaultFocus = 0; // no valid ROM: the first item, Load ROM
+            mDefaultFocus = romFocus;
         }
     }
 
@@ -3390,7 +3441,7 @@ class LauncherWindow : public Ship::GuiWindow {
         ImVec2 min, max;
     };
     static constexpr int kPageHome = 0, kPageTransferPak = 1, kPageControls = 2, kPageTools = 3, kPageSaveEditor = 4,
-                         kPageGraphics = 5, kPageSound = 6, kPageCheats = 7;
+                         kPageGraphics = 5, kPageSound = 6, kPageCheats = 7, kPageEnhancements = 8;
     int mPage = kPageHome;
     std::vector<NavRect> mNavItems, mNavPrev; // this frame's and last frame's focus targets, in drawing order
     int mFocus = -1, mDefaultFocus = 0;
