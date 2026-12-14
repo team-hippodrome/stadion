@@ -201,8 +201,8 @@ State Load() {
     s.rom = Port::ResolveLauncherPath(CVarGetString(Key("Rom").c_str(), ""), directory);
     s.save = Port::ResolveLauncherPath(CVarGetString(Key("Save").c_str(), DefaultSave().c_str()), directory);
     for (int i = 0; i < 4; i++) {
-        s.gb[i].enabled = CVarGetInteger(GbKey(i, "Enabled").c_str(), 0) != 0;
         s.gb[i].rom = Port::ResolveLauncherPath(CVarGetString(GbKey(i, "Rom").c_str(), ""), directory);
+        s.gb[i].enabled = !s.gb[i].rom.empty() && CVarGetInteger(GbKey(i, "Enabled").c_str(), 0) != 0;
         s.gb[i].save = Port::ResolveLauncherPath(CVarGetString(GbKey(i, "Save").c_str(), ""), directory);
     }
     for (int i = 0; i < 3; i++) {
@@ -602,7 +602,7 @@ void Pick(std::string* target, bool save, const SDL_DialogFileFilter* filters, i
 }
 
 // a dialog that finished since the last frame: store its file
-bool ApplyPick() {
+bool ApplyPick(State& state) {
     std::lock_guard<std::mutex> g(gPickLock);
     if (!gPickExportSource.empty() && gPickDone) {
         if (!gPickError.empty())
@@ -627,6 +627,12 @@ bool ApplyPick() {
                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Could not import Stadium save", error.c_str(), MainWindow());
             }
         } else {
+            // Only the first cartridge selection turns a slot on. Replacing a disabled cartridge keeps it off.
+            for (GbSlot& slot : state.gb) {
+                if (gPickTarget == &slot.rom && slot.rom.empty()) {
+                    slot.enabled = true;
+                }
+            }
             *gPickTarget = gPickResult;
         }
     }
@@ -1187,7 +1193,7 @@ class LauncherWindow : public Ship::GuiWindow {
             LanguagePromptPanel();
             return;
         }
-        mChanged = ApplyPick();
+        mChanged = ApplyPick(s);
         ApplyFirstRunGraphics();
         // the language prompt opens as soon as a valid Stadium ROM is loaded (as in Diaulos), once per ROM path
         if (s.rom != mPromptCheckedRom) {
@@ -1731,10 +1737,13 @@ class LauncherWindow : public Ship::GuiWindow {
         dl->AddRectFilled(P(x, y), P(x + w, y + 3), Hex(accent), 8 * mScale, ImDrawFlags_RoundCornersTop);
 
         Text(x + 12, y + 14, "PLAYER " + std::to_string(i + 1), gFonts.body, accent);
-        bool wasOn = g.enabled;
-        Check("On", &g.enabled, x + w - 56, y + 11);
-        if (g.enabled && !wasOn && g.rom.empty()) {
-            Pick(&g.rom, false, kGbRomFilter, 2); // switching a slot on without a cartridge asks for one
+        bool enabled = g.enabled;
+        if (Check("On", &enabled, x + w - 56, y + 11)) {
+            if (enabled && g.rom.empty()) {
+                Pick(&g.rom, false, kGbRomFilter, 2);
+            } else {
+                g.enabled = enabled;
+            }
         }
 
         CartInfo info = InspectCart(g.rom, GbSave(g));
@@ -1744,7 +1753,6 @@ class LauncherWindow : public Ship::GuiWindow {
         if (g.rom.empty()) {
             if (Button("Load ROM", x + w / 2 - 45, y + 182, 90, 26)) {
                 Pick(&g.rom, false, kGbRomFilter, 2);
-                g.enabled = true;
             }
         } else {
             if (Button("Change ROM", x + w / 2 - 70, y + 182, 100, 26)) {
