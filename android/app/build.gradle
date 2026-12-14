@@ -32,11 +32,12 @@ android {
 
     buildTypes {
         debug {
-            // the game runs too slowly without optimization; debug builds differ only in signing and debuggability
+            // the game runs too slowly without optimization
             externalNativeBuild { cmake { arguments "-DCMAKE_BUILD_TYPE=RelWithDebInfo" } }
         }
         release {
             minifyEnabled = false
+            ndk { debugSymbolLevel = "FULL" }
             externalNativeBuild { cmake { arguments "-DCMAKE_BUILD_TYPE=RelWithDebInfo" } }
         }
     }
@@ -48,13 +49,13 @@ android {
         }
     }
 
-    packaging {
-        // libmain.so carries debug info for crash stacks (tools/symbolize.sh); keep it out of the stripped copy check
-        jniLibs.keepDebugSymbols += ["**/libmain.so"]
-    }
-
     lint {
         abortOnError = false
     }
 }
 
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.packaging.jniLibs.keepDebugSymbols.add("**/libmain.so")
+    }
+}
