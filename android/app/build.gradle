@@ -36,6 +36,10 @@ android {
             externalNativeBuild { cmake { arguments "-DCMAKE_BUILD_TYPE=RelWithDebInfo" } }
         }
         release {
+            // Local release packages can use the developer key when the publishing key is unavailable.
+            if (project.hasProperty("localDebugSigning")) {
+                signingConfig = signingConfigs.debug
+            }
             minifyEnabled = false
             ndk { debugSymbolLevel = "FULL" }
             externalNativeBuild { cmake { arguments "-DCMAKE_BUILD_TYPE=RelWithDebInfo" } }

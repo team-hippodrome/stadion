@@ -125,8 +125,11 @@ def main():
     icon = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 else os.path.join(root, "tools/macos/AppIcon.png")
     make_icon(icon, os.path.join(res, "AppIcon.icns"))
     libs = bundle_libs(exe, fw)
-    run("codesign", "--force", "--deep", "--sign", "-", app)
     files = [exe] + [os.path.join(fw, n) for n in libs]
+    for binary in files:
+        run("strip", "-S", "-x", binary)
+    run("codesign", "--force", "--deep", "--sign", "-", app)
+    run("codesign", "--verify", "--deep", "--strict", app)
     left = [l for f in files for l in deps(f) + rpaths(f) if not l.startswith("@")]
     print("bundled %d libraries: %s" % (len(libs), ", ".join(libs)))
     if left:

@@ -95,7 +95,9 @@ Both workflows use the repository secrets `ANDROID_KEYSTORE_BASE64` (base64-enco
 and `ANDROID_KEYSTORE_PASSWORD`. The script checks the certificate against the v0.1.0 signing fingerprint.
 Back up saves before switching from a debug build, since Android requires uninstalling apps signed by a different key.
 
-`tools/release.sh <version>` builds locally on a Mac and uses a debug-signed APK. It builds a
+`tools/release.sh <version>` builds locally on a Mac. It signs the stripped release APK with the local debug key
+and stores Android symbols in the release directory under `symbols/`. The Linux and macOS packagers strip
+the copies in the AppImage and app bundle. Windows strips the executable before packaging. The script builds a
 clean checkout of `origin/main` (or `--ref`), never the working tree. macOS and Android build on the Mac. Windows (x64,
 arm64) and Linux build in two OrbStack machines that see the Mac's `/Users`: their tool setup is described at the top
 of the script. The files land in `../releases/v<version>/dist` with a `SHA256SUMS`. `--publish` then tags the commit,
