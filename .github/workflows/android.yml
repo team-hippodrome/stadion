@@ -1,0 +1,46 @@
+name: Android
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+      version:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Android toolchain
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.31.6'
+      - name: Build Android launcher
+        working-directory: android
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION=${INPUT_VERSION#v}
+          VERSION=${VERSION:-$(grep -oE 'project\([A-Za-z]+ VERSION [0-9.]+' ../CMakeLists.txt | grep -oE '[0-9.]+$')}
+          sh gradlew --no-daemon -PportVersion="$VERSION" -PportVersionCode="$(git log -1 --format=%ct)" \
+            ${{ inputs.release && 'assembleRelease' || 'assembleDebug' }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.release
+        with:
+          name: stadion-android-arm64
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error

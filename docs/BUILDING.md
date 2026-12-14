@@ -82,11 +82,17 @@ The app is `android/` (SDL's Java activity, from the SDL version libultraship fe
 its `imported/` folder, since Android's file picker hands out content links rather than paths.
 
 The version (Windows file version, AppImage, `Info.plist`) is the `project()` version in `CMakeLists.txt` unless
-`-DPORT_VERSION=<version>` says otherwise. `.github/workflows/build.yml` builds Linux, macOS and Windows (x64, arm64);
+`-DPORT_VERSION=<version>` says otherwise. `.github/workflows/build.yml` builds Android (arm64), Linux, macOS and Windows (x64, arm64).
 `.github/workflows/release.yml` builds them with the version it is given, tags the commit `v<version>` and `latest`,
 and publishes a GitHub release. Both run by hand from the Actions tab.
 
-`tools/release.sh <version>` makes the same release on a Mac, plus the Android APK, without GitHub Actions. It builds a
+Build produces an unsigned ARM64 APK. Release and Nightly sign it with `tools/sign_android.sh` before publishing.
+The Android version name comes from `-PportVersion` and the version code from the commit timestamp in seconds.
+Both workflows use the repository secrets `ANDROID_KEYSTORE_BASE64` (base64-encoded PKCS12, alias `stadion`)
+and `ANDROID_KEYSTORE_PASSWORD`. The script checks the certificate against the v0.1.0 signing fingerprint.
+Back up saves before switching from a debug build, since Android requires uninstalling apps signed by a different key.
+
+`tools/release.sh <version>` builds locally on a Mac and uses a debug-signed APK. It builds a
 clean checkout of `origin/main` (or `--ref`), never the working tree. macOS and Android build on the Mac. Windows (x64,
 arm64) and Linux build in two OrbStack machines that see the Mac's `/Users`: their tool setup is described at the top
 of the script. The files land in `../releases/v<version>/dist` with a `SHA256SUMS`. `--publish` then tags the commit,

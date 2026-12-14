@@ -15,7 +15,7 @@ android {
         applicationId = "com.teamhippodrome.stadion"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
+        versionCode = (project.findProperty("portVersionCode") ?: "1").toInteger()
         versionName = project.findProperty("portVersion") ?: "0.1.0"
         externalNativeBuild {
             cmake {
