@@ -1,17 +1,17 @@
 #!/usr/bin/env python3 -I
 """Draws Stadion's app icon on every platform: the "1" of the STAD1ON logo (the 1 that stands in for the I), in the
-logo's red with a pink bevel, a black outline and a black drop shadow to the lower left, on the night-sky tile with
-four floodlights. Our own drawing: no game art, Nintendo logos or trademarks.
+logo's red with a pink bevel, a black outline and a black drop shadow to the lower left, alone on transparency (no
+tile). Our own drawing: no game art, Nintendo logos or trademarks.
 
 Writes
-- tools/macos/AppIcon.png: 1024 px macOS icon (an 824 px rounded tile in the macOS grid's 100 px margin);
+- tools/macos/AppIcon.png: 1024 px macOS icon (the 1 inside the macOS grid's 824 px);
   tools/make_app.sh and tools/make_macos_bundle.py turn it into AppIcon.icns
-- tools/launcher/assets/stadion.png: the tile alone at 256 px (AppImage, Linux .desktop icon)
-- tools/launcher/assets/stadion.ico: the tile at 16-256 px, PNG-compressed entries (the Windows executable)
+- tools/launcher/assets/stadion.png: the 1 filling 256 px (AppImage, Linux .desktop icon)
+- tools/launcher/assets/stadion.ico: the same at 16-256 px, PNG-compressed entries (the Windows executable)
 - android/app/src/main/res/mipmap-*/ic_launcher_background.png and ic_launcher_foreground.png: the two layers of the
-  adaptive launcher icon (Android 8+) at 108 dp, sky edge to edge and the 1 alone on transparency, scaled so the 1
+  adaptive launcher icon (Android 8+) at 108 dp, plain white and the 1 alone on transparency, scaled so the 1
   stays inside the 66 dp safe zone; the foreground is also the themed icon's monochrome layer
-- android/app/src/main/res/mipmap-*/ic_launcher.png: the tile at 48 dp (older Android)
+- android/app/src/main/res/mipmap-*/ic_launcher.png: the 1 at 48 dp (older Android)
 
 Needs Python 3 with Pillow and numpy (pip install pillow numpy); runs on any OS.
 Usage: tools/make_icons.py
@@ -95,34 +95,6 @@ def draw_one(size, height):
     return img.resize((size, size), Image.LANCZOS)
 
 
-def sky(size, rounded, shadow, scale=1.0):
-    """The tile: night-sky gradient, four floodlights. rounded=False fills the whole image (Android background), with
-    the tile's contents `scale` times as large around the centre and the gradient carried on past its edges."""
-    S = size * SS
-    top, mid, bot = np.array([0x0E, 0x1A, 0x3A]), np.array([0x1E, 0x3A, 0x78]), np.array([0x2E, 0x8C, 0x8A])
-    x0, x1 = S / 2 - 412 * scale * S / 1024, S / 2 + 412 * scale * S / 1024
-    t = np.clip((np.arange(S) - x0) / (x1 - x0), 0, 1)[:, None]
-    col = np.where(t < 0.55, top + (mid - top) * (t / 0.55), mid + (bot - mid) * ((t - 0.55) / 0.45))
-    grad = np.repeat(col[:, None, :], S, axis=1).astype(np.uint8)
-    img = Image.fromarray(grad, "RGB").convert("RGBA")
-    d = ImageDraw.Draw(img)
-    u = (x1 - x0) / 824  # tile units
-    for fx in (150, 300, 524, 674):
-        cx, cy, r = x0 + fx * u, x0 + 118 * u, 14 * u
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0xFF, 0xF4, 0xC2, 230))
-    if rounded:
-        m = Image.new("L", (S, S), 0)
-        ImageDraw.Draw(m).rounded_rectangle((x0, x0, x1, x1), radius=185 * S / 1024, fill=255)
-        img.putalpha(m)
-        if shadow:
-            sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-            sm = m.point(lambda a: a * 0.35).filter(ImageFilter.GaussianBlur(24 * S / 1024))
-            sh.putalpha(sm)
-            sh = sh.transform((S, S), Image.AFFINE, (1, 0, 0, 0, 1, -10 * S / 1024))
-            img = Image.alpha_composite(sh, img)
-    return img.resize((size, size), Image.LANCZOS)
-
-
 def ico(path, tile):
     sizes = (16, 24, 32, 48, 64, 128, 256)
     pngs = []
@@ -140,22 +112,24 @@ def ico(path, tile):
 
 
 def main():
-    # macOS: the tile in the 1024 grid, the 1 about 62% of the tile tall
-    mac = Image.alpha_composite(sky(1024, True, True), draw_one(1024, 440))
+    # the 1 alone on transparency, no tile. Glyph units with outline and shadow: 294 wide, 410 tall
+    # macOS: inside the 824 px icon grid of the 1024 px canvas
+    mac = draw_one(1024, 720)
     mac.save(os.path.join(ROOT, "tools", "macos", "AppIcon.png"))
-    tile = mac.crop((100, 100, 924, 924))
+    # desktop (AppImage, Windows): filling the canvas
+    full = draw_one(1024, 880)
     assets = os.path.join(ROOT, "tools", "launcher", "assets")
-    tile.resize((256, 256), Image.LANCZOS).save(os.path.join(assets, "stadion.png"))
-    ico(os.path.join(assets, "stadion.ico"), tile)
+    full.resize((256, 256), Image.LANCZOS).save(os.path.join(assets, "stadion.png"))
+    ico(os.path.join(assets, "stadion.ico"), full)
     # Android: 108 dp layers; the launcher shows the middle 72 dp and the safe zone is 66 dp, so the 1 (with its
-    # outline and shadow) gets about 50 of the 108 dp in height
+    # outline and shadow) gets about 50 of the 108 dp in height, on a plain white background layer
     res = os.path.join(ROOT, "android", "app", "src", "main", "res")
-    bg, fg = sky(1024, False, False, 0.8), draw_one(1024, 380)
+    bg, fg = Image.new("RGBA", (1024, 1024), (255, 255, 255, 255)), draw_one(1024, 380)
     for name, px in (("mdpi", 108), ("hdpi", 162), ("xhdpi", 216), ("xxhdpi", 324), ("xxxhdpi", 432)):
         d = os.path.join(res, "mipmap-" + name)
-        bg.resize((px, px), Image.LANCZOS).save(os.path.join(d, "ic_launcher_background.png"))
+        bg.resize((px, px)).save(os.path.join(d, "ic_launcher_background.png"))
         fg.resize((px, px), Image.LANCZOS).save(os.path.join(d, "ic_launcher_foreground.png"))
-        tile.resize((px * 4 // 9, px * 4 // 9), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
+        full.resize((px * 4 // 9, px * 4 // 9), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
     print("wrote AppIcon.png, stadion.png, stadion.ico and the Android launcher icons")
 
 
