@@ -7,7 +7,7 @@ Usage: tools/make_macos_bundle.py <build dir> <output .app> [version] [icon .png
 - Contents/Frameworks: the non-system dylibs (Homebrew's SDL3, GLEW, libzip, ...) and theirs, with every reference
   rewritten to @rpath, so the app runs without Homebrew
 - Config, logs and saves live beside the .app, outside the signed bundle; a missing config is generated on first start.
-- an icon: tools/macos/AppIcon.png ("stadion" lettering, drawn by tools/macos_icon.swift) or the given
+- an icon: tools/macos/AppIcon.png (the STAD1ON "1", drawn by tools/make_icons.py) or the given
   picture; and an ad-hoc signature (needed after install_name_tool; not notarized: the first
   start of a downloaded copy needs "Open Anyway" or `xattr -dr com.apple.quarantine`)
 """
