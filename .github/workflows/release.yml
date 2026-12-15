@@ -70,16 +70,11 @@ jobs:
             (cd "$dir" && zip -r "../../dist/${name}-v${VERSION}.zip" .)
           done
           ls -l dist
-      - name: Tag and publish
+      - name: Replace the existing release's packages (icon-only rebuild; tags and notes untouched)
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "v$VERSION" -m "stadion v$VERSION" "$GITHUB_SHA"
-          git push origin "v$VERSION"
-          git tag -f latest "$GITHUB_SHA"
-          git push -f origin latest
-          gh release create "v$VERSION" dist/* --title "v$VERSION" --target "$GITHUB_SHA" \
-            --notes "Builds for Linux (x86_64 AppImage), macOS (Apple Silicon, stadion.app) and Windows (x64 and arm64). No game data included: you need your own Pokémon Stadium (USA) ROM. See README.md."
+          gh release view "v$VERSION" --json assets --jq '.assets[].name'
+          gh release upload "v$VERSION" dist/* --clobber
+          gh release view "v$VERSION" --json assets --jq '.assets[] | "\(.name) \(.size) \(.updatedAt)"'
