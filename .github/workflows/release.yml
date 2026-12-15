@@ -36,6 +36,7 @@ jobs:
       version: ${{ needs.version.outputs.version }}
 
   release:
+    environment: minisign
     needs: [version, build]
     runs-on: ubuntu-24.04
     steps:
@@ -81,6 +82,30 @@ jobs:
             (cd "$dir" && zip -r "../../dist/${name}-v${VERSION}.zip" .)
           done
           ls -l dist
+      - name: Install Minisign
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y minisign
+      - name: Sign and verify release files
+        shell: bash
+        env:
+          MINISIGN_PRIVATE_KEY: ${{ secrets.MINISIGN_PRIVATE_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          key=$(mktemp "$RUNNER_TEMP/minisign.XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "${MINISIGN_PRIVATE_KEY:?}" > "$key"
+          unset MINISIGN_PRIVATE_KEY
+          files=(dist/*)
+          for file in "${files[@]}"; do
+            [[ -f "$file" && ! -L "$file" && "$file" != *.minisig ]]
+          done
+          minisign -S -s "$key" -m "${files[@]}" <<< "${MINISIGN_PASSWORD:?}"
+          unset MINISIGN_PASSWORD
+          for file in "${files[@]}"; do
+            minisign -V -p team-hippodrome.pub -m "$file"
+          done
       - name: Tag and publish
         env:
           GH_TOKEN: ${{ github.token }}
