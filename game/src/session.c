@@ -283,7 +283,7 @@ void Team_AddDeckTrainer(s32 arg0, s32 arg1, s32 arg2) {
     GbSave_GetPlayerName(arg2, sp34);
 
 #if defined(VERSION_JP)
-    temp_s4 = Trainer_Create(arg1, 0, sp34, "トレーナ");
+    temp_s4 = Trainer_Create(arg1, 0, &sp34, "トレーナ");
 #else
     temp_s4 = Trainer_Create(arg1, 0, sp34, Text_GetPlayerLabel(1));
 #endif

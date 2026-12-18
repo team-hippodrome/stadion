@@ -2716,7 +2716,6 @@ s32 Lab_DrawAnimatedIconWidget(WidgetNode* arg0, s32 arg1, s32 arg2) {
 
 #if defined(VERSION_JP)
 // Defined in pokemon_lab_descriptions.c, a data-only file linked after this one.
-extern char* sLabMachineDescriptions[];
 
 void Lab_ShowMenuItemDescription(WidgetMainMenu* arg0) {
     ((func88506074)Memmap_GetFragmentVaddr(WidgetTree_SetTextList))(arg0->unk_34,
@@ -2911,17 +2910,17 @@ void Lab_BuildMainMenu(WidgetMainMenu* arg0, s32 arg1, s32 arg2, s32 arg3, u8* a
         // clang-format on
         sp5C->unk_14.unk_00 = 0x4C;
         sp5C->unk_14.unk_02 = 0x4C;
-        ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(arg0->unk_2C, sp5C);
+        ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(&arg0->unk_2C->unk_00.unk_00, &sp5C->unk_00);
 
         arg0->unk_38 = mem_pool_alloc(arg6, sizeof(WidgetAnimatedPanel));
         ((func88502274)Memmap_GetFragmentVaddr(WidgetTree_InitAnimatedPanel))(arg0->unk_38, 0, 0, sp5C->unk_14.unk_00,
                                                                               sp5C->unk_14.unk_02);
         arg0->unk_38->unk_00.unk_28 |= 0x200;
-        ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(sp5C, arg0->unk_38);
+        ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(&sp5C->unk_00, &arg0->unk_38->unk_00.unk_00);
 
         bgWidget = mem_pool_alloc(arg6, sizeof(WidgetNode));
         Lab_InitTiledBackgroundWidget(bgWidget, 0, 0);
-        ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(arg0->unk_38, bgWidget);
+        ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(&arg0->unk_38->unk_00.unk_00, &bgWidget->unk_00);
         tmp3C = arg0->unk_3C;
         tmp3C->unk_18[3] = &sp5C->unk_00;
     }
