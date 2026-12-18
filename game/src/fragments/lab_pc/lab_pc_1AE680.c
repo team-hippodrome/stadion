@@ -1935,7 +1935,7 @@ void func_88209B54(unk_func_8820BE14_02C* arg0, s32 arg1, s32 arg2, unk_func_882
         temp_v0_8->unk_44 = temp_v0_8->unk_44;
         spB4[i]->unk_34 = D_88217F90[i].colors[1];
         spB4[i]->unk_44 = 1;
-        ((func88500A3C)Memmap_GetFragmentVaddr(WidgetTree_AddPage))(arg0->unk_68, spB4[i]);
+        ((func88500A3C)Memmap_GetFragmentVaddr(WidgetTree_AddPage))(arg0->unk_68, &spB4[i]->unk_00);
     }
 
     if (arg3 != NULL) {
@@ -1946,7 +1946,7 @@ void func_88209B54(unk_func_8820BE14_02C* arg0, s32 arg1, s32 arg2, unk_func_882
 
     arg0->unk_6C = mem_pool_alloc(argA, sizeof(unk_func_88500994));
     ((func88500994)Memmap_GetFragmentVaddr(WidgetTree_InitPagedContainer))(arg0->unk_6C, 0, 0);
-    ((func88500A3C)Memmap_GetFragmentVaddr(WidgetTree_AddPage))(arg0->unk_64, arg0->unk_6C);
+    ((func88500A3C)Memmap_GetFragmentVaddr(WidgetTree_AddPage))(arg0->unk_64, &arg0->unk_6C->unk_00);
 
     for (j = 0; j != 2; j++) {
         unk_func_8850878C* label;
@@ -1961,7 +1961,7 @@ void func_88209B54(unk_func_8820BE14_02C* arg0, s32 arg1, s32 arg2, unk_func_882
         label->unk_44 = 1;
         label->unk_3C = 0x20;
 
-        ((func88500A3C)Memmap_GetFragmentVaddr(WidgetTree_AddPage))(arg0->unk_6C, label);
+        ((func88500A3C)Memmap_GetFragmentVaddr(WidgetTree_AddPage))(arg0->unk_6C, &label->unk_00);
     }
 #else
     for (i = 0; i != 8; i++) {
