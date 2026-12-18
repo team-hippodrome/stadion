@@ -107,7 +107,7 @@ typedef struct channel_t {
     /* 0x084 */ f32 bendrange;
     /* 0x088 */ f32 pitchbend;
     /* 0x08C */ song_t* song_addr;
-    /* 0x090 */ SoundBank* sample_bank; // PORT: was song_t*
+    /* 0x090 */ SoundBank* sample_bank; // as queued by Audio_PlayMusicSequence / Audio_PlaySoundEffect
     /* 0x094 */ u8* pbase;
     /* 0x098 */ u8* pdrums;
     /* 0x09C */ u8* ppitchbendbase_offset;
