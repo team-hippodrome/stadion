@@ -2418,11 +2418,11 @@ class LauncherWindow : public Ship::GuiWindow {
         if (ImGui::IsItemHovered()) {
             ImGui::SetTooltip("Gallery, Nidoqueen's animation and Jynx's colour from other Stadium releases you provide");
         }
-        if (Button("Mewtwo and castle", x + w - 416, y + 9, 146, 26)) {
+        if (Button("Battles and castle", x + w - 416, y + 9, 146, 26)) {
             mMewtwoRival = true;
         }
         if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("Harder vs Mewtwo, the Gym Leader Castle rival fix and continues in the castle");
+            ImGui::SetTooltip("Harder vs Mewtwo, the Gym Leader Castle rival fix, continues in the castle and the Sleep Clause");
         }
         dl->AddRectFilled(P(x, y + 44), P(x + w, y + 45), Hex(Theme::cardBorder));
         const float lx = x + 14, cx = x + 190, tx = x + 370;
@@ -2509,17 +2509,17 @@ class LauncherWindow : public Ship::GuiWindow {
         }
     }
 
-    // launcher > Graphics > Enhancements > Mewtwo and castle: the enhancements of this game's own battles
+    // launcher > Graphics > Enhancements > Battles and castle: the enhancements of this game's own battles
     // (hippodrome-utils docs/specs/game_specific/1): Harder vs Mewtwo (HARDER_VS_MEWTWO.md; its labels are the spec's)
-    // and the rival fix (RIVAL_BUG_FIX.md), and Continues in GLC (docs/specs/CONTINUES_IN_GLC.md; its labels and
-    // description are the spec's)
+    // and the rival fix (RIVAL_BUG_FIX.md), Continues in GLC (docs/specs/CONTINUES_IN_GLC.md; its labels and
+    // description are the spec's) and Sleep Clause ignores Rest (docs/specs/SLEEP_CLAUSE_IGNORES_REST.md)
     void MewtwoRivalPanel(float x, float y, float w, float h) {
         ImDrawList* dl = ImGui::GetWindowDrawList();
         dl->AddRectFilled(P(x, y), P(x + w, y + h), Hex(Theme::card), 8 * mScale);
         dl->AddRect(P(x, y), P(x + w, y + h), Hex(Theme::cardBorder), 8 * mScale);
-        Text(x + 14, y + 14, "MEWTWO AND CASTLE", gFonts.body, Theme::text);
-        Text(x + 180, y + 15, "Enhancements of the Vs. Mewtwo battle and the Gym Leader Castle.", gFonts.small,
-             Theme::dim);
+        Text(x + 14, y + 14, "BATTLES AND CASTLE", gFonts.body, Theme::text);
+        Text(x + 180, y + 15, "Enhancements of the Vs. Mewtwo battle, the Gym Leader Castle and the battle rules.",
+             gFonts.small, Theme::dim);
         if (Button("Back", x + w - 108, y + 9, 94, 26)) {
             mMewtwoRival = false;
         }
@@ -2572,6 +2572,18 @@ class LauncherWindow : public Ship::GuiWindow {
                  gFonts.small, Theme::dim);
             Text(lx, ry + 65, "that each cup in the GLC has 8 trainers.", gFonts.small, Theme::dim);
             ry += 90;
+        }
+        {
+            Text(lx, ry + 5, "Sleep Clause", gFonts.body);
+            Text(tx, ry + 1,
+                 "A Pokémon asleep from its own Rest no longer counts for the Sleep\n"
+                 "Clause, as in Showdown: you can put another of its team to sleep.\n"
+                 "The COM plays by the same rule. Off: the original clause.",
+                 gFonts.small, Theme::dim);
+            const int c = Choice("sleepclause", { "On", "Off" }, Port_Enh_SleepClauseIgnoresRestEnabled() != 0 ? 0 : 1,
+                                 cx, ry);
+            if (c >= 0) Port_Enh_SetSleepClauseIgnoresRestEnabled(c == 0);
+            ry += 58;
         }
     }
 

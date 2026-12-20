@@ -98,6 +98,16 @@ extern "C" void Port_Enh_SetTrainerMemoryEnabled(int on) {
     SetSetting("gEnhancements.TrainerMemory", on);
 }
 
+// ---- Sleep Clause ignores Rest ----
+
+extern "C" int Port_Enh_SleepClauseIgnoresRestEnabled(void) {
+    return Setting("PORT_SLEEP_CLAUSE_IGNORES_REST", "gEnhancements.SleepClauseIgnoresRest");
+}
+
+extern "C" void Port_Enh_SetSleepClauseIgnoresRestEnabled(int on) {
+    SetSetting("gEnhancements.SleepClauseIgnoresRest", on);
+}
+
 // ---- the rival bug fix ----
 
 extern "C" int Port_Enh_RivalFixEnabled(void) {

@@ -476,6 +476,14 @@ void PortEnh_MemoryScreenEnd(void);
 void PortEnh_RivalRegisterSource(int source);
 void PortEnh_RivalTeamSaved(void* team);
 void PortEnh_RivalTeamPicked(void* team);
+// Sleep Clause ignores Rest (sleep_clause.c; hippodrome-utils docs/specs/SLEEP_CLAUSE_IGNORES_REST.md).
+// Battle_SleepClauseInEffect: whether the sleeping Pokémon in roster slot `slot` counts for the clause (the game read
+// `game_slot`, the target's); BattleEffect_Sleep: a sleep move put the target to sleep; the COM's move scoring: whether
+// a Pokémon of `team` (a BattleAiTeamState, the COM's foe) is asleep for the clause.
+struct BattleAiTeamState;
+int PortEnh_SleepClauseNotResting(struct ActivePokemon* active_pokemon, int slot, int game_slot);
+void PortEnh_SleepClauseSleepLanded(struct ActivePokemon* target);
+int PortEnh_SleepClauseFoeAsleep(struct BattleAiTeamState* team);
 // Continues in the Gym Leader Castle (glc_continues.c; hippodrome-utils docs/specs/CONTINUES_IN_GLC.md).
 // Active: a castle battle with the option on (battle_prep: perfect wins, Keep battling?, the loss menu). LastBattle: the
 // castle battle is the last of its run (the gym leader or the rival: no extra continue label). RivalBattle: active and

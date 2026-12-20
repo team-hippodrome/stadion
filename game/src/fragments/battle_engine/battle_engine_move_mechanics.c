@@ -198,6 +198,7 @@ block_9:
         } while (sleep_turns == 0);
         sBattleMoveFailed = 0;
         sBattleTarget->pendingStatusCondition = sleep_turns;
+        PortEnh_SleepClauseSleepLanded(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: (sleep_clause.c)
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x7E, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
     }
