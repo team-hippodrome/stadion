@@ -2583,7 +2583,8 @@ class LauncherWindow : public Ship::GuiWindow {
             if (c >= 0) Port_Enh_SetHarderMewtwo(c);
             Text(lx, ry + 33,
                  std::string("Mewtwo knows twelve moves (Heal Bell and Earthquake among them), cannot be frozen and, in Round 2, "
-                             "acts twice a turn.\nIts play gets sharper with each setting. Now: ") +
+                             "acts twice a turn.\nIts play gets sharper with each setting; the percentage is how often it beats a near-perfect "
+                             "player (it blunders less and skips fewer moves). Now: ") +
                      kHints[tier >= 0 && tier < PORT_MEWTWO_TIERS ? tier : 0],
                  gFonts.small, Theme::dim);
             ry += 70;
@@ -2616,7 +2617,7 @@ class LauncherWindow : public Ship::GuiWindow {
             ry += 90;
         }
         {
-            Text(lx, ry + 5, "Sleep Clause", gFonts.body);
+            Text(lx, ry + 5, "Sleep Clause Rest fix", gFonts.body);
             Text(tx, ry + 1,
                  "A Pokémon asleep from its own Rest no longer counts for the Sleep\n"
                  "Clause, as in Showdown: you can put another of its team to sleep.\n"
@@ -2667,6 +2668,14 @@ class LauncherWindow : public Ship::GuiWindow {
         CheckRom(s.rom);
         const PortRomVersion loaded = sCheckedRomVersion;
         std::vector<PortRomVersion> extras;
+        // the statuses line up after the longest file name
+        float sx = tx;
+        for (int i = 0; i < 3; i++) {
+            if (s.extraRoms[i].empty()) continue;
+            const std::string name = FileName(s.extraRoms[i]);
+            sx = std::max(sx, cx + 16 + gFonts.body->CalcTextSizeA(gFonts.body->FontSize * gFonts.body->Scale, FLT_MAX, 0,
+                                                                   name.c_str()).x);
+        }
         for (int i = 0; i < 3; i++) {
             std::string& path = s.extraRoms[i];
             PortRomVersion v = PORT_ROM_VERSION_COUNT;
@@ -2682,7 +2691,7 @@ class LauncherWindow : public Ship::GuiWindow {
             Text(cx, ry + 5, path.empty() ? std::string("none") : FileName(path), gFonts.body,
                  path.empty() ? Theme::dim : Theme::text);
             if (!status.empty()) {
-                Text(tx, ry + 6, status, gFonts.small, v == PORT_ROM_VERSION_COUNT ? Theme::red : Theme::green);
+                Text(sx, ry + 6, status, gFonts.small, v == PORT_ROM_VERSION_COUNT ? Theme::red : Theme::green);
             }
             if (Button(path.empty() ? "Add" : "Change", x + w - 190, ry, 84, 26)) {
                 Pick(&path, false, kRomFilter, 2, s.rom);
