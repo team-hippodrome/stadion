@@ -95,8 +95,11 @@ typedef struct PortEnhMemoryMon {
     uint8_t moveTypes[PORT_ENH_BIG_MOVES];         // hu_type
     uint8_t moveCount; // the slots listed: HU_TM_MOVES, more for Mewtwo under Harder vs Mewtwo
 } PortEnhMemoryMon;
+// The hint while it is closed: none, "C", or "C Left" (the rental screen, where the other C buttons do something else).
+enum { PORT_MEM_HINT_NONE, PORT_MEM_HINT_C, PORT_MEM_HINT_C_LEFT };
 typedef struct PortEnhMemoryView {
     int32_t open;       // 0: only the hint shows
+    int32_t hint;       // PORT_MEM_HINT_*
     float size, fill;   // the window's animation (hu_window_anim_size / _fill)
     int32_t rows, cursor;
     char title[PORT_ENH_TEXT * 2];
@@ -161,6 +164,11 @@ int Port_Enh_RivalFixEnabled(void);
 void Port_Enh_SetRivalFixEnabled(int on);
 void Port_Enh_RivalRecord(uint64_t key, int starter);
 int Port_Enh_RivalLookup(uint64_t key); // -1: not known
+
+// Better rental navigation (BETTER_RENTAL_NAVIGATION.md): gEnhancements.BetterRentalNavigation
+// (PORT_BETTER_RENTAL_NAVIGATION=0/1 overrides it): rental_navigation.c.
+int Port_Enh_BetterRentalNavigationEnabled(void);
+void Port_Enh_SetBetterRentalNavigationEnabled(int on);
 
 // Sleep Clause ignores Rest (SLEEP_CLAUSE_IGNORES_REST.md): gEnhancements.SleepClauseIgnoresRest
 // (PORT_SLEEP_CLAUSE_IGNORES_REST=0/1 overrides it). Off: the cartridge's clause, which counts a Pokémon asleep from its

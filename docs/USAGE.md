@@ -96,9 +96,23 @@ result to `gamecontrollerdb.txt` in the data folder, so it is recognized from th
 | C-buttons | I / K / J / L | Right stick |
 | Analog stick | W / A / S / D | Left stick |
 
-LZ is an extra button of the port (it has no N64 counterpart); nothing in Stadium uses it yet. With the **Analog to
-digital** enhancement on (the default), the analog stick also works as the D-pad everywhere except the Gallery, Ekans'
-Hoop Hurl and the hue picker on a Pokémon's card.
+LZ is an extra button of the port (it has no N64 counterpart). It works as Z, except while you pick your Pokémon from
+the rentals or a Game Boy (below). With the **Analog to digital** enhancement on (the default), the analog stick also
+works as the D-pad everywhere except the Gallery, Ekans' Hoop Hurl and the hue picker on a Pokémon's card.
+
+With the **Better rental navigation** enhancement on (the default), these buttons work while you pick your Pokémon from
+the rentals or a Game Boy's boxes. The party slot with the gold corners is the one the next pick goes into:
+
+| Button | Function |
+| --- | --- |
+| A | Put the Pokémon into the chosen slot, after its card is confirmed (replacing the one there) |
+| B | Remove the chosen slot's Pokémon (on the empty slot, the last one); leaves the screen when the party is empty |
+| Start | Enter with the party as it is, from three Pokémon (from one in Free Battle and Vs. Mewtwo) |
+| Z / LZ | Choose the next / previous party slot |
+| L / R | Previous / next box |
+| C Up / C Down | One page up / down |
+| C Right | Sort the list from A to Z, or back to the game's order |
+| C Left | Trainer memory (not in Free Battle) |
 
 ### Display and graphics
 

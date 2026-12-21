@@ -98,6 +98,16 @@ extern "C" void Port_Enh_SetTrainerMemoryEnabled(int on) {
     SetSetting("gEnhancements.TrainerMemory", on);
 }
 
+// ---- better rental navigation ----
+
+extern "C" int Port_Enh_BetterRentalNavigationEnabled(void) {
+    return Setting("PORT_BETTER_RENTAL_NAVIGATION", "gEnhancements.BetterRentalNavigation");
+}
+
+extern "C" void Port_Enh_SetBetterRentalNavigationEnabled(int on) {
+    SetSetting("gEnhancements.BetterRentalNavigation", on);
+}
+
 // ---- Sleep Clause ignores Rest ----
 
 extern "C" int Port_Enh_SleepClauseIgnoresRestEnabled(void) {

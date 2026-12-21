@@ -48,7 +48,9 @@ class MemoryScreenWindow : public Ship::GuiWindow {
         if (mFont == nullptr) mFont = ImGui::GetFont();
 
         if (!v.open) {
-            DrawHint();
+            if (v.hint != PORT_MEM_HINT_NONE) {
+                DrawHint(v.hint == PORT_MEM_HINT_C_LEFT ? "PORT_MEMORY_HINT_C_LEFT" : "PORT_MEMORY_HINT");
+            }
             return;
         }
         // the frame grows from its middle, then the contents fade in
@@ -90,8 +92,8 @@ class MemoryScreenWindow : public Ship::GuiWindow {
         return mFont->CalcTextSizeA(size * mScale, FLT_MAX, 0, s).x / mScale;
     }
 
-    void DrawHint() {
-        const char* hint = Str("PORT_MEMORY_HINT");
+    void DrawHint(const char* id) {
+        const char* hint = Str(id);
         const float w = TextW(14.0f, hint);
         Rect(620.0f - w - 12.0f, 452.0f, w + 12.0f, 22.0f, Rgba(0, 0, 0, 0xA0), 4.0f);
         Txt(620.0f - w - 6.0f, 455.0f, 14.0f, 0, hint, Rgba(0xFF, 0xFF, 0xFF, 0xFF));

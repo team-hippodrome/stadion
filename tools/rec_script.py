@@ -5,7 +5,7 @@ Usage: rec_script.py <in.rec|-> <out.rec> <start frame> "<script>"
   in.rec       recording to keep up to (not including) the start frame; "-" for none (script starts at boot)
   start frame  first frame of the script (default: where in.rec ended)
   script       whitespace-separated tokens, executed in order:
-                 A B Z START L R UP DOWN LEFT RIGHT CU CD CL CR   tap that button (held 6 frames, then 1 frame idle)
+                 A B Z START L R UP DOWN LEFT RIGHT CU CD CL CR   tap that button, or LZ (held 6 frames, then 1 frame idle)
                  A+CU ...                                         tap several buttons together
                  hold:A:30                                        hold for 30 frames
                  <number>                                         wait that many frames
@@ -16,7 +16,8 @@ Replay the result with tools/replay.sh (it stops where the script ends).
 import sys
 
 BUTTONS = {"A": 0x8000, "B": 0x4000, "Z": 0x2000, "START": 0x1000, "UP": 0x0800, "DOWN": 0x0400, "LEFT": 0x0200,
-           "RIGHT": 0x0100, "L": 0x0020, "R": 0x0010, "CU": 0x0008, "CD": 0x0004, "CL": 0x0002, "CR": 0x0001}
+           "RIGHT": 0x0100, "L": 0x0020, "R": 0x0010, "CU": 0x0008, "CD": 0x0004, "CL": 0x0002, "CR": 0x0001,
+           "LZ": 0x0040}
 
 def mask(spec):
     m = 0

@@ -37,6 +37,7 @@ extern Controller* D_8423E570; // rental_team_selection_2DB900.c: the controller
 #define MS_BTN_DDOWN 0x0400
 #define MS_BTN_CUP 0x0008
 #define MS_BTN_CDOWN 0x0004
+#define MS_BTN_CLEFT 0x0002
 #define MS_BTN_CANY 0x000F
 
 static s32 sEntered; // the select screen is up and the keys below are its trainers
@@ -157,7 +158,7 @@ static void Utf8(const char* game_text, char* out, s32 size) {
     Port_TextToUtf8(game_text, out, size);
 }
 
-static void Publish(void) {
+static void Publish(s32 hint) {
     static PortEnhMemoryView v;
     const hu_tm* tm = Port_Enh_Memory();
     char** move_names = Text_GetStringTable(0x25);
@@ -168,6 +169,7 @@ static void Publish(void) {
 
     memset(&v, 0, sizeof v);
     v.open = hu_window_anim_visible(&sAnim);
+    v.hint = hint;
     v.size = hu_window_anim_size(&sAnim);
     v.fill = hu_window_anim_fill(&sAnim);
     v.rows = sRows;
@@ -227,7 +229,8 @@ static void Publish(void) {
     Port_Enh_PublishMemory(&v);
 }
 
-void PortEnh_MemoryScreenFrame(void) {
+// open_buttons: the C buttons that open it on this screen, now (0: none).
+static void Frame(u16 open_buttons, s32 hint) {
     Controller* c;
     u16 pressed;
 
@@ -245,7 +248,7 @@ void PortEnh_MemoryScreenFrame(void) {
     pressed = Pressed(c); // (one step per press, however long it is held)
     if (!hu_window_anim_visible(&sAnim)) {
         SwallowHeld();
-        if (pressed & MS_BTN_CANY) {
+        if (pressed & open_buttons) {
             Audio_PlaySoundEffectById(SFX_PANEL_OPEN);
             hu_window_anim_set(&sAnim, true);
             TakeButtons();
@@ -266,7 +269,21 @@ void PortEnh_MemoryScreenFrame(void) {
         TakeButtons(); // (also while it closes)
     }
     hu_window_anim_tick(&sAnim);
-    Publish();
+    Publish(hint);
+}
+
+void PortEnh_MemoryScreenFrame(void) {
+    Frame(MS_BTN_CANY, PORT_MEM_HINT_C);
+}
+
+// The hint shows while C-Left can open it, and stays through the list's own short slides (a row, a page, a box), but not
+// under a Pokémon's card or a prompt.
+#define HINT_HOLD 12 // frames; a box slides for 8
+
+void PortEnh_MemoryScreenPickFrame(int can_open) {
+    static s32 sHint;
+    sHint = can_open ? HINT_HOLD : (sHint > 0) ? sHint - 1 : 0;
+    Frame(can_open ? MS_BTN_CLEFT : 0, (sHint > 0) ? PORT_MEM_HINT_C_LEFT : PORT_MEM_HINT_NONE);
 }
 
 void PortEnh_MemoryScreenEnd(void) {

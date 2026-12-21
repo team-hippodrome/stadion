@@ -175,6 +175,11 @@ void Rental_DrawBoxNameBanner(s16 arg0, s16 arg1, unk_D_838067F0_0168* arg2) {
 
     Font_Printf((arg0 - (Font_MeasureTextExtent(8, 0, sp54) / 2)) + 0xC6, arg1 + 4, sp54);
 #endif
+    // PORT: better rental navigation: the list is in alphabetical order
+    if (PortEnh_RentalNavSorted()) {
+        Font_SetActive(4, 0);
+        Font_Printf(arg0 + 0x15A, arg1 + 7, "A-Z");
+    }
     Font_EndTexturedTextRendering();
 }
 
@@ -203,6 +208,8 @@ void Rental_DrawCarouselScrollbar(s16 arg0, s16 arg1, RentalCarouselState* arg2)
         } else {
             sp5E = ((((temp_a3 * 4) + arg2->unk_00018) * 0x98) + 0x260) / ((var_v1 * 4) - 4);
         }
+    } else if (arg2->unk_00001 == PORT_CAROUSEL_PAGE_SLIDE) { // PORT: better rental navigation: a page slides
+        sp5E = (PortEnh_RentalNavPageScroll(arg2) * 0x98) / ((var_v1 - 1) * 8);
     } else {
         sp5E = (temp_a3 * 0x98) / (var_v1 - 1);
     }
@@ -374,6 +381,22 @@ void Rental_CarouselDraw(RentalCarouselState* arg0, s32 arg1) {
                 }
             }
             Gfx_SetScissorRect(&gDisplayListHead, 0, 0, 0x280, 0x1E0);
+        } else if (arg0->unk_00001 == PORT_CAROUSEL_PAGE_SLIDE) { // PORT: better rental navigation: a page slides
+            int rows;
+            int above;
+
+            Rental_DrawBoxNameBanner(spB0 + 0x24, temp_s7 + 4, arg0->unk_00140);
+            Gfx_SetScissorRect(&gDisplayListHead, spB0 + 0x24, temp_s7 + 0x20, 0x18C, 0xB0);
+            var_s1_2 = PortEnh_RentalNavPageRows(arg0, &rows, &above);
+            temp_s3_3 = temp_s7 + 0x20 - ((above * 0x2C) / 8);
+            for (i = 0; i < rows; i++) {
+                // (only the rows in the list's window)
+                if ((temp_s3_3 + ((i + 1) * 0x2C) > temp_s7 + 0x20) && (temp_s3_3 + (i * 0x2C) < temp_s7 + 0xD0)) {
+                    Rental_DrawBoxMonRow(arg0, spB0 + 0x24, temp_s3_3 + (i * 0x2C), var_s1_2);
+                }
+                var_s1_2 = var_s1_2->unk_2688;
+            }
+            Gfx_SetScissorRect(&gDisplayListHead, 0, 0, 0x280, 0x1E0);
         } else {
             Rental_DrawBoxNameBanner(spB0 + 0x24, temp_s7 + 4, arg0->unk_00140);
             var_s1_2 = arg0->unk_00140;
@@ -458,6 +481,7 @@ s32 Rental_FillPageFromRoster(RentalCarouselState* arg0, unk_D_838067F0_0168* ar
     unk_D_838067F0_003C* temp_s5;
     DeckHandle* var_v0;
 
+    PortEnh_RentalNavPrepareRow(arg0); // PORT: better rental navigation: the alphabetical order, when it is on
     arg1->unk_2690 = arg0->unk_00004;
     arg1->unk_2692 = arg0->unk_00005;
     var_s3 = 0;
@@ -481,7 +505,7 @@ s32 Rental_FillPageFromRoster(RentalCarouselState* arg0, unk_D_838067F0_0168* ar
                 i = arg2 * 3;
                 for (j = 0; j < 3; j++) {
                     if (i < temp_s5->unk_00) {
-                        if (Deck_SetCursor(var_v0, temp_s5->unk_02[i++]) != 0) {
+                        if (Deck_SetCursor(var_v0, temp_s5->unk_02[PortEnh_RentalNavIndex(i++)]) != 0) {
                             var_s3 += Deck_ReadEntries(&arg1->unk_0000[j].unk_004.species.id, 1, var_v0);
                         }
                     }
@@ -493,7 +517,7 @@ s32 Rental_FillPageFromRoster(RentalCarouselState* arg0, unk_D_838067F0_0168* ar
         i = arg2 * 3;
         for (j = 0; j < 3; j++) {
             if (i < arg3->unk_00) {
-                _bcopy(&arg3->unk_04[i++], &arg1->unk_0000[var_s3].unk_004, sizeof(arg3->unk_04[0]));
+                _bcopy(&arg3->unk_04[PortEnh_RentalNavIndex(i++)], &arg1->unk_0000[var_s3].unk_004, sizeof(arg3->unk_04[0]));
                 Pokemon_SetDisplayNameFromOt(&arg1->unk_0000[var_s3++].unk_004);
             }
         }
@@ -504,10 +528,10 @@ s32 Rental_FillPageFromRoster(RentalCarouselState* arg0, unk_D_838067F0_0168* ar
 
         arg1->unk_0000[i].unk_000 = arg0->unk_00004;
         arg1->unk_0000[i].unk_001 = arg0->unk_00005;
-        arg1->unk_0000[i].unk_002 = (arg2 * 3) + i;
+        arg1->unk_0000[i].unk_002 = PortEnh_RentalNavIndex((arg2 * 3) + i); // PORT: its place in the game's order
         arg1->unk_0000[i].unk_003 = arg1->unk_0000[i].unk_004.species.id;
 
-        arg1->unk_0000[i].unk_004.rentalSlot = (arg2 * 3) + i;
+        arg1->unk_0000[i].unk_004.rentalSlot = PortEnh_RentalNavIndex((arg2 * 3) + i);
         arg1->unk_0000[i].unk_004.rentalInfo = (arg0->unk_00004 * 0x10) | arg0->unk_00005;
 
         Rental_MarkMatchingPlayerPikachu(arg0, &arg1->unk_0000[i].unk_004);
@@ -762,7 +786,8 @@ void Rental_CarouselStartPressed(RentalCarouselState* arg0) {
 void Rental_CarouselHandleInput(RentalCarouselState* arg0) {
     Controller* cont = &gControllers[arg0->unk_00003];
 
-    if (BTN_IS_PRESSED(cont, BTN_A)) {
+    if (PortEnh_RentalNavInput(arg0)) { // PORT: better rental navigation (an enhancement, on by default)
+    } else if (BTN_IS_PRESSED(cont, BTN_A)) {
         Rental_CarouselConfirmMon(arg0);
     } else if (BTN_IS_PRESSED(cont, BTN_B)) {
         Rental_CarouselCancel(arg0);
@@ -932,6 +957,7 @@ s32 Rental_PrimeCarousel(RentalCarouselState* arg0, RentalTeamTray* arg1, unk_D_
                          s16 arg5, s16 arg6, s16 arg7, RentalRoster* arg8) {
     s16 i;
 
+    PortEnh_RentalNavReset(); // PORT: better rental navigation: the list starts in the game's order
     arg0->unk_00000 = arg3;
     arg0->unk_00001 = 1;
     arg0->unk_00002 = 0;
@@ -1000,6 +1026,7 @@ s32 Rental_CarouselTick(RentalCarouselState* arg0) {
             break;
 
         case 8:
+        case PORT_CAROUSEL_PAGE_SLIDE: // PORT: better rental navigation
             Rental_CarouselScrollTick(arg0);
             break;
 
