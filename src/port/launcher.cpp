@@ -2558,6 +2558,13 @@ class LauncherWindow : public Ship::GuiWindow {
         if (c >= 0) {
             Port_Enh_SetAnalogToDigitalEnabled(c == 0);
         }
+        c = row("Better rental navigation", "rentalnav",
+                "While you pick your Pokémon: Z / LZ choose the party slot, B removes its Pokémon, Start enters with\n"
+                "three or more, C Up / Down turn a page, C Right sorts A to Z, C Left opens the trainer memory.",
+                Port_Enh_BetterRentalNavigationEnabled() != 0);
+        if (c >= 0) {
+            Port_Enh_SetBetterRentalNavigationEnabled(c == 0);
+        }
         return ry;
     }
 

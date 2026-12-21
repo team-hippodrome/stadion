@@ -5,6 +5,7 @@
 #include "src/save_data.h"
 #include "src/audio_sfx.h"
 #include "src/hal_libc.h"
+#include "StadionPort.h" // PORT: better rental navigation
 
 #if defined(VERSION_JP)
 static char* sTeamSizeTexts[] = {
@@ -25,12 +26,20 @@ void Rental_DrawTeamSlotFrame(s16 arg0, s16 arg1, s32 arg2) {
     }
 }
 
+// PORT: whether the tray's left panel offers Start (was written out twice below); better rental navigation has its own rule
+static s32 Rental_ShowsEntry(RentalTeamTray* arg0) {
+    if (PortEnh_RentalNavEnabled()) {
+        return PortEnh_RentalNavShowsEntry(arg0);
+    }
+    return ((gSessionContext.ruleCategory == 0) || (gSessionContext.ruleCategory == 8)) && (arg0->unk_0004 != 0) &&
+           (arg0->unk_0006 > 0) && (arg0->unk_0006 < 6);
+}
+
 void Rental_DrawTeamTrayFrame(RentalTeamTray* arg0, s16 arg1, s16 arg2) {
     s16 i;
 
     TeamSelection_DrawCornerFrame(arg1, arg2, 0x208, 0x60);
-    if (((gSessionContext.ruleCategory == 0) || (gSessionContext.ruleCategory == 8)) && (arg0->unk_0004 != 0) &&
-        (arg0->unk_0006 > 0) && (arg0->unk_0006 < 6)) {
+    if (Rental_ShowsEntry(arg0)) {
         TeamSelection_DrawColoredFrame(arg1 + 4, arg2 + 4, 0x74, 0x58, 0, 0, 0, 0xFF);
 
         gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
@@ -74,6 +83,9 @@ void Rental_DrawTeamCursor(RentalTeamTray* arg0) {
         TeamSelection_DrawAnimatedGoldCorners(temp_s0, temp_a1, 0x84, 0x2C);
     } else if (arg0->unk_0001 == 8) {
         TeamSelection_DrawAnimatedGoldCorners(temp_s0, temp_a1, 0x84, 0x2C);
+    } else if (PortEnh_RentalNavShowsHovered(arg0)) {
+        // PORT: better rental navigation: the slot the next pick goes into, which Z and LZ move
+        TeamSelection_DrawAnimatedGoldCorners(temp_s0, temp_a1, 0x84, 0x2C);
     }
 }
 
@@ -112,8 +124,7 @@ void Rental_DrawTeamTray(RentalTeamTray* arg0, s32 arg1) {
         Font_BeginTranslucentTextRendering();
 
 #if defined(VERSION_JP)
-        if (((gSessionContext.ruleCategory == 0) || (gSessionContext.ruleCategory == 8)) && (arg0->unk_0004 != 0) &&
-            (arg0->unk_0006 > 0) && (arg0->unk_0006 < 6)) {
+        if (Rental_ShowsEntry(arg0)) {
             Font_SetActive(8, -3);
             Font_Printf(arg0->unk_0018 + 27, arg0->unk_001A + 8, sTeamSizeTexts[arg0->unk_0006 - 1]);
             if (arg0->unk_0000 == 0) {
@@ -137,8 +148,7 @@ void Rental_DrawTeamTray(RentalTeamTray* arg0, s32 arg1) {
             Font_Printf(arg0->unk_0018 + 12, arg0->unk_001A + 0x46, "ID %05d", arg0->unk_001C);
         }
 #else
-        if (((gSessionContext.ruleCategory == 0) || (gSessionContext.ruleCategory == 8)) && (arg0->unk_0004 != 0) &&
-            (arg0->unk_0006 > 0) && (arg0->unk_0006 < 6)) {
+        if (Rental_ShowsEntry(arg0)) {
             Font_SetActive(8, 0);
             temp_v0_4 = TeamSelection_GetLabelText(arg0->unk_0006 + 0x2A);
             Font_Printf((arg0->unk_0018 - (Font_MeasureTextExtent(8, 0, temp_v0_4) / 2)) + 0x3C, arg0->unk_001A + 8,
@@ -227,7 +237,8 @@ void Rental_BeginSlotReplace(RentalTeamTray* arg0) {
     s16 sp1E = arg0->unk_0010 + (arg0->unk_0012 * 3);
 
     if (Rental_CarouselResumeInput(arg0->unk_4D40) != 0) {
-        if (arg0->unk_0030[sp1E].unk_004.species.id != 0) {
+        // PORT: with better rental navigation a filled slot keeps its Pokémon until the next pick replaces it
+        if ((arg0->unk_0030[sp1E].unk_004.species.id != 0) && !PortEnh_RentalNavEnabled()) {
             arg0->unk_0030[sp1E].unk_004.species.id = 0;
             arg0->unk_0030[sp1E].raw = 0;
             arg0->unk_0006--;
@@ -348,7 +359,7 @@ void Rental_ResolveSlotPick(RentalTeamTray* arg0) {
 
     if (temp_v0 == 1) {
         Rental_CarouselResumeInput(arg0->unk_4D40);
-        arg0->unk_0004 = 0;
+        arg0->unk_0004 = PortEnh_RentalNavEnabled(); // PORT: Start works here too with better rental navigation; was 0
         arg0->unk_0001 = 3;
     } else if (temp_v0 == 2) {
         arg0->unk_0030[sp26].raw &= ~0x80000000;
@@ -623,6 +634,7 @@ void Rental_HandleLevelCapWarning(RentalTeamTray* arg0) {
         if (temp_v0_2 == 0) {
             arg0->unk_0010 = 2;
             arg0->unk_0012 = 1;
+            PortEnh_RentalNavHoverEnd(arg0); // PORT: better rental navigation: the party may have fewer than six
             arg0->unk_0008 = 6;
             arg0->unk_0001 = 2;
         } else {

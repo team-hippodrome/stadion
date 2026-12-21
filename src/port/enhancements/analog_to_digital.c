@@ -7,12 +7,15 @@
 //   the stick's directions, PortEnh_StickDpad);
 // - Ekans' Hoop Hurl, which aims with the D-pad and throws with the stick;
 // - the Gallery, whose camera is on the stick.
-// Also LZ (LZ_BUTTON.md), a port button the game never sees: Port_ContLZ. Compiled with the game code.
+// Also LZ (LZ_BUTTON.md), a port button: Z for the game, or a screen's own (PortEnh_LZClaim). Compiled with the game
+// code.
 #include "global.h"
 #include "variables.h"
 #include "src/controller.h"
 #include "StadionPort.h"
 #include "enhancements.h"
+
+#include <hippodrome/analog_dpad.h>
 
 #define A2D_PRESS 0x32   // past it the stick holds a direction (the game's own threshold)
 #define A2D_RELEASE 40   // under it the stick lets go
@@ -21,6 +24,8 @@ static u16 sStickDpad[MAXCONTROLLERS];  // the direction the stick holds (0 or o
 static u16 sStickOnly[MAXCONTROLLERS];  // the part of it the D-pad itself does not hold
 static u8 sLZDown[MAXCONTROLLERS];
 static u8 sLZPressed[MAXCONTROLLERS];
+static hu_input_claims sClaims[MAXCONTROLLERS]; // (LZ's only)
+static u8 sLZOwn[MAXCONTROLLERS]; // this press went to the screen that claimed it: not Z until it is released
 static s32 sSuspended;
 static s32 sGameState;
 
@@ -80,6 +85,7 @@ static u16 StickDirection(u16 held, s32 x, s32 y) {
 
 uint16_t PortEnh_ControllerButtons(int index, uint16_t buttons, int16_t stick_x, int16_t stick_y) {
     u16 dir = 0;
+    bool claimed;
 
     if (index < 0 || index >= MAXCONTROLLERS) {
         return buttons & ~BTN_LZ;
@@ -87,6 +93,13 @@ uint16_t PortEnh_ControllerButtons(int index, uint16_t buttons, int16_t stick_x,
     sLZPressed[index] = (buttons & BTN_LZ) && !sLZDown[index];
     sLZDown[index] = (buttons & BTN_LZ) != 0;
     buttons &= ~BTN_LZ;
+    claimed = hu_input_claims_read(&sClaims[index]).lz_claimed;
+    if (sLZPressed[index]) {
+        sLZOwn[index] = claimed;
+    }
+    if (sLZDown[index] && !sLZOwn[index]) {
+        buttons |= BTN_Z;
+    }
 
     if (Active()) {
         dir = StickDirection(sStickDpad[index], stick_x, stick_y);
@@ -98,6 +111,12 @@ uint16_t PortEnh_ControllerButtons(int index, uint16_t buttons, int16_t stick_x,
 
 uint16_t PortEnh_StickDpad(int index) {
     return (index >= 0 && index < MAXCONTROLLERS) ? sStickOnly[index] : 0;
+}
+
+void PortEnh_LZClaim(int index) {
+    if (index >= 0 && index < MAXCONTROLLERS) {
+        hu_lz_claim(&sClaims[index]);
+    }
 }
 
 int Port_ContLZ(int index, int pressed) {

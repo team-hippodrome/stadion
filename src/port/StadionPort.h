@@ -447,8 +447,8 @@ void PortEnh_HueBypass(int on);
 int PortEnh_HuePickerInput(struct BattleMon* mon, uint16_t pressed, float stick_x);
 void PortEnh_HuePickerDraw(int x, int y, int w, int h, struct BattleMon* mon);
 // Analog to digital (analog_to_digital.c, hippodrome-utils docs/specs/ANALOG_TO_DIGITAL.md): Cont_ReadInputs passes
-// each controller's buttons and raw stick through PortEnh_ControllerButtons, which takes LZ out of them (the game has
-// no LZ: Port_ContLZ reads it) and, with the enhancement on, adds the D-pad direction the stick is pushed in.
+// each controller's buttons and raw stick through PortEnh_ControllerButtons, which turns LZ into Z (the game has
+// no LZ; see below) and, with the enhancement on, adds the D-pad direction the stick is pushed in.
 // PortEnh_StickDpad: the D-pad bits of controller `index` that only the stick holds (a screen that reads the stick
 // itself masks them out of its buttons: the Pokémon card's hue picker). PortEnh_A2DGameState: the game state the main
 // loop runs (the Gallery is left alone); PortEnh_A2DSuspend(1 / 0) around Ekans' Hoop Hurl, which reads both.
@@ -457,11 +457,12 @@ uint16_t PortEnh_StickDpad(int index);
 void PortEnh_A2DGameState(int state);
 void PortEnh_A2DSuspend(int on);
 // LZ (hippodrome-utils docs/specs/LZ_BUTTON.md): a port button (a bit the N64 pad leaves unused) the controls map
-// like any other, by default to the left trigger (Z is on the right one). Nothing in Stadium 1 uses it yet; it never
-// reaches the game's own buttons. Port_ContLZ: 1 while controller `index` holds it (`pressed`: only on the frame it
-// went down).
+// like any other, by default to the left trigger (Z is on the right one). It is Z for the game, except on a screen
+// that claims it for an enhancement (PortEnh_LZClaim, every frame it wants it: hu_lz_claim; the rental screen).
+// Port_ContLZ: 1 while controller `index` holds it (`pressed`: only on the frame it went down).
 #define BTN_LZ 0x0040
 int Port_ContLZ(int index, int pressed);
+void PortEnh_LZClaim(int index);
 // Trainer memory (stadion_trainer_memory.c, memory_screen.c). Team_LoadOpponentPreset has loaded the COM trainer (its
 // name and team go into the memory). The screen right before the player picks their Game Boy or rental Pokémon
 // (TeamSelection_RunModal, each frame after Controller_PollInputs): the choosing player's C button opens the memory
@@ -470,6 +471,28 @@ int Port_ContLZ(int index, int pressed);
 void PortEnh_TmTrainerLoaded(void);
 void PortEnh_MemoryScreenFrame(void);
 void PortEnh_MemoryScreenEnd(void);
+// The same on the rental screen (rental_navigation.c), where only C-Left opens it, and only when `can_open`.
+void PortEnh_MemoryScreenPickFrame(int can_open);
+// Better rental navigation (rental_navigation.c; hippodrome-utils docs/specs/BETTER_RENTAL_NAVIGATION.md), on the
+// screen where the player picks their Pokémon (fragment61). `carousel` is its RentalCarouselState, `tray` its
+// RentalTeamTray. Input: the carousel takes buttons (Rental_CarouselHandleInput), 1 when it used one. BeforePoll,
+// Frame and End: around TeamSelection_RunInputLoop's frames. Reset / PrepareRow / Index / Sorted: the alphabetical order
+// (Rental_PrimeCarousel, Rental_FillPageFromRoster: the place in the list -> in the game's order). PageRows /
+// PageScroll: what Rental_CarouselDraw shows while a page slides. ShowsEntry / ShowsHovered / HoverEnd: the tray's.
+int PortEnh_RentalNavEnabled(void);
+int PortEnh_RentalNavInput(void* carousel);
+void PortEnh_RentalNavBeforePoll(void* carousel);
+void PortEnh_RentalNavFrame(int list_ready);
+void PortEnh_RentalNavEnd(void);
+void PortEnh_RentalNavReset(void);
+void PortEnh_RentalNavPrepareRow(void* carousel);
+int PortEnh_RentalNavIndex(int i);
+int PortEnh_RentalNavSorted(void);
+void* PortEnh_RentalNavPageRows(void* carousel, int* count, int* above);
+int PortEnh_RentalNavPageScroll(void* carousel);
+int PortEnh_RentalNavShowsEntry(void* tray);
+int PortEnh_RentalNavShowsHovered(void* tray);
+void PortEnh_RentalNavHoverEnd(void* tray);
 // Rival bug fix (rival_fix.c). RegisteredTeam_Register: the source the player picked for the new registered team (0-3
 // a Game Boy, 4 the rentals); func_8420DBA0: that team (an unk_D_84229EB0_00024) has been written to the save;
 // Team_CommitSelectionToTrainer: a registered team was picked (its gbStarterChoice comes from the side file).

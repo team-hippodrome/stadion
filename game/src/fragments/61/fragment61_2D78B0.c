@@ -685,7 +685,10 @@ void TeamSelection_RunInputLoop(s16 arg0, s16 arg1, s16 arg2) {
     Input_SetRepeatController(&gControllers[D_842168A0.unk_00003]);
 
     while (var_s0 != 0) {
+        PortEnh_RentalNavBeforePoll(&D_842168A0); // PORT: better rental navigation (an enhancement, on by default)
         Controller_PollInputs();
+        // PORT: C-Left opens trainer memory while the list (3: the rentals or a box; 2: the registered teams) takes buttons
+        PortEnh_RentalNavFrame((arg0 == 4) ? (D_84229EB0.unk_00001 == 2) : (D_842168A0.unk_00001 == 3));
         TeamSelection_Update(arg0, Input_GetRepeatedDPad() & 0xFFFF);
         TeamSelection_RenderFrame(arg0, arg1, arg2);
 
@@ -696,6 +699,7 @@ void TeamSelection_RunInputLoop(s16 arg0, s16 arg1, s16 arg2) {
             var_s0 |= !Rental_CarouselIsIdle(&D_842168A0);
         }
     }
+    PortEnh_RentalNavEnd(); // PORT: better rental navigation
 }
 
 void TeamSelection_InitializeSlots(void) {

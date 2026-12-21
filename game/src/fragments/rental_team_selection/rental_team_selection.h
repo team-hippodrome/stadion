@@ -290,6 +290,11 @@ s32 Rental_CarouselAcknowledgeAssign(RentalCarouselState*);
 void Rental_CarouselRequestRedraw(RentalCarouselState*);
 s32 Rental_CarouselResumeInput(RentalCarouselState*);
 s32 Rental_CarouselIsIdle(RentalCarouselState*);
+// PORT: better rental navigation (src/port/enhancements/rental_navigation.c): the carousel's own state while a page
+// slides, and the functions of the carousel it uses
+#define PORT_CAROUSEL_PAGE_SLIDE 0xC
+unk_D_838067F0_0168* Rental_GetPage(unk_D_838067F0_0168* arg0, s32 arg1);
+s32 Rental_FillPageFromRoster(RentalCarouselState* arg0, unk_D_838067F0_0168* arg1, s32 arg2, RentalRoster* arg3);
 
 void TeamSelection_Preview_DrawOptionText(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s8* arg4);
 void TeamSelection_Preview_DrawHeader(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
