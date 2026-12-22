@@ -33,8 +33,8 @@ UnkStruct800A6D20 D_800A6D20;
 void SoftReset_ClearLines320(u16* buf) {
     int i, j;
 
-    if ((gSoftResetLineNum < 30) && !(gSoftResetLineNum & 1)) {
-        u16* ptr = buf + (gSoftResetLineNum >> 1) * 320;
+    if ((D_800A6D20.gSoftResetLineNum < 30) && !(D_800A6D20.gSoftResetLineNum & 1)) {
+        u16* ptr = buf + (D_800A6D20.gSoftResetLineNum >> 1) * 320;
 
         for (j = 0; j < 16; j++) {
             for (i = 0; i < 320; i++) {
@@ -53,8 +53,8 @@ void SoftReset_ClearLines320(u16* buf) {
 void SoftReset_ClearLines640(u16* buf) {
     int i, j;
 
-    if (gSoftResetLineNum < 30) {
-        u16* ptr = buf + gSoftResetLineNum * 640;
+    if (D_800A6D20.gSoftResetLineNum < 30) {
+        u16* ptr = buf + D_800A6D20.gSoftResetLineNum * 640;
 
         for (j = 0; j < 16; j++) {
             for (i = 0; i < 640; i++) {
@@ -70,18 +70,17 @@ void SoftReset_ClearLines640(u16* buf) {
  * Japanese version of the clear-color fade: 30 steps, scaling the color by (29 - step) / 30.
  */
 void func_8000559C(void) {
-    if (gSoftResetLineNum < 30) {
-        if (gSoftResetLineNum == 0) {
+    if (D_800A6D20.gSoftResetLineNum < 30) {
+        if (D_800A6D20.gSoftResetLineNum == 0) {
             s32 color = Display_GetFramebufferClearColor();
-            gSoftResetRed = (color >> 11) & 31;
-            gSoftResetGreen = (color >> 6) & 31;
-            gSoftResetBlue = (color >> 1) & 31;
+            D_800A6D20.gSoftResetRed = (color >> 11) & 31;
+            D_800A6D20.gSoftResetGreen = (color >> 6) & 31;
+            D_800A6D20.gSoftResetBlue = (color >> 1) & 31;
         }
-        Display_ClearFramebufferLine(((((gSoftResetRed * (29 - gSoftResetLineNum)) / 30) << 11) |
-                                      (((gSoftResetGreen * (29 - gSoftResetLineNum)) / 30) << 6) |
-                                      (((gSoftResetBlue * (29 - gSoftResetLineNum)) / 30) << 1) | 1) &
-                                         0xFFFF,
-                                     gSoftResetLineNum);
+        Display_ClearFramebufferLine(((((D_800A6D20.gSoftResetRed * (29 - D_800A6D20.gSoftResetLineNum)) / 30) << 11) |
+                                      (((D_800A6D20.gSoftResetGreen * (29 - D_800A6D20.gSoftResetLineNum)) / 30) << 6) |
+                                      (((D_800A6D20.gSoftResetBlue * (29 - D_800A6D20.gSoftResetLineNum)) / 30) << 1) | 1) &
+                                     0xFFFF);
     }
 }
 

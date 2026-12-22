@@ -18,7 +18,7 @@ typedef enum PortRomVersion {
     PORT_ROM_DE,      // Germany
     PORT_ROM_ES,      // Spain
     PORT_ROM_IT,      // Italy
-    PORT_ROM_JP,      // Japan (ポケモンスタジアム２, CP2J): only as an extra ROM for restored content, never the one played
+    PORT_ROM_JP,      // Japan (ポケモンスタジアム２, CP2J): runs its own code (game_select.h)
     PORT_ROM_VERSION_COUNT
 } PortRomVersion;
 

@@ -2,6 +2,10 @@
 #include "gb_tower_emulator.h"
 #include "StadionPort.h"
 
+// PORT: the Japanese game runs the western releases' Tower code too (cmake/JapaneseGame.cmake), without the sound driver
+// its own has.
+#undef VERSION_JP
+
 // GB APU debug output. Dead data: the osSyncPrintf calls these fed were compiled
 // out, so nothing references them any more.
 const char D_8122AF80[0xC] = "Loop Occer\n";

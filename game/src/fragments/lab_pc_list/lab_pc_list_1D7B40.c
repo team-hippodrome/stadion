@@ -152,7 +152,7 @@ void BattleMoveListWidget_DrawMove(s32 arg0, s32 arg1, unk_func_88309160_arg2* a
 #if defined(VERSION_JP)
             sp28 = "？？？？？？？";
         } else {
-            sp28 = *(char**)&sp34->unk_00[4];
+            sp28 = ((unk_D_80072338*)sp34)->unk_04;
         }
 #else
             sp28 = "???????";
@@ -427,7 +427,7 @@ void BattleInfoWidget_DrawEntry(s32 arg0, s32 arg1, unk_func_8820BE14_06C_000_al
     Font_SetActive(8, -2);
     Font_Printf(arg0 + 0x2C, arg1 + 4, "ボックス%d", arg3 + 1); // "Box %d"
     Font_EndTexturedTextRendering();
-    BattleInfoWidget_DrawIndicator(arg0 + 0x8E, arg1 + 0xC, arg2->unk_18, arg2->unk_14);
+    BattleInfoWidget_DrawIndicator(arg0 + 0x8E, arg1 + 0xC, arg2->unk_10.unk_08, arg2->unk_10.unk_04);
 #else
     UNUSED s32 pad;
     char* sp38;
@@ -1303,7 +1303,7 @@ void BattleInfoWidget_SetLabels(unk_func_8830867C_030* arg0, char** arg1, s32 ar
     for (i = 0; i < arg2; i++) {
 #if defined(VERSION_JP)
         // Every glyph is two bytes and 20 pixels wide.
-        temp_v0 = strlen(arg1[i]) / 2;
+        temp_v0 = strlen(Port_JpText(arg1[i])) / 2;
 #else
         temp_v0 = Font_MeasureTextExtent(8, 0, arg1[i]);
 #endif
@@ -2571,7 +2571,7 @@ void BattleInfoWidget_BuildTypePanel(unk_func_8830867C_03C* arg0, s32 arg1, s32 
     ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(spA0, temp_s0_2);
     arg0->unk_50->unk_1C = temp_s0_2;
 
-    TableView_Initialize(&arg0->unk_D0, arg0->unk_58, 8, 0xF, 0xF);
+    TableView_Initialize(&arg0->unk_D0, arg0->unk_58, sizeof(unk_func_8830867C_03C_058), 0xF, 0xF); // PORT64: was 8
 
     for (i = 0; i < 15; i++) {
         arg0->unk_58[i].unk_00 = D_883174C8[i];
@@ -3074,7 +3074,7 @@ void BattleInfoWidget_DrawTypeEntry(s32 arg0, s32 arg1, unk_func_88309C38_arg2* 
     sp84 = (((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp70->unk_00[1]))->unk_04;
     Gfx_SetEnvColor(sp84.r, sp84.g, sp84.b, sp84.a);
     Font_SetActive(8, 0);
-    Font_Printf(arg0 + 0x37, arg1 + 4, *(char**)&sp70->unk_00[4]);
+    Font_Printf(arg0 + 0x37, arg1 + 4, ((unk_D_80072338*)sp70)->unk_04);
     Font_EndTexturedTextRendering();
 #else
     sprintf(sp74, "%d", arg3 + 1);
@@ -3596,7 +3596,7 @@ s32 func_88310854(unk_func_8830867C_040_05C* arg0, Controller* arg1) {
                     arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_04 = arg0->unk_24->unk_64->unk_00.unk_38;
 
                     info = Move_GetDisplayInfo(D_88315634_jp[arg0->unk_24->unk_64->unk_00.unk_38] + 1);
-                    arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_00->unk_40 = *(char**)&info->unk_00[4];
+                    arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_00->unk_40 = ((unk_D_80072338*)info)->unk_04;
                     arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_00->unk_30 =
                         ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(info->unk_00[1])->unk_04;
 #else
@@ -4259,7 +4259,7 @@ void BattleInfoWidget_UpdateItemMenuTitle(unk_func_8830867C_04C* arg0) {
         HAL_Strcpy(arg0->unk_38, D_8006FF00[arg0->unk_88->species.id - 1].name);
         *(JpStr3*)(strlen(arg0->unk_38) + arg0->unk_38) = *(JpStr3*)"が";
     }
-    *(JpStr15*)(strlen(arg0->unk_38) + arg0->unk_38) = *(JpStr15*)"つかえるどうぐ";
+    strcat((char*)arg0->unk_38, Port_JpText("つかえるどうぐ")); // PORT
 }
 #else
 void BattleInfoWidget_UpdateItemMenuTitle(unk_func_8830867C_04C* arg0) {
@@ -4567,7 +4567,7 @@ void BattleInfoWidget_DrawSlotEntry(s32 arg0, s32 arg1, unk_func_8820BE14_06C_00
     Font_SetActive(8, -2);
     Font_Printf(arg0 + 8, arg1 + 4, "ボックス%d", arg3 + 1);
     Font_EndTexturedTextRendering();
-    BattleInfoWidget_DrawIndicator(arg0 + 0x6A, arg1 + 0xC, arg2->unk_18, arg2->unk_14);
+    BattleInfoWidget_DrawIndicator(arg0 + 0x6A, arg1 + 0xC, arg2->unk_10.unk_08, arg2->unk_10.unk_04);
 #else
     char* sp2C;
     char sp28[4];
@@ -5013,7 +5013,7 @@ void BattleInfoWidget_MarkIneligibleDestinations(unk_func_8830867C_048* arg0, un
 void BattleInfoWidget_FormatLocationName(char* arg0, s32 arg1, s32 arg2) {
     static char* D_883158F4_jp[] = { "てもち", "ＧＢ", "６４" };
 
-    HAL_Strcpy(arg0, D_883158F4_jp[arg1]);
+    HAL_Strcpy(arg0, (char*)Port_JpText(D_883158F4_jp[arg1])); // PORT
     if (arg1 != 0) {
         *(JpStr13*)(strlen(arg0) + arg0) = *(JpStr13*)"のボックス１";
         // Advance the box number's last byte, giving "１" to "８".
@@ -5404,7 +5404,7 @@ s32 LabPCList_DrawTextFadeWidget(unk_func_882173EC* arg0, s32 arg1, s32 arg2) {
             sp44 = Move_GetDisplayInfo(*(s32*)&arg0->unk_30);
             sp68 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp44->unk_00[1])->unk_04;
 #if defined(VERSION_JP)
-            sp6C = *(char**)&sp44->unk_00[4];
+            sp6C = ((unk_D_80072338*)sp44)->unk_04;
 #else
             sp6C = Text_GetString(NULL, 0, sPcListMoveNames, *(s32*)&arg0->unk_30 - 1);
 #endif
@@ -5417,7 +5417,7 @@ s32 LabPCList_DrawTextFadeWidget(unk_func_882173EC* arg0, s32 arg1, s32 arg2) {
         sp38 = Move_GetDisplayInfo(*(s32*)&arg0->unk_30);
         sp68 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp38->unk_00[1])->unk_04;
 #if defined(VERSION_JP)
-        sp6C = *(char**)&sp38->unk_00[4];
+        sp6C = ((unk_D_80072338*)sp38)->unk_04;
 #else
         sp6C = Text_GetString(NULL, 0, sPcListMoveNames, *(s32*)&arg0->unk_30 - 1);
 #endif
@@ -5428,7 +5428,7 @@ s32 LabPCList_DrawTextFadeWidget(unk_func_882173EC* arg0, s32 arg1, s32 arg2) {
         sp2C = Move_GetDisplayInfo(*(s32*)&arg0->unk_34);
         sp68 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp2C->unk_00[1])->unk_04;
 #if defined(VERSION_JP)
-        sp6C = *(char**)&sp2C->unk_00[4];
+        sp6C = ((unk_D_80072338*)sp2C)->unk_04;
 #else
         sp6C = Text_GetString(NULL, 0, sPcListMoveNames, *(s32*)&arg0->unk_34 - 1);
 #endif
@@ -5557,7 +5557,7 @@ s32 LabPCList_DrawPpUpAnimWidget(unk_func_8830867C_02C_0C0* arg0, s32 arg1, s32 
     Font_BeginTranslucentTextRendering();
     Font_SetActive(4, sp98);
     Gfx_SetEnvColor(sp8C.r, sp8C.g, sp8C.b, sp8C.a);
-    Font_Printf(arg1 + 1, arg2 + 2, *(char**)&info->unk_00[4]);
+    Font_Printf(arg1 + 1, arg2 + 2, ((unk_D_80072338*)info)->unk_04);
     Font_SetActive(4, 0);
     Gfx_SetEnvColor(D_8831769C.r, D_8831769C.g, D_8831769C.b, D_8831769C.a);
     Font_Printf(sp78, sp94, "%2d", *(s32*)&arg0->unk_00.unk_34);

@@ -732,7 +732,8 @@ void TradeEvo_DrawPreviewStrips(unk_D_82F21238* arg0) {
 }
 
 #if defined(VERSION_JP)
-extern FontContext* D_82F14170_jp; // the trade FontContext, D_82F14420 in other versions
+extern FontContext* D_82F14420;
+#define D_82F14170_jp D_82F14420 // PORT: the trade FontContext, one variable of trade_machine_287ED0.c
 
 s32 TradeEvo_MeasureText(FontContext* font, s8* str) {
     s32 width = 0;

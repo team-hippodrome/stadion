@@ -1093,6 +1093,12 @@ void State_BattleFromEvent(void) {
     gCurrentGameState = STATE_EVENT_BATTLE;
 }
 
+#if defined(VERSION_JP)
+// PORT: the Japanese game has no text archive to load names from (its text is in the code)
+#define Text_LoadPlayerLabels()
+#define Text_LoadNameTable()
+#endif
+
 // PORT: battle boot (PORT_BATTLE=<case file>, src/port/xcheck.cpp). Sets up what the menus leave behind for the
 // battle engine and enters it, with no battle prep, order select or input:
 //  - the session: Session_SetMode (State_BattleNow's mode 9 / rule category 6 unless the case says otherwise),

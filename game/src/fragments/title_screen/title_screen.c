@@ -246,7 +246,7 @@ void Title_DrawNoControllerWarning(void) {
         Font_SetActive(4, 0);
 
         for (i = 0; i < 19; i++) {
-            Font_DrawCharAt(x, 184, ((s16*)sNoControllerScrollText)[char_index]);
+            Font_DrawCharAt(x, 184, (s16)Port_Swap16(((u16*)sNoControllerScrollText)[char_index]));
             char_index++;
             if (char_index > length - 1) {
                 char_index = 0;

@@ -38,6 +38,11 @@ ADDR_RE = re.compile(r"^([0-9A-F]{8}( [0-9A-F]{8})*)?$")
 # flag: "100% sure" is a literal percent sign followed by text, not "% s".
 TOKEN_RE = re.compile(r"#[0-9]{2}|%(?:[0-9]+\$)?[-+0#]*[0-9]*(?:\.[0-9]+)?[hl]*[diuxXocsfp%]")
 
+# the characters port_kana.csv may use: those of the Japanese ROM's font (src/port/text_lookup.cpp JisCode)
+JP_FONT = ({chr(c) for c in range(0x20, 0x7F)} | {chr(c) for c in range(0x3041, 0x3094)} |
+           {chr(c) for c in range(0x30A1, 0x30F5)} | {chr(c + 0xFEE0) for c in range(0x30, 0x7B) if chr(c).isalnum()} |
+           set("　、。・：？！ー／〜～（）「」♂♀"))
+
 
 def targets(src):
     return [l for l in LANGS if l != src]
@@ -48,6 +53,8 @@ def header(name):
     base = os.path.basename(name)[:-4]
     if base == "kanji":
         return ["id", "md5", "address", "kanji", "note"]
+    if base == "port_kana":  # port.csv's in-game strings in kana, for the Japanese ROM's font
+        return ["id", "kana", "note"]
     if base in ("port", "launcher"):  # the port's own strings (not ROM text): every language
         return ["id"] + LANGS + ["note"]
     src = base[: -len("_localized")] if base.endswith("_localized") else base
@@ -58,7 +65,7 @@ def header(name):
 
 def source_of(name):
     base = os.path.basename(name)[:-4]
-    if base in ("port", "launcher"):
+    if base in ("port", "launcher", "port_kana"):
         return None
     return "jp" if base == "kanji" else base.split("_")[0]
 

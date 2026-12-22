@@ -71,7 +71,7 @@ bool Writable(const fs::path& target, std::string& error) {
 }
 
 LauncherCheck CheckLauncherFiles(const fs::path& directory, const std::string& save,
-                                 const std::array<LauncherSlot, 4>& slots) {
+                                 const std::array<LauncherSlot, 4>& slots, StadiumSaveKind kind) {
     LauncherCheck result;
     std::string error;
     if (!Writable(directory / "stadion.cfg.json", error)) result.errors.push_back("Settings: " + error);
@@ -88,7 +88,7 @@ LauncherCheck CheckLauncherFiles(const fs::path& directory, const std::string& s
         if (!Read(p, bytes, size) || bytes.size() != size) {
             result.errors.push_back(label + "Save has the wrong size or cannot be read: " + path); return;
         }
-        if (stadium && (!NormalizeStadiumSave(bytes, normalized, error) || bytes != normalized))
+        if (stadium && (!NormalizeStadiumSave(bytes, normalized, error, kind) || bytes != normalized))
             result.errors.push_back(label + "Invalid or byte-swapped cartridge save. Use Import save to select a working copy. " + path);
         if (!stadium && size == 0x8000) {
             const size_t end = japanese ? 0x3594 : 0x3523; // the Japanese layout's checksum (gb_jp_save.h)

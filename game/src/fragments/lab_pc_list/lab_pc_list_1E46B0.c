@@ -358,7 +358,9 @@ static s32 LabPCList_SpeciesGroupKey(BattleMon* arg0) {
 
 s32 LabPCList_CompareBySpeciesGroup(unk_func_8830867C_02C_0CC* arg0, unk_func_8830867C_02C_0CC* arg1) {
 #if defined(VERSION_JP)
-    s32 var_v1 = *(s32*)&arg0->unk_00[0]->unk_08.unk_04 - *(s32*)&arg1->unk_00[0]->unk_08.unk_04;
+    // PORT: the word at 0x04 (unk_04, statusCondition, type1, type2) as the N64 read it, big-endian
+    s32 var_v1 = (s32)Port_Swap32(*(u32*)&arg0->unk_00[0]->unk_08.unk_04) -
+                 (s32)Port_Swap32(*(u32*)&arg1->unk_00[0]->unk_08.unk_04);
 #else
     s32 var_v1 =
         LabPCList_SpeciesGroupKey(&arg0->unk_00[0]->unk_08) - LabPCList_SpeciesGroupKey(&arg1->unk_00[0]->unk_08);

@@ -34,12 +34,18 @@ std::vector<std::vector<std::string>> ParseCsv(const std::string& text);
 std::string PortText(const char* id, const std::string& lang, const std::string& rom = "",
                      const std::string& locale = "");
 // Every character port.csv's cells in `langs` hold, as UTF-8 (the launcher adds their glyphs to its fonts).
-std::string PortTextCharacters(const std::vector<std::string>& langs);
+std::string PortTextCharacters(const std::vector<std::string>& langs, const char* prefix = ""); // (ids with `prefix`)
 
 // The language in-game text is drawn in: the chosen text language (gPort.TextLanguage), else the loaded ROM's own
 // (src/port/text_lookup.cpp). A UTF-8 string in the game's encoding (wide codes for characters the ROM font lacks),
 // and a UTF-8 string with its ASCII and Latin-1 letters in capitals.
 std::string TextTargetLanguage();
+// The launcher's question for the Japanese ROM (kanji in the port's font, or the ROM's own kana), asked once
+bool JapaneseTextPromptPossible();
+bool JapaneseTextPromptDue(const std::string& path);
+void JapaneseTextPromptAnswered(bool kanji);
+// The column of the port's own strings: the above, or "kana" (port_kana.csv) on a Japanese ROM without kanji
+std::string PortStringTargetLanguage();
 std::string TextEncode(const std::string& utf8);
 std::string TextUpper(const std::string& utf8);
 

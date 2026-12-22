@@ -533,7 +533,11 @@ void TeamSelection_DrawFrame(s16 arg0, s16 arg1) {
         TeamSelection_DrawGradientPanel(0x48, 0x28, 0x208, &sp34, &sp30);
         TeamSelection_DrawHeaderBackdrop(0x30, 0x20);
         if (var_t0 != 0) {
+#if defined(VERSION_JP)
+            TeamSelection_DrawCategoryBanner(0x1AE, 0x26, arg1);
+#else
             TeamSelection_DrawCategoryBanner(textFirst ? width + 0x1AE : 0x1AE, 0x26, arg1);
+#endif
         }
     } else {
         Color_SetRGB(&sp34, 0xB4, 0x5A, 0xA0);

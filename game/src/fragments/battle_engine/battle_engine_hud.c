@@ -426,7 +426,7 @@ void BattleHud_DrawTrainerNameLabel(s16 x, s16 y, s32 port, char* name, s32 has_
     }
 #if defined(VERSION_JP)
     // Center the name, assuming two-byte characters 10 pixels wide.
-    char_count = strlen(name) / 2;
+    char_count = strlen(Port_JpText(name)) / 2;
     Font_SetActive(2, 0);
     Font_Printf(x - char_count * 5 + 30, y + 2, name);
 #else
@@ -474,7 +474,7 @@ void BattleHud_DrawTrainerNameLabelBlink(s16 x, s16 y, s32 port, u8* name, s32 b
     }
 
 #if defined(VERSION_JP)
-    char_count = strlen(name) / 2;
+    char_count = strlen(Port_JpText(name)) / 2;
     if (blink_value > 0) {
         Font_Printf(x + 14, y + 2, "OK!");
     } else {
@@ -540,7 +540,7 @@ void BattleHud_DrawMonInfoPanel(ActivePokemon* active_pokemon, BattleMon* pokemo
     Font_SetActive(2, 0);
 
 #if defined(VERSION_JP)
-    adjusted_width = strlen(pokemon_info->nickname) / 2;
+    adjusted_width = strlen(Port_JpText(pokemon_info->nickname)) / 2;
     Font_Printf(x - adjusted_width * 5 + 29, y + 2, pokemon_info->nickname);
     Font_SetActive(1, 0);
     Gfx_SetEnvColor(status_label->color.r, status_label->color.g, status_label->color.b, 0xFF);
@@ -1074,9 +1074,9 @@ void BattleHud_DrawOneOptionLabelBar(UNUSED ActivePokemon* pokemon, s16 x, s16 y
 void Battle_DrawRightAlignedText(s32 x, s32 y, char* string) {
 #if defined(VERSION_JP)
     // Two-byte characters, 10 pixels wide.
-    Font_Printf(x - (strlen(string) / 2) * 10, y, string);
+    Font_Printf(x - (strlen(Port_JpText(string)) / 2) * 10, y, string);
 #else
-    Font_Printf(x - (strlen(string) * 6), y, string);
+    Font_Printf(x - (strlen(Port_JpText(string)) * 6), y, string);
 #endif
 }
 

@@ -23,6 +23,7 @@
 #include "src/stage_loader.h"
 #include "src/fragments/minigame_actor_framework/minigame_actor_framework.h"
 #include "src/gb_save.h"
+#include "StadionPort.h"
 
 extern u8 D_30074E0[];
 extern u8 D_30092E0[];
@@ -1162,7 +1163,7 @@ s32 Completion_RevealNextDialogChar(void) {
 void Completion_DrawReceivePrompt(s16 arg0, s16 arg1) {
 #ifdef VERSION_JP
     // JP glyphs are 8 pixels wide and each one is two bytes, so this centers the prompt.
-    u32 temp = (strlen(D_8006FF00[sCompletionScene->giftSpecies - 1].name) / 2) * 8 + 0x10;
+    u32 temp = (strlen(Port_JpText(D_8006FF00[sCompletionScene->giftSpecies - 1].name)) / 2) * 8 + 0x10;
 
     Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);

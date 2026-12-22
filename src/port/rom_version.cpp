@@ -9,6 +9,7 @@
 // What each ROM brings is its own data: textures, models, text, trainer and rental tables. The code, and so the
 // behaviour (Rev 2's fixes, such as nicknames with spaces), is Rev 2's whatever the ROM.
 #include "rom_version.h"
+#include "game_select.h"
 #include "rom_check.h"
 #include "seg_syms.h"
 #include "StadionPort.h"
@@ -118,7 +119,8 @@ namespace Port {
 
 void SelectRomVersion(PortRomVersion version) {
     gVersion = version;
-    gLayout = LayoutOf(version);
+    gLayout = LayoutOf(version); // (none for the Japanese ROM: its own code runs, so its offsets are used as they are)
+    SelectGame(version == PORT_ROM_JP);
     fprintf(stderr, "[rom] %s\n", RomVersionName(version)); // (rom_check.cpp)
 }
 

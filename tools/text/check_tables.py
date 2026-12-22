@@ -55,6 +55,11 @@ def main():
         if src is None:  # port.csv, launcher.csv: ids unique, the English cell filled
             ids = [d["id"] for d in dicts]
             errors += [f"{name}: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+            if os.path.basename(path) == "port_kana.csv":
+                errors += [f"{name}: {d['id']} is empty" for d in dicts if not d["kana"]]
+                errors += [f"{name}: {d['id']}: the Japanese ROM's font has no {''.join(sorted(bad))}"
+                           for d in dicts if (bad := set(d["kana"]) - T.JP_FONT)]
+                continue
             errors += [f"{name}: {d['id']} has no English" for d in dicts if not d["en"]]
             for d in dicts:  # {0}, {rom} ...: every translation keeps the English cell's placeholders
                 if os.path.basename(path) == "launcher.csv":

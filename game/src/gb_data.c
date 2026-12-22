@@ -10,10 +10,6 @@
 #include "src/status_icons.h"
 #include "src/pokemon_stats.h"
 
-#if !defined(VERSION_JP)
-// Name strings for these tables live in status_icons.c.
-extern const char sStatusNames[7][4];
-
 SpeciesData gSpeciesData[152] = {
     { 1, 45, 49, 49, 45, 65, 22, 3, 45, 64, { 33, 45, 0, 0 }, 3, { 0xA4, 0x03, 0x38, 0xC0, 0x03, 0x08, 0x06 }, 0 },
     { 2, 60, 62, 63, 60, 80, 22, 3, 45, 141, { 33, 45, 73, 0 }, 3, { 0xA4, 0x03, 0x38, 0xC0, 0x03, 0x08, 0x06 }, 0 },
@@ -624,6 +620,10 @@ SpeciesData gSpeciesData[152] = {
       0xFF },
 };
 
+#if !defined(VERSION_JP)
+// Name strings for these tables live in status_icons.c.
+extern const char sStatusNames[7][4];
+
 ColoredString sStatusDisplayInfo[8] = {
     { NULL, { 0x00, 0x00, 0x00, 0x00 } },
     { (char*)sStatusNames[0], { 0xFF, 0xFF, 0xFF, 0xFF } }, // #FFFFFF
@@ -848,6 +848,8 @@ unk_D_80072338 gMoveDisplayInfo[166] = {
 // tail of the last (empty) gMoveDisplayInfo entry, all zero.
 // PORT: and an entry after Struggle's for Heal Bell (move 166), the move harder Vs. Mewtwo adds
 // (src/port/enhancements/heal_bell.c): Normal, effect 0x57 (PORT_EFFECT_HEAL_BELL), no accuracy check, 5 PP.
+#endif // !defined(VERSION_JP)
+
 MoveData gMoveDataWithZeroth[167] = {
     { 0 },
     { 1, 0, 40, 0, 0xFF, 35 },
@@ -1018,6 +1020,7 @@ MoveData gMoveDataWithZeroth[167] = {
     { 166, 0x57, 0, 0, 0xFF, 5 },
 };
 
+#if !defined(VERSION_JP)
 char* D_80072EE0[84] = {
     (char*)D_8007BB50, (char*)D_8007BB60, (char*)D_8007BB70, (char*)D_8007BB80, (char*)D_8007BB94, (char*)D_8007BBA4,
     (char*)D_8007BBB0, (char*)D_8007BBBC, (char*)D_8007BBCC, (char*)D_8007BBDC, (char*)D_8007BBE8, (char*)D_8007BBF4,
@@ -1109,15 +1112,58 @@ u8 D_80073130[0x100] = {
 #endif
 };
 #else
-// The Japanese .data (EUC-JP move comments and name tables) is assembled from
-// asm/jp/data/gb_data.data.s; these are the tables the code below reads.
-extern char* D_80072EE0[84];
-// The trainer name "トレーナー" substituted for the Game Boy name code 0x5D.
-// D_80076FD0_jp in the .data blob points here.
-const char D_80080CC0_jp[] = "トレーナー";
-extern char* D_80076FD0_jp;
-// EUC-JP code for each Game Boy character code.
-extern u16 D_80076FD4_jp[0x100];
+// PORT: the decomp has the rest of the Japanese .data (EUC-JP move names, descriptions and character codes) as
+// assembly only (asm/jp/data/gb_data.data.s), so it is read from the ROM: Port_JpGbDataInit fills these tables.
+ColoredString sStatusDisplayInfo[8];
+ColoredString D_80071D88[17];
+unk_D_80072338 gMoveDisplayInfo[166];
+char* D_80072EE0[84];
+char* D_80076FD0_jp; // the trainer name "トレーナー" substituted for the Game Boy name code 0x5D
+u16 D_80076FD4_jp[0x100]; // EUC-JP code for each Game Boy character code
+
+// The ROM's bytes of this object's .data up to the strings it points at (0x80071640 to 0x80080D00).
+#define GB_DATA_JP_VADDR 0x80071640
+#define GB_DATA_JP_ROM 0x72240
+static u8 sGbDataJp[0xF6C0];
+
+static char* GbDataJp_String(u32 vaddr) {
+    u32 at = ((u32)GbData_ReadU16BE(&sGbDataJp[vaddr - GB_DATA_JP_VADDR]) << 16) |
+             GbData_ReadU16BE(&sGbDataJp[vaddr + 2 - GB_DATA_JP_VADDR]);
+    return (at - GB_DATA_JP_VADDR < sizeof(sGbDataJp)) ? (char*)&sGbDataJp[at - GB_DATA_JP_VADDR] : NULL;
+}
+
+static void GbDataJp_ReadColoredStrings(ColoredString* dst, s32 count, u32 vaddr) {
+    s32 i;
+
+    for (i = 0; i < count; i++, vaddr += 8) {
+        dst[i].type_name = GbDataJp_String(vaddr);
+        memcpy(&dst[i].color, &sGbDataJp[vaddr + 4 - GB_DATA_JP_VADDR], 4);
+    }
+}
+
+// Called before the game starts, once the Japanese ROM is loaded (main.cpp).
+void Port_JpGbDataInit(void) {
+    s32 i;
+
+    Port_RomRead(GB_DATA_JP_ROM, sGbDataJp, sizeof(sGbDataJp));
+
+    GbDataJp_ReadColoredStrings(sStatusDisplayInfo, 8, 0x800723E8);
+    GbDataJp_ReadColoredStrings(D_80071D88, 17, 0x80072428);
+    for (i = 0; i < 166; i++) {
+        u32 at = 0x800762E4 + i * 12;
+
+        memcpy(&gMoveDisplayInfo[i], &sGbDataJp[at - GB_DATA_JP_VADDR], 4);
+        gMoveDisplayInfo[i].unk_04 = GbDataJp_String(at + 4);
+        gMoveDisplayInfo[i].comment = GbDataJp_String(at + 8);
+    }
+    for (i = 0; i < 84; i++) {
+        D_80072EE0[i] = GbDataJp_String(0x80076E80 + i * 4);
+    }
+    D_80076FD0_jp = GbDataJp_String(0x80076FD0);
+    for (i = 0; i < 0x100; i++) {
+        D_80076FD4_jp[i] = GbData_ReadU16BE(&sGbDataJp[0x80076FD4 + i * 2 - GB_DATA_JP_VADDR]);
+    }
+}
 #endif
 
 // PORT: the Spanish and Italian releases' character conversion tables, which add their accented letters (the
@@ -1167,13 +1213,33 @@ void GbData_WriteU24BE(u8* arg0, s32 arg1) {
 }
 
 #if defined(VERSION_JP)
+// PORT: the original linked these two names to the functions below them.
+void Text_UntranscodeNameWrapper(char* arg0, char* arg1) {
+    Text_UntranscodeName(arg0, arg1);
+}
+
+char* Text_TranscodeNameWrapper(char* arg0, char* arg1) {
+    return Text_TranscodeName(arg0, arg1);
+}
+
+// PORT: the names Text_LoadPlayerLabels reads in the other versions, for the port's own screens.
+char* Text_GetPlayerLabel(s32 arg0) {
+    static const char* const labels[4] = { "", "トレーナー", "デモ", "コンピュータ" };
+    return (char*)labels[arg0];
+}
+
 // Converts a Game Boy name (terminated by 0x50) to EUC-JP; code 0x5D expands to the
 // 10-byte trainer name D_80076FD0_jp points at.
 char* Text_UntranscodeName(char* arg0, char* arg1) {
     char* sp34 = arg0;
 
-    while (*arg1 != 'P') {
+    // PORT: the original has no limit; a port without a cartridge has an all-zero name with no terminator, which ran
+    // over the memory behind the 11-byte buffer. Japanese names have at most 5 characters.
+    while (*arg1 != 'P' && arg0 - sp34 < 10) {
         if (*arg1 == ']') {
+            if (arg0 != sp34) {
+                break;
+            }
             memcpy(arg0, D_80076FD0_jp, 10);
             arg0 += 10;
         } else {

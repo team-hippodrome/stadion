@@ -35,7 +35,7 @@ std::string StoreLauncherPath(const std::string& path, const fs::path& directory
 namespace {
 constexpr size_t kFlashSize = 0x20000;
 
-int ValidRecords(const std::vector<uint8_t>& data) {
+int ValidRecords(const std::vector<uint8_t>& data, bool japanese) {
     int valid = 0;
     auto check = [&](size_t start, size_t size) {
         for (size_t copy : {size_t(0), size_t(0x10000)}) {
@@ -46,6 +46,17 @@ int ValidRecords(const std::vector<uint8_t>& data) {
             if (sum == ((data[end - 2] << 8) | data[end - 1])) valid++;
         }
     };
+    if (japanese) { // the VERSION_JP structs of game/src/save_data.h
+        for (size_t bank = 0; bank < 2; bank++)
+            for (size_t slot = 0; slot < 48; slot++) check(bank * 0x4000 + slot * 0x120, 0x120);
+        for (size_t slot = 0; slot < 12; slot++) check(0x8000 + slot * 0x120, 0x120);
+        check(0x8d80, 0x978);
+        check(0x96f8, 0x13c);
+        check(0x9834, 0x28);
+        for (size_t slot = 0; slot < 8; slot++) check(0xc000 + slot * 0x558, 0x558);
+        for (size_t slot = 0; slot < 4; slot++) check(0xeac0 + slot * 0xe0, 0xe0);
+        return valid;
+    }
     // Save banks and record sizes: //@game/src/save_data.c (Save_RecordIsValid and bank record tables).
     for (size_t bank = 0; bank < 2; bank++)
         for (size_t slot = 0; slot < 40; slot++) check(bank * 0x4000 + slot * 0x160, 0x160);
@@ -62,7 +73,7 @@ int ValidRecords(const std::vector<uint8_t>& data) {
 } // namespace
 
 bool NormalizeStadiumSave(const std::vector<uint8_t>& source, std::vector<uint8_t>& normalized,
-                          std::string& error) {
+                          std::string& error, StadiumSaveKind kind) {
     normalized.clear();
     error.clear();
     if (source.size() != kFlashSize) {
@@ -78,7 +89,8 @@ bool NormalizeStadiumSave(const std::vector<uint8_t>& source, std::vector<uint8_
     for (size_t order : {size_t(0), size_t(1), size_t(2), size_t(3)}) {
         std::vector<uint8_t> candidate(kFlashSize);
         for (size_t i = 0; i < kFlashSize; i++) candidate[i] = source[i ^ order];
-        const int valid = ValidRecords(candidate);
+        const int valid = std::max(kind == StadiumSaveKind::Japanese ? 0 : ValidRecords(candidate, false),
+                                   kind == StadiumSaveKind::Western ? 0 : ValidRecords(candidate, true));
         if (valid > best) {
             best = valid;
             normalized = std::move(candidate);
@@ -96,7 +108,7 @@ bool NormalizeStadiumSave(const std::vector<uint8_t>& source, std::vector<uint8_
 }
 
 bool ImportStadiumSave(const fs::path& source, const fs::path& directory,
-                       std::string& imported, std::string& error) {
+                       std::string& imported, std::string& error, StadiumSaveKind kind) {
     imported.clear();
     std::ifstream file(source, std::ios::binary | std::ios::ate);
     if (!file || file.tellg() != static_cast<std::streamoff>(kFlashSize)) {
@@ -109,7 +121,7 @@ bool ImportStadiumSave(const fs::path& source, const fs::path& directory,
         error = "Could not read the complete save file.";
         return false;
     }
-    if (!NormalizeStadiumSave(data, normalized, error)) return false;
+    if (!NormalizeStadiumSave(data, normalized, error, kind)) return false;
     const auto saves = directory / "saves";
     std::error_code ec;
     fs::create_directories(saves, ec);

@@ -716,6 +716,8 @@ void FreeBattle_DrawComDifficultyWindow(void) {
         if (sComDifficultyWindow.openTicks == 8) {
 #if defined(VERSION_US_REV2)
             s32 width = Font_MeasureTextExtent(0x10, 0, Text_GetString(NULL, 0, sRuleSelectText, 10));
+#else
+            const s32 width = 0; // PORT: only for Spanish and Italian
 #endif
             // PORT: Spanish and Italian print the title first and put the COM icon after it (VERSION_ES, VERSION_IT)
             const s32 titleFirst = PORT_VERSION_ES || PORT_VERSION_IT;

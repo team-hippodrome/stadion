@@ -16,5 +16,6 @@ void EnsureGameFonts();
 // Default recordings and saves follow the same data folder as the config on every platform.
 // Desktop data lives beside the launcher artifact; Android/iOS use their writable app-files directory.
 // SHIP_HOME explicitly overrides that directory.
-void UseShipHomeDefaults();
+// japanese: the save of the Japanese game (it keeps its own, see launcher.cpp's DefaultSave).
+void UseShipHomeDefaults(bool japanese);
 } // namespace Port

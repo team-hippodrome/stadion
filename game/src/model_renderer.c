@@ -223,7 +223,8 @@ arg1_func_80010CA8* Model_ComputeNicknameColorVariant(arg1_func_80010CA8* arg0, 
     if (PORT_GETENV_ONCE("PORT_TRACE_VARIANT")) {
         fprintf(stderr,
                 "[variant] species %d nickname \"%s\" species name \"%s\" OT \"%s\" id 0x%04x range %d..%d -> %d\n",
-                arg1->species.id, (const char*)arg1->nickname, sp38, (const char*)arg1->unk_3B, arg1->unk_0E,
+                arg1->species.id, (const char*)arg1->nickname, sp38,
+                (const char*)JP_INTL(arg1->unk_40, arg1->unk_3B), arg1->unk_0E,
                 sp30->unk_10, sp30->unk_12, sp34.unk_00);
     }
     *arg0 = sp34;

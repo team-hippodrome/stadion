@@ -34,6 +34,7 @@
 #include <unordered_map>
 #include <unistd.h>
 #include "StadionPort.h"
+#include "game_select.h"
 
 extern "C" uint32_t* port_ThreadCsrSlot(uint32_t* fallback); // os_thread.cpp
 extern "C" void port_PostEvent(OSEvent event);
@@ -1639,17 +1640,14 @@ void Port::StopDevices() {
 // Display lists built by the game can reference data by segment address (0x0Nxxxxxx, resolved through the
 // segment table the game sets up each frame) or by fragment link address (0x8Nxxxxxx -> where that fragment's
 // data image was loaded). Fast3D calls this for every address below 4 GB.
-extern "C" uintptr_t Memmap_GetSegmentVaddr(uintptr_t mask);
-extern "C" uintptr_t Memmap_GetFragmentVaddr(void* addr);
-
 extern "C" void* Port_ResolveN64Address(uintptr_t addr) {
     uintptr_t r = addr;
     if ((addr >> 28) == 0) {
-        r = Memmap_GetSegmentVaddr(addr);
+        r = gPortGame->GetSegmentVaddr(addr);
     } else if (addr >= 0x81000000 && addr < 0x90000000) {
-        r = Memmap_GetFragmentVaddr((void*)addr);
+        r = gPortGame->GetFragmentVaddr((void*)addr);
     } else if (addr >= 0x30000000 && addr < 0x50000000) {
-        r = Memmap_GetFragmentVaddr((void*)addr); // pseudo address of a relocated data blob
+        r = gPortGame->GetFragmentVaddr((void*)addr); // pseudo address of a relocated data blob
     }
     return (r == addr) ? nullptr : (void*)r; // unresolved (< 4 GB can never be a host pointer) // unresolvable segment address: let Fast3D skip it
 }

@@ -128,7 +128,7 @@ static BattlePrepRuleWindowLayout gBattlePrepRuleWindowLayouts[] = {
 
 #if defined(VERSION_JP)
 // Width in pixels of an EUC-JP string drawn with 14-pixel-wide characters.
-#define BATTLE_PREP_TEXT_WIDTH(str) (strlen(str) * 14 / 2)
+#define BATTLE_PREP_TEXT_WIDTH(str) (strlen(Port_JpText(str)) * 14 / 2)
 
 // JP draws rule-window names from these tables instead of BattlePrep_GetString(0..40).
 // They are five separate arrays, laid out back to back: each function loads every
@@ -514,6 +514,11 @@ void BattlePrep_DrawCastleProgressHeader(BattlePrepRuleWindow* text_window, Batt
             Font_Printf((window_layout->x - ((s32)BATTLE_PREP_TEXT_WIDTH(sLeaderNames[gSessionContext.modeSelection]) / 2)) + 100,
                         window_layout->y + 38, sLeaderNames[gSessionContext.modeSelection]);
         }
+    } else if (PortEnh_GlcCup()) {
+        // PORT: Continues in GLC's Cup: the rival's room has four trainers; name the one this battle is against
+        const char* name = PortEnh_GlcCupRoundName();
+
+        Font_Printf((window_layout->x - (Font_MeasureTextExtent(4, -2, name) / 2)) + 100, window_layout->y + 38, "%s", name);
     }
 
     Font_DisableTwoCycleTexturing();
@@ -732,7 +737,7 @@ void BattlePrep_DrawOverwriteSavePrompt(BattlePrepRuleWindow* text_window, Battl
     Font_EndTexturedTextRendering();
 
     if (suspend_record.inRound2 == 1) {
-        u32 len = strlen(sCupNames[suspend_record.sessionMode - 1]);
+        u32 len = strlen(Port_JpText(sCupNames[suspend_record.sessionMode - 1]));
 
         gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 

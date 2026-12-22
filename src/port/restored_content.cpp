@@ -53,6 +53,7 @@ constexpr int kJynxFile = 124 - 1;
 
 int gEnglishSlot = 0;  // an English extra ROM, for the Gallery (0: none)
 int gJapanSlot = 0;    // the Japanese extra ROM (0: none)
+int gWesternSlot = 0;  // any other extra ROM (0: none)
 int gOriginalSlot = -1; // where Jynx's Original colour comes from: 0 the loaded ROM, else a slot (-1: nowhere)
 int gPurpleSlot = -1;   // and Purple
 
@@ -125,14 +126,23 @@ int EnvChoice(const char* name, const char* first, const char* second) {
 
 // the extra ROM Nidoqueen's model and battle cues come from (0: the loaded ROM)
 int NidoqueenSlot() {
-    return Port_Enh_NidoqueenAnimation() == PORT_NIDOQUEEN_JAPANESE ? gJapanSlot : 0;
+    const int animation = Port_Enh_NidoqueenAnimation();
+    if (Port::LoadedRomVersion() == PORT_ROM_JP) {
+        return animation == PORT_NIDOQUEEN_INTERNATIONAL ? gWesternSlot : 0;
+    }
+    return animation == PORT_NIDOQUEEN_JAPANESE ? gJapanSlot : 0;
+}
+
+// the marked start of an archive in the loaded ROM
+uint32_t LoadedArchive(uint32_t rev2Archive, uint32_t jpArchive) {
+    return Port_RomToRaw(Port::LoadedRomVersion() == PORT_ROM_JP ? jpArchive : rev2Archive);
 }
 
 // the Rev 2 archive's file `index` in the ROM in slot: its marked start and size (false when it cannot be read)
 bool ArchiveFileIn(int slot, uint32_t rev2Archive, uint32_t jpArchive, int index, uint32_t* start, uint32_t* size) {
     uint32_t archive;
     if (slot == 0) {
-        archive = Port_RomToRaw(rev2Archive);
+        archive = LoadedArchive(rev2Archive, jpArchive);
     } else if (slot == gJapanSlot) {
         archive = Port_RomRawIn(slot, jpArchive);
     } else {
@@ -163,7 +173,7 @@ namespace Port {
 void LoadRestoredContent() {
     ClearExtraRoms();
     ResetNintendoCup();
-    gEnglishSlot = gJapanSlot = 0;
+    gEnglishSlot = gJapanSlot = gWesternSlot = 0;
     for (const std::string& path : ExtraRomPaths()) {
         std::vector<uint8_t> data = ReadRomFile(path);
         if (data.empty()) {
@@ -182,6 +192,9 @@ void LoadRestoredContent() {
         if (slot == 0) {
             fprintf(stderr, "[restored] %s: no room for more extra ROMs\n", path.c_str());
             continue;
+        }
+        if (version != PORT_ROM_JP) {
+            gWesternSlot = slot;
         }
         if (version == PORT_ROM_JP) {
             gJapanSlot = slot;
@@ -234,12 +247,14 @@ RestoredContentChoices RestoredChoicesFor(PortRomVersion loaded, const std::vect
         original |= HasOriginalJynx(v);
         purple |= !HasOriginalJynx(v);
         english |= IsEnglish(v);
-        c.nidoqueen |= v == PORT_ROM_JP;
-        c.nintendoCup |= v == PORT_ROM_JP && loaded != PORT_ROM_JP;
+        c.nidoqueen |= (v == PORT_ROM_JP) != (loaded == PORT_ROM_JP);
+        c.nintendoCup |= v == PORT_ROM_JP;
     }
     c.jynx = original && purple;
     c.jynxOriginalDefault = HasOriginalJynx(loaded);
-    c.gallery = !IsTranslated(loaded) || english;
+    c.gallery = loaded != PORT_ROM_JP && (!IsTranslated(loaded) || english);
+    c.nintendoCup |= loaded == PORT_ROM_JP; // its own
+    c.nidoqueenJapaneseDefault = loaded == PORT_ROM_JP;
     return c;
 }
 
@@ -248,7 +263,8 @@ RestoredContentChoices RestoredChoicesFor(PortRomVersion loaded, const std::vect
 extern "C" {
 
 int Port_GalleryAvailable(void) {
-    return !IsTranslated(Port::LoadedRomVersion()) || gEnglishSlot != 0;
+    const PortRomVersion loaded = Port::LoadedRomVersion();
+    return loaded != PORT_ROM_JP && (!IsTranslated(loaded) || gEnglishSlot != 0);
 }
 
 int Port_Enh_JynxColor(void) {
@@ -274,8 +290,8 @@ void Port_Enh_SetNidoqueenAnimation(int animation) {
 }
 
 int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, uint32_t* size) {
-    const bool models = archiveRaw == Port_RomToRaw(kModelArchive);
-    const bool icons = archiveRaw == Port_RomToRaw(kIconArchive);
+    const bool models = archiveRaw == LoadedArchive(kModelArchive, kJpModelArchive);
+    const bool icons = archiveRaw == LoadedArchive(kIconArchive, kJpIconArchive);
     int slot = 0;
     if (!models && !icons) {
         return 0;
@@ -298,7 +314,13 @@ int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, ui
 
 uint32_t Port_RestoredBattleCues(int species, uint32_t romStart) {
     const int slot = species == kNidoqueenFile + 1 ? NidoqueenSlot() : 0;
-    return slot > 0 ? Port_RomRawIn(slot, kJpBattleCues + (romStart - kBattleCues)) : romStart;
+    if (slot <= 0) {
+        return romStart;
+    }
+    if (slot == gJapanSlot) {
+        return Port_RomRawIn(slot, kJpBattleCues + (romStart - kBattleCues));
+    }
+    return Port_ExtraRomRaw(slot, kBattleCues + (romStart - kJpBattleCues));
 }
 
 } // extern "C"

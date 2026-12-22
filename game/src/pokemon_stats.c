@@ -6,9 +6,8 @@
 #include "src/hal_libc.h"
 #include "src/util.h"
 
-#if defined(VERSION_JP)
-// The Japanese packed index/flag table (0x42C bytes) is in asm/jp/data/gb_data.data.s.
-extern u8 D_80073230[];
+#if defined(VERSION_JP) && !defined(POKEMON_STATS_HEAD_ONLY)
+extern u8 D_80073230[]; // PORT: in gb_data.c's copy of this file's head
 #else
 // Packed index/flag tables. IDO 4-aligns every global array, so the sub-tables
 // the ROM stores at odd offsets cannot be separate C objects; the other eight

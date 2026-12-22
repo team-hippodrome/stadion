@@ -102,10 +102,14 @@ static u8 BaseSpeed(u8 species) {
 }
 
 // The card's picture: the game's own menu icon of the species (the model icon archive the team select screens load,
-// PokeIcon_OpenModelArchive: Rev 2 ROM 0x81D000, a 0x10-byte header, then 0x10-byte entries of offset and size, one
+// PokeIcon_OpenModelArchive: a 0x10-byte header, then 0x10-byte entries of offset and size, one
 // per species, of 40 x 40 RGBA5551 pixels), in the Pokémon's colours (Model_ComputeNicknameColorVariant, so a
 // nickname's hue and the hue choice show). Read straight from the ROM, so the battle's memory pools do not change.
+#if defined(VERSION_JP)
+#define ICON_ARCHIVE 0x818000u
+#else
 #define ICON_ARCHIVE 0x81D000u
+#endif
 #define ICON_BYTES (PORT_ENH_ICON * PORT_ENH_ICON * 2)
 
 static u32 ReadBE32(const u8* p) {

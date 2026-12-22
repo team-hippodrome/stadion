@@ -18,6 +18,7 @@
 //     src/port/sdk/port_compat.h, next to the #defines that route the SDK names to them.
 
 #include <stddef.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -77,6 +78,7 @@ uint32_t Port_GbAudioQueuedBytes(void);
 // fragmentRom is the Rev 2 ROM offset of the fragment holding it, 0 for the main segment.
 uint32_t Port_RomCodeAddrToGame(uint32_t fragmentRom, uint32_t addr);
 uint32_t Port_RomToRaw(uint32_t gameOffset);              // src/port/rom_version.h
+size_t Port_RomRead(uint32_t gameOffset, void* dst, size_t size);
 uint32_t Port_RomRangeEndToRaw(uint32_t gameStart, uint32_t gameEnd);
 // The loaded ROM's release, a PortRomVersion (src/port/rom_layouts.h). The game is Rev 2 code for every ROM, except
 // where a European release changed the code itself (wider windows for longer words, other credits, quieter sound
@@ -348,6 +350,11 @@ void PortReplay_End(void);
 // Table `table`'s string `index` in the chosen language, or NULL for the ROM's own (none chosen, or an empty cell).
 // The pointer stays valid until the language changes.
 const char* Port_TextLookup(uint32_t table, uint32_t index);
+// The Japanese ROM's strings are in its code: with kanji chosen (gPort.JapaneseText 2) a string of the ROM's gives its
+// cell in translation/kanji.csv, anything else itself. The printf forms look up the format and each %s string.
+const char* Port_JpText(const char* text);
+int Port_JpVsnprintf(char* out, size_t size, const char* fmt, va_list args);
+int Port_JpSprintf(char* out, const char* fmt, ...);
 // A wide character's glyph at the font set's height (10 to 32 pixels): an IA8 texture of tex_width (a multiple of 8)
 // by height texels, draw_width of them drawn, then the pen moves advance pixels. 0 when there is none.
 typedef struct PortTextGlyph {
@@ -639,6 +646,8 @@ void* Port_VResolve(uintptr_t addr);
 int Port_VIsRaw(const void* p);
 // Reseeds guRandom (game/lib/ultralib/src/gu/random.c), for the battle cross-check.
 void Port_GuRandomSeed(unsigned int seed);
+// Fills the Japanese game's name and character tables from its ROM (game/src/gb_data.c), before the game starts.
+void Port_JpGbDataInit(void);
 // Battle cross-check events and the case's parties (game/src/fragments/battle_engine/battle_engine_mechanics.c).
 void Port_XcheckBattleEvent(const char* name);
 void Port_XcheckApplyCaseParties(void);
@@ -646,9 +655,8 @@ void Port_XcheckApplyCaseParties(void);
 void Port_DlBufferWhere(uintptr_t p, int* which, long* off);
 int Port_DlBufferActive(void);
 uintptr_t Port_DlBufferBase(void);
-// The ROM font's glyph for a byte, 0 for none (game/src/graphics_textures.c): text_lookup.cpp keeps a character as
-// one byte only where the font draws it.
-uint8_t Font_MapGlyphCode(uint16_t index);
+// Whether the ROM font draws a character, by its byte or, in the Japanese game, its JIS code (game/src/graphics_textures.c)
+int Port_FontHasGlyph(uint16_t code);
 // The GB Tower's Transfer Pak handle (an OSPfs): it gets a Japanese cartridge's battery RAM as it is, not the
 // international view the rest of Stadium reads (src/port/transfer_pak.cpp, gb_jp_save.h).
 void Port_GbPakRawSave(void* pfs);

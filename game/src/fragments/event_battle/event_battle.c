@@ -536,7 +536,7 @@ void EventBattle_DrawSelectionOption(EventBattleSelectionOption* selection_optio
             char format[28];
 
             // Long cup names are drawn tighter.
-            if (strlen(selection_option->text) > 16) {
+            if (strlen(Port_JpText(selection_option->text)) > 16) {
                 Font_SetActive(0x08, -5);
             } else {
                 Font_SetActive(0x08, -2);
@@ -554,10 +554,10 @@ void EventBattle_DrawSelectionOption(EventBattleSelectionOption* selection_optio
             // Cup Level Range Color
             Gfx_SetEnvColor(0x92, 0xC1, 0xFF, 0xFF); // #92C1FF
             sprintf(format, "L%d〜%d", selection_option->minLevel, selection_option->maxLevel);
-            Font_Printf((x - strlen(format) * 12) + 244, y + 32, format);
+            Font_Printf((x - strlen(Port_JpText(format)) * 12) + 244, y + 32, format);
         } else {
             Font_SetActive(0x08, -2);
-            Font_Printf((x - (strlen(selection_option->text) * 18) / 4) + 122, y + 18, selection_option->text);
+            Font_Printf((x - (strlen(Port_JpText(selection_option->text)) * 18) / 4) + 122, y + 18, selection_option->text);
         }
 #else
         if (selection_option->icon != NULL) {
@@ -1078,7 +1078,7 @@ void EventBattle_DrawActionLabel(EventBattleActionLabel* option) {
             Font_BeginTranslucentTextRendering();
 #if defined(VERSION_JP)
             Font_SetActive(0x10, -4);
-            Font_Printf((x - (strlen(option->text) * 20) / 4) + 76, y + 11, option->text);
+            Font_Printf((x - (strlen(Port_JpText(option->text)) * 20) / 4) + 76, y + 11, option->text);
 #else
             Font_SetActive(0x10, 0);
             Font_Printf((x - ((s16)Font_MeasureTextExtent(0x10, 0, option->text) / 2)) + 76, y + 11, option->text);

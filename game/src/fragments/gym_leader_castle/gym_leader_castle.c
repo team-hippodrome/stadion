@@ -304,7 +304,7 @@ void GymLeaderCastle_DrawTrainerIntroPanels(void) {
 #if defined(VERSION_JP)
             if ((sSelectedMapNode >= GLC_TO_ELITE_4) || (i == 3)) {
                 Font_SetActive(8, -2);
-                Font_Printf((trainer_portrait_x - (s32)(strlen(hovered_map_node->title) / 2 * 18) / 2) + 64, 244, "%s",
+                Font_Printf((trainer_portrait_x - (s32)(strlen(Port_JpText(hovered_map_node->title)) / 2 * 18) / 2) + 64, 244, "%s",
                             hovered_map_node->title);
             }
 
@@ -317,7 +317,7 @@ void GymLeaderCastle_DrawTrainerIntroPanels(void) {
             }
 
             Font_SetActive(0x10, -2);
-            Font_Printf((trainer_portrait_x - (s32)(strlen(sCurrentNodeTrainers[i].name) / 2 * 22) / 2) + 64, 284,
+            Font_Printf((trainer_portrait_x - (s32)(strlen(Port_JpText(sCurrentNodeTrainers[i].name)) / 2 * 22) / 2) + 64, 284,
                         sCurrentNodeTrainers[i].name);
             Font_EndTexturedTextRendering();
 #else
@@ -462,8 +462,18 @@ void GymLeaderCastle_DrawRoomLabels(void) {
 
     for (; backwards_index > 0; backwards_index--, node++) {
         if (node->nodeState != 0) {
-            tmp = node->labelX - strlen(node->trainerName) * 22 / 4;
-            Font_Printf(tmp, node->labelY, node->trainerName);
+            // PORT: Continues in GLC's Cup moves two labels, as below
+            s16 label_x = node->labelX;
+            s16 label_y = node->labelY;
+
+            if (PortEnh_GlcCup() && (node->index == ELITE_4)) {
+                label_x = GLC_CUP_ELITE_4_LABEL_X;
+            } else if (PortEnh_GlcCup() && (node->index == CHAMPION)) {
+                label_x = node->markerX + node->markerWidth;
+                label_y = node->markerY + node->markerHeight * 2 + 4;
+            }
+            tmp = label_x - strlen(Port_JpText(node->trainerName)) * 22 / 4;
+            Font_Printf(tmp, label_y, node->trainerName);
         }
     }
 #else
@@ -521,8 +531,8 @@ void GymLeaderCastle_DrawGymLeaderInfoPanel(CastleMapNode* node, u8 alpha1, u8 a
         gDPSetEnvColor(gDisplayListHead++, node->color.r, node->color.g, node->color.b, (alpha2 * 0x96) / 255);
 
 #if defined(VERSION_JP)
-        Gfx_DrawTextureIa16(378, 372, 16, 76, D_300C290, 0x10, 0);
-        Gfx_DrawTexturedRectClipped(394, 372, 108, 76, 480, 0, 0, 0x400, 0);
+        Gfx_DrawTextureIa16(378, 372 + sGlcPanelDy, 16, 76, D_300C290, 0x10, 0);
+        Gfx_DrawTexturedRectClipped(394, 372 + sGlcPanelDy, 108, 76, 480, 0, 0, 0x400, 0);
 #else
         Gfx_DrawTextureIa16(358, 372 + sGlcPanelDy, 16, 76, D_300C290, 0x10, 0);
         Gfx_DrawTexturedRectClipped(374, 372 + sGlcPanelDy, 128, 76, 480, 0, 0, 0x400, 0);
@@ -536,11 +546,11 @@ void GymLeaderCastle_DrawGymLeaderInfoPanel(CastleMapNode* node, u8 alpha1, u8 a
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, alpha2);
 #if defined(VERSION_JP)
         Font_SetActive(8, -2);
-        len = strlen(node->title) / 2;
-        Font_Printf(440 - (len * 18) / 2, 378, "%s", node->title);
+        len = strlen(Port_JpText(node->title)) / 2;
+        Font_Printf(440 - (len * 18) / 2, 378 + sGlcPanelDy, "%s", node->title);
         Font_SetActive(32, -4);
-        len = strlen(node->trainerName) / 2;
-        Font_Printf(440 - (len * 28) / 2, 406, node->trainerName);
+        len = strlen(Port_JpText(node->trainerName)) / 2;
+        Font_Printf(440 - (len * 28) / 2, 406 + sGlcPanelDy, node->trainerName);
 #else
         Font_SetActive(8, 0);
 
@@ -604,8 +614,8 @@ void GymLeaderCastle_DrawEliteFourRoomInfoPanel(CastleMapNode* node, u8 alpha1, 
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, alpha2);
 #if defined(VERSION_JP)
     Font_SetActive(0x10, -2);
-    len = strlen(node->trainerName) / 2;
-    Font_Printf(408 - (len * 22) / 2, 406, node->trainerName);
+    len = strlen(Port_JpText(node->trainerName)) / 2;
+    Font_Printf(408 - (len * 22) / 2, 406 + sGlcPanelDy, node->trainerName);
 #else
     Font_SetActive(0x10, 0);
 

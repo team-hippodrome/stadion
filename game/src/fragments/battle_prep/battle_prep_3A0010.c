@@ -47,7 +47,8 @@ static Gfx D_84B16BA0[] = {
     gsSP2Triangles(8, 9, 10, 0, 8, 10, 11, 0),
     gsSPEndDisplayList(),
 };
-static u32 D_84B16CC8[] = {
+static uintptr_t D_84B16CC8[] = {
+    // PORT64: holds addresses
     0x17000000, 0x00000000, 0x00000000, 0x00000000, D_84B16AA0,
     0x05000000, 0x22050000, 0x00000000, 0x08000000, BattlePrepResultBanner_DrawWinOrLoseLabel,
     D_84B16BA0, 0x06000000, 0x01000000, 0x00000000,
@@ -72,7 +73,8 @@ static Gfx D_84B16D68_jp[] = {
     gsSP2Triangles(4, 5, 6, 0, 4, 6, 7, 0),
     gsSPEndDisplayList(),
 };
-static u32 D_84B16CFC[] = {
+static uintptr_t D_84B16CFC[] = {
+    // PORT64: holds addresses
     0x17000000,    0x00000000, 0x00000000, 0x00000000, D_84B16CE8_jp,
     0x05000000,    0x22050000, 0x00000000, 0x08000000, BattlePrepResultBanner_DrawTieLabel,
     D_84B16D68_jp, 0x06000000, 0x01000000, 0x00000000,

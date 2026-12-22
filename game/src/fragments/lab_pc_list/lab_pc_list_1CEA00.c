@@ -1,5 +1,6 @@
 #include "lab_pc_list.h"
 #include "src/graphics_textures.h"
+#include "src/hal_libc.h"
 #include "src/input.h"
 #include "src/gb_data.h"
 #include "src/pokemon_stats.h"
@@ -15,6 +16,7 @@
 #include "src/memory.h"
 #include "src/stage_loader.h"
 #include "src/fragments/pokemon_lab_support/pokemon_lab_support.h"
+#include "StadionPort.h"
 
 char** sIdLabelText;
 char** sPcListText;
@@ -1371,7 +1373,7 @@ void LabPCList_DrawMoveNameCell(s32 arg0, s32 arg1, u8* arg3, s32 arg4) {
             sp2C = " ????? ";
         } else {
             sp28 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp24->unk_00[1])->unk_04;
-            sp2C = *(char**)&sp24->unk_00[4];
+            sp2C = ((unk_D_80072338*)sp24)->unk_04;
         }
         Font_BeginTranslucentTextRendering();
         Font_SetActive(4, -1);
@@ -1388,10 +1390,12 @@ Color_RGBA8 D_88317284 = { 0x96, 0xDC, 0xB4, 0xFF };
 void LabPCList_DrawAreaCell(s32 arg0, s32 arg1, unk_func_88304850_arg2* arg3) {
     static Color_RGBA8 D_88315484_jp = { 0xF0, 0xF0, 0xF0, 0xFF };
 
+    // PORT64: the slot's box record, read as two s32s (its bank pointer is 8 bytes on the host); see the western one
+    unk_func_8830867C_02C_0CC_000_000* box = (unk_func_8830867C_02C_0CC_000_000*)arg3->unk_00;
     Color_RGBA8 sp1C;
 
     Font_BeginTranslucentTextRendering();
-    switch (((unk_func_8830867C_02C_0E4*)arg3->unk_00[0])->unk_00) {
+    switch (((unk_func_8830867C_02C_0E4*)box->unk_00)->unk_00) {
         case 0x20:
             Font_SetActive(4, 0);
             sp1C = (0, D_8831727C);
@@ -1402,7 +1406,7 @@ void LabPCList_DrawAreaCell(s32 arg0, s32 arg1, unk_func_88304850_arg2* arg3) {
         case 0x21:
             Font_SetActive(4, -1);
             Gfx_SetEnvColor(D_88315484_jp.r, D_88315484_jp.g, D_88315484_jp.b, D_88315484_jp.a);
-            Font_DrawCharAt(arg0 + 0x22, arg1, arg3->unk_00[1] + '1');
+            Font_DrawCharAt(arg0 + 0x22, arg1, box->unk_04 + '1');
             sp1C = (0, D_88317280);
             Gfx_SetEnvColor(sp1C.r, sp1C.g, sp1C.b, sp1C.a);
             Font_Printf(arg0 - 2, arg1, "GB");
@@ -1411,7 +1415,7 @@ void LabPCList_DrawAreaCell(s32 arg0, s32 arg1, unk_func_88304850_arg2* arg3) {
         case 0x11:
             Font_SetActive(4, -1);
             Gfx_SetEnvColor(D_88315484_jp.r, D_88315484_jp.g, D_88315484_jp.b, D_88315484_jp.a);
-            Font_DrawCharAt(arg0 + 0x22, arg1, arg3->unk_00[1] + '1');
+            Font_DrawCharAt(arg0 + 0x22, arg1, box->unk_04 + '1');
             sp1C = (0, D_88317284);
             Gfx_SetEnvColor(sp1C.r, sp1C.g, sp1C.b, sp1C.a);
             Font_Printf(arg0 - 2, arg1, "64");
@@ -1598,7 +1602,7 @@ void func_88304850(s32 arg0, s32 arg1, unk_func_88304850_arg2* arg2, s32 arg3, s
     temp_a0 = (arg3 & 1) * 8;
     var_s7 = ((temp_s5->unk_0AC->unk_2C->unk_30 & 2)
                   ? (temp_s5->unk_0AC->unk_00.unk_10.unk_00 - temp_s5->unk_000.unk_10.unk_00)
-                  : (arg5->unk_00.unk_00.unk_14.unk_00)) +
+                  : (arg5->unk_00.unk_00.unk_00.unk_14.unk_00)) +
              arg0;
     var_s1 = arg0 + 0x78;
     gDPPipeSync(gDisplayListHead++);
@@ -2026,9 +2030,9 @@ void LabPCList_PerformMoveMon(unk_func_8830867C_02C* arg0, unk_func_8830867C_02C
         sp84 = arg0->unk_0A8->unk_38[arg0->unk_0A8->unk_4C->unk_1C]->unk_38;
     }
 
-    sp90 = arg0->unk_034->unk_00.unk_38;
-    sp8C = arg0->unk_034->unk_00.unk_38 - (arg0->unk_034->unk_58 / arg0->unk_034->unk_00.unk_3E);
-    sp74 = arg0->unk_034->unk_00.unk_2C->unk_00[sp90];
+    sp90 = arg0->unk_034->unk_00.unk_00.unk_38;
+    sp8C = arg0->unk_034->unk_00.unk_00.unk_38 - (arg0->unk_034->unk_00.unk_58 / arg0->unk_034->unk_00.unk_00.unk_3E);
+    sp74 = arg0->unk_034->unk_00.unk_00.unk_2C.list->unk_00[sp90];
 
     LabPCList_MoveEntryToBox(arg0, sp74, sp88, sp84);
     sp7C = (arg1->unk_00->unk_00->unk_08 << 0x10) | arg1->unk_00->unk_04;
@@ -2042,19 +2046,18 @@ void LabPCList_PerformMoveMon(unk_func_8830867C_02C* arg0, unk_func_8830867C_02C
 
     LabPCList_SwitchColumnPage(arg0);
 
-    sp70 = LabPCList_FindEntryIndex(arg0->unk_034->unk_00.unk_2C, sp74);
+    sp70 = LabPCList_FindEntryIndex(arg0->unk_034->unk_00.unk_00.unk_2C.list, sp74);
     if (sp70 == -1) {
         buf = arg0->unk_CCC_jp_0C->unk_40;
         ((func88507C0C)Memmap_GetFragmentVaddr(WidgetTree_SetPagedGridSelectionWithOffset))(arg0->unk_034, sp90, sp8C);
         // "<nickname> was moved from <box> to <box>. It is moved to a location that is not selected, so it will no
         // longer be shown."
-        HAL_Strcpy(buf, arg1->unk_38);
+        HAL_Strcpy(buf, (char*)arg1->unk_08.nickname);
         *(JpStr6*)(strlen(buf) + buf) = *(JpStr6*)"　を\n";
         BattleInfoWidget_FormatLocationName(strlen(buf) + buf, sp80 >> 0x10, sp80 & 0xFFFF);
         *(JpStr9*)(strlen(buf) + buf) = *(JpStr9*)"　から　";
         BattleInfoWidget_FormatLocationName(strlen(buf) + buf, sp88, sp84);
-        *(JpStr84*)(strlen(buf) + buf) =
-            *(JpStr84*)"\nへ　いどうしました。\nえらばれていない　ばしょへ\nいどうしたので　みえなくなります。";
+        strcat((char*)buf, Port_JpText("\nへ　いどうしました。\nえらばれていない　ばしょへ\nいどうしたので　みえなくなります。")); // PORT
         ((func8850A10C)Memmap_GetFragmentVaddr(WidgetTree_SetMessagePanelText))(
             arg0->unk_090, arg0->unk_CCC_jp_0C, arg0->unk_CCC_jp_10, arg0->unk_CCC_jp_14);
         ((func8850A3CC)Memmap_GetFragmentVaddr(WidgetTree_RunMessagePanelSilent))(arg0->unk_090, arg2);
@@ -2063,7 +2066,7 @@ void LabPCList_PerformMoveMon(unk_func_8830867C_02C* arg0, unk_func_8830867C_02C
         ((func88507C0C)Memmap_GetFragmentVaddr(WidgetTree_SetPagedGridSelectionWithOffset))(arg0->unk_034, sp70, sp8C);
 
         sp78.unk_00 = 0x160;
-        sp78.unk_02 = arg0->unk_034->unk_5C - arg0->unk_034->unk_58;
+        sp78.unk_02 = arg0->unk_034->unk_00.unk_5C - arg0->unk_034->unk_00.unk_58;
 
         LabPCList_LocationCrossfadeWidget_Start(arg0->unk_0C8, sp80, sp7C, sp78);
         Audio_PlaySoundEffectById(0x0120000D);
@@ -2348,15 +2351,15 @@ void LabPCList_RunPartySelectionModal(unk_func_8830867C_02C* arg0, Controller* a
 
 #if defined(VERSION_JP)
 void func_88305F28(unk_func_8830867C_02C* arg0) {
-    unk_func_8830867C_04C_030_02C_000_000* spDC;
+    unk_func_8830867C_02C_1A8* spDC; // PORT64: the TM/HM list entry, as in the international version below
     unk_func_8830867C_02C_0CC_000* spD8;
     WidgetPoint spC8;
     func88500A6C temp_v0_4;
     s32 spC0;
     s32 spBC;
     WidgetPoint spB8;
-    // JP has no separate pointer for the move slot; it reuses spB4 (from the PP Up branch).
-    intptr_t spB4; // PORT64: holds a pointer (was s32)
+    s32 spB4;
+    BattleMon* sp34; // PORT64: the decomp keeps this pointer in spB4
     s32 spB0;
     s32 spAC;
     WidgetPoint spA8;
@@ -2365,61 +2368,60 @@ void func_88305F28(unk_func_8830867C_02C* arg0) {
     char* sp44;
     s32 sp40;
 
-    spDC = arg0->unk_0AC->unk_30->unk_2C->unk_00->unk_00[arg0->unk_0AC->unk_30->unk_38];
-    spD8 = arg0->unk_034->unk_00.unk_2C->unk_00[arg0->unk_034->unk_00.unk_38];
+    spDC = (unk_func_8830867C_02C_1A8*)arg0->unk_0AC->unk_30->unk_2C->unk_00->unk_00[arg0->unk_0AC->unk_30->unk_38];
+    spD8 = arg0->unk_034->unk_00.unk_00.unk_2C.list->unk_00[arg0->unk_034->unk_00.unk_00.unk_38];
     LabPCList_DiscardFilterBackup(arg0);
 
     if (spDC->unk_08 >= 0x64) {
-        spB4 = (intptr_t)&spD8->unk_08;
-        spC0 = BattleMon_CountMoves((unk_func_8830867C_02C_0CC_000_008*)spB4);
+        sp34 = &spD8->unk_08;
+        spC0 = BattleMon_CountMoves(sp34);
+        // PORT64: the move in slot spC0 is moves[spC0]; the decomp reads it as unk_11 of spD8 + spC0
         if (spC0 < 4) {
-            LabPCList_ClearMovesFrom((unk_func_8830867C_02C_0CC_000_008*)spB4, spC0);
+            LabPCList_ClearMovesFrom(sp34, spC0);
             spBC = -1;
-            spB4 = (intptr_t)((u8*)spD8 + spC0);
         } else {
             do {
                 spC0 = arg0->unk_0AC->unk_78->unk_30->unk_38;
             } while (0);
-            spB4 = (intptr_t)((u8*)spD8 + spC0);
-            spBC = ((unk_func_8830867C_02C_0CC_000_008*)spB4)->unk_11;
+            spBC = sp34->moves[spC0];
         }
-        LabPCList_TeachTmMove(spD8, spDC, spC0);
+        LabPCList_TeachTmMove(spD8, (unk_func_8830867C_04C_030_02C_000*)spDC, spC0);
 
         temp_v0_4 = ((func88500A6C)Memmap_GetFragmentVaddr(WidgetTree_SelectPage));
         arg0->unk_CD0 = 1;
         temp_v0_4(arg0->unk_038, 1);
 
         spC8.unk_00 = (spC0 * 0x6C) + 0x78;
-        spC8.unk_02 = arg0->unk_034->unk_5C - arg0->unk_034->unk_58;
+        spC8.unk_02 = arg0->unk_034->unk_00.unk_5C - arg0->unk_034->unk_00.unk_58;
 
-        LabPCList_TextFadeWidget_Start(arg0->unk_0BC, spBC, ((unk_func_8830867C_02C_0CC_000_008*)spB4)->unk_11, spC8);
+        LabPCList_TextFadeWidget_Start(arg0->unk_0BC, spBC, sp34->moves[spC0], spC8);
         LabPCList_SwitchColumnPage(arg0);
         ((func8850CF00)Memmap_GetFragmentVaddr(WidgetTree_RunChildWidgetGroup))(arg0->unk_0B8, gPlayer1Controller);
     } else if (spDC->unk_08 >= 0x32) {
         spB4 = arg0->unk_0AC->unk_78->unk_30->unk_38;
-        LabPCList_ApplyPpUpItem(spD8, spDC, spB4, &spB0, &spAC);
+        LabPCList_ApplyPpUpItem(spD8, (unk_func_8830867C_04C_030_02C_000*)spDC, spB4, &spB0, &spAC);
 
         temp_v0_4 = ((func88500A6C)Memmap_GetFragmentVaddr(WidgetTree_SelectPage));
         arg0->unk_CD0 = 1;
         temp_v0_4(arg0->unk_038, 1);
 
         spB8.unk_00 = (spB4 * 0x6C) + 0x78;
-        spB8.unk_02 = arg0->unk_034->unk_5C - arg0->unk_034->unk_58;
-        LabPCList_PpUpAnimWidget_Start(arg0->unk_0C0, spD8->unk_08.unk_09[spB4], spB0, spAC, spB8);
+        spB8.unk_02 = arg0->unk_034->unk_00.unk_5C - arg0->unk_034->unk_00.unk_58;
+        LabPCList_PpUpAnimWidget_Start(arg0->unk_0C0, spD8->unk_08.moves[spB4], spB0, spAC, spB8);
         LabPCList_SwitchColumnPage(arg0);
         if (spD8) {}
         ((func8850CF00)Memmap_GetFragmentVaddr(WidgetTree_RunChildWidgetGroup))(arg0->unk_0B8, gPlayer1Controller);
     } else {
         sp4C = *spD8;
 
-        sp40 = LabPCList_ApplyVitaminItem(&sp4C, spDC, &sp48, &sp44);
+        sp40 = LabPCList_ApplyVitaminItem(&sp4C, (unk_func_8830867C_04C_030_02C_000*)spDC, &sp48, &sp44);
 
         temp_v0_4 = ((func88500A6C)Memmap_GetFragmentVaddr(WidgetTree_SelectPage));
         arg0->unk_CD0 = 2;
         temp_v0_4(arg0->unk_038, 2);
 
         spA8.unk_00 = (sp40 * 0x48) + 0x78;
-        spA8.unk_02 = arg0->unk_034->unk_5C - arg0->unk_034->unk_58;
+        spA8.unk_02 = arg0->unk_034->unk_00.unk_5C - arg0->unk_034->unk_00.unk_58;
 
         LabPCList_TextCrossfadeWidget_Start(arg0->unk_0C4, sp48, sp44, spA8);
         LabPCList_SwitchColumnPage(arg0);
@@ -2664,13 +2666,13 @@ s32 LabPCList_OpenRowMenu(unk_func_8830867C_02C* arg0, Controller* arg1) {
     s32 sp30;
     s32 sp2C;
 
-    sp3C = arg0->unk_034->unk_00.unk_2C->unk_00[arg0->unk_034->unk_00.unk_38];
+    sp3C = arg0->unk_034->unk_00.unk_00.unk_2C.list->unk_00[arg0->unk_034->unk_00.unk_00.unk_38];
 
     // "<species>" + "Gather"/"Release", then "Same type" + "Gather"/"Release".
-    HAL_Strcpy(D_88318DA0_jp[0], D_8006FF00[sp3C->unk_08.unk_00 - 1].name);
-    HAL_Strcpy(strlen(D_88318DA0_jp[0]) + D_88318DA0_jp[0], D_883154EC_jp[(arg0->unk_C54.unk_04 & 8) ? 1 : 0]);
-    *(JpStr13*)D_88318DA0_jp[1] = *(JpStr13*)"おなじタイプ";
-    HAL_Strcpy(strlen(D_88318DA0_jp[1]) + D_88318DA0_jp[1], D_883154EC_jp[(arg0->unk_C54.unk_04 & 0x10) ? 1 : 0]);
+    HAL_Strcpy(D_88318DA0_jp[0], D_8006FF00[sp3C->unk_08.species.id - 1].name);
+    HAL_Strcpy(strlen(D_88318DA0_jp[0]) + D_88318DA0_jp[0], (char*)Port_JpText(D_883154EC_jp[(arg0->unk_C54.unk_04 & 8) ? 1 : 0]));
+    strcpy((char*)D_88318DA0_jp[1], Port_JpText("おなじタイプ")); // PORT
+    HAL_Strcpy(strlen(D_88318DA0_jp[1]) + D_88318DA0_jp[1], (char*)Port_JpText(D_883154EC_jp[(arg0->unk_C54.unk_04 & 0x10) ? 1 : 0]));
 
     BattleInfoWidget_SetLabels(arg0->unk_08C, D_883154F4_jp, 5);
 #else

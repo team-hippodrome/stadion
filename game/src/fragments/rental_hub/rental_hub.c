@@ -142,7 +142,7 @@ void RentalHub_DrawMenuItemBox(s16 x, s16 y, s16 height, char* text) {
 #if defined(VERSION_JP)
             // 20-pixel-wide characters, centered.
             Font_SetActive(0x10, -4);
-            Font_Printf((x - ((strlen(text) * 20) / 4)) + 76, y + 11, text);
+            Font_Printf((x - ((strlen(Port_JpText(text)) * 20) / 4)) + 76, y + 11, text);
 #else
             Font_SetActive(0x10, 0);
             Font_Printf((x - (Font_MeasureTextExtent(16, 0, text) / 2)) + 76, y + 11, text);

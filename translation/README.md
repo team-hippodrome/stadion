@@ -20,6 +20,7 @@ not copied from the US ROM. That is how the official localizations stay side by 
 | `it.csv` | Italy (NPOI) | `a81321759af38beb30a40fdaca2ea22a` | en, es, jp, pt, de, ko, fr |
 | `jp.csv` | Japan, ポケモンスタジアム２ (CP2J) | `2449bb712a64e3363a6cbd56f5adeda5` | en, es, pt, de, ko, fr, it |
 | `kanji.csv` | Japan: its kana text written with kanji | | kanji |
+| `port_kana.csv` | the port's own in-game strings (`port.csv`, and the Japanese announcer's lines), in kana | | kana |
 | `<src>_localized.csv` | the same source's COM Pokémon nicknames, localized | | as `<src>.csv` |
 | `subtitles.csv` | the announcer's voice lines, transcribed from the audio (not ROM text) | | en, es, jp, pt, de, ko, fr, it |
 
@@ -146,6 +147,19 @@ the ROM's own when the cell is empty (`src/port/text_lookup.cpp`, `game/src/text
 font has is drawn by it; any other (kana, kanji, Hangul, ...) by hippodrome-utils' Unifont (Pop with
 `gPort.TextFont` 1) at the font size's height (`game/src/graphics_textures.c`).
 
+### The Japanese ROM
+
+The Japanese ROM's own text stays Japanese, written in one of two ways (`gPort.JapaneseText`: the launcher asks once,
+and OPTIONS has a row for it):
+
+- **Kana**: the ROM's text as it is. The port's own strings come from `port_kana.csv`, which holds only characters the
+  ROM's font has.
+- **Kanji**: the ROM's text is replaced by its `kanji.csv` cell. The game's code calls `Port_JpText` where it draws a
+  string, which finds the row by the text's bytes. Characters the ROM's font lacks (the kanji) are drawn in Pop, the
+  kana in the ROM's font. The port's own strings come from `port.csv`'s `jp` column.
+
+The other columns of `jp.csv` are not used in the game yet.
+
 ## Announcer subtitles
 
 `subtitles.csv` holds one row per announcer voice line (hippodrome-utils `docs/specs/SUBTITLES.md`):
@@ -167,7 +181,6 @@ the dub's language is not the text language) or On.
 
 ## Not done yet
 
-- The supported ROMs are all in English, so only `en.csv` is used as a source in-game.
 - `ROM_` rows (the GB Tower's menu, COM trainer names) and `<src>_localized.csv` (COM nicknames) are not drawn yet:
   that text is not read through textdata.
 - Strings outside textdata in the western ROMs (code data, COM trainer tables) are not listed by the tool, except the

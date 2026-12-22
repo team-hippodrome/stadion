@@ -633,6 +633,14 @@ static void QueueInput(ActivePokemon* a, ActivePokemon* foe, s32 s) {
     }
 }
 
+#if defined(VERSION_JP)
+#define BATTLE_MESSAGES Text_GetStringTable(0x1E)
+#define MOVE_NAMES Text_GetStringTable(0x25)
+#else // the battle's own
+#define BATTLE_MESSAGES sBattleMessagesTable
+#define MOVE_NAMES sMoveNameTable
+#endif
+
 // The command menu's A / B half (the game's bar has S にげる too, which the queue does not take).
 #define QUEUE_BAR_W 134
 
@@ -644,8 +652,8 @@ static void DrawFightPokemonBar(ActivePokemon* a, s32 x, s32 y, s32 port) {
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
     Font_BeginTranslucentTextRendering();
     Font_SetActive(1, 0);
-    Font_Printf(x + 24, y + 3, Text_GetString(NULL, 0, sBattleMessagesTable, 0x9E));
-    Font_Printf(x + 88, y + 3, Text_GetString(NULL, 0, sBattleMessagesTable, 0x9F));
+    Font_Printf(x + 24, y + 3, Text_GetString(NULL, 0, BATTLE_MESSAGES, 0x9E));
+    Font_Printf(x + 88, y + 3, Text_GetString(NULL, 0, BATTLE_MESSAGES, 0x9F));
     Font_EndTexturedTextRendering();
 }
 
@@ -662,7 +670,7 @@ static void DrawQueuedBar(ActivePokemon* a, s32 s, s32 x, s32 y, s32 port) {
         s32 m;
         OrderMoves(a, moves, pp, &disabled);
         m = (q->slot >= 0) ? moves[q->slot & 3] : 0;
-        what = (m > 0 && m <= STRUGGLE) ? Text_GetString(NULL, 0, sMoveNameTable, m - 1) : "";
+        what = (m > 0 && m <= STRUGGLE) ? Text_GetString(NULL, 0, MOVE_NAMES, m - 1) : "";
     } else {
         TeamRoster* team = a->sessionTeams->tagTeamMember[0];
         if (q->slot >= 0 && q->slot < 6) {

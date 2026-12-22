@@ -543,7 +543,11 @@ typedef struct unk_func_88304850_arg2 {
 } unk_func_88304850_arg2; // size >= 0x44
 
 typedef struct unk_func_88309C38_arg2_004 {
+#if defined(VERSION_JP)
+    /* 0x00 */ char* unk_00; // PORT64: the type's name, as unk_D_88400138 (was s32)
+#else
     /* 0x00 */ s32 unk_00;
+#endif
     /* 0x04 */ Color_RGBA8 unk_04;
 } unk_func_88309C38_arg2_004; // size >= 0x8
 

@@ -9,6 +9,7 @@
 #include "src/memmap.h"
 #include "src/memory.h"
 #include "src/pokemon_stats.h"
+#include "StadionPort.h"
 
 static Color_RGBA8 D_8850CF80 = { 0xF0, 0xF0, 0xF0, 0xFF };
 
@@ -1244,7 +1245,6 @@ s32 WidgetTree_DrawTextList(WidgetTextList* arg0, s32 arg1, s32 arg2) {
     s32 var_s3;
     s32 var_s5;
     u8* var_s0;
-    u16 var_a2;
 
     if (arg0->unk_2C == NULL) {
         return 0;
@@ -1261,18 +1261,16 @@ s32 WidgetTree_DrawTextList(WidgetTextList* arg0, s32 arg1, s32 arg2) {
     var_s5 = arg0->unk_3C->unk_00[arg0->unk_3C->setIndex].cellWidth + arg0->unk_35;
     var_s2 = 0;
     if (temp_fp > 0) {
-        var_a2 = *var_s0++;
+        // PORT: by character (Font_NextCode), so the port's kanji draw too
+        const u8* text = var_s0;
+        s32 code;
 
-        while (var_a2 != 0) {
-            if (var_a2 == '\n') {
+        while ((code = Font_NextCode(&text)) != 0) {
+            if (code == '\n') {
                 var_s1 = arg1;
                 var_s3 += arg0->unk_36;
             } else {
-                if ((var_a2 >= 0x80) && (*var_s0 != 0)) {
-                    var_a2 = (var_a2 << 8) | *var_s0;
-                    var_s0++;
-                }
-                Font_DrawCharAt(var_s1, var_s3, var_a2);
+                Font_DrawCode(var_s1, var_s3, code);
                 var_s1 += var_s5;
             }
 
@@ -1280,8 +1278,6 @@ s32 WidgetTree_DrawTextList(WidgetTextList* arg0, s32 arg1, s32 arg2) {
             if (var_s2 >= temp_fp) {
                 break;
             }
-
-            var_a2 = *var_s0++;
         }
     }
 
@@ -1301,6 +1297,7 @@ void WidgetTree_SetTextList(WidgetTextList* arg0, u8* arg1, s32 val, u8* arg) {
     if (val) {}
     if (arg) {}
 
+    arg1 = (u8*)Port_JpText((const char*)arg1); // PORT
     arg0->unk_2C = (WidgetAnimatedPanel*)arg1;
     arg0->unk_40 = 0;
 
@@ -2573,7 +2570,7 @@ void WidgetTree_SetMessagePanelText(unk_func_88509F48* arg0, unk_func_8850878C* 
     s32 cell_height;
 
     if (arg3 == 0) {
-        length = strlen(arg1->unk_40) / 2;
+        length = strlen(Port_JpText(arg1->unk_40)) / 2;
     } else {
         length = arg3;
     }

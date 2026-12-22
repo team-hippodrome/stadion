@@ -204,9 +204,9 @@ void BattleMenu_DrawScrollingHelpText(void) {
     for (i = 0; i < 16; i++) {
         if ((sSessionContext->ruleCategory == RULE_CATEGORY_ANYTHING_GOES) ||
             (sSessionContext->ruleCategory == RULE_CATEGORY_VS_MEWTWO)) {
-            Font_DrawCharAt(563, y, ((s16*)sHelpTexts[1])[char_index]);
+            Font_DrawCharAt(563, y, (s16)Port_Swap16(((u16*)sHelpTexts[1])[char_index]));
         } else {
-            Font_DrawCharAt(563, y, ((s16*)sHelpTexts[0])[char_index]);
+            Font_DrawCharAt(563, y, (s16)Port_Swap16(((u16*)sHelpTexts[0])[char_index]));
         }
         char_index += 1;
         if (char_index >= 53) {
@@ -620,7 +620,9 @@ void BattleMenu_DrawOrderSelectPanel_LevelCapNotice(BattleOrderInputState* input
     s32 level_cap;
 
     switch (sSessionContext->ruleCategory) {
-        case 1: // PORT: Nintendo Cup '97 (restored content)
+#if !defined(VERSION_JP)
+        case 1: // PORT: Nintendo Cup '97 (restored content; LEVEL_CAP_CUP itself in JP)
+#endif
         case LEVEL_CAP_CUP:
             level_cap = 155;
             break;

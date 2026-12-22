@@ -24,6 +24,7 @@
 #include "port_platform.h"
 #include "Engine.h"
 #include "rom_check.h"
+#include "rom_version.h"
 #include "StadionPort.h" // BTN_LZ
 #include "save_editor/save_editor_ui.h"
 #include "pad_assign.h"
@@ -104,13 +105,18 @@ struct GbSlot {
 };
 
 struct State {
-    std::string rom, save;
+    std::string rom;
+    std::string westernSave, japaneseSave; // the Stadium save of each game; see Save()
     std::array<GbSlot, 4> gb;
     std::array<std::string, 3> extraRoms; // other Stadium releases beside the ROM (restored content)
     bool autoPlay = false, debug = false;
     bool smooth = false; // frame interpolation (interp.cpp)
     int aspect = 0;      // the game picture: 0 = 4:3, 1 = 16:9 (Engine.cpp, AspectSetting)
     int renderer = 0;    // the requested window backend (Fast::WindowBackend), used from the next start
+
+    // the save of the game the chosen ROM starts
+    std::string& Save();
+    const std::string& Save() const { return const_cast<State*>(this)->Save(); }
 };
 
 std::string Key(const char* name) {
@@ -120,8 +126,10 @@ std::string GbKey(int i, const char* name) {
     return "gLauncher.Gb" + std::to_string(i + 1) + "." + name;
 }
 
-std::string DefaultSave() {
-    return Ship::Context::GetPathRelativeToAppDirectory("saves/stadium.flash");
+// The Japanese game keeps its own save: its records differ from the western ones, and each game clears what it does not
+// know as its own.
+std::string DefaultSave(bool japanese) {
+    return Ship::Context::GetPathRelativeToAppDirectory(japanese ? "saves/stadium-jp.flash" : "saves/stadium.flash");
 }
 
 // the Game Boy save next to the cartridge unless one was chosen
@@ -137,6 +145,9 @@ std::array<Port::LauncherSlot, 4> PreflightSlots(const State& s) {
     for (size_t i = 0; i < slots.size(); i++) slots[i] = {s.gb[i].enabled, s.gb[i].rom, GbSave(s.gb[i])};
     return slots;
 }
+Port::StadiumSaveKind SaveKind(const State& s) {
+    return &s.Save() == &s.japaneseSave ? Port::StadiumSaveKind::Japanese : Port::StadiumSaveKind::Western;
+}
 std::string CheckText(const Port::LauncherCheck& check) {
     std::string text;
     for (const auto& e : check.errors) text += Tr("CHECK_ERROR", { TrMessage(e) }) + "\n\n";
@@ -144,7 +155,7 @@ std::string CheckText(const Port::LauncherCheck& check) {
     return text.empty() ? Tr("CHECK_ALL_READY") : text;
 }
 bool ReadyToPlay(const State& s) {
-    const auto check = Port::CheckLauncherFiles(fs::u8path(Ship::Context::GetAppDirectoryPath()), s.save, PreflightSlots(s));
+    const auto check = Port::CheckLauncherFiles(fs::u8path(Ship::Context::GetAppDirectoryPath()), s.Save(), PreflightSlots(s), SaveKind(s));
     if (check.errors.empty() && check.warnings.empty()) return true;
     const auto text = CheckText(check);
     if (!check.errors.empty()) {
@@ -222,7 +233,8 @@ State Load() {
     State s;
     const auto directory = fs::u8path(Ship::Context::GetAppDirectoryPath());
     s.rom = Port::ResolveLauncherPath(CVarGetString(Key("Rom").c_str(), ""), directory);
-    s.save = Port::ResolveLauncherPath(CVarGetString(Key("Save").c_str(), DefaultSave().c_str()), directory);
+    s.westernSave = Port::ResolveLauncherPath(CVarGetString(Key("Save").c_str(), DefaultSave(false).c_str()), directory);
+    s.japaneseSave = Port::ResolveLauncherPath(CVarGetString(Key("SaveJapan").c_str(), DefaultSave(true).c_str()), directory);
     for (int i = 0; i < 4; i++) {
         s.gb[i].enabled = CVarGetInteger(GbKey(i, "Enabled").c_str(), 0) != 0;
         s.gb[i].rom = Port::ResolveLauncherPath(CVarGetString(GbKey(i, "Rom").c_str(), ""), directory);
@@ -247,7 +259,8 @@ State Load() {
 void Store(const State& s) {
     const auto directory = fs::u8path(Ship::Context::GetAppDirectoryPath());
     CVarSetString(Key("Rom").c_str(), Port::StoreLauncherPath(s.rom, directory).c_str());
-    CVarSetString(Key("Save").c_str(), Port::StoreLauncherPath(s.save, directory).c_str());
+    CVarSetString(Key("Save").c_str(), Port::StoreLauncherPath(s.westernSave, directory).c_str());
+    CVarSetString(Key("SaveJapan").c_str(), Port::StoreLauncherPath(s.japaneseSave, directory).c_str());
     for (int i = 0; i < 4; i++) {
         CVarSetInteger(GbKey(i, "Enabled").c_str(), s.gb[i].enabled ? 1 : 0);
         CVarSetString(GbKey(i, "Rom").c_str(), Port::StoreLauncherPath(s.gb[i].rom, directory).c_str());
@@ -299,7 +312,7 @@ std::vector<uint8_t> ReadFile(const std::string& path, size_t maxBytes = SIZE_MA
 
 static PortRomVersion sCheckedRomVersion = PORT_ROM_VERSION_COUNT; // of the file CheckRom last hashed
 
-// "" when the file is an accepted Pokémon Stadium ROM (rom_check.h: USA or Europe) in .z64 byte order, else what is
+// "" when the file is an accepted Pokémon Stadium ROM (rom_check.h: USA, Europe or Japan) in .z64 byte order, else what is
 // wrong with it, in the launcher's language
 std::string CheckRom(const std::string& path) {
     if (path.empty()) {
@@ -339,6 +352,11 @@ std::string CheckRom(const std::string& path) {
         sResult = Port::CheckRomDumpFile(path, &sCheckedRomVersion);
     }
     return TrMessage(sResult);
+}
+
+std::string& State::Save() {
+    CheckRom(rom); // hashes the file only when it changed
+    return sCheckedRomVersion == PORT_ROM_JP ? japaneseSave : westernSave;
 }
 
 // the release of an extra ROM file (restored content), or PORT_ROM_VERSION_COUNT; hashed once per file version
@@ -490,6 +508,7 @@ std::string* gPickTarget = nullptr;
 std::string gPickResult, gPickError;
 bool gPickDone = false;
 bool gPickStadiumSave = false;
+Port::StadiumSaveKind gPickSaveKind = Port::StadiumSaveKind::Any; // the save's game, when it is a Stadium save
 std::string gPickExportSource;
 
 #if defined(__ANDROID__)
@@ -619,7 +638,8 @@ const SDL_DialogFileFilter* FileFilter(FileKind kind) {
     return sFilters[k];
 }
 
-void Pick(std::string* target, bool save, FileKind kind, const std::string& suggested = "", bool stadiumSave = false) {
+void Pick(std::string* target, bool save, FileKind kind, const std::string& suggested = "", bool stadiumSave = false,
+          Port::StadiumSaveKind saveKind = Port::StadiumSaveKind::Any) {
     {
         std::lock_guard<std::mutex> g(gPickLock);
         if (gPickTarget != nullptr || !gPickExportSource.empty()) {
@@ -629,6 +649,7 @@ void Pick(std::string* target, bool save, FileKind kind, const std::string& sugg
         gPickDone = false;
         gPickError.clear();
         gPickStadiumSave = stadiumSave;
+        gPickSaveKind = saveKind;
     }
     const SDL_DialogFileFilter* filters = FileFilter(kind);
     const int nfilters = 2;
@@ -665,7 +686,7 @@ bool ApplyPick() {
         if (gPickStadiumSave) {
             std::string imported, error;
             if (Port::ImportStadiumSave(fs::u8path(gPickResult), fs::u8path(Ship::Context::GetAppDirectoryPath()),
-                                       imported, error)) {
+                                       imported, error, gPickSaveKind)) {
                 *gPickTarget = imported;
             } else {
                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Tr("IMPORT_SAVE_FAILED").c_str(), TrMessage(error).c_str(), MainWindow());
@@ -738,7 +759,11 @@ Port::SaveEditor gSaveEditor; // the editor, drawn in place of the launcher's pa
 // player card whose cartridge to show first (-1: the overview).
 void OpenSaveEditor(const State& s, int gbSlot = -1) {
     std::error_code ec;
-    if (s.save.empty() || !fs::exists(fs::u8path(s.save), ec)) { // a new install: the game writes the save when it starts
+    if (SaveKind(s) == Port::StadiumSaveKind::Japanese) { // the editor knows the western save's records only
+        gEditorStatus = Tr("EDITOR_NOT_JAPANESE");
+        return;
+    }
+    if (s.Save().empty() || !fs::exists(fs::u8path(s.Save()), ec)) { // a new install: the game writes the save when it starts
         gEditorStatus = Tr("EDITOR_NO_SAVE");
         return;
     }
@@ -749,7 +774,7 @@ void OpenSaveEditor(const State& s, int gbSlot = -1) {
         gbs.push_back({ "Player " + std::to_string(i + 1), shown ? GbSave(g) : "", g.rom });
     }
     std::string error;
-    if (gSaveEditor.Open(s.save, gbs, gbSlot, &error)) {
+    if (gSaveEditor.Open(s.Save(), gbs, gbSlot, &error)) {
         gEditorStatus.clear();
     } else {
         gEditorStatus = Tr("EDITOR_FAILED", { error });
@@ -813,20 +838,33 @@ bool LoadExtraFont(ExtraFont& font, const char* path) {
     return true;
 }
 
+bool gJapaneseRom = false; // a Japanese ROM is chosen: the game font needs its text's characters too
+
+// The game's text in the launcher's overlays (summary bars ...) in Pop rather than Unifont: gPort.TextFont, whose
+// default is Pop beside the Japanese ROM's font (as text_lookup.cpp).
+bool GameTextInPop(bool japaneseRom) {
+    return CVarGetInteger("gPort.TextFont", japaneseRom ? 1 : 0) == 1;
+}
+
 void LoadFonts(const State& s) {
     ImGuiIO& io = ImGui::GetIO();
     bool extra = false;
-    if (Port::LanguagePromptPossible()) {
+    if (Port::LanguagePromptPossible() || Port::JapaneseTextPromptPossible()) {
         const bool pop = LoadExtraFont(gPopFont, "fonts/pop_subset.ttf");
         const bool uni = LoadExtraFont(gUnifont, "fonts/unifont_subset.otf");
         std::vector<std::string> langs = { Port::SystemLanguage(), Port::RomLanguage(s.rom) };
-        if (langs[1].empty()) { // no ROM chosen yet: any official one
+        if (!Port::LanguagePromptPossible()) {
+            langs.clear();
+        } else if (langs[1].empty()) { // no ROM chosen yet: any official one
             for (const char* code : hu_language_codes) {
                 if (Port::IsOfficialLanguage(code)) langs.push_back(code);
             }
         }
         ImFontGlyphRangesBuilder builder;
         builder.AddText(Port::PortTextCharacters(langs).c_str());
+        if (Port::JapaneseTextPromptPossible()) {
+            builder.AddText(Port::PortTextCharacters({ Port::LauncherLanguage(), "jp" }, "JAPANESE_TEXT_").c_str());
+        }
         builder.BuildRanges(&gExtraRanges);
         extra = (pop || uni) && !gExtraRanges.empty();
     }
@@ -856,7 +894,7 @@ void LoadFonts(const State& s) {
     // (gPort.TextFont 1, as text_lookup.cpp), draws '-' and every other character the built-in one lacks: ♀ / ♂ and
     // the port.csv text of the system's and the ROM's languages.
     static const ImWchar kGameLatin[] = { 0x0020, 0x002C, 0x002E, 0x00FF, 0 };
-    ExtraFont& gameFallback = (CVarGetInteger("gPort.TextFont", 0) == 1) ? gPopFont : gUnifont;
+    ExtraFont& gameFallback = GameTextInPop(gJapaneseRom || Port::RomLanguage(s.rom) == "jp") ? gPopFont : gUnifont;
     if (gameFallback.data.empty()) {
         LoadExtraFont(gameFallback, &gameFallback == &gPopFont ? "fonts/pop_subset.ttf" : "fonts/unifont_subset.otf");
     }
@@ -908,13 +946,17 @@ size_t NearestFontSet(float scale) {
 }
 
 bool HasLanguageGlyphs() {
-    return gFontSets.empty() || gLanguageGlyphs.count({ Port::LauncherLanguage(), gFontSet }) != 0;
+    return gFontSets.empty() || (gLanguageGlyphs.count({ Port::LauncherLanguage(), gFontSet }) != 0 &&
+                                 (!gJapaneseRom || gLanguageGlyphs.count({ "japanese-rom", 0 }) != 0));
 }
 
 // Not between NewFrame and Render: the atlas is locked then.
 void AddLanguageGlyphs() {
     const std::string language = Port::LauncherLanguage();
-    if (gFontSets.empty() || !gLanguageGlyphs.insert({ language, gFontSet }).second) return;
+    if (gFontSets.empty()) return;
+    const bool newLanguage = gLanguageGlyphs.insert({ language, gFontSet }).second;
+    const bool newRom = gJapaneseRom && gLanguageGlyphs.insert({ "japanese-rom", 0 }).second;
+    if (!newLanguage && !newRom) return;
     if (gPopFont.data.empty()) LoadExtraFont(gPopFont, "fonts/pop_subset.ttf");
     if (gUnifont.data.empty()) LoadExtraFont(gUnifont, "fonts/unifont_subset.otf");
     static std::list<ImVector<ImWchar>> sRanges; // (the atlas keeps pointers to them)
@@ -936,13 +978,20 @@ void AddLanguageGlyphs() {
             atlas->Sources.back().FontDataOwnedByAtlas = false;
         }
     };
+    if (newRom) { // in every set: the game picks one by the size it draws at (CardFont)
+        const std::string text = Port::PortTextCharacters({ "jp", "kana" });
+        for (const FontSet& set : gFontSets) {
+            merge(set.fonts.game, 16 * set.rasterScale, text, GameTextInPop(true));
+        }
+    }
+    if (!newLanguage) return;
     const FontSet& set = gFontSets[gFontSet];
     const std::string all = Port::LauncherTextCharacters(language);
     // Unifont's thin strokes go with the built-in font's; the smallest text reads better in the bolder Pop, and PLAY
     // looks better in it. (The game size keeps the font LoadFonts gave it for port.csv's characters.)
     merge(set.fonts.body, 13 * set.rasterScale, all, false);
     merge(set.fonts.small, 11 * set.rasterScale, all, true);
-    merge(set.fonts.game, 16 * set.rasterScale, all, CVarGetInteger("gPort.TextFont", 0) == 1);
+    merge(set.fonts.game, 16 * set.rasterScale, all, GameTextInPop(gJapaneseRom));
     merge(set.fonts.title, 20 * set.rasterScale, Tr("NO_STADIUM_ROM"), false);
     merge(set.fonts.play, 32 * set.rasterScale, Tr("PLAY"), true);
 }
@@ -1329,7 +1378,11 @@ class LauncherWindow : public Ship::GuiWindow {
     void DrawElement() override {
         State& s = *mState;
         if (mPromptStep != kPromptNone) {
-            LanguagePromptPanel();
+            if (mPromptStep == kPromptJapanese) {
+                JapaneseTextPromptPanel();
+            } else {
+                LanguagePromptPanel();
+            }
             return;
         }
         mChanged = ApplyPick();
@@ -1337,8 +1390,13 @@ class LauncherWindow : public Ship::GuiWindow {
         // the language prompt opens as soon as a valid Stadium ROM is loaded (as in Diaulos), once per ROM path
         if (s.rom != mPromptCheckedRom) {
             mPromptCheckedRom = s.rom;
+            gJapaneseRom = !s.rom.empty() && Port::RomLanguage(s.rom) == "jp"; // (its glyphs: UpdateLauncherLanguage)
             if (!s.rom.empty() && CheckRom(s.rom).empty() && Port::LanguagePromptDue(s.rom, &mPrompt)) {
                 mPromptStep = kPromptAsk;
+                mPromptFromPlay = false;
+                mFocusReset = true;
+            } else if (!s.rom.empty() && CheckRom(s.rom).empty() && Port::JapaneseTextPromptDue(s.rom)) {
+                mPromptStep = kPromptJapanese;
                 mPromptFromPlay = false;
                 mFocusReset = true;
             }
@@ -1424,7 +1482,7 @@ class LauncherWindow : public Ship::GuiWindow {
 
   private:
     // ---- the first-boot language prompt (language_prompt.h) ----
-    static constexpr int kPromptNone = 0, kPromptAsk = 1, kPromptAfter = 2;
+    static constexpr int kPromptNone = 0, kPromptAsk = 1, kPromptAfter = 2, kPromptJapanese = 3;
     int mPromptStep = kPromptNone;
     bool mPromptTestOpened = false;
     Port::LanguagePrompt mPrompt;
@@ -1443,7 +1501,57 @@ class LauncherWindow : public Ship::GuiWindow {
             mFocusReset = true;
             return;
         }
+        if (Port::JapaneseTextPromptDue(s.rom)) {
+            mPromptStep = kPromptJapanese;
+            mPromptFromPlay = true;
+            mFocusReset = true;
+            return;
+        }
         *mPlay = true;
+    }
+
+    // The Japanese ROM: its text with kanji in the port's font, or only in the kana of its own. In the launcher's
+    // language and in Japanese.
+    void JapaneseTextPromptPanel() {
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const float designH = Handheld() ? kHandheldH : kH;
+        const float x = 40, w = DesignW() - 80, top = 24;
+        dl->AddRectFilled(P(x - 16, top), P(x + w + 16, designH - 24), Hex(Theme::card), 10 * mScale);
+        dl->AddRect(P(x - 16, top), P(x + w + 16, designH - 24), Hex(Theme::cardBorder), 10 * mScale);
+        std::vector<std::string> langs = { Port::LauncherLanguage() };
+        if (langs[0] != "jp") {
+            langs.push_back("jp");
+        }
+        float y = top + 20;
+        std::string kanji, kana;
+        for (size_t i = 0; i < langs.size(); i++) {
+            if (i != 0) {
+                dl->AddRectFilled(P(x, y - 10), P(x + w, y - 9), Hex(Theme::cardBorder));
+                kanji += "\n";
+                kana += "\n";
+            }
+            y += Paragraph(x, y, w, Port::PortText("JAPANESE_TEXT_QUESTION", langs[i]), gFonts.body, Theme::green) + 8;
+            y += Paragraph(x, y, w, Port::PortText("JAPANESE_TEXT_AFTER", langs[i]), gFonts.body) + 18;
+            kanji += Port::PortText("JAPANESE_TEXT_KANJI", langs[i]);
+            kana += Port::PortText("JAPANESE_TEXT_KANA", langs[i]);
+        }
+        const float bw = (w - 20) / 2, bh = 72, by = designH - 24 - 20 - bh;
+        int answer = 0;
+        mDefaultFocus = (int)mNavItems.size();
+        if (Button((kanji + "##jp-kanji").c_str(), x, by, bw, bh, gFonts.body)) {
+            answer = 2;
+        }
+        if (Button((kana + "##jp-kana").c_str(), x + bw + 20, by, bw, bh, gFonts.body)) {
+            answer = 1;
+        }
+        if (answer != 0) {
+            Port::JapaneseTextPromptAnswered(answer == 2);
+            mPromptStep = kPromptNone;
+            mFocusReset = true;
+            if (mPromptFromPlay) {
+                *mPlay = true;
+            }
+        }
     }
 
     // The prompt, in the system's language and then the ROM's (hippodrome-utils TRANSLATION.md): the question, then
@@ -1600,7 +1708,7 @@ class LauncherWindow : public Ship::GuiWindow {
     bool mCheckFresh = false;
     void RunCheck() {
         const auto directory = fs::u8path(Ship::Context::GetAppDirectoryPath());
-        mCheck = Port::CheckLauncherFiles(directory, mState->save, PreflightSlots(*mState));
+        mCheck = Port::CheckLauncherFiles(directory, mState->Save(), PreflightSlots(*mState), SaveKind(*mState));
         mCheckRom = CheckRom(mState->rom);
         mCheckFresh = true;
     }
@@ -1672,14 +1780,14 @@ class LauncherWindow : public Ship::GuiWindow {
         Section(lx, ly, colW, Tr("TOOLS_SAVE"));
         ly += 26;
         {
-            const fs::path save = fs::u8path(s.save);
+            const fs::path save = fs::u8path(s.Save());
             std::error_code ec;
             const auto size = fs::file_size(save, ec);
-            const std::string line = ec ? Tr("TOOLS_SAVE_MISSING", { FileName(s.save) })
-                                        : Tr("TOOLS_SAVE_CHANGED", { FileName(s.save), std::to_string(size / 1024), Age(save) });
+            const std::string line = ec ? Tr("TOOLS_SAVE_MISSING", { FileName(s.Save()) })
+                                        : Tr("TOOLS_SAVE_CHANGED", { FileName(s.Save()), std::to_string(size / 1024), Age(save) });
             ly += Paragraph(lx, ly, colW, line, gFonts.body) + 4;
             int backups = 0;
-            for (fs::directory_iterator it(fs::u8path(s.save + ".backups"), ec), end; !ec && it != end; it.increment(ec)) backups++;
+            for (fs::directory_iterator it(fs::u8path(s.Save() + ".backups"), ec), end; !ec && it != end; it.increment(ec)) backups++;
             ly += 4 + Paragraph(lx, ly, colW, ec && backups == 0 ? Tr("TOOLS_SAVE_FIRST")
                                      : backups == 0 ? Tr("TOOLS_BACKUPS_NONE")
                                      : backups == 1 ? Tr("TOOLS_BACKUPS_ONE")
@@ -1703,13 +1811,13 @@ class LauncherWindow : public Ship::GuiWindow {
         bx += 116;
         if (Button(Tr("TOOLS_EXPORT_SAVE"), bx, ly, 110, bh)) {
             std::string path, error;
-            if (Port::ExportStadiumSave(fs::u8path(s.save), directory, path, error)) {
+            if (Port::ExportStadiumSave(fs::u8path(s.Save()), directory, path, error)) {
                 mToolsStatus = hh ? Tr("TOOLS_EXPORTED_CHOOSE") : Tr("TOOLS_EXPORTED", { path });
                 OfferExport(path);
             } else mToolsStatus = TrMessage(error);
         }
         bx += 116;
-        if (!hh && Button(Tr("TOOLS_SHOW_FOLDER"), bx, ly, 120, bh)) OpenFolder(save_parent(s.save));
+        if (!hh && Button(Tr("TOOLS_SHOW_FOLDER"), bx, ly, 120, bh)) OpenFolder(save_parent(s.Save()));
         if (hh && Button(Port::AnyCheatSet() ? Tr("CHEATS_ON") : Tr("CHEATS"), bx, ly, 120, bh)) { // (desktop: beside Save editor)
             mTools = false;
             GoToPage(kPageCheats);
@@ -1999,9 +2107,9 @@ class LauncherWindow : public Ship::GuiWindow {
         ImGui::PushID((int)y);
         bool clicked = ImGui::Button(lines ? "##lines" : label.c_str(), ImVec2(w * mScale, h * mScale));
         if (lines) { // ImGui would align the lines to the left of the longest one
-            const float height = ImGui::CalcTextSize(label.c_str()).y;
+            const float height = ImGui::CalcTextSize(label.c_str(), nullptr, true).y;
             float ty = P(x, y).y + (h * mScale - height) / 2;
-            std::istringstream in(label);
+            std::istringstream in(label.substr(0, label.find("##"))); // (what follows is ImGui's id)
             for (std::string line; std::getline(in, line);) {
                 const ImVec2 size = ImGui::CalcTextSize(line.c_str());
                 ImGui::GetWindowDrawList()->AddText(ImVec2(P(x, y).x + (w * mScale - size.x) / 2, ty),
@@ -3031,7 +3139,11 @@ class LauncherWindow : public Ship::GuiWindow {
         ry += 12;
         const Port::RestoredContentChoices c = Port::RestoredChoicesFor(loaded, extras);
         Text(lx, ry + 5, Tr("RESTORED_GALLERY"), gFonts.body, Theme::text, cx - lx - 8);
-        Text(cx, ry + 5, c.gallery ? Tr("RESTORED_AVAILABLE") : Tr("RESTORED_NEED_ENGLISH"), gFonts.body,
+        Text(cx, ry + 5,
+             c.gallery                 ? Tr("RESTORED_AVAILABLE")
+             : loaded == PORT_ROM_JP ? Tr("RESTORED_NOT_IN_JAPANESE")
+                                       : Tr("RESTORED_NEED_ENGLISH"),
+             gFonts.body,
              c.gallery ? Theme::green : Theme::dim, x + w - 24 - cx);
         ry += 34;
         Text(lx, ry + 5, Tr("RESTORED_CUPS"), gFonts.body, Theme::text, cx - lx - 8);
@@ -3050,9 +3162,10 @@ class LauncherWindow : public Ship::GuiWindow {
         }
         if (c.nidoqueen) {
             const int anim = Port_Enh_NidoqueenAnimation();
+            const bool japanese = anim == PORT_NIDOQUEEN_ROM ? c.nidoqueenJapaneseDefault : anim == PORT_NIDOQUEEN_JAPANESE;
             Text(lx, ry + 5, Tr("RESTORED_NIDOQUEEN"), gFonts.body, Theme::text, cx - lx - 8);
             const int ch = Choice("nidoqueen", { Tr("RESTORED_NIDOQUEEN_INTL"), Tr("RESTORED_NIDOQUEEN_JP") },
-                                  anim == PORT_NIDOQUEEN_JAPANESE ? 1 : 0, cx, ry, 110, tx - cx - 10);
+                                  japanese ? 1 : 0, cx, ry, 110, tx - cx - 10);
             Hint(tx, ry + 1, x + w - 24 - tx, Tr("RESTORED_NIDOQUEEN_HINT"), 40);
             if (ch >= 0) Port_Enh_SetNidoqueenAnimation(ch == 0 ? PORT_NIDOQUEEN_INTERNATIONAL : PORT_NIDOQUEEN_JAPANESE);
             ry += 46;
@@ -3376,9 +3489,9 @@ class LauncherWindow : public Ship::GuiWindow {
         if (Button(s.rom.empty() ? Tr("LOAD_ROM") : Tr("CHANGE"), x + 164, y + 56, 76, 26)) {
             Pick(&s.rom, false, FileKind::Rom);
         }
-        Text(x + 250, y + 61, Shortened(Tr("SAVE_FILE", { FileName(s.save) }), 192, gFonts.small), gFonts.small, Theme::dim);
+        Text(x + 250, y + 61, Shortened(Tr("SAVE_FILE", { FileName(s.Save()) }), 192, gFonts.small), gFonts.small, Theme::dim);
         if (Button(Tr("IMPORT_SAVE"), x + 450, y + 56, 100, 26)) {
-            Pick(&s.save, false, FileKind::Save, s.save, true);
+            Pick(&s.Save(), false, FileKind::Save, s.Save(), true, SaveKind(s));
         }
         Tip(Tr("IMPORT_SAVE_TIP"));
         if (s.debug) {
@@ -3699,12 +3812,12 @@ class LauncherWindow : public Ship::GuiWindow {
         dl->AddCircleFilled(P(cx + 30, cy + 272), 5 * mScale, Hex(romError.empty() ? Theme::green : Theme::red));
         Text(cx + 42, cy + 263, romError.empty() ? Tr("ROM_OK") : romError, gFonts.game, romError.empty() ? Theme::green : Theme::red,
              cw - 42 - 24);
-        Text(cx + 24, cy + 296, Shortened(Tr("SAVE_FILE", { FileName(s.save) }), cw - 48, gFonts.body), gFonts.body, Theme::dim);
+        Text(cx + 24, cy + 296, Shortened(Tr("SAVE_FILE", { FileName(s.Save()) }), cw - 48, gFonts.body), gFonts.body, Theme::dim);
         if (Button(s.rom.empty() ? Tr("LOAD_ROM") : Tr("CHANGE_ROM"), cx + 24, cy + 340, 190, 56, gFonts.game)) {
             Pick(&s.rom, false, FileKind::Rom);
         }
         if (Button(Tr("IMPORT_SAVE"), cx + cw - 214, cy + 340, 190, 56, gFonts.game)) {
-            Pick(&s.save, false, FileKind::Save, s.save, true);
+            Pick(&s.Save(), false, FileKind::Save, s.Save(), true, SaveKind(s));
         }
 
         // PLAY (the default focus: A starts the game right away)
@@ -3902,7 +4015,11 @@ ImFont* CardFont(float pixels) {
 
 void EnsureGameFonts() {
     if (gFontSets.empty()) {
+        gJapaneseRom = Port::LoadedRomVersion() == PORT_ROM_JP;
         LoadFonts(Load());
+        if (gJapaneseRom) {
+            AddLanguageGlyphs();
+        }
     }
 }
 
@@ -3919,7 +4036,7 @@ std::string RunLauncher(const std::shared_ptr<Fast::Fast3dWindow>& window, bool&
 #endif
     // (the handheld layout has no Auto-play: without a Shift key there would be no way back to the launcher)
     if (!(state.autoPlay && !shift && getenv("PORT_FORCE_LAUNCHER") == nullptr && !Handheld() && CheckRom(state.rom).empty() &&
-          [&] { const auto c = CheckLauncherFiles(fs::u8path(Ship::Context::GetAppDirectoryPath()), state.save, PreflightSlots(state));
+          [&] { const auto c = CheckLauncherFiles(fs::u8path(Ship::Context::GetAppDirectoryPath()), state.Save(), PreflightSlots(state), SaveKind(state));
                 return c.errors.empty() && c.warnings.empty(); }())) {
         // Give the launcher its own readable window and restore the game size on Play.
         SDL_Window* sdl = MainWindow();
@@ -4051,10 +4168,10 @@ std::string RunLauncher(const std::shared_ptr<Fast::Fast3dWindow>& window, bool&
     }
 
     // the choices go to the game the way the command line passes them
-    if (!state.save.empty()) {
+    if (!state.Save().empty()) {
         std::error_code ec;
-        fs::create_directories(fs::u8path(state.save).parent_path(), ec);
-        SetEnv("PORT_FLASH_FILE", state.save);
+        fs::create_directories(fs::u8path(state.Save()).parent_path(), ec);
+        SetEnv("PORT_FLASH_FILE", state.Save());
     }
     static const char* romVars[4] = { "PORT_GB_ROM", "PORT_GB_ROM2", "PORT_GB_ROM3", "PORT_GB_ROM4" };
     static const char* saveVars[4] = { "PORT_GB_SAVE", "PORT_GB_SAVE2", "PORT_GB_SAVE3", "PORT_GB_SAVE4" };
@@ -4068,14 +4185,14 @@ std::string RunLauncher(const std::shared_ptr<Fast::Fast3dWindow>& window, bool&
     return state.rom;
 }
 
-void UseShipHomeDefaults() {
+void UseShipHomeDefaults(bool japanese) {
     if (getenv("PORT_RECORD") == nullptr) {
         SetEnv("PORT_RECORD", Ship::Context::GetPathRelativeToAppDirectory("last_input.rec"));
     }
     if (getenv("PORT_FLASH_FILE") == nullptr) { // the launcher's default save
         std::error_code ec;
-        fs::create_directories(fs::u8path(DefaultSave()).parent_path(), ec);
-        SetEnv("PORT_FLASH_FILE", DefaultSave());
+        fs::create_directories(fs::u8path(DefaultSave(japanese)).parent_path(), ec);
+        SetEnv("PORT_FLASH_FILE", DefaultSave(japanese));
     }
 }
 

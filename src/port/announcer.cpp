@@ -126,7 +126,7 @@ int LoadedRegion() {
         region = 0;
         const std::string lang = Port::RomSize() >= 0x40 ? Port::RomLanguageFromHeader(Port::RomData()) : "";
         for (int r = 1; r < (int)(sizeof kRegions / sizeof kRegions[0]); r++) {
-            if (r != kJapanRegion && lang == kRegions[r].spoken) {
+            if (lang == kRegions[r].spoken) {
                 region = r;
             }
         }
@@ -278,7 +278,7 @@ const char* Port_SubtitleText(void) {
     snprintf(id, sizeof id, "SUBTITLE_ANNOUNCER_%s_%03X", RegionName(region), key);
     // (language, id) -> the cell in the game's encoding; kept for the run, so the pointers stay valid
     static std::map<std::string, std::string> sCache;
-    const std::string cacheKey = lang + '\n' + id;
+    const std::string cacheKey = Port::PortStringTargetLanguage() + '\n' + id;
     auto it = sCache.find(cacheKey);
     if (it == sCache.end()) {
         std::string cell;
@@ -288,6 +288,9 @@ const char* Port_SubtitleText(void) {
             auto c = row->second.find(lang);
             if (c != row->second.end()) {
                 cell = c->second;
+            }
+            if (Port::PortStringTargetLanguage() == "kana" && Port::PortText(id, "kana") != id) {
+                cell = Port::PortText(id, "kana"); // in kana (port_kana.csv)
             }
         }
         it = sCache.emplace(cacheKey, cell.empty() ? std::string() : Port::TextEncode(cell)).first;
@@ -299,7 +302,7 @@ const char* Port_SubtitleText(void) {
 // the screen's own rows, in the game's encoding.
 static const char* OptionText(const char* id) {
     static std::map<std::string, std::string> sCache; // kept for the run: pointers stay valid
-    const std::string lang = Port::TextTargetLanguage();
+    const std::string lang = Port::PortStringTargetLanguage();
     const std::string key = lang + '\n' + id;
     auto it = sCache.find(key);
     if (it == sCache.end()) {
