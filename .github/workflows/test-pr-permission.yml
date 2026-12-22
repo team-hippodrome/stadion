@@ -13,3 +13,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         # head and base are the same commit range, so no pull request can come of it: only the error matters
         run: gh api "repos/$GITHUB_REPOSITORY/pulls" -f title=probe -f head=main -f base=main || true
+# again
