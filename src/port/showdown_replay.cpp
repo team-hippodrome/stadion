@@ -26,7 +26,8 @@ namespace ShowdownReplay {
 namespace {
 
 constexpr int kOwnEffects = SD_FLAG_REFLECT | SD_FLAG_LIGHT_SCREEN | SD_FLAG_MIST | SD_FLAG_FOCUS_ENERGY;
-constexpr int kMetronome = 118, kMirrorMove = 119, kStruggle = 165, kRage = 99, kBide = 117, kMimic = 102;
+constexpr int kMetronome = 118, kMirrorMove = 119, kStruggle = 165, kRage = 99, kBide = 117, kMimic = 102,
+              kDreamEater = 138;
 const std::set<int> kTrapMoves = { 20, 35, 83, 128 };                    // Bind, Wrap, Fire Spin, Clamp
 const std::set<int> kThrashMoves = { 37, 80 };                          // Thrash, Petal Dance
 const std::set<int> kChargeMoves = { 13, 19, 76, 91, 130, 143 }; // Razor Wind, Fly, Solar Beam, Dig, Skull Bash, Sky Attack
@@ -521,7 +522,8 @@ class Reader {
         } else if (tag == "-miss" || tag == "-fail" || tag == "-immune") {
             // "-fail" names the Pokémon it failed on or the one that failed
             if (a != nullptr && a->kind == SD_ACT_MOVE && a->hits == 0 &&
-                (tag != "-immune" || f.back() == "[ohko]")) { // (an immunity the engine sees for itself)
+                (tag != "-immune" || f.back() == "[ohko]" || a->move == kDreamEater || a->called == kDreamEater)) {
+                // (the engine sees the types' immunities for itself)
                 a->missed = 1;
                 SetFlag(mActor, mGranted, false);
                 mGranted = 0;

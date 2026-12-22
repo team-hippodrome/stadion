@@ -540,6 +540,7 @@ void PortReplay_BeforeAction(void) {
                 user->immobilizedReason |= IMMOBILIZED_BIDING;
                 user->effectTurnsLeft = 1;
                 user->effectCounter = action->hits > 0 ? 50 : 0;
+                user->moveCache.effect = 0; // as BattleEffect_Bide leaves it: the effect would start over
                 sBattleDamage = 0;
                 break;
             case SD_CONT_RAGE:
