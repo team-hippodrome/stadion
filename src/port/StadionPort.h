@@ -288,6 +288,51 @@ void Port_BattleBootPhase(int phase);
 void Port_BattleBootFinished(void);
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Pokémon Showdown replays (showdown_replay.cpp reads them, enhancements/showdown_battle.c plays them)
+// ---------------------------------------------------------------------------------------------------------------------
+
+// PortReplay_Roll's rolls: what the value decides
+enum {
+    PORT_REPLAY_ROLL_CRIT,
+    PORT_REPLAY_ROLL_CONFUSION,   // whether a confused Pokémon hurts itself
+    PORT_REPLAY_ROLL_PARALYSIS,   // whether a paralyzed one moves
+    PORT_REPLAY_ROLL_SIDE_EFFECT, // a damaging move's status, lowered stat, confusion or flinching
+    PORT_REPLAY_ROLL_HITS,        // how often a move hits
+    PORT_REPLAY_ROLL_METRONOME,
+    PORT_REPLAY_ROLL_LONG         // how many turns something lasts
+};
+enum { PORT_REPLAY_DAMAGE_TARGET, PORT_REPLAY_DAMAGE_SELF };
+
+// While no replay plays, every hook does nothing, or gives back the value the game handed it.
+struct ActivePokemon;
+int PortReplay_Active(void);
+int PortReplay_QuitRequested(void);                                                         // Battle_FrameCallback
+int PortReplay_CollectAction(struct ActivePokemon* pokemon, struct ActivePokemon* other);   // a side's order
+void PortReplay_OrdersGiven(void);                                                          // both orders are in
+int PortReplay_Order(int natural);                                                          // who acts first
+void PortReplay_Entering(struct ActivePokemon* pokemon);                                    // a Pokémon comes in
+void PortReplay_BeforeAction(void);                                                         // Battle_ResolveMonAction
+void PortReplay_AfterMove(void);
+void PortReplay_AfterResidual(void);
+int PortReplay_Roll(int roll, int natural);
+int PortReplay_HitCheck(void); // 0 the move hits, 1 it misses, -1 no replay
+void PortReplay_Damage(int kind); // sets sBattleDamage
+int PortReplay_GotMove(int natural); // Mimic
+int PortReplay_DisabledSlot(const uint8_t* moves, int natural);
+
+// The replays folder (showdown_files.cpp). The battles are SdBattle (showdown_replay.h).
+struct SdBattle;
+void Port_ShowdownReplays_Init(void);    // the window's drop handler
+int Port_ShowdownReplays_List(void);     // reads the folder, newest first; how many there are
+int Port_ShowdownReplays_Changed(void);  // one was added since
+const struct SdBattle* Port_ShowdownReplays_Get(int index);  // valid until the next List
+const char* Port_ShowdownReplays_Format(int index);          // "OU", "Ubers"...; valid until the next List
+const struct SdBattle* Port_ShowdownReplays_Open(int index); // valid until the next Open: the one to play
+const struct SdBattle* Port_ShowdownReplays_BootFile(void);  // PORT_SHOWDOWN_REPLAY=<file>, or NULL
+void PortReplay_Begin(const struct SdBattle* battle); // showdown_battle.c: the next battle is this one
+void PortReplay_End(void);
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Translated text (src/port/text_lookup.cpp; hippodrome-utils docs/specs/TRANSLATION.md)
 // ---------------------------------------------------------------------------------------------------------------------
 

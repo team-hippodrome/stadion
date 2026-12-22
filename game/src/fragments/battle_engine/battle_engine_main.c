@@ -599,7 +599,7 @@ s32 Battle_FrameCallback(s32 fade_mode) {
             break;
     }
 
-    if ((battle_result != 0) && (sCompletionGate <= 0)) {
+    if (((battle_result != 0) || PortReplay_QuitRequested()) && (sCompletionGate <= 0)) { // PORT: Showdown replay
         sCompletionGate = 1;
     }
 

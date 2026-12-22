@@ -1372,6 +1372,9 @@ void BattleScene_CollectPlayerAction(ActivePokemon* pokemon1, ActivePokemon* pok
     BattleMonRuntime* runtime1 = &pokemon1->state.runtime;
     BattleMonRuntime* runtime2 = &pokemon2->state.runtime;
 
+    if (PortReplay_CollectAction(pokemon1, pokemon2)) { // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
+        return;
+    }
     // PORT: order queueing (an enhancement, on by default) enters a queued order with the buttons the player would
     // press; PortEnh_PlayerCommandEnd takes them back
     PortEnh_PlayerCommandBegin(pokemon1, pokemon2, sElapsedOrderSelectionTime);
@@ -1452,6 +1455,7 @@ void BattleScene_CollectActions(void) {
         } else {
             BattleScene_CommitSelectedMoveAction(sActivePokemon[1]);
         }
+        PortReplay_OrdersGiven(); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
 
         if ((state1->selectedCommand == SELECTED_COMMAND_SWITCH) ||
             (state2->selectedCommand == SELECTED_COMMAND_SWITCH)) {
@@ -1459,7 +1463,7 @@ void BattleScene_CollectActions(void) {
         } else {
             Battle_StartTurn();
         }
-    } else {
+    } else if (!PortReplay_Active()) { // PORT: Showdown replay: no order is taken back
         if (!(sActivePokemon[0]->teamRoster->isHuman & 2) && !(runtime1->volatileStatusFlags & 0x60) &&
             !(runtime1->immobilizedReason & IMMOBILIZED_ACTION_LOCKED)) {
             BattleScene_HandleActionSelectionCancel(0);

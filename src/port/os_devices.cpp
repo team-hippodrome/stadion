@@ -472,10 +472,11 @@ double Port_Speed() {
 
 } // extern "C"
 
-// Only every n-th frame is drawn when running fast (PORT_RENDER_EVERY overrides); the game cannot tell.
+// Only every n-th frame is drawn when running fast (PORT_RENDER_EVERY overrides; 0 draws nothing at all, for
+// runs that only read the log); the game cannot tell.
 
 static uint64_t Port_RenderEvery() {
-    static uint64_t n = getenv("PORT_RENDER_EVERY") ? (uint64_t)std::max(1, atoi(getenv("PORT_RENDER_EVERY")))
+    static uint64_t n = getenv("PORT_RENDER_EVERY") ? (uint64_t)std::max(0, atoi(getenv("PORT_RENDER_EVERY")))
                                                    : (uint64_t)std::min(10.0, Port_Speed());
     return n;
 }
@@ -1547,12 +1548,13 @@ void Port::PumpRspTasks() {
             // (Port_XcheckWantDraw: the battle cross-check is capturing a move animation, src/port/xcheck.cpp)
             constexpr int kMaxSkipsInRow = 2;
             static int sSkipsInRow = 0;
-            const bool regular = (gfxCount++ % Port_RenderEvery()) == 0;
+            const bool drawNone = Port_RenderEvery() == 0;
+            const bool regular = !drawNone && (gfxCount++ % Port_RenderEvery()) == 0;
             const bool catchUp = regular && sSkipsInRow < kMaxSkipsInRow && WantSkipWhileBehind();
             bool skipped = false;
             if ((regular && !catchUp) || stopFrame || shotFrame || Port_XcheckWantDraw()) {
                 Port::RunGameFrame(t->t.data_ptr, stopFrame || shotFrame); // (interp.cpp: in-between frames)
-            } else if (Port::TrackFrame(t->t.data_ptr)) { // not drawn, but its state changes must still happen
+            } else if (Port::TrackFrame(t->t.data_ptr) && !drawNone) { // not drawn, but its state changes must still happen
                 Port::CancelInterpolation();
                 Port::RunFrame(t->t.data_ptr);                  // renders to a texture: draw it after all
             } else {

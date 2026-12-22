@@ -445,6 +445,7 @@ bool Init() {
     auto events = std::make_shared<Ship::Events>();
     sContext->GetChildren().Add(events);
     EventSystemSetEvents(events);
+    Port_ShowdownReplays_Init(); // a Showdown replay dropped onto the window (showdown_files.cpp)
 
     return true;
 }

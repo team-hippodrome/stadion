@@ -101,6 +101,8 @@ set(PORT_MAIN_SOURCES
   src/port/touch_controls.cpp
   src/port/pad_assign.cpp
   src/port/xcheck.cpp
+  src/port/showdown_replay.cpp
+  src/port/showdown_files.cpp
   src/port/save_editor/stadium_save.cpp
   src/port/save_editor/save_editor_ui.cpp
   src/port/stubs.c
@@ -128,7 +130,17 @@ target_include_directories(stadion PRIVATE
 )
 target_compile_definitions(stadion PRIVATE F3DEX_GBI_2)
 target_link_libraries(stadion PRIVATE libultraship hippodrome::utils)
+# tools/showdown_replay/gen1.tsv (the names of a Showdown Gen 1 log) as a string for src/port/showdown_replay.cpp
+set(PORT_SHOWDOWN_TSV ${CMAKE_CURRENT_SOURCE_DIR}/tools/showdown_replay/gen1.tsv)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PORT_SHOWDOWN_TSV})
+file(READ ${PORT_SHOWDOWN_TSV} PORT_SHOWDOWN_TSV_TEXT)
+file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/showdown_gen1_tsv.h @ONLY CONTENT
+     "static const char kShowdownGen1Tsv[] = R\"tsv(@PORT_SHOWDOWN_TSV_TEXT@)tsv\";\n")
+target_include_directories(stadion PRIVATE ${CMAKE_BINARY_DIR}/generated)
 if(NOT ANDROID AND NOT EMSCRIPTEN)
+  # prints how the game reads a Showdown log (not shipped)
+  add_executable(showdown_dump EXCLUDE_FROM_ALL tools/showdown_replay/showdown_dump.cpp src/port/showdown_replay.cpp)
+  target_include_directories(showdown_dump PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/port ${CMAKE_BINARY_DIR}/generated)
   # the save library's command-line driver, for tools/save_editor/tests/test_native.py (not shipped)
   add_executable(stadium_save_cli EXCLUDE_FROM_ALL src/port/save_editor/cli_main.cpp src/port/save_editor/stadium_save.cpp)
   find_package(nlohmann_json QUIET)

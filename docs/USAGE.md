@@ -188,6 +188,26 @@ Tower runs compatible cartridges through the built-in Game Boy core. Use a separ
 save file for each player. **Check setup** reports file and save-size problems before
 you start.
 
+### Showdown replays
+
+**REPLAYS** on the main menu, beside Gallery and Options, plays Gen 1 battles from Pokémon Showdown as Stadium battles.
+Save a battle with the **Download** button on its page at replay.pokemonshowdown.com, then drag the file onto the
+Stadion window, or put it in the `replays` folder beside your settings (Stadion makes the folder on your first visit).
+The page's `.html`, its `.json` and a plain battle log all work. On Android only the folder does.
+
+The list shows the newest first: A plays a replay, B goes back, and left and right turn the page. START ends a battle
+early and returns to the list. To take a replay off the list, delete its file from `replays`.
+
+Replays run on the battle engine's own setting for Game Boy rules, and every order, hit, critical hit, side effect and
+amount of damage follows the log. A few things are filled in:
+
+- A log only names the moves that were used and the Pokémon that came out, so a replay holds only those.
+- DVs and Stat Exp are the maximum, Showdown's Gen 1 defaults.
+- A log may give HP as a percentage, so the numbers shown can be a few HP off the original battle's.
+- Trainer names are cut to 10 characters, and characters that the game's font lacks are left out.
+
+Cheats and queued orders do nothing during a replay. Battles of other generations are refused.
+
 ### Cheats
 
 Cheats are all off by default. Tick **Debug** in the launcher, then open **Cheats**

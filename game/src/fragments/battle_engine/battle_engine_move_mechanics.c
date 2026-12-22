@@ -191,7 +191,7 @@ block_9:
     } else {
         do {
             if (sBattleMechanicsSetting[0] == 2) {
-                sleep_turns = Battle_Random() & 7;
+                sleep_turns = PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 7; // PORT: Showdown replay
             } else {
                 sleep_turns = Battle_Random() & 3;
             }
@@ -220,7 +220,7 @@ void BattleEffect_Poison(void) {
                     buffer = sBattleMessageQueues->buffer[11];
                 }
 
-                if (Battle_Random() >= 52) {
+                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 52) { // PORT: Showdown replay
                     return;
                 }
                 break;
@@ -228,7 +228,7 @@ void BattleEffect_Poison(void) {
             case EFFECT_POISON_40_PERCENT:
                 sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_NORMAL;
                 buffer = sBattleMessageQueues->buffer[7];
-                if (Battle_Random() >= 103) {
+                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 103) { // PORT: Showdown replay
                     return;
                 }
                 break;
@@ -326,10 +326,10 @@ void BattleEffect_SecondaryStatusChance(void) {
         (sBattleTarget->types[1] != (*sBattleUser).moveCache.type)) {
         if ((sBattleUser->moveCache.effect < 7) ||
             ((sBattleMechanicsSetting[0] != 2) && (sBattleUser->moveCache.moveId == BLIZZARD))) {
-            if (Battle_Random() >= 26) {
+            if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 26) { // PORT: Showdown replay
                 return;
             }
-        } else if (Battle_Random() >= 77) {
+        } else if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 77) { // PORT: Showdown replay
             return;
         }
 
@@ -575,7 +575,7 @@ void BattleEffect_LowerStat(void) {
     amount = 1;
 
     if (move_effect_index >= EFFECT_ATTACK_DOWN_33_PERCENT) {
-        if (Battle_Random() < 85) {
+        if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) < 85) { // PORT: Showdown replay
             move_effect_index -= EFFECT_ATTACK_DOWN_33_PERCENT;
             goto side_effect;
         }
@@ -691,14 +691,14 @@ void BattleEffect_Bide(void) {
     sBattleUser->moveCache.effect = 0;
     sBattleUser->immobilizedReason |= IMMOBILIZED_BIDING;
     sBattleUser->effectCounter = 0;
-    sBattleUser->effectTurnsLeft = (Battle_Random() & 1) + 2;
+    sBattleUser->effectTurnsLeft = (PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 1) + 2; // PORT: Showdown replay
 }
 
 /* Lock Thrash/Petal Dance into a two- or three-turn continuation. */
 void BattleEffect_Thrash(void) {
     sBattleUser->moveCache.effect = 0;
     sBattleUser->immobilizedReason |= IMMOBILIZED_THRASHING;
-    sBattleUser->effectTurnsLeft = (Battle_Random() & 1) + 2;
+    sBattleUser->effectTurnsLeft = (PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 1) + 2; // PORT: Showdown replay
 }
 
 /*
@@ -734,9 +734,9 @@ void BattleEffect_MultiHit(void) {
                 break;
 
             default:
-                rng = Battle_Random() & 3;
+                rng = PortReplay_Roll(PORT_REPLAY_ROLL_HITS, Battle_Random()) & 3; // PORT: Showdown replay
                 if (rng >= 2) {
-                    rng = Battle_Random() & 3;
+                    rng = PortReplay_Roll(PORT_REPLAY_ROLL_HITS, Battle_Random()) & 3; // PORT: Showdown replay
                 }
                 sBattleUser->effectTurnsLeft = sBattleUser->effectCounter = rng + 2;
                 break;
@@ -752,19 +752,19 @@ void BattleEffect_Flinch(void) {
     if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE)) {
         if (sBattleMechanicsSetting[0] == STADIUM) {
             if (sBattleUser->moveCache.effect == EFFECT_FLINCH_10_PERCENT) {
-                if (Battle_Random() >= 26) {
+                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 26) { // PORT: Showdown replay
                     return;
                 }
-            } else if (Battle_Random() >= 77) {
+            } else if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 77) { // PORT: Showdown replay
                 return;
             }
         } else {
             sBattleTarget->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
             if (sBattleUser->moveCache.effect == EFFECT_FLINCH_10_PERCENT) {
-                if (Battle_Random() >= 26) {
+                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 26) { // PORT: Showdown replay
                     return;
                 }
-            } else if (Battle_Random() >= 77) {
+            } else if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 77) { // PORT: Showdown replay
                 return;
             }
         }
@@ -776,7 +776,7 @@ void BattleEffect_Flinch(void) {
 void BattleEffect_OHKO(void) {
     sBattleDamage = 0;
     sBattleCritFlag = 0xFF;
-    if (sBattleUser->modifiedSpeed < sBattleTarget->modifiedSpeed) {
+    if ((sBattleUser->modifiedSpeed < sBattleTarget->modifiedSpeed) && (PortReplay_HitCheck() != 0)) { // PORT: Showdown replay
         sBattleMoveFailed = 1;
         return;
     }
@@ -838,9 +838,9 @@ void BattleEffect_Trap(void) {
          ((sBattleTarget->types[0] != GHOST) && (sBattleTarget->types[1] != GHOST)))) {
         sBattleTarget->volatileStatusFlags &= (0xFFFF & ~VOLATILE_STATUS_RECHARGE);
         sBattleUser->immobilizedReason |= IMMOBILIZED_TRAPPING;
-        rng = Battle_Random() & 3;
+        rng = PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 3; // PORT: Showdown replay
         if (rng >= 2) {
-            rng = Battle_Random() & 3;
+            rng = PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 3; // PORT: Showdown replay
         }
         sBattleUser->effectTurnsLeft = rng + 1;
     }
@@ -902,12 +902,12 @@ void BattleEffect_Recoil(void) {
 
 /* Roll secondary confusion and initialize its duration unless Substitute blocks it. */
 void BattleEffect_ConfuseChance(void) {
-    if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) && (Battle_Random() < 26) &&
+    if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) && (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) < 26) &&
         !(sBattleTarget->immobilizedReason & IMMOBILIZED_CONFUSED)) {
         sBattleScene.scene->hitReactionKind = BATTLE_HIT_REACTION_SECONDARY;
         sStatCanBeChangedFurther = 0;
         sBattleTarget->immobilizedReason |= IMMOBILIZED_CONFUSED;
-        sBattleTarget->confusionTurnsLeft = (Battle_Random() & 3) + 2;
+        sBattleTarget->confusionTurnsLeft = (PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 3) + 2; // PORT: Showdown replay
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[7], -0x46, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
     }
@@ -923,7 +923,7 @@ void BattleEffect_Confuse(void) {
         if ((sBattleMoveFailed == 0) && !(sBattleTarget->immobilizedReason & IMMOBILIZED_CONFUSED)) {
             sConfused = 1;
             sBattleTarget->immobilizedReason |= IMMOBILIZED_CONFUSED;
-            sBattleTarget->confusionTurnsLeft = (Battle_Random() & 3) + 2;
+            sBattleTarget->confusionTurnsLeft = (PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 3) + 2; // PORT: Showdown replay
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x45, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
             return;
@@ -1017,6 +1017,7 @@ void BattleEffect_Mimic(void) {
             }
             temp_v0 = sBattleTarget->moves[var_t0];
         } while (temp_v0 == 0);
+        temp_v0 = PortReplay_GotMove(temp_v0); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
 
         sBattleUser->moves[sp24->selectedMoveIndex] = temp_v0;
         BATTLE_SET_MESSAGE_TOKEN(0x1E, Text_GetString(NULL, 0, sMoveNameTable, sBattleTarget->moves[var_t0] - 1));
@@ -1062,7 +1063,7 @@ void BattleEffect_Disable(void) {
         sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_DISABLE;
         if (sBattleTarget->disabledMoveState == 0) {
             do {
-                move_slot_to_disable = Battle_Random() & 3;
+                move_slot_to_disable = PortReplay_DisabledSlot(sBattleTarget->moves, Battle_Random() & 3); // PORT: Showdown replay
             } while (sBattleTarget->moves[move_slot_to_disable] == 0);
             disable_duration = (Battle_Random() & 7) + 1;
             sBattleTarget->disabledMoveState = (move_slot_to_disable * 0x10) + disable_duration;

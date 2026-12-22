@@ -241,6 +241,7 @@ void State_BattleFromEvent(void);
 void State_FastN64Logo(void);
 void State_FastBattle(void);
 void State_PortBattle(void);
+void State_ShowdownReplays(void);
 void func_8002B244(void);
 void State_KidsClubTitle(void);
 void Game_ShutdownAndLoadFragment(s32 arg0, s32 arg1);

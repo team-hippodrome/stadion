@@ -72,6 +72,14 @@ static GraphNode* D_82D0AC0C;
 #endif
 
 static s16 D_82D06FA0 = 7;
+
+#if !defined(VERSION_JP)
+// PORT: the Replays button, below Battle Now (its screen: src/port/enhancements/showdown_menu.c). Its icon is display
+// object 7, which the menu leaves free; as cursor position 7 means Back, the cursor's is 8.
+#define PAKUI_REPLAYS_ICON 7
+#define PAKUI_REPLAYS_CURSOR 8
+static DepthBuffer* sReplaysLabel;
+#endif
 #if defined(VERSION_JP)
 // JP text for message IDs 0-28 of string table 0xE (cup, ball, round and Gym names), which
 // the other versions read with Text_GetString. PakUi_DrawDataSummaryPanel indexes it with
@@ -2296,6 +2304,7 @@ s32 PakUi_RenderMenuIconTexture(s32 arg0, UNUSED unk_func_80011B94* arg1) {
         D_82D09850,
         D_82D09CF0,
         D_82D09CF0,
+        D_82D09CF0, // PORT: Replays
 #endif
     };
 
@@ -2311,7 +2320,12 @@ s32 PakUi_RenderMenuIconTexture(s32 arg0, UNUSED unk_func_80011B94* arg1) {
 
         gDPPipeSync(gDisplayListHead++);
 
+#if !defined(VERSION_JP)
+        gSPSegment(gDisplayListHead++, 0x0F,
+                   (uintptr_t)(var_a3 == PAKUI_REPLAYS_ICON ? sReplaysLabel : D_82D0ABE0[var_a2])->img_p);
+#else
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)D_82D0ABE0[var_a2]->img_p);
+#endif
 
 #if !defined(VERSION_JP)
         // JP sets this combine mode in the icon display lists instead (D_82D08C70 and others).
@@ -2437,6 +2451,29 @@ static unk_D_82D09F1C D_82D09F1C_pal[] = {
     { 56, 276, 160, 36, 0x05, 0xFF, 0xFF, 0xFF },
 };
 #define D_82D09F1C (PORT_VERSION_PAL ? D_82D09F1C_pal : D_82D09F1C)
+
+// PORT: the entries above with the Replays button linked in: below Battle Now (4), left of what is centred below the
+// Stadium (Gallery (3), or Options (2) on the European releases)
+static unk_D_82D09F1C* PakUi_MenuEntry(s32 cursor) {
+    static unk_D_82D09F1C sEntry;
+
+    if (cursor == PAKUI_REPLAYS_CURSOR) {
+        unk_D_82D09F1C replays = { 56, 284, 160, 36, 0x04, 0xFF, 0xFF, 0x03 };
+
+        sEntry = replays;
+        if (PORT_VERSION_PAL) {
+            sEntry.unk_0B = 0x02;
+        }
+    } else {
+        sEntry = D_82D09F1C[cursor];
+        if (cursor == 4) {
+            sEntry.unk_09 = PAKUI_REPLAYS_CURSOR;
+        } else if (cursor == (PORT_VERSION_PAL ? 2 : 3)) {
+            sEntry.unk_0A = PAKUI_REPLAYS_CURSOR;
+        }
+    }
+    return &sEntry;
+}
 #endif
 
 #if defined(VERSION_JP)
@@ -2608,7 +2645,13 @@ void PakUi_DrawBodyProgressBar(s32 arg0, s32 arg1) {
     if (arg0 > 0) {
         temp_lo_2 = (arg0 * 0x64) / 10;
         PakUi_DrawThinBoxBorder(0x38, (s16)((0x64 - temp_lo_2) / 2) + 0x154, 0x210, temp_lo_2, 0x1E, 0x1E, 0x82, 0x96);
-        if ((arg0 == 10) && (D_82D06FA0 < 7)) {
+        if ((arg0 == 10) && (D_82D06FA0 == PAKUI_REPLAYS_CURSOR)) { // PORT
+            Font_BeginTranslucentTextRendering();
+            Font_SetActive(0x10, 0);
+            Font_SetLineHeight(0x1C);
+            Font_Printf(0x50, 0x15E, "%s", Port_TextPortString("PORT_REPLAYS_MENU_HELP"));
+            Font_EndTexturedTextRendering();
+        } else if ((arg0 == 10) && (D_82D06FA0 < 7)) {
             Font_BeginTranslucentTextRendering();
             Font_SetActive(0x10, 0);
             Font_SetLineHeight(0x1C);
@@ -2635,7 +2678,14 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
             D_82D09FF8[i].rotation.x = var_a0;
         }
         D_82D09FF8[4].position.y = 18.0f;
+#if !defined(VERSION_JP)
+        D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = var_a0;
+#endif
     } else if (arg0 < 0x11) {
+#if !defined(VERSION_JP)
+        // PORT: the Replays button makes room for the 1P and 2P buttons while Battle Now moves up
+        D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = ((arg0 - 10) * 0x5000) / 6;
+#endif
         D_82D09FF8[4].position.y = (((arg0 * 0x34) - 0x208) / 6) + 0x12;
         for (i = 0; i < 4; i++) {
             D_82D09FF8[i].rotation.x = 0;
@@ -2645,6 +2695,9 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
             D_82D09FF8[i].rotation.x = -0x5000;
         }
     } else if (arg0 < 0x1B) {
+#if !defined(VERSION_JP)
+        D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = 0x5000;
+#endif
         temp_lo_4 = (arg0 * 0x5000) + 0xFFFB0000;
         var_a0 = temp_lo_4 / 10;
         D_82D09FF8[4].position.y = 70.0f;
@@ -2681,7 +2734,15 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
 #endif
         }
 
+#if !defined(VERSION_JP)
+        if (D_82D06FA0 != PAKUI_REPLAYS_CURSOR && D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x < var_a0) {
+            D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = var_a0;
+        }
+
+        if (D_82D06FA0 >= 5 && D_82D06FA0 != PAKUI_REPLAYS_CURSOR) {
+#else
         if (D_82D06FA0 >= 5) {
+#endif
             D_82D09FF8[4].rotation.x = 0;
         }
     }
@@ -2707,7 +2768,11 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
 #endif
 
     if (arg1 != 0) {
+#if defined(VERSION_JP)
         unk_D_82D09F1C* ptr = &D_82D09F1C[D_82D06FA0];
+#else
+        unk_D_82D09F1C* ptr = PakUi_MenuEntry(D_82D06FA0);
+#endif
         PakUi_DrawRotatingCorners(ptr->unk_00, ptr->unk_02, ptr->unk_04, ptr->unk_06, 0xFF, 0xF0, 0x64, 0xFF);
     }
 
@@ -2938,6 +3003,7 @@ void TransferPak_MenuIconsInit(void) {
     D_82D0ABE0[4] = PakUi_BuildControllerIconBuffer();
     D_82D0ABE0[5] = PakUi_BuildTextLabelBuffer(Text_GetString(NULL, 0, sGameFunctionalityText, 0x42), 0x1E, 0x64, 0x1E);
     D_82D0ABE0[6] = PakUi_BuildTextLabelBuffer(Text_GetString(NULL, 0, sGameFunctionalityText, 0x43), 0x1E, 0x64, 0x1E);
+    sReplaysLabel = PakUi_BuildTextLabelBuffer((s8*)Port_TextPortString("PORT_REPLAYS_MENU_BUTTON"), 0x1E, 0x64, 0x1E); // PORT
 
     Model_InitDisplayObject(&D_82D09FF8[0], 0, 0, D_82D0AC00);
     Model_InitDisplayObject(&D_82D09FF8[1], 0, 0, D_82D0AC04);
@@ -2946,6 +3012,8 @@ void TransferPak_MenuIconsInit(void) {
     Model_InitDisplayObject(&D_82D09FF8[4], 0, 0, D_82D0AC04);
     Model_InitDisplayObject(&D_82D09FF8[5], 0, 0, D_82D0AC08);
     Model_InitDisplayObject(&D_82D09FF8[6], 0, 0, D_82D0AC08);
+    Model_InitDisplayObject(&D_82D09FF8[PAKUI_REPLAYS_ICON], 0, 0, D_82D0AC08);
+    Vec3f_SetComponentsDuplicate(&D_82D09FF8[PAKUI_REPLAYS_ICON].position, -268.0f, -64.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[0].position, -84.0f, 48.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[1].position, 100.0f, 18.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[3].position, -84.0f, -64.0f, -579.0f);
@@ -2966,6 +3034,9 @@ void TransferPak_MenuIconsInit(void) {
         D_82D09FF8[i].rotation.y = 0;
     }
 
+    D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = 0;
+    D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.y = 0;
+    D_82D09FF8[PAKUI_REPLAYS_ICON].lodFraction = 0xFF;
     D_82D09FF8[5].rotation.x = -0x5000;
     D_82D09FF8[6].rotation.x = -0x5000;
 
@@ -3026,7 +3097,7 @@ s32 TransferPak_MenuHandleInput(void) {
 #if defined(VERSION_JP)
         var_a3 = D_82D06FA0;
 #else
-        if (D_82D09FF8[D_82D06FA0].lodFraction == 0xFF) {
+        if (D_82D06FA0 == PAKUI_REPLAYS_CURSOR || D_82D09FF8[D_82D06FA0].lodFraction == 0xFF) { // PORT: Replays
             var_a3 = D_82D06FA0;
         } else {
             D_82D0ABA4 = 1;
@@ -3037,13 +3108,13 @@ s32 TransferPak_MenuHandleInput(void) {
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_B)) {
         var_a3 = 7;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DUP)) {
-        sp24 = D_82D09F1C[D_82D06FA0].unk_08;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_08;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DDOWN)) {
-        sp24 = D_82D09F1C[D_82D06FA0].unk_09;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_09;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DLEFT)) {
-        sp24 = D_82D09F1C[D_82D06FA0].unk_0A;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_0A;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DRIGHT)) {
-        sp24 = D_82D09F1C[D_82D06FA0].unk_0B;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_0B;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_CRIGHT) && (MODE_SETTINGS_CLEARED_MODES(&D_82D0AB90) == PAKUI_ALL_MODES_CLEARED)) {
         Audio_PlaySoundEffectById(SFX_MENU_CONFIRM);
         var_a3 = -1;
@@ -3142,6 +3213,12 @@ s32 TransferPak_MenuCursorToCode(void) {
         case 7:
             sp4 = 2;
             break;
+
+#if !defined(VERSION_JP)
+        case PAKUI_REPLAYS_CURSOR:
+            sp4 = STATE_SHOWDOWN_REPLAYS;
+            break;
+#endif
     }
     return sp4;
 }
@@ -3213,7 +3290,7 @@ s16 TransferPak_MenuLoop(void) {
         }
     }
 
-    if (D_82D06FA0 < 7) {
+    if (D_82D06FA0 != 7) { // PORT: was < 7, before the Replays button (8)
         for (i = 27; i < 36; i++) {
             Controller_PollInputs();
             PakUi_UpdateMenuDisplayFrame(i, 0);
@@ -3222,7 +3299,7 @@ s16 TransferPak_MenuLoop(void) {
 
     if (D_82D06FA0 == 0) {
         Audio_PlayMusicIfChangedImmediate(0x50);
-    } else if (D_82D06FA0 != 2) {
+    } else if (D_82D06FA0 != 2 && D_82D06FA0 != 8) { // PORT: the menu's music goes on in the Replays screen
         Audio_StopMusic(0x10);
     }
 

@@ -85,6 +85,8 @@ typedef enum {
               // other menu, because it seems to use the outdoor Free Battle area + Poke Cup 1-3, which isnt correct.
     STATE_PORT_BATTLE =
         0x90, // PORT: battle boot (PORT_BATTLE=<case file>, src/port/xcheck.cpp): straight into the battle engine
+    STATE_SHOWDOWN_REPLAYS =
+        0x91, // PORT: Pokemon Showdown replays (src/port/enhancements/showdown_menu.c)
     STATE_KIDS_CLUB_TITLE = 0x82, // Kids Club, but it returns to the title screen. Possibly for a Kiosk/demo version.
 } GameState;
 

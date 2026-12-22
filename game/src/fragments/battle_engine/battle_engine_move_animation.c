@@ -2415,7 +2415,9 @@ void BattleAnim_TickParticipantStatusAnimation(ActivePokemon* active_pokemon) {
             break;
 
         case 1:
-            if (ModelAnim_IsEventTrackNearEnd(&active_pokemon->displayObject) == 1) {
+            // PORT: no track is bound when a Substitute doll gets a status (Showdown replays: Game Boy rules allow it)
+            if ((active_pokemon->displayObject.eventTrack.data == NULL) ||
+                (ModelAnim_IsEventTrackNearEnd(&active_pokemon->displayObject) == 1)) {
                 ModelAnim_SetEventTrack(&active_pokemon->displayObject, -1);
                 ModelAnim_SetEventFrame(&active_pokemon->displayObject, 0);
                 state->unk_36 = 0;
