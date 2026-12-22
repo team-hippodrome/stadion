@@ -669,11 +669,6 @@ void PortReplay_AfterMove(void) {
     Replay_SetEffects(!sReplay.side, &action->moved[!sReplay.side]);
 }
 
-// An action the log does not show (a trapped Pokémon's, in old logs) has no poison, burn or Leech Seed of its own either
-int PortReplay_SkipResidual(void) {
-    return sReplay.battle != NULL && sReplay.action == NULL;
-}
-
 // and after them: the engine keeps the HP each step leaves (unk_0E, unk_10) until it shows it
 void PortReplay_AfterResidual(void) {
     const SdAction* action = sReplay.action;
@@ -681,7 +676,13 @@ void PortReplay_AfterResidual(void) {
     BattleMonRuntime* target = sBattleTarget;
     s32 hurt, seeded;
 
-    if (action == NULL || target->displayHp == 0) {
+    if (sReplay.battle == NULL || target->displayHp == 0) {
+        return;
+    }
+    if (action == NULL) {
+        // an action the log does not show (a trapped Pokémon's, in old logs): it costs nobody HP
+        user->unk_0E = user->unk_10 = user->displayHp;
+        target->unk_0E = target->unk_10 = target->displayHp;
         return;
     }
     hurt = (user->pendingStatusCondition & (SD_STATUS_POISON | SD_STATUS_BURN)) != 0;

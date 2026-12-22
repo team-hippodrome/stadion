@@ -313,7 +313,6 @@ int PortReplay_Order(int natural);                                              
 void PortReplay_Entering(struct ActivePokemon* pokemon);                                    // a Pokémon comes in
 void PortReplay_BeforeAction(void);                                                         // Battle_ResolveMonAction
 void PortReplay_AfterMove(void);
-int PortReplay_SkipResidual(void);
 void PortReplay_AfterResidual(void);
 int PortReplay_Roll(int roll, int natural);
 int PortReplay_HitCheck(void); // 0 the move hits, 1 it misses, -1 no replay
