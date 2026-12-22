@@ -1,0 +1,15 @@
+name: Test pull request permission
+on:
+  push:
+    branches: [test-actions-pr-permission]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        # head and base are the same commit range, so no pull request can come of it: only the error matters
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls" -f title=probe -f head=main -f base=main || true
