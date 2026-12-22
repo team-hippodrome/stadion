@@ -41,6 +41,16 @@ void Port_VFree(void* host); // memmap.c: forgets a data blob's pseudo addresses
 #define CARD_MODEL_DL_ROOM 0x8000  // display list bytes kept free for one model (including species callbacks)
 #define IDLE_ANIM 1                // the model previews' idle (PokeIcon_SetPreviewMon)
 
+// What a species' battle cues say about its card's looks (known once it has been in battle)
+typedef struct CardCues {
+    s32 faintAnim;   // its fainting animation, -1 unknown
+    s32 faintEvents; // that animation's event track (its texture changes, such as closed eyes), -1 none
+    s32 sleepAnim;   // its sleeping idle (the species with one of their own), -1 none: it idles
+    s32 sleepEvents; // the event track of its closed eyes while asleep, -1 none
+} CardCues;
+
+static const CardCues sNoCues = { -1, -1, -1, -1 };
+
 typedef struct CardModel {
     u8 species; // 0 = none
     u8 loaded;
@@ -53,10 +63,8 @@ typedef struct CardModel {
     DisplayObject* obj;
     s32 anim;  // the animation playing (-1 none)
     s32 speed; // 16.16 step
-    s32 faintAnim;  // its fainting animation (from its battle cues while it is in battle), -1 unknown
-    s32 faintEvents; // that animation's event track (its texture changes, such as closed eyes), -1 none
-    s32 sleepAnim;  // its sleeping idle (the species with one of their own), -1 none: it idles
-    s32 sleepEvents; // the event track of its closed eyes while asleep (from its battle cues), -1 none
+    CardCues cues;    // of the model it shows
+    CardCues ownCues; // of the card's Pokémon, kept while it shows another one's model (transformed)
     u8 sleepEyes;    // that track is bound
     u8 faintStarted;
     u8 faintHeld;
@@ -104,17 +112,16 @@ static uintptr_t sSceneLayout[] = {
 
 static void FreeCard(CardModel* c) {
     BattleMon* own = c->own;
+    CardCues ownCues = c->ownCues;
     if (c->blob != NULL) {
         Port_VFree(c->blob);
     }
     free(c->memory);
     memset(c, 0, sizeof(*c));
     c->own = own;
+    c->ownCues = ownCues;
     c->anim = -1;
-    c->faintAnim = -1;
-    c->faintEvents = -1;
-    c->sleepAnim = -1;
-    c->sleepEvents = -1;
+    c->cues = sNoCues;
     c->sleepEyes = 0;
 }
 
@@ -214,6 +221,9 @@ static s32 LoadCard(CardModel* c, BattleMon* mon) {
     }
     c->species = (u8)species;
     c->shown = mon;
+    if (mon == c->own) {
+        c->cues = c->ownCues; // (its own model again after a Transform: it can be asleep, or fainting)
+    }
     c->loaded = 1;
     c->anim = -1;
     return 1;
@@ -225,7 +235,10 @@ void PortEnh_CardModelsLoad(s32 side, s32 card, BattleMon* mon) {
     if (!VALID(side, card) || mon == NULL) {
         return;
     }
-    sCards[side][card].own = mon;
+    if (sCards[side][card].own != mon) {
+        sCards[side][card].own = mon;
+        sCards[side][card].ownCues = sNoCues;
+    }
     if (sCards[side][card].loaded && sCards[side][card].shown == mon) {
         return;
     }
@@ -283,8 +296,8 @@ static void Play(CardModel* c, s32 anim, s32 speed) {
 // toward a colour).
 static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* battle) {
     hu_model_look look = hu_card_model_look(card, PORT_ENH_FAINT_FRAMES);
-    const s32 in_battle = battle != NULL && battle->obj != NULL && c->shown == c->own &&
-                          battle->obj->objectType == c->species;
+    // (by the model shown, not the Pokémon: a transformed one's battle model and cues are the copied species')
+    const s32 in_battle = battle != NULL && battle->obj != NULL && battle->obj->objectType == c->species;
     hu_rgb tint = look.tint;
     f32 tint_amount = look.tint_amount;
     s32 speed = (s32)(look.anim_speed * 0x10000);
@@ -295,11 +308,12 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
         // LoadCard frames models with D_8006FF00, which is tuned for preview idle 1 rather than battle idle 0 (where
         // flying species like Pidgeot and Pidgeotto hover above the card camera)
         if (battle->faintAnim >= 0) {
-            c->faintAnim = battle->faintAnim;
-            c->faintEvents = battle->faintEvents;
+            c->cues.faintAnim = battle->faintAnim;
+            c->cues.faintEvents = battle->faintEvents;
         }
-        c->sleepAnim = battle->sleepAnim;
-        if (battle->sleepEvents >= 0) c->sleepEvents = battle->sleepEvents;
+        c->cues.sleepAnim = battle->sleepAnim;
+        if (battle->sleepEvents >= 0) c->cues.sleepEvents = battle->sleepEvents;
+        if (c->shown == c->own) c->ownCues = c->cues;
     }
     if (look.anim != HU_ANIM_SLEEP && c->sleepEyes) {
         ModelAnim_SetEventTrack(c->obj, -1); // (awake: its eyes open again)
@@ -320,17 +334,17 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
                 }
                 break;
             }
-            if (!c->faintStarted && c->faintAnim >= 0 &&
-                (!in_battle || battle->obj->transformAnim.animationId == c->faintAnim)) {
+            if (!c->faintStarted && c->cues.faintAnim >= 0 &&
+                (!in_battle || battle->obj->transformAnim.animationId == c->cues.faintAnim)) {
                 c->faintStarted = 1; // with the battle model's (or now, if it has left the field)
                 c->anim = -1;
-                Play(c, c->faintAnim, 0x10000);
+                Play(c, c->cues.faintAnim, 0x10000);
                 // with its texture changes (hippodrome-utils #30): the battle binds the fainting cue's event track too
                 // (BattleAnim_SetModelEventTrackAndState): closed or crossed eyes and the like
-                if (c->faintEvents >= 0 && ModelAnim_SetEventTrack(c->obj, c->faintEvents)) {
+                if (c->cues.faintEvents >= 0 && ModelAnim_SetEventTrack(c->obj, c->cues.faintEvents)) {
                     ModelAnim_SetEventFrame(c->obj, 0);
                 }
-            } else if (!c->faintStarted && c->faintAnim < 0 && !in_battle) {
+            } else if (!c->faintStarted && c->cues.faintAnim < 0 && !in_battle) {
                 c->faintHeld = 1; // (its fainting animation is not known: it stops where it is)
                 SetSpeed(c, 0);
             } else if (c->faintStarted && c->obj->transformAnim.data != NULL && ModelAnim_IsFinished(c->obj)) {
@@ -345,10 +359,10 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
             }
             break;
         case HU_ANIM_SLEEP:
-            Play(c, (c->sleepAnim >= 0) ? c->sleepAnim : IDLE_ANIM, 0x10000);
+            Play(c, (c->cues.sleepAnim >= 0) ? c->cues.sleepAnim : IDLE_ANIM, 0x10000);
             // closed eyes, as the battle model shows them while it sleeps (Battle_ResetEventTrack,
             // BattleAnim_TrySetModelEventTrackFromRow: cue row 0xAF's event track, from its end)
-            if (!c->sleepEyes && c->sleepEvents >= 0 && ModelAnim_SetEventTrack(c->obj, c->sleepEvents)) {
+            if (!c->sleepEyes && c->cues.sleepEvents >= 0 && ModelAnim_SetEventTrack(c->obj, c->cues.sleepEvents)) {
                 ModelAnim_SetEventFrame(c->obj, (s16)ModelAnim_GetEventEndFrame(c->obj));
                 c->sleepEyes = 1;
             }
