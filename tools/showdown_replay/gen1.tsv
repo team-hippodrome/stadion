@@ -1,0 +1,317 @@
+# Pokédex and move numbers of the names a Pokémon Showdown Gen 1 log uses (src/port/showdown_replay.cpp)
+species	1	Bulbasaur
+species	2	Ivysaur
+species	3	Venusaur
+species	4	Charmander
+species	5	Charmeleon
+species	6	Charizard
+species	7	Squirtle
+species	8	Wartortle
+species	9	Blastoise
+species	10	Caterpie
+species	11	Metapod
+species	12	Butterfree
+species	13	Weedle
+species	14	Kakuna
+species	15	Beedrill
+species	16	Pidgey
+species	17	Pidgeotto
+species	18	Pidgeot
+species	19	Rattata
+species	20	Raticate
+species	21	Spearow
+species	22	Fearow
+species	23	Ekans
+species	24	Arbok
+species	25	Pikachu
+species	26	Raichu
+species	27	Sandshrew
+species	28	Sandslash
+species	29	Nidoran-F
+species	30	Nidorina
+species	31	Nidoqueen
+species	32	Nidoran-M
+species	33	Nidorino
+species	34	Nidoking
+species	35	Clefairy
+species	36	Clefable
+species	37	Vulpix
+species	38	Ninetales
+species	39	Jigglypuff
+species	40	Wigglytuff
+species	41	Zubat
+species	42	Golbat
+species	43	Oddish
+species	44	Gloom
+species	45	Vileplume
+species	46	Paras
+species	47	Parasect
+species	48	Venonat
+species	49	Venomoth
+species	50	Diglett
+species	51	Dugtrio
+species	52	Meowth
+species	53	Persian
+species	54	Psyduck
+species	55	Golduck
+species	56	Mankey
+species	57	Primeape
+species	58	Growlithe
+species	59	Arcanine
+species	60	Poliwag
+species	61	Poliwhirl
+species	62	Poliwrath
+species	63	Abra
+species	64	Kadabra
+species	65	Alakazam
+species	66	Machop
+species	67	Machoke
+species	68	Machamp
+species	69	Bellsprout
+species	70	Weepinbell
+species	71	Victreebel
+species	72	Tentacool
+species	73	Tentacruel
+species	74	Geodude
+species	75	Graveler
+species	76	Golem
+species	77	Ponyta
+species	78	Rapidash
+species	79	Slowpoke
+species	80	Slowbro
+species	81	Magnemite
+species	82	Magneton
+species	83	Farfetch’d
+species	84	Doduo
+species	85	Dodrio
+species	86	Seel
+species	87	Dewgong
+species	88	Grimer
+species	89	Muk
+species	90	Shellder
+species	91	Cloyster
+species	92	Gastly
+species	93	Haunter
+species	94	Gengar
+species	95	Onix
+species	96	Drowzee
+species	97	Hypno
+species	98	Krabby
+species	99	Kingler
+species	100	Voltorb
+species	101	Electrode
+species	102	Exeggcute
+species	103	Exeggutor
+species	104	Cubone
+species	105	Marowak
+species	106	Hitmonlee
+species	107	Hitmonchan
+species	108	Lickitung
+species	109	Koffing
+species	110	Weezing
+species	111	Rhyhorn
+species	112	Rhydon
+species	113	Chansey
+species	114	Tangela
+species	115	Kangaskhan
+species	116	Horsea
+species	117	Seadra
+species	118	Goldeen
+species	119	Seaking
+species	120	Staryu
+species	121	Starmie
+species	122	Mr. Mime
+species	123	Scyther
+species	124	Jynx
+species	125	Electabuzz
+species	126	Magmar
+species	127	Pinsir
+species	128	Tauros
+species	129	Magikarp
+species	130	Gyarados
+species	131	Lapras
+species	132	Ditto
+species	133	Eevee
+species	134	Vaporeon
+species	135	Jolteon
+species	136	Flareon
+species	137	Porygon
+species	138	Omanyte
+species	139	Omastar
+species	140	Kabuto
+species	141	Kabutops
+species	142	Aerodactyl
+species	143	Snorlax
+species	144	Articuno
+species	145	Zapdos
+species	146	Moltres
+species	147	Dratini
+species	148	Dragonair
+species	149	Dragonite
+species	150	Mewtwo
+species	151	Mew
+move	1	Pound
+move	2	Karate Chop
+move	3	Double Slap
+move	4	Comet Punch
+move	5	Mega Punch
+move	6	Pay Day
+move	7	Fire Punch
+move	8	Ice Punch
+move	9	Thunder Punch
+move	10	Scratch
+move	11	Vise Grip
+move	12	Guillotine
+move	13	Razor Wind
+move	14	Swords Dance
+move	15	Cut
+move	16	Gust
+move	17	Wing Attack
+move	18	Whirlwind
+move	19	Fly
+move	20	Bind
+move	21	Slam
+move	22	Vine Whip
+move	23	Stomp
+move	24	Double Kick
+move	25	Mega Kick
+move	26	Jump Kick
+move	27	Rolling Kick
+move	28	Sand Attack
+move	29	Headbutt
+move	30	Horn Attack
+move	31	Fury Attack
+move	32	Horn Drill
+move	33	Tackle
+move	34	Body Slam
+move	35	Wrap
+move	36	Take Down
+move	37	Thrash
+move	38	Double-Edge
+move	39	Tail Whip
+move	40	Poison Sting
+move	41	Twineedle
+move	42	Pin Missile
+move	43	Leer
+move	44	Bite
+move	45	Growl
+move	46	Roar
+move	47	Sing
+move	48	Supersonic
+move	49	Sonic Boom
+move	50	Disable
+move	51	Acid
+move	52	Ember
+move	53	Flamethrower
+move	54	Mist
+move	55	Water Gun
+move	56	Hydro Pump
+move	57	Surf
+move	58	Ice Beam
+move	59	Blizzard
+move	60	Psybeam
+move	61	Bubble Beam
+move	62	Aurora Beam
+move	63	Hyper Beam
+move	64	Peck
+move	65	Drill Peck
+move	66	Submission
+move	67	Low Kick
+move	68	Counter
+move	69	Seismic Toss
+move	70	Strength
+move	71	Absorb
+move	72	Mega Drain
+move	73	Leech Seed
+move	74	Growth
+move	75	Razor Leaf
+move	76	Solar Beam
+move	77	Poison Powder
+move	78	Stun Spore
+move	79	Sleep Powder
+move	80	Petal Dance
+move	81	String Shot
+move	82	Dragon Rage
+move	83	Fire Spin
+move	84	Thunder Shock
+move	85	Thunderbolt
+move	86	Thunder Wave
+move	87	Thunder
+move	88	Rock Throw
+move	89	Earthquake
+move	90	Fissure
+move	91	Dig
+move	92	Toxic
+move	93	Confusion
+move	94	Psychic
+move	95	Hypnosis
+move	96	Meditate
+move	97	Agility
+move	98	Quick Attack
+move	99	Rage
+move	100	Teleport
+move	101	Night Shade
+move	102	Mimic
+move	103	Screech
+move	104	Double Team
+move	105	Recover
+move	106	Harden
+move	107	Minimize
+move	108	Smokescreen
+move	109	Confuse Ray
+move	110	Withdraw
+move	111	Defense Curl
+move	112	Barrier
+move	113	Light Screen
+move	114	Haze
+move	115	Reflect
+move	116	Focus Energy
+move	117	Bide
+move	118	Metronome
+move	119	Mirror Move
+move	120	Self-Destruct
+move	121	Egg Bomb
+move	122	Lick
+move	123	Smog
+move	124	Sludge
+move	125	Bone Club
+move	126	Fire Blast
+move	127	Waterfall
+move	128	Clamp
+move	129	Swift
+move	130	Skull Bash
+move	131	Spike Cannon
+move	132	Constrict
+move	133	Amnesia
+move	134	Kinesis
+move	135	Soft-Boiled
+move	136	High Jump Kick
+move	137	Glare
+move	138	Dream Eater
+move	139	Poison Gas
+move	140	Barrage
+move	141	Leech Life
+move	142	Lovely Kiss
+move	143	Sky Attack
+move	144	Transform
+move	145	Bubble
+move	146	Dizzy Punch
+move	147	Spore
+move	148	Flash
+move	149	Psywave
+move	150	Splash
+move	151	Acid Armor
+move	152	Crabhammer
+move	153	Explosion
+move	154	Fury Swipes
+move	155	Bonemerang
+move	156	Rest
+move	157	Rock Slide
+move	158	Hyper Fang
+move	159	Sharpen
+move	160	Conversion
+move	161	Tri Attack
+move	162	Super Fang
+move	163	Slash
+move	164	Substitute
+move	165	Struggle

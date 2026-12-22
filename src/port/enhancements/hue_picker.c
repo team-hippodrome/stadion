@@ -18,6 +18,9 @@
 #include "src/ui_graphics.h"
 #include "src/audio_sfx.h"
 #include "src/controller.h"
+#include "src/hal_libc.h"
+#include "src/gb_data.h"
+#include "src/text_system.h"
 #include "StadionPort.h"
 #include "enhancements.h"
 
@@ -69,12 +72,55 @@ void PortEnh_HueBypass(int on) {
     sBypass = on;
 }
 
+// ---- replay hues ----
+
+// Random hues for the Pokémon of Showdown replays (showdown_battle.c), as Diaulos gives them: a log carries no colours,
+// so the launcher's Aesthetics option adds some (Port_Enh_ReplayHuesMode). Each hue comes from the Pokémon's
+// fingerprint, whose OT ID the replay takes from the trainer's name, so a Pokémon keeps its colour on every screen and
+// every time the replay is watched. The hues allowed follow the hue choice: the whole wheel when it is Unrestricted,
+// otherwise (Restricted, or Off) the hues a nickname can give the species.
+// 1 and the hue (1/64 degree) when the option colours `mon`.
+static s32 ReplayHue(BattleMon* mon, hu_hue_id id, s16* out) {
+    const s32 mode = PortReplay_Active() ? Port_Enh_ReplayHuesMode() : PORT_REPLAY_HUES_OFF;
+    const unk_D_8006FF00* info;
+    char species_name[0xB];
+    u64 h = id;
+    s32 span;
+
+    if (mode == PORT_REPLAY_HUES_OFF || mon->species.id > 151) {
+        return 0;
+    }
+    Text_CopySpeciesName(species_name, mon->species.id);
+    if (mode == PORT_REPLAY_HUES_NOT_NICKNAMED && HAL_Strcmp((char*)mon->nickname, species_name) != 0) {
+        return 0; // the game colours it by its nickname
+    }
+    h ^= h >> 29;
+    if (Port_Enh_HueChoiceMode() == PORT_HUE_UNRESTRICTED) {
+        *out = (s16)(h % HU_HUE_FULL_TURN);
+        return 1;
+    }
+    info = &D_8006FF00[mon->species.id - 1];
+    span = (info->unk_12 - info->unk_10) * HU_HUE_UNITS_PER_DEGREE;
+    *out = (s16)(info->unk_10 * HU_HUE_UNITS_PER_DEGREE + (span > 0 ? (s32)(h % (u64)(span + 1)) : 0));
+    return 1;
+}
+
 int16_t PortEnh_HueShift(struct BattleMon* mon, int16_t game_shift) {
     hu_hue_id id;
-    if (mon == NULL || sBypass || mon->species.id == 0 || !Port_Enh_HueChoiceEnabled()) {
+    s16 shift;
+    s32 replay;
+
+    if (mon == NULL || sBypass || mon->species.id == 0) {
         return game_shift;
     }
     id = HueId(mon);
+    replay = ReplayHue(mon, id, &shift);
+    if (!replay) {
+        if (!Port_Enh_HueChoiceEnabled()) {
+            return game_shift;
+        }
+        shift = Resolve(mon, id, game_shift);
+    }
     if (Port_Enh_Log()) {
         static hu_hue_id logged[64];
         static s32 n;
@@ -83,11 +129,11 @@ int16_t PortEnh_HueShift(struct BattleMon* mon, int16_t game_shift) {
         }
         if (i == n && n < 64) {
             logged[n++] = id;
-            fprintf(stderr, "[hue] species %d id %016llx game %d -> %d\n", mon->species.id, (unsigned long long)id,
-                    game_shift, Resolve(mon, id, game_shift));
+            fprintf(stderr, "[hue] species %d id %016llx game %d -> %d%s\n", mon->species.id, (unsigned long long)id,
+                    game_shift, shift, replay ? " (replay)" : "");
         }
     }
-    return Resolve(mon, id, game_shift);
+    return shift;
 }
 
 // The hue the game itself gives `mon` (Model_ComputeNicknameColorVariant without the player's choice).

@@ -1265,6 +1265,14 @@ void Game_Thread(UNUSED LEODiskID* arg) {
         Text_LoadPlayerLabels();
         Text_LoadNameTable();
     }
+    // PORT debug: PORT_SHOWDOWN_REPLAY=<file> plays a Showdown replay straight away, then exits
+    if (Port_ShowdownReplays_BootFile() != NULL) {
+        gCurrentGameState = STATE_SHOWDOWN_REPLAYS;
+        Save_EnsureBankLoaded(2);
+        Text_InitStringTables();
+        Text_LoadPlayerLabels();
+        Text_LoadNameTable();
+    }
     // PORT debug boot: PORT_BOOT=battle starts "Battle Now!" (quick-battle teams, straight into the battle),
     // PORT_BOOT=menu the main menu, PORT_BOOT=<number> any game state (see variables.h); skips intro and title.
     {
@@ -1381,6 +1389,9 @@ void Game_Thread(UNUSED LEODiskID* arg) {
                 break;
             case STATE_PORT_BATTLE:
                 State_PortBattle();
+                break;
+            case STATE_SHOWDOWN_REPLAYS:
+                State_ShowdownReplays();
                 break;
             case STATE_FAST_BATTLE:
                 State_FastBattle();

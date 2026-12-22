@@ -37,9 +37,10 @@ static TeamRoster* Cheat_Owner(ActivePokemon* ap) {
     return ap->teamRoster;
 }
 
-// A player's trainer: not the COM (isHuman 2 or 3), and not in the attract mode's demo battle or its scripted scenes.
+// A player's trainer: not the COM (isHuman 2 or 3), and not in the attract mode's demo battle or its scripted scenes,
+// nor in a Showdown replay.
 static s32 Cheat_IsPlayer(TeamRoster* trainer) {
-    return trainer != NULL && !(trainer->isHuman & 2) && !PortEnh_BattleIsDemo();
+    return trainer != NULL && !(trainer->isHuman & 2) && !PortEnh_BattleIsDemo() && !PortReplay_Active();
 }
 
 // the cheat is on for the trainer who brought this active Pokémon

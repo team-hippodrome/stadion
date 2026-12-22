@@ -2968,6 +2968,13 @@ class LauncherWindow : public Ship::GuiWindow {
             ry += std::max(64.0f, 33 + Hint(lx, ry + 33, w - 40, Tr("ENH_HUE_HINT")) + 15);
             if (c >= 0) Port_Enh_SetHueChoiceMode(kModes[c]);
         }
+        {
+            Text(lx, ry + 5, Tr("ENH_REPLAY_HUES"), gFonts.body, Theme::text, cx - lx - 8);
+            c = Choice("replay-hues", { Tr("MODE_OFF"), Tr("ENH_REPLAY_HUES_PLAIN"), Tr("ENH_REPLAY_HUES_ALL") },
+                       Port_Enh_ReplayHuesMode(), cx, ry, 96, 480); // the choices in the order of their values
+            ry += std::max(64.0f, 33 + Hint(lx, ry + 33, w - 40, Tr("ENH_REPLAY_HUES_HINT")) + 15);
+            if (c >= 0) Port_Enh_SetReplayHuesMode(c);
+        }
         return ry;
     }
 

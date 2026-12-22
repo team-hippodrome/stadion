@@ -304,6 +304,10 @@ u16 Battle_DetermineMoveOrder(ActivePokemon* pokemon, ActivePokemon* other_pokem
     BattleMonRuntime* runtime = &pokemon->state.runtime;
     BattleMonRuntime* other_runtime = &other_pokemon->state.runtime;
 
+    if (PortReplay_Active()) { // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
+        return PortReplay_Order(runtime->modifiedSpeed < other_runtime->modifiedSpeed);
+    }
+
     if (runtime->usedMove == QUICK_ATTACK) {
         if (other_runtime->usedMove != QUICK_ATTACK) {
             return 0;
@@ -667,6 +671,12 @@ void MarkAttackFailed(void) {
 
 /* Check recharge, Dream Eater, Substitute, semi-invulnerability, Mist and accuracy. */
 void HandleMoveEffectFlags(void) {
+    if (PortReplay_HitCheck() >= 0) { // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
+        if (PortReplay_HitCheck() != 0) {
+            MarkAttackFailed();
+        }
+        return;
+    }
     if (PortCheat_ForceMiss(sBattleUser, sBattleTarget)) { // PORT: cheat Opponent never hits (cheats_battle.c)
         MarkAttackFailed();
         return;
@@ -971,6 +981,7 @@ void Battle_ResolveMoveDamage(void) {
             return;
     }
 
+    PortReplay_Damage(PORT_REPLAY_DAMAGE_TARGET); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
     if (sBattleDamage != 0) {
         Battle_ApplyDamage();
     }
@@ -1001,6 +1012,7 @@ void Battle_QueueMoveFailureAndApplyRecoil(void) {
         if (sBattleDamage == 0) {
             sBattleDamage++;
         }
+        PortReplay_Damage(PORT_REPLAY_DAMAGE_SELF); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
 
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 0x1C, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
@@ -1040,7 +1052,7 @@ s32 Battle_Effect_Metronome(void) {
     Battle_RefundSelectedMovePP();
     do {
         do {
-            move_pulled = Battle_Random();
+            move_pulled = PortReplay_Roll(PORT_REPLAY_ROLL_METRONOME, Battle_Random()); // PORT: Showdown replay
         } while (move_pulled == 0 || move_pulled >= 0xA5);
     } while (move_pulled == METRONOME);
     sBattleUser->usedMove = move_pulled;
@@ -1244,6 +1256,13 @@ s32 Battle_Effect_Counter(void) {
 
     sBattleMoveFailed = 1;
 
+    if (PortReplay_HitCheck() >= 0) { // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
+        sBattleMoveFailed = PortReplay_HitCheck();
+        sBattleCritFlag = 0;
+        sBattleDamage = 1;
+        return 0;
+    }
+
     if (sBattleTarget->usedMove == 0x44) {
         return 0;
     }
@@ -1327,7 +1346,7 @@ s32 Battle_CheckCriticalHit(void) {
         sp18 = 1;
     }
 
-    D_843C4DA2 = Battle_Random();
+    D_843C4DA2 = PortReplay_Roll(PORT_REPLAY_ROLL_CRIT, Battle_Random()); // PORT: Showdown replay
     if (D_843C4DA2 >= sp18) {
         return 0;
     }
@@ -1421,7 +1440,7 @@ s32 Battle_CheckMonCanAct(void) {
             Battle_QueueMoveCategoryMessage();
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[5], 0xD, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
-            D_843C4DA2 = Battle_Random();
+            D_843C4DA2 = PortReplay_Roll(PORT_REPLAY_ROLL_CONFUSION, Battle_Random()); // PORT: Showdown replay
             if (D_843C4DA2 >= 0x80) {
                 Battle_QueueMetronomeMoveMessage();
                 sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_CONFUSION_SELF_HIT;
@@ -1443,6 +1462,7 @@ s32 Battle_CheckMonCanAct(void) {
                 sp2C = sBattleUser;
                 sBattleUser = sBattleTarget;
                 sBattleTarget = sp2C;
+                PortReplay_Damage(PORT_REPLAY_DAMAGE_SELF); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
                 Battle_ApplyDamage();
                 sBattleTarget = sBattleUser;
                 sBattleUser = sp2C;
@@ -1474,7 +1494,7 @@ s32 Battle_CheckMonCanAct(void) {
     }
 
     if (sBattleUser->pendingStatusCondition & 0x40) {
-        D_843C4DA2 = Battle_Random();
+        D_843C4DA2 = PortReplay_Roll(PORT_REPLAY_ROLL_PARALYSIS, Battle_Random()); // PORT: Showdown replay
         if (D_843C4DA2 < 0x3F) {
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 0x10, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
@@ -1991,12 +2011,15 @@ void Battle_ResolveMonAction(void) {
 
     sBattleUser = sp1C;
     sBattleTarget = sp18;
+    PortReplay_BeforeAction(); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
     ProcessBattleTurn();
+    PortReplay_AfterMove(); // PORT: Showdown replay
     // PORT: in harder Vs. Mewtwo's Round 2, Mewtwo takes residual damage after its second action, not its first
     if (!PortEnh_MewtwoSkipResidual()) {
         Battle_ApplyResidualEffects();
     }
     PortEnh_MewtwoActionResolved();
+    PortReplay_AfterResidual(); // PORT: Showdown replay
 
     if (D_84390288 == 0) {
         Battle_CheckFaintAfterMove();
@@ -2036,6 +2059,7 @@ void BeginBattleForEntity(ActivePokemon* arg0) {
     Battle_QueueDamageSummary(arg0);
     Vec3f_SetComponentsDuplicate(&arg0->modelTransform.unk_00, 0.0f, 0.0f, 0.0f);
     Vec3f_SetComponentsDuplicate(&arg0->modelTransform.rotation, 0.0f, 0.0f, 0.0f);
+    PortReplay_Entering(arg0); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
     Battle_InitPokemonRuntimeState(arg0);
 
     if (arg0 == sActivePokemon[0]) {
