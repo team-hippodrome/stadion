@@ -2429,14 +2429,16 @@ static unk_D_82D09F1C D_82D09F1C[] = {
 #endif
 
 #if !defined(VERSION_JP)
-// The European releases take the first three entries from JP (menu icon 2 sits below icon 0) and entry 3 from US.
+// The European releases have no Gallery button: they take the first three entries from JP (menu icon 2 sits below
+// icon 0) and entry 3 from US. PORT: when the Gallery can be entered (Port_GalleryAvailable) the menu is the US one.
+#define PAK_MENU_WITHOUT_GALLERY (PORT_VERSION_PAL && !Port_GalleryAvailable())
 static unk_D_82D09F1C D_82D09F1C_pal[] = {
     { 240, 120, 160, 140, 0xFF, 0x02, 0x04, 0x01 }, { 424, 180, 160, 80, 0xFF, 0xFF, 0x00, 0xFF },
     { 240, 284, 160, 36, 0x00, 0xFF, 0xFF, 0xFF },  { 240, 276, 160, 52, 0x00, 0xFF, 0xFF, 0x02 },
     { 56, 180, 160, 80, 0xFF, 0xFF, 0xFF, 0x00 },   { 56, 224, 160, 36, 0xFF, 0x06, 0xFF, 0xFF },
     { 56, 276, 160, 36, 0x05, 0xFF, 0xFF, 0xFF },
 };
-#define D_82D09F1C (PORT_VERSION_PAL ? D_82D09F1C_pal : D_82D09F1C)
+#define D_82D09F1C (PAK_MENU_WITHOUT_GALLERY ? D_82D09F1C_pal : D_82D09F1C)
 #endif
 
 #if defined(VERSION_JP)
@@ -2949,7 +2951,7 @@ void TransferPak_MenuIconsInit(void) {
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[0].position, -84.0f, 48.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[1].position, 100.0f, 18.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[3].position, -84.0f, -64.0f, -579.0f);
-    if (PORT_VERSION_PAL) {
+    if (PAK_MENU_WITHOUT_GALLERY) {
         // The European releases draw slot 2 (string 0x41) at slot 3's position and clear bit 0 of slot 3's node
         // flags, as ModelRenderer_AttachDisplayObject does.
         Vec3f_SetComponentsDuplicate(&D_82D09FF8[2].position, -84.0f, -64.0f, -579.0f);
