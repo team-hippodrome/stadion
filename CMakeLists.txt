@@ -84,6 +84,8 @@ set(PORT_MAIN_SOURCES
   src/port/pacing.cpp
   src/port/interp.cpp
   src/port/launcher.cpp
+  src/port/launcher_language.cpp
+  src/port/launcher_text.cpp
   src/port/graphics_advisor.cpp
   src/port/launcher_files.cpp
   src/port/gb_cart_art.cpp

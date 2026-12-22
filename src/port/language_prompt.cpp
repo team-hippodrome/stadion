@@ -146,7 +146,7 @@ bool IsOfficialLanguage(const std::string& code) {
 
 std::string SystemLanguage() {
     if (const char* forced = getenv("PORT_LOCALE")) {
-        return FromIso(forced);
+        return FromIso(std::string(forced, strcspn(forced, ","))); // (a list: launcher_text.cpp)
     }
     int count = 0;
     SDL_Locale** locales = SDL_GetPreferredLocales(&count);

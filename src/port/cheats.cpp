@@ -20,19 +20,8 @@ void CVarClear(const char* name);
 namespace {
 
 const Port::CheatInfo kCheats[PORT_CHEAT_COUNT] = {
-    { "InfiniteHp", "Infinite HP", "Your Pokémon take no damage and are kept at full HP (Self-Destruct and Explosion "
-                                   "still faint them)" },
-    { "InfinitePp", "Infinite PP", "Your moves use no PP" },
-    { "NoStatus", "Status always good", "Sleep, poison, burn, freeze, paralysis and confusion are cured as soon as they "
-                                        "hit your Pokémon" },
-    { "NeverMiss", "Your moves never miss", "Your moves skip the accuracy roll (a Pokémon underground or in the air, "
-                                            "Mist and Dream Eater on an awake target still fail)" },
-    { "FoeNeverHits", "Opponent never hits", "Every move aimed at your Pokémon misses" },
-    { "MoveFirst", "Always your turn first", "You act first every turn, whatever the Speed or Quick Attack" },
-    { "PerfectStats", "Perfect stats", "Your Pokémon battle with perfect DVs and stat experience: Attack, Defense, "
-                                       "Speed and Special as high as their level allows (HP is unchanged)" },
-    { "FoeMinStats", "Opponent minimum stats", "Your opponents' Pokémon battle with zero DVs and stat experience: "
-                                               "the lowest Attack, Defense, Speed and Special for their level" },
+    { "InfiniteHp" }, { "InfinitePp" }, { "NoStatus" }, { "NeverMiss" },
+    { "FoeNeverHits" }, { "MoveFirst" }, { "PerfectStats" }, { "FoeMinStats" },
 };
 
 std::string Key(int cheat) {
