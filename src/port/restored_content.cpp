@@ -1,10 +1,10 @@
 // Restored content (hippodrome-utils docs/specs/game_specific/1/RESTORED_CONTENT.md): pieces of other Stadium
 // releases the player also provides (extra ROMs, rom_version.h) that the loaded ROM lacks or changed.
 //
-// - Gallery: the French, German, Spanish and Italian cartridges have no Gallery graphics (gallery_ui, album_ui and
-//   snap_select_ui are stubs there). With an English ROM (any USA or European English release) also provided, those
-//   three pieces are read from it; the Gallery's text stays the loaded ROM's own (its textdata has the Gallery tables
-//   translated). Without one the Gallery cannot be entered, as on those cartridges.
+// - Gallery: the French, German, Spanish and Italian cartridges have no Gallery graphics (gallery_ui, album_ui,
+//   the film screen's and snap_select_ui are stubs there). With an English ROM (any USA or European English release)
+//   also provided, those four pieces are read from it; the Gallery's text stays the loaded ROM's own (its textdata has
+//   the Gallery tables translated). Without one the Gallery cannot be entered, as on those cartridges.
 // - Nidoqueen's animation: the Japanese release has its own (Pokémon model archive file 30). With a Japanese ROM
 //   provided, either one can be chosen; otherwise the loaded ROM's own is used. That model has one animation more
 //   than the western one (number 6), so the later ones (being hit, fainting) have other numbers: its battle cues, which
@@ -38,6 +38,7 @@ namespace {
 // Rev 2 ROM pieces (generated/abs_syms.S) and archives (display_object_textures.c, poke_icon.c)
 constexpr uint32_t kGalleryUi[2] = { 0x697660, 0x69E3A0 };     // gallery_ui
 constexpr uint32_t kAlbumUi[2] = { 0x69E3A0, 0x6AAA60 };       // album_ui
+constexpr uint32_t kFilmUi[2] = { 0x6AAA60, 0x6AF4E0 };        // _6A9750 (gallery_film_select.c)
 constexpr uint32_t kSnapSelectUi[2] = { 0x6AF4E0, 0x6B22C0 };  // snap_select_ui
 constexpr uint32_t kModelArchive = 0x919000;                   // Pokémon models, one file per species (dex - 1)
 constexpr uint32_t kIconArchive = 0x81D000;                    // menu icons, the same
@@ -206,6 +207,7 @@ void LoadRestoredContent() {
     if (IsTranslated(loaded) && gEnglishSlot != 0) {
         RedirectRomPiece(kGalleryUi[0], kGalleryUi[1], gEnglishSlot);
         RedirectRomPiece(kAlbumUi[0], kAlbumUi[1], gEnglishSlot);
+        RedirectRomPiece(kFilmUi[0], kFilmUi[1], gEnglishSlot);
         RedirectRomPiece(kSnapSelectUi[0], kSnapSelectUi[1], gEnglishSlot);
         fprintf(stderr, "[restored] Gallery graphics from %s\n", RomVersionName(ExtraRomVersion(gEnglishSlot)));
     }
