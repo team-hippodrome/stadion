@@ -71,6 +71,7 @@
 #include <mutex>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -1989,11 +1990,25 @@ class LauncherWindow : public Ship::GuiWindow {
         ImGui::SetWindowFontScale(mScale);
         const float room = w * mScale - 2 * ImGui::GetStyle().FramePadding.x;
         const float wide = ImGui::CalcTextSize(label.c_str(), nullptr, true).x;
-        if (wide > room) ImGui::SetWindowFontScale(mScale * std::max(0.6f, room / wide));
+        const float tall = ImGui::CalcTextSize(label.c_str(), nullptr, true).y, high = (h - 4) * mScale;
+        const bool lines = label.find('\n') != std::string::npos; // (a label on two lines, launcher.csv's "\n")
+        const float fit = std::min(wide > room ? room / wide : 1.0f, lines && tall > high ? high / tall : 1.0f);
+        if (fit < 1.0f) ImGui::SetWindowFontScale(mScale * std::max(0.6f, fit));
         // (the place, not only the label, names the button: two labels may be the same word in some language)
         ImGui::PushID((int)x);
         ImGui::PushID((int)y);
-        bool clicked = ImGui::Button(label.c_str(), ImVec2(w * mScale, h * mScale));
+        bool clicked = ImGui::Button(lines ? "##lines" : label.c_str(), ImVec2(w * mScale, h * mScale));
+        if (lines) { // ImGui would align the lines to the left of the longest one
+            const float height = ImGui::CalcTextSize(label.c_str()).y;
+            float ty = P(x, y).y + (h * mScale - height) / 2;
+            std::istringstream in(label);
+            for (std::string line; std::getline(in, line);) {
+                const ImVec2 size = ImGui::CalcTextSize(line.c_str());
+                ImGui::GetWindowDrawList()->AddText(ImVec2(P(x, y).x + (w * mScale - size.x) / 2, ty),
+                                                    ImGui::GetColorU32(ImGuiCol_Text), line.c_str());
+                ty += size.y;
+            }
+        }
         ImGui::PopID();
         ImGui::PopID();
         ImGui::SetWindowFontScale(1.0f);

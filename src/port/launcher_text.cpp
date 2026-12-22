@@ -18,6 +18,12 @@ namespace {
 
 using Table = std::map<std::string, std::map<std::string, std::string>, std::less<>>; // id -> language -> cell
 
+// a cell's \n is a line break, like one typed into the cell
+std::string Unescape(std::string cell) {
+    for (size_t at = 0; (at = cell.find("\\n", at)) != std::string::npos; at++) cell.replace(at, 2, "\n");
+    return cell;
+}
+
 const Table& Strings() {
     static const Table table = [] {
         Table t;
@@ -28,7 +34,7 @@ const Table& Strings() {
         }
         for (size_t r = 1; r < rows.size(); r++) {
             auto& entry = t[rows[r][0]];
-            for (size_t c = 1; c < rows[0].size() && c < rows[r].size(); c++) entry[rows[0][c]] = rows[r][c];
+            for (size_t c = 1; c < rows[0].size() && c < rows[r].size(); c++) entry[rows[0][c]] = Unescape(rows[r][c]);
         }
         return t;
     }();

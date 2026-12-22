@@ -122,6 +122,7 @@ drawn, so another layout can use the same rows. A new string needs a row and its
   launcher finds the row by its English text (`Port::TrMessage`), so the `en` cell has to match the source.
 - `CHEAT_<key>` and `CHEAT_<key>_HINT` belong to the cheats of `src/port/cheats.cpp`.
 - `MODE_ON` / `MODE_OFF` are the settings with more than two choices; `ON` / `OFF` a plain switch (Oui / Non).
+- A line break in a cell, or `\n`, starts a new line, also on a button.
 - Labels shrink a little to fit their button and hints wrap, but short labels look best. Characters Pop and Unifont
   both lack (hippodrome-utils `assets/font`) show as `?`.
 
