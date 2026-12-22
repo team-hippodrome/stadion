@@ -10,6 +10,7 @@
 
 #include <fast/Fast3dWindow.h>
 #include <fast/interpreter.h>
+#include <fast/shader_options.h>
 #include <SDL3/SDL.h>
 #include <libultraship/libultraship.h>
 #include <libultraship/bridge/resourcebridge.h>
@@ -36,13 +37,16 @@ using ShaderId = std::pair<uint64_t, uint64_t>;
 std::set<ShaderId> sKnown; // Render thread only.
 std::string sListPath;
 
-// lines "<id0> <id1>" in hex; anything else is ignored
+// lines "<id0> <id1>" in hex; anything else is ignored. Lists recorded before the shader options grew past 32 bits have
+// every newer option bit set: those are cleared, or OpenGL, DirectX and Metal would build programs nothing draws.
 void Parse(const std::string& text, std::vector<ShaderId>& out) {
     std::istringstream in(text);
     std::string line;
     while (std::getline(in, line)) {
         unsigned long long id0, id1;
-        if (sscanf(line.c_str(), "%llx %llx", &id0, &id1) == 2 && sKnown.insert({ id0, id1 }).second) {
+        if (sscanf(line.c_str(), "%llx %llx", &id0, &id1) != 2) continue;
+        id1 = Fast::NormalizeLegacyShaderOptions(id1);
+        if (sKnown.insert({ id0, id1 }).second) {
             out.push_back({ id0, id1 });
         }
     }
@@ -118,6 +122,13 @@ void BeginShaderWarmup() {
     }
     size_t shipped = ids.size();
     Parse(ReadText(sListPath), ids);
+    // programs that read their target to store RGBA16 blends are only drawn on OpenGL and Metal
+    const int32_t backend = GetWindow()->GetWindowBackend();
+    if (backend != Fast::WindowBackend::FAST3D_SDL_OPENGL && backend != Fast::WindowBackend::FAST3D_SDL_METAL) {
+        const auto storesRgba16 = [](const ShaderId& id) { return (id.second & SHADER_OPT(RGBA16_BLEND_STORE)) != 0; };
+        shipped -= std::count_if(ids.begin(), ids.begin() + shipped, storesRgba16);
+        ids.erase(std::remove_if(ids.begin(), ids.end(), storesRgba16), ids.end());
+    }
     Fast::gPortShaderCreated = Record;
     const bool trace = getenv("PORT_TRACE_SHADERS") || getenv("PORT_TRACE_PACING");
     if (trace) {
