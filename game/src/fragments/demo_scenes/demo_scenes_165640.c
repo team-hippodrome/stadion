@@ -312,6 +312,7 @@ void ClearCeremony_LoadSpeciesBattleData(void) {
     u8* sp1C;
 
     temp_a1 = (uintptr_t)_70D3A0_ROM_START + (D_80075BD0[sCeremonyModel->modelId - 1] & 0xFFFFFF);
+    temp_a1 = (u8*)(uintptr_t)Port_RestoredBattleCues(sCeremonyModel->modelId, (uintptr_t)temp_a1); // PORT
     sp24 = (uintptr_t)_70D3A0_ROM_START +
            ((((sCeremonyModel->modelId ^ 0) * sizeof(unk_D_70B10)) - sizeof(unk_D_70B10) + (uintptr_t)D_70B10) & 0xFFFFFF);
     sp1C = (uintptr_t)_70D3A0_ROM_START +

@@ -443,6 +443,7 @@ void Gallery_LoadPhotoTextures(void) {
         sp1C = sp20 + sizeof(unk_70D3A0);
     }
 
+    temp_a1 = (u8*)(uintptr_t)Port_RestoredBattleCues(D_8690A69C->unk_16C, (uintptr_t)temp_a1); // PORT
     Dma_WriteChunks(&D_8690A718->unk_00, temp_a1, temp_a1 + 0xBC0, 0);
     Dma_WriteChunks(&D_8690B2F8, sp20, sp1C, 0);
     { // PORT: the four floats come from ROM in big-endian order
