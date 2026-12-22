@@ -364,6 +364,17 @@ extern "C" int Port_Enh_HueChoiceEnabled(void) {
     return Port_Enh_HueChoiceMode() != PORT_HUE_OFF;
 }
 
+extern "C" int Port_Enh_ReplayHuesMode(void) {
+    const char* v = getenv("PORT_REPLAY_HUES");
+    const int mode = v != nullptr && *v != '\0' ? atoi(v) : CVarGetInteger("gEnhancements.ReplayHues", PORT_REPLAY_HUES_OFF);
+    return (mode == PORT_REPLAY_HUES_NOT_NICKNAMED || mode == PORT_REPLAY_HUES_ALL) ? mode : PORT_REPLAY_HUES_OFF;
+}
+
+extern "C" void Port_Enh_SetReplayHuesMode(int mode) {
+    CVarSetInteger("gEnhancements.ReplayHues", mode);
+    CVarSave();
+}
+
 namespace {
 
 hu_hue_store* gHues = nullptr;

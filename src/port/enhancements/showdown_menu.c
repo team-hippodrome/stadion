@@ -38,6 +38,7 @@ static void Replay_BuildSide(s32 side, const SdBattle* battle) {
 
         bzero(&mon, sizeof(mon));
         Pokemon_CreateDefault(&mon, from->species, from->level);
+        mon.unk_0E = battle->trainerId[side]; // OT ID, which the colours come from (hue_picker.c)
         mon.unk_14 = mon.unk_16 = mon.unk_18 = mon.unk_1A = mon.unk_1C = 0xFFFF; // Stat Exp (the DVs are all 15 already)
         for (i = 0; i < 4; i++) {
             mon.moves[i] = from->moves[i];

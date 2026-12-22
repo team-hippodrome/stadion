@@ -55,6 +55,13 @@ void Port_Enh_SetStatExpBounds(int group, const hu_se_bounds* bounds);
 int Port_Enh_HueChoiceMode(void);
 void Port_Enh_SetHueChoiceMode(int mode);
 int Port_Enh_HueChoiceEnabled(void); // mode != PORT_HUE_OFF
+// Replay hues: random colours for the Pokémon of Showdown replays (gEnhancements.ReplayHues, off by default).
+// PORT_REPLAY_HUES=0 / 1 / 2 overrides it (tests).
+#define PORT_REPLAY_HUES_OFF 0
+#define PORT_REPLAY_HUES_NOT_NICKNAMED 1 // only the Pokémon without a nickname
+#define PORT_REPLAY_HUES_ALL 2
+int Port_Enh_ReplayHuesMode(void);
+void Port_Enh_SetReplayHuesMode(int mode);
 // The hues picked so far (read from the file on first use) and writing them back when they changed.
 hu_hue_store* Port_Enh_Hues(void);
 void Port_Enh_SaveHues(void);

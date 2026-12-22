@@ -214,6 +214,10 @@ amount of damage follows the log. A few things are filled in:
 - A log may give HP as a percentage, so the numbers shown can be a few HP off the original battle's.
 - Trainer names are cut to 10 characters, and characters that the game's font lacks are left out.
 
+Logs carry no colours. **Replay hues** (**Enhancements** > **Aesthetics**, off by default) gives the replays' Pokémon
+random ones: Non-nicknamed (only those without a nickname) or All. Each keeps the same colour every time, also in other
+replays of the same trainer. The hues stay in the species' own range unless Hue choice is Unrestricted.
+
 Cheats and queued orders do nothing during a replay. Battles of other generations are refused.
 
 ### Cheats

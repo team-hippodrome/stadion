@@ -107,6 +107,7 @@ typedef struct SdMon {
 
 typedef struct SdBattle {
     char trainer[2][11]; // names, in the characters the game's font has
+    uint16_t trainerId[2]; // from the full names: a trainer's Pokémon keep their colours from replay to replay
     SdMon team[2][SD_TEAM];
     int teamSize[2];
     SdTurn* turns;

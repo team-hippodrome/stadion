@@ -683,6 +683,7 @@ bool Convert(const std::string& log, Result& out, std::string& error) {
     b.winner = r.winner;
     for (int s = 0; s < 2; s++) {
         GameName(r.names[s], b.trainer[s]);
+        b.trainerId[s] = (uint16_t)IdOf(r.names[s]);
         if (b.trainer[s][0] == 0) snprintf(b.trainer[s], sizeof b.trainer[s], "P%d", s + 1);
         b.teamSize[s] = (int)r.teams[s].size();
         for (size_t i = 0; i < r.teams[s].size(); i++) {
