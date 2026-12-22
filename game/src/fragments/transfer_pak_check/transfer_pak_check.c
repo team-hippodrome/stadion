@@ -73,13 +73,11 @@ static GraphNode* D_82D0AC0C;
 
 static s16 D_82D06FA0 = 7;
 
-#if !defined(VERSION_JP)
 // PORT: the Replays button, below Battle Now (its screen: src/port/enhancements/showdown_menu.c). Its icon is display
 // object 7, which the menu leaves free; as cursor position 7 means Back, the cursor's is 8.
 #define PAKUI_REPLAYS_ICON 7
 #define PAKUI_REPLAYS_CURSOR 8
 static DepthBuffer* sReplaysLabel;
-#endif
 #if defined(VERSION_JP)
 // JP text for message IDs 0-28 of string table 0xE (cup, ball, round and Gym names), which
 // the other versions read with Text_GetString. PakUi_DrawDataSummaryPanel indexes it with
@@ -1806,7 +1804,7 @@ void PakUi_DrawDataSummaryPanel(s16 arg0, s16 arg1, SessionContinueData* arg2, s
 
             if (arg2->inRound2 == 1) {
                 // Two bytes per EUC-JP glyph, 22 pixels per glyph.
-                s32 temp_v0_3 = (strlen(D_82D065D4_jp[arg2->sessionMode - 1]) / 2) * 0x16;
+                s32 temp_v0_3 = (strlen(Port_JpText(D_82D065D4_jp[arg2->sessionMode - 1])) / 2) * 0x16;
 
                 gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 
@@ -2296,6 +2294,7 @@ s32 PakUi_RenderMenuIconTexture(s32 arg0, UNUSED unk_func_80011B94* arg1) {
         D_82D09850,
         D_82D09CF0,
         D_82D09CF0,
+        D_82D09CF0, // PORT: Replays
 #else
         D_82D08C70,
         D_82D09850,
@@ -2320,12 +2319,8 @@ s32 PakUi_RenderMenuIconTexture(s32 arg0, UNUSED unk_func_80011B94* arg1) {
 
         gDPPipeSync(gDisplayListHead++);
 
-#if !defined(VERSION_JP)
         gSPSegment(gDisplayListHead++, 0x0F,
-                   (uintptr_t)(var_a3 == PAKUI_REPLAYS_ICON ? sReplaysLabel : D_82D0ABE0[var_a2])->img_p);
-#else
-        gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)D_82D0ABE0[var_a2]->img_p);
-#endif
+                   (uintptr_t)(var_a3 == PAKUI_REPLAYS_ICON ? sReplaysLabel : D_82D0ABE0[var_a2])->img_p); // PORT
 
 #if !defined(VERSION_JP)
         // JP sets this combine mode in the icon display lists instead (D_82D08C70 and others).
@@ -2442,7 +2437,9 @@ static unk_D_82D09F1C D_82D09F1C[] = {
 };
 #endif
 
-#if !defined(VERSION_JP)
+#if defined(VERSION_JP)
+#define PAK_MENU_WITHOUT_GALLERY TRUE
+#else
 // The European releases have no Gallery button: they take the first three entries from JP (menu icon 2 sits below
 // icon 0) and entry 3 from US. PORT: when the Gallery can be entered (Port_GalleryAvailable) the menu is the US one.
 #define PAK_MENU_WITHOUT_GALLERY (PORT_VERSION_PAL && !Port_GalleryAvailable())
@@ -2453,6 +2450,7 @@ static unk_D_82D09F1C D_82D09F1C_pal[] = {
     { 56, 276, 160, 36, 0x05, 0xFF, 0xFF, 0xFF },
 };
 #define D_82D09F1C (PAK_MENU_WITHOUT_GALLERY ? D_82D09F1C_pal : D_82D09F1C)
+#endif
 
 // PORT: the entries above with the Replays button linked in: below Battle Now (4), left of what is centred below the
 // Stadium (Gallery (3), or Options (2) where there is no Gallery)
@@ -2476,7 +2474,6 @@ static unk_D_82D09F1C* PakUi_MenuEntry(s32 cursor) {
     }
     return &sEntry;
 }
-#endif
 
 #if defined(VERSION_JP)
 // Description printed under the highlighted menu entry; PakUi_DrawBodyProgressBar maps
@@ -2571,6 +2568,12 @@ void PakUi_DrawBodyProgressBar(s32 arg0) {
             Font_SetActive(0x10, 0);
             Font_SetLineHeight(0x1C);
             Font_Printf(0x50, 0x15E, D_82D091A0_jp[sp32]);
+            Font_EndTexturedTextRendering();
+        } else if ((progress == 1000) && (D_82D06FA0 == PAKUI_REPLAYS_CURSOR)) { // PORT
+            Font_BeginTranslucentTextRendering();
+            Font_SetActive(0x10, 0);
+            Font_SetLineHeight(0x1C);
+            Font_Printf(0x50, 0x15E, "%s", Port_TextPortString("PORT_REPLAYS_MENU_HELP"));
             Font_EndTexturedTextRendering();
         }
     }
@@ -2680,14 +2683,10 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
             D_82D09FF8[i].rotation.x = var_a0;
         }
         D_82D09FF8[4].position.y = 18.0f;
-#if !defined(VERSION_JP)
-        D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = var_a0;
-#endif
+        D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = var_a0; // PORT
     } else if (arg0 < 0x11) {
-#if !defined(VERSION_JP)
         // PORT: the Replays button makes room for the 1P and 2P buttons while Battle Now moves up
         D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = ((arg0 - 10) * 0x5000) / 6;
-#endif
         D_82D09FF8[4].position.y = (((arg0 * 0x34) - 0x208) / 6) + 0x12;
         for (i = 0; i < 4; i++) {
             D_82D09FF8[i].rotation.x = 0;
@@ -2697,9 +2696,7 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
             D_82D09FF8[i].rotation.x = -0x5000;
         }
     } else if (arg0 < 0x1B) {
-#if !defined(VERSION_JP)
-        D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = 0x5000;
-#endif
+        D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = 0x5000; // PORT
         temp_lo_4 = (arg0 * 0x5000) + 0xFFFB0000;
         var_a0 = temp_lo_4 / 10;
         D_82D09FF8[4].position.y = 70.0f;
@@ -2736,15 +2733,12 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
 #endif
         }
 
-#if !defined(VERSION_JP)
+        // PORT: Replays
         if (D_82D06FA0 != PAKUI_REPLAYS_CURSOR && D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x < var_a0) {
             D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = var_a0;
         }
 
         if (D_82D06FA0 >= 5 && D_82D06FA0 != PAKUI_REPLAYS_CURSOR) {
-#else
-        if (D_82D06FA0 >= 5) {
-#endif
             D_82D09FF8[4].rotation.x = 0;
         }
     }
@@ -2770,11 +2764,7 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
 #endif
 
     if (arg1 != 0) {
-#if defined(VERSION_JP)
-        unk_D_82D09F1C* ptr = &D_82D09F1C[D_82D06FA0];
-#else
         unk_D_82D09F1C* ptr = PakUi_MenuEntry(D_82D06FA0);
-#endif
         PakUi_DrawRotatingCorners(ptr->unk_00, ptr->unk_02, ptr->unk_04, ptr->unk_06, 0xFF, 0xF0, 0x64, 0xFF);
     }
 
@@ -2942,7 +2932,11 @@ DepthBuffer* PakUi_BuildTextLabelBuffer(s8* arg0, u8 arg1, u8 arg2, u8 arg3) {
     Font_BeginTranslucentTextRendering();
     Font_SetActive(8, 0);
 #if defined(VERSION_JP)
-    Font_Printf(0xE, 0xC, arg0);
+    if (arg0 == (s8*)Port_TextPortString("PORT_REPLAYS_MENU_BUTTON")) { // PORT: centred, as the others are by eye
+        Font_Printf(0x54 - (Font_MeasureTextExtent(8, 0, arg0) / 2), 0xC, arg0);
+    } else {
+        Font_Printf(0xE, 0xC, arg0);
+    }
 #else
     Font_Printf(0x54 - (sp2C / 2), 0xC, arg0);
 #endif
@@ -2965,6 +2959,7 @@ void TransferPak_MenuIconsInit(void) {
     D_82D0ABE0[4] = PakUi_BuildControllerIconBuffer();
     D_82D0ABE0[5] = PakUi_BuildTextLabelBuffer("ひとりでバトル", 0x1E, 0x64, 0x1E);
     D_82D0ABE0[6] = PakUi_BuildTextLabelBuffer("ふたりでバトル", 0x1E, 0x64, 0x1E);
+    sReplaysLabel = PakUi_BuildTextLabelBuffer((s8*)Port_TextPortString("PORT_REPLAYS_MENU_BUTTON"), 0x1E, 0x64, 0x1E); // PORT
 
     Model_InitDisplayObject(&D_82D09FF8[0], 0, 0, D_82D0AC00);
     Model_InitDisplayObject(&D_82D09FF8[1], 0, 0, D_82D0AC04);
@@ -2972,6 +2967,8 @@ void TransferPak_MenuIconsInit(void) {
     Model_InitDisplayObject(&D_82D09FF8[4], 0, 0, D_82D0AC04);
     Model_InitDisplayObject(&D_82D09FF8[5], 0, 0, D_82D0AC08);
     Model_InitDisplayObject(&D_82D09FF8[6], 0, 0, D_82D0AC08);
+    Model_InitDisplayObject(&D_82D09FF8[PAKUI_REPLAYS_ICON], 0, 0, D_82D0AC08);
+    Vec3f_SetComponentsDuplicate(&D_82D09FF8[PAKUI_REPLAYS_ICON].position, -268.0f, -64.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[0].position, -84.0f, 48.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[1].position, 100.0f, 18.0f, -579.0f);
     Vec3f_SetComponentsDuplicate(&D_82D09FF8[2].position, -84.0f, -64.0f, -579.0f);
@@ -2985,6 +2982,9 @@ void TransferPak_MenuIconsInit(void) {
         D_82D09FF8[i].rotation.y = 0;
     }
 
+    D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.x = 0;
+    D_82D09FF8[PAKUI_REPLAYS_ICON].rotation.y = 0;
+    D_82D09FF8[PAKUI_REPLAYS_ICON].lodFraction = 0xFF;
     D_82D09FF8[5].rotation.x = -0x5000;
     D_82D09FF8[6].rotation.x = -0x5000;
 
@@ -3216,11 +3216,9 @@ s32 TransferPak_MenuCursorToCode(void) {
             sp4 = 2;
             break;
 
-#if !defined(VERSION_JP)
-        case PAKUI_REPLAYS_CURSOR:
+        case PAKUI_REPLAYS_CURSOR: // PORT
             sp4 = STATE_SHOWDOWN_REPLAYS;
             break;
-#endif
     }
     return sp4;
 }

@@ -1472,7 +1472,7 @@ void LabPC_DrawMoveName(s32 arg0, s32 arg1, ret_func_8002ED08* arg2, s32 arg3) {
         sp24 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(arg2->unk_00[1])->unk_04;
 #if defined(VERSION_JP)
         // JP move info holds a pointer to the move's name.
-        sp20 = *(char**)&arg2->unk_00[4];
+        sp20 = ((unk_D_80072338*)arg2)->unk_04;
 #else
         sp20 = Text_GetString(NULL, 0, sMoveNameTable, arg2->unk_00[0] - 1);
 #endif
@@ -1483,7 +1483,7 @@ void LabPC_DrawMoveName(s32 arg0, s32 arg1, ret_func_8002ED08* arg2, s32 arg3) {
     if (arg3 != 0) {
 #if defined(VERSION_JP)
         // 20 pixels per two-byte character.
-        arg0 = (arg0 - (strlen(sp20) / 2) * 20) + 0x8C;
+        arg0 = (arg0 - (strlen(Port_JpText(sp20)) / 2) * 20) + 0x8C;
 #else
         arg0 = (arg0 - Font_MeasureTextExtent(0, 0, sp20)) + 0x8C;
 #endif
@@ -1929,7 +1929,7 @@ void func_88209B54(unk_func_8820BE14_02C* arg0, s32 arg1, s32 arg2, unk_func_882
     for (i = 0; i != 8; i++) {
         spB4[i] = mem_pool_alloc(argA, sizeof(unk_func_8850878C));
         ((func8850878C)Memmap_GetFragmentVaddr(WidgetTree_InitTextLabel))(
-            spB4[i], (0x228 - (strlen(D_88217F90[i].text) * 24) / 2) / 2, 0x2A, D_88217F90[i].text, 0x10);
+            spB4[i], (0x228 - (strlen(Port_JpText(D_88217F90[i].text)) * 24) / 2) / 2, 0x2A, D_88217F90[i].text, 0x10);
         spB4[i]->unk_30 = D_88217F90[i].colors[0];
         temp_v0_8 = spB4[i];
         temp_v0_8->unk_44 = temp_v0_8->unk_44;

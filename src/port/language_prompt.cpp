@@ -1,5 +1,6 @@
 // The first-boot language prompt's logic and strings (language_prompt.h); the launcher draws it (launcher.cpp).
 #include "language_prompt.h"
+#include "rom_check.h"
 #include "file_io.h"
 
 #include <hippodrome/language_prompt.h>
@@ -94,6 +95,13 @@ const Table& Strings() {
             entry[head[c]] = rows[r][c];
         }
     }
+    // the Japanese ROM's kana mode: the in-game strings in its own font's characters (id, kana, note)
+    rows = ParseCsvRows(ArchiveText("translation/port_kana.csv"));
+    for (size_t r = 1; r < rows.size(); r++) {
+        if (rows[r].size() > 1) {
+            table[rows[r][0]]["kana"] = rows[r][1];
+        }
+    }
     return table;
 }
 
@@ -106,6 +114,9 @@ std::string Cell(const char* id, const std::string& lang) {
     auto cell = it->second.find(lang);
     if (cell != it->second.end() && !cell->second.empty()) {
         return cell->second;
+    }
+    if (lang == "kana") {
+        return Cell(id, "jp");
     }
     cell = it->second.find("en");
     return cell != it->second.end() ? cell->second : std::string(id);
@@ -203,9 +214,12 @@ std::string PortText(const char* id, const std::string& lang, const std::string&
     return out;
 }
 
-std::string PortTextCharacters(const std::vector<std::string>& langs) {
+std::string PortTextCharacters(const std::vector<std::string>& langs, const char* prefix) {
     std::string all;
     for (const auto& [id, cells] : Strings()) {
+        if (id.rfind(prefix, 0) != 0) {
+            continue;
+        }
         for (const std::string& lang : langs) {
             auto cell = cells.find(lang);
             if (cell != cells.end()) all += cell->second;
@@ -225,9 +239,12 @@ bool LanguagePromptDue(const std::string& path, LanguagePrompt* out) {
     LanguagePrompt p;
     p.rom = RomLanguage(path);
     p.locale = SystemLanguage();
-    // Japanese ROMs cannot be loaded yet: a Japanese system is not told to dump one
-    p.kind = p.rom.empty() ? HU_LANGUAGE_PROMPT_NONE
-                           : hu_language_prompt_kind_for(p.locale.c_str(), p.rom.c_str(), p.locale != "jp");
+    // a build that cannot run the Japanese ROM does not tell a Japanese system to dump one; the Japanese ROM's text
+    // has no translations to offer (text_lookup.cpp)
+    p.kind = p.rom.empty() || p.rom == "jp"
+                 ? HU_LANGUAGE_PROMPT_NONE
+                 : hu_language_prompt_kind_for(p.locale.c_str(), p.rom.c_str(),
+                                               p.locale != "jp" || RomIsPlayable(PORT_ROM_JP));
     if (p.kind == HU_LANGUAGE_PROMPT_NONE) {
         return false;
     }
@@ -235,6 +252,19 @@ bool LanguagePromptDue(const std::string& path, LanguagePrompt* out) {
         *out = p;
     }
     return true;
+}
+
+bool JapaneseTextPromptPossible() {
+    return CVarGetInteger("gPort.JapaneseText", 0) == 0 && RomIsPlayable(PORT_ROM_JP) && !Strings().empty();
+}
+
+bool JapaneseTextPromptDue(const std::string& path) {
+    return JapaneseTextPromptPossible() && RomLanguage(path) == "jp";
+}
+
+void JapaneseTextPromptAnswered(bool kanji) {
+    CVarSetInteger("gPort.JapaneseText", kanji ? 2 : 1); // (text_lookup.cpp; the options screen changes it)
+    CVarSave();
 }
 
 void LanguagePromptAnswered(const std::string& language) {

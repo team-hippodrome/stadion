@@ -24,6 +24,7 @@ The supported base ROMs are the **US and European releases** (English, French, G
 | Germany | `6a25903e733f071e7d6ea54529b7fd60b760cda3` |
 | Spain | `f39911ad0bedccc3e44d4338507c73bfa97856bf` |
 | Italy | `db5f2797c377fa8957b97465fc5738d6999ff240` |
+| Japan (ポケモンスタジアム２) | `074582744c71d7f0569ce960964a7bbe947efd3c` |
 
 The launcher verifies the dump before starting. Unlisted revisions and regions,
 patched ROMs, and byte-swapped `.n64` or `.v64` files are not accepted.
@@ -74,6 +75,20 @@ Italian. It uses the first of your system's preferred languages that it supports
 closely related one (Spanish for Catalan, for example), and English otherwise. **Language**
 at the top of the launcher picks another one at once. The game's own text has its own
 setting, in the game's Options menu, and the save editor is in English.
+
+### Playing the Japanese release
+
+The Japanese ROM (ポケモンスタジアム２) runs as the game itself, with its own rules, screens and text; it needs no other
+ROM. It reads Japanese Game Boy cartridges and has its own save file, `stadium-jp.flash`, because its save data is laid
+out differently from the other releases'.
+
+The original game writes everything in kana. The first time the launcher has a Japanese ROM, it asks, in its own
+language and in Japanese, how to write the game's text:
+
+- **With kanji**: the game's text is shown with kanji, drawn in the port's own font. Kana stay in the game's font.
+- **Kana only**: the text as it was on the N64, in the game's font alone.
+
+**Options** in the game changes it at any time.
 
 ### Controllers and local multiplayer
 

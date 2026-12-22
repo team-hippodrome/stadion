@@ -420,8 +420,8 @@ s32 Text_CompareGlyphCodes(u8* a0, u8* a1) {
     s32 tmpd;
 
     while (true) {
-        tmpa = *arg0;
-        tmpb = *arg1;
+        tmpa = Port_Swap16(*arg0); // PORT: the codes are big-endian in the strings
+        tmpb = Port_Swap16(*arg1);
         if (*(u8*)arg0 == 0xA5) {
             tmpa -= 0x100;
         }
@@ -445,9 +445,10 @@ s32 Text_CompareGlyphCodes(u8* a0, u8* a1) {
     }
 
     while (true) {
-        tmpc = *arg0++;
+        tmpc = Port_Swap16(*arg0);
+        arg0++;
 
-        tmpd = tmpc - *arg1;
+        tmpd = tmpc - Port_Swap16(*arg1);
         if (tmpd != 0) {
             return tmpd;
         }

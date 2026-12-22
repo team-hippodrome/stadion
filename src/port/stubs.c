@@ -4,6 +4,7 @@
 // the rest are small host reimplementations of N64 SDK pieces or of hand-written assembly.
 #include <math.h>
 #include <stdarg.h>
+#include "StadionPort.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -31,7 +32,7 @@ void rmonPrintf(const char* fmt, ...) { (void)fmt; }
 typedef char* PrintfOut(char*, const char*, size_t);
 int _Printf(PrintfOut* prout, char* arg, const char* fmt, va_list args) {
     char buf[1024];
-    int n = vsnprintf(buf, sizeof buf, fmt, args);
+    int n = Port_JpVsnprintf(buf, sizeof buf, fmt, args);
     if (n < 0) {
         return n;
     }

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3 -I
 """Builds the fragment entry table: for every fragment, its ROM offset (key used by Fragment_Load), link-time
 base address and the C function the fragment header jumps to. Fragment code is statically linked in the port,
-so loading a fragment only needs to find that function."""
+so loading a fragment only needs to find that function.
+
+Usage: tools/gen_fragment_entries.py [jp]   (jp: the Japanese game's table, port_fragment_entries_jp.c)"""
 import re, struct, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 import sys as _sys
 _sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
 import decomp_paths  # the decomp build the port's code corresponds to (US Rev 2)
 dec = decomp_paths.DECOMP
-mp = decomp_paths.CODE_MAP.read_text(errors="replace").split("\n")
-assets = dec / "assets" / decomp_paths.CODE_VERSION
+game = decomp_paths.Game(_sys.argv)
+mp = game.map.read_text(errors="replace").split("\n")
+assets = dec / "assets" / game.version
 syms = {}   # address -> first symbol name seen
 sympat = re.compile(r"^\s+0x([0-9a-f]{8,16})\s+(?:PROVIDE \()?([A-Za-z_]\w*)\s*(?:=.*)?$")
 frags = {}
@@ -35,8 +38,8 @@ for i, l in enumerate(mp):
 import subprocess
 # C symbols carry a leading underscore in Mach-O (macOS) object files, not in ELF (Linux)
 CPFX = "_" if __import__("sys").platform == "darwin" else ""
-_nm = subprocess.run(["nm", "-g", str(root / "build/libstadium_game.a")], capture_output=True, text=True).stdout
-defined = {l.split()[2][len(CPFX):] for l in _nm.splitlines() if len(l.split()) == 3 and l.split()[1] in "TtDd"}
+_nm = subprocess.run(["nm", "-g", str(game.lib)], capture_output=True, text=True).stdout
+defined = {game.plain(l.split()[2][len(CPFX):]) for l in _nm.splitlines() if len(l.split()) == 3 and l.split()[1] in "TtDd"}
 rows, missing = [], []
 for name, f in sorted(frags.items(), key=lambda kv: int(kv[0][8:])):
     if "rom" not in f or "text" not in f or "header" not in f:
@@ -51,6 +54,8 @@ for name, f in sorted(frags.items(), key=lambda kv: int(kv[0][8:])):
     inst = struct.unpack(">I", hb.read_bytes()[:4])[0]
     target = ((inst & 0x03FFFFFF) << 2) | 0x80000000 | (f["text"] & 0x70000000)
     sym = syms.get(target)
+    if game.jp and name == "fragment1":
+        sym = "GbPak_CheckConnectorReady"  # the western Tower code runs in place of the Japanese one (JapaneseGame.cmake)
     if sym is None:
         missing.append(name + f"(no sym @0x{target:X})"); continue
     if sym not in defined:
@@ -65,5 +70,5 @@ out += ["", "struct PortFragmentEntry { unsigned romStart; unsigned textStart; v
 for name, rom, text, sym in rows:
     out.append(f"    {{ 0x{rom:X}, 0x{text:X}, (void*){sym}, \"{name}\" }},")
 out += ["    { 0, 0, 0, 0 },", "};", ""]
-(root / "src/port/generated/port_fragment_entries.c").write_text("\n".join(out))
+game.generated("port_fragment_entries.c").write_text("\n".join(out))
 print(len(rows), "fragments; missing:", missing)

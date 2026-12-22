@@ -19,17 +19,7 @@
 #include <unordered_map>
 #include <vector>
 #include "StadionPort.h"
-
-extern "C" {
-struct PortMemoryMap {
-    uintptr_t vaddr;
-    size_t size;
-};
-extern PortMemoryMap gSegments[16];
-extern PortMemoryMap gFragments[240];
-uintptr_t Memmap_GetSegmentVaddr(uintptr_t mask);
-uintptr_t Memmap_GetFragmentVaddr(void* addr);
-}
+#include "game_select.h"
 
 namespace {
 
@@ -75,23 +65,23 @@ bool MtxLog() {
 
 bool InRaw(const void* p) {
     uintptr_t a = (uintptr_t)p;
-    if (Port_VIsRaw(p)) return true;
+    if (gPortGame->VIsRaw(p)) return true;
     // segment 0 is the identity map of RDRAM (0x80000000..): game-owned memory, not ROM-format data
     for (int i = 1; i < 16; i++) {
-        if (gSegments[i].vaddr < 0x100000000ull || a < gSegments[i].vaddr) continue; // vaddr may hold a non-host (N64) value
-        size_t size = Port_PoolBlockSize((void*)gSegments[i].vaddr);
-        if (size == 0) size = gSegments[i].size;
-        if (size > gSegments[i].size) size = gSegments[i].size;
-        if (a < gSegments[i].vaddr + size) {
+        if (gPortGame->segments[i].vaddr < 0x100000000ull || a < gPortGame->segments[i].vaddr) continue; // vaddr may hold a non-host (N64) value
+        size_t size = gPortGame->PoolBlockSize((void*)gPortGame->segments[i].vaddr);
+        if (size == 0) size = gPortGame->segments[i].size;
+        if (size > gPortGame->segments[i].size) size = gPortGame->segments[i].size;
+        if (a < gPortGame->segments[i].vaddr + size) {
             static int shown = 0;
-            if (ValidateDL() && shown++ < 6) fprintf(stderr, "[raw] %p in segment %d base=%p size=0x%zx (map size 0x%zx)\n", p, i, (void*)gSegments[i].vaddr, size, gSegments[i].size);
+            if (ValidateDL() && shown++ < 6) fprintf(stderr, "[raw] %p in segment %d base=%p size=0x%zx (map size 0x%zx)\n", p, i, (void*)gPortGame->segments[i].vaddr, size, gPortGame->segments[i].size);
             return true;
         }
     }
     for (int i = 0; i < 240; i++) {
-        if (gFragments[i].vaddr != 0 && a >= gFragments[i].vaddr && a < gFragments[i].vaddr + gFragments[i].size) {
+        if (gPortGame->fragments[i].vaddr != 0 && a >= gPortGame->fragments[i].vaddr && a < gPortGame->fragments[i].vaddr + gPortGame->fragments[i].size) {
             static int shownF = 0;
-            if (ValidateDL() && shownF++ < 6) fprintf(stderr, "[raw] %p in fragment slot %d base=%p size=0x%zx\n", p, i, (void*)gFragments[i].vaddr, gFragments[i].size);
+            if (ValidateDL() && shownF++ < 6) fprintf(stderr, "[raw] %p in fragment slot %d base=%p size=0x%zx\n", p, i, (void*)gPortGame->fragments[i].vaddr, gPortGame->fragments[i].size);
             return true;
         }
     }
@@ -118,17 +108,17 @@ const void* ResolveRaw0(uint32_t addr, bool* resolved) {
     if ((addr >> 28) == 0) {
         if (((addr >> 24) & 0xF) == 0) return nullptr;
         uintptr_t base = gListSegs[(addr >> 24) & 0xF];
-        if (base == 0) base = gSegments[(addr >> 24) & 0xF].vaddr;
+        if (base == 0) base = gPortGame->segments[(addr >> 24) & 0xF].vaddr;
         if (base < 0x100000000ull) return nullptr; // not a host pointer (unset or N64 address)
         *resolved = true;
         return (const void*)(base + (addr & 0xFFFFFF));
     }
-    if (void* v = Port_VResolve(addr)) {
+    if (void* v = gPortGame->VResolve(addr)) {
         *resolved = true;
         return v;
     }
     if (addr >= 0x81000000 && addr < 0x90000000) {
-        uintptr_t r = Memmap_GetFragmentVaddr((void*)(uintptr_t)addr);
+        uintptr_t r = gPortGame->GetFragmentVaddr((void*)(uintptr_t)addr);
         if (r != addr) {
             *resolved = true;
             return (const void*)r;

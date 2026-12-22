@@ -3,12 +3,10 @@
 #include "src/gfx_buffer.h"
 #include "include/string.h"
 #include "stdarg.h"
-// PORT: only the Japanese code below uses it, and its _Pft clashes with libultraship's (libultra/printf.h)
 #ifdef VERSION_JP
-#include "lib/ultralib/src/libc/xstdio.h"
-#endif
+// PORT: xstdio.h's function, declared here because its _Pft clashes with libultraship's (libultra/printf.h)
+int _Printf(char* (*prout)(char*, const char*, size_t), char* arg, const char* fmt, va_list args);
 
-#ifdef VERSION_JP
 // JP draws the staff roll with its own text routines. Positions are in quarter pixels, and
 // ASCII text is kerned with per-glyph bearings instead of the font's advance widths.
 

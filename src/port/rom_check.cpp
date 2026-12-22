@@ -129,7 +129,7 @@ std::string Sha1HexFile(const std::string& path) {
     return ok ? sha.HexDigest() : "";
 }
 
-PortRomVersion RomVersionOfSha1(const std::string& sha1) {
+PortRomVersion ExtraRomVersionOfSha1(const std::string& sha1) {
     for (const KnownRom& rom : kKnownRoms) {
         if (sha1 == rom.sha1) {
             return rom.version;
@@ -138,22 +138,13 @@ PortRomVersion RomVersionOfSha1(const std::string& sha1) {
     return PORT_ROM_VERSION_COUNT;
 }
 
-PortRomVersion ExtraRomVersionOfSha1(const std::string& sha1) {
-    for (const KnownRom& rom : kExtraOnlyRoms) {
-        if (sha1 == rom.sha1) {
-            return rom.version;
-        }
-    }
-    return RomVersionOfSha1(sha1);
+PortRomVersion RomVersionOfSha1(const std::string& sha1) {
+    const PortRomVersion version = ExtraRomVersionOfSha1(sha1);
+    return RomIsPlayable(version) ? version : PORT_ROM_VERSION_COUNT;
 }
 
 const char* RomVersionName(PortRomVersion version) {
     for (const KnownRom& rom : kKnownRoms) {
-        if (rom.version == version) {
-            return rom.name;
-        }
-    }
-    for (const KnownRom& rom : kExtraOnlyRoms) {
         if (rom.version == version) {
             return rom.name;
         }
@@ -164,7 +155,9 @@ const char* RomVersionName(PortRomVersion version) {
 std::string KnownRomList() {
     std::string out;
     for (const KnownRom& rom : kKnownRoms) {
-        out += std::string(rom.name) + ": " + rom.sha1 + "\n";
+        if (RomIsPlayable(rom.version)) {
+            out += std::string(rom.name) + ": " + rom.sha1 + "\n";
+        }
     }
     return out;
 }

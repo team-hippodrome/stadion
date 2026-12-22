@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "StadionPort.h"
+#include "game_select.h"
 #include "cheats.h"
 
 typedef uint8_t u8;
@@ -43,7 +44,7 @@ enum {
     OFF_REG_PC,
     OFF_PAK_PORT,
 };
-#define EMU_FIELD(emu, k) ((u8*)(emu) + Port_GbEmuOffsets[k])
+#define EMU_FIELD(emu, k) ((u8*)(emu) + gPortGame->gbEmuOffsets[k])
 
 // ---- machine state ----
 static struct {
@@ -233,8 +234,6 @@ static void Write(u16 a, u8 v) {
 
 // The GB Tower's sound emulation (gb_tower_emulator_86CB0.c): register writes are queued with their time in machine
 // cycles within the frame and applied while mixing; NR52 reflects its channel state.
-extern void GbApu_QueueRegisterWrite(u16 reg, u8 value, u16 time);
-extern u8 GbMem_ReadIoRegister(u16 reg);
 
 static u8 ReadIo(u16 a) {
     u8 r = (u8)(a & 0x7F);
@@ -269,7 +268,7 @@ static u8 ReadIo(u16 a) {
         case 0x07:
             return G.io[0x07] | 0xF8;
         case 0x26:
-            return GbMem_ReadIoRegister(0xFF26) | 0x70;
+            return gPortGame->ReadGbIoRegister(0xFF26) | 0x70;
         case 0x0F:
             return G.io[0x0F] | 0xE0;
         case 0x41:
@@ -381,7 +380,7 @@ static void WriteIo(u16 a, u8 v) {
             if (r >= 0x10 && r < 0x40) {
                 // as the N64 emulator (0x8120B04C): the time runs over all the Game Boy frames of this call and is
                 // divided by the speed, so the tower's mixer plays them in one buffer (the music speeds up too)
-                GbApu_QueueRegisterWrite((u16)(0xFF00 | r), v, (u16)(((G.soundBase + G.frameCycles) >> 2) / (G.speed ? G.speed : 1)));
+                gPortGame->QueueApuWrite((u16)(0xFF00 | r), v, (u16)(((G.soundBase + G.frameCycles) >> 2) / (G.speed ? G.speed : 1)));
             }
             return;
     }

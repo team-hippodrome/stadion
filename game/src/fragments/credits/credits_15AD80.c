@@ -1,4 +1,5 @@
 #include "credits.h"
+#include "src/graphics_textures.h"
 #include "src/fragments/minigame_hud/minigame_hud.h"
 
 // Frames the end logo has been fully opaque (see Credits_MainLoop).

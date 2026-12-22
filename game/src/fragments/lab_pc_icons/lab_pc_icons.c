@@ -349,7 +349,7 @@ s32 LabPC_DrawMoveNameWidget(unk_func_88205880_0098_008_040_03C* arg0, s32 arg1,
         Gfx_SetEnvColor(sp68->unk_04.r, sp68->unk_04.g, sp68->unk_04.b, sp68->unk_04.a);
 #if defined(VERSION_JP)
         Font_SetActive(8, -2);
-        Font_Printf(arg1 + 0x14, arg2, *(char**)&sp6C->unk_00[4]);
+        Font_Printf(arg1 + 0x14, arg2, ((unk_D_80072338*)sp6C)->unk_04);
 #else
         Font_SetActive(8, 0);
         Font_Printf(arg1 + 0x16, arg2, Text_GetString(NULL, 0, D_8861C518, sp6C->unk_00[0] - 1));
@@ -524,7 +524,7 @@ s32 LabPC_DrawMonSummaryWidget(unk_func_88205880_0098_008_044* arg0, s32 arg1, s
         Font_Printf(arg1 + 0xAE, arg2 + 6, "%d", arg0->unk_2C->level);
         Font_SetActive(8, 0);
         Font_Printf(arg1 + 0x150, arg2 + 0xA, "%03d", arg0->unk_2C->species.id);
-        Font_Printf(arg1 + 0x1A0, arg2 + 0xA, *(char**)gSpeciesDataById[arg0->unk_2C->species.id]);
+        Font_Printf(arg1 + 0x1A0, arg2 + 0xA, D_8006FF00[arg0->unk_2C->species.id - 1].name);
     }
 #else
     char* sp34;
@@ -1175,11 +1175,11 @@ s32 LabPC_DrawMoveDetailWidget(unk_func_88205880_0098_008_058* arg0, s32 arg1, s
         sp3C = ((((sp130->accuracy * 0x64) / 255) + 2) / 5) * 5;
         Gfx_SetEnvColor(sp12C->unk_04.r, sp12C->unk_04.g, sp12C->unk_04.b, sp12C->unk_04.a);
         Font_SetActive(8, -2);
-        Font_Printf(sp13C + 8, sp138 + 4, *(char**)&sp134->unk_00[4]);
+        Font_Printf(sp13C + 8, sp138 + 4, ((unk_D_80072338*)sp134)->unk_04);
         Font_SetActive(4, -1);
         Font_Printf(sp13C + 0xCC, sp138 + 8, sp12C->unk_00);
         Font_SetLineHeight(0x12);
-        Font_Printf(sp13C + 0xE, sp138 + 0x3A, *(char**)&sp134->unk_00[8]);
+        Font_Printf(sp13C + 0xE, sp138 + 0x3A, ((unk_D_80072338*)sp134)->comment);
         Gfx_SetEnvColor(D_88605B4C.r, D_88605B4C.g, D_88605B4C.b, D_88605B4C.a);
         Font_SetActive(4, -3);
 

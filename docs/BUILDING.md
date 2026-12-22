@@ -166,6 +166,13 @@ they change from assembly). After regenerating, run `tools/test_rom_layouts.py`,
 `tools/test_rom_layouts.py --rom-dir DIR`: it checks that the main segment's rows stay out of the pieces after it and
 that the Game Boy Tower's data is found in every ROM.
 
+The Japanese ROM runs the Japanese release's own code, a second game library in the same program: `stadium_game_jp`
+(`cmake/JapaneseGame.cmake`) is `game/src` compiled with `VERSION_JP`, from copies in `build/generated/jp` whose strings
+are EUC-JP (`tools/gen_jp_sources.py`, run by CMake: configure again after editing `game/src`). Its globals are renamed
+with the suffix `_cp2j` by `src/port/generated/jp_symbols.h`. The build says so when a new global is missing there: run
+`tools/gen_jp_symbols.py` and build again. Its tables (`abs_syms_jp.S`, `port_func_table_jp.c`,
+`port_fragment_entries_jp.c`) come from the decomp's `jp` build, with the same generators and the argument `jp`.
+
 ## Shader coverage
 
 To audit shader coverage from source, build the optional `shader_source_inventory` CMake target after setup. It writes

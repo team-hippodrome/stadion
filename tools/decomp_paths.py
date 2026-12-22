@@ -20,3 +20,27 @@ for _v in ("eu", "eu_rev1", "fr", "de", "es", "it"):
 # the version the port's game code is compiled as (VERSION_US_REV2 in CMakeLists.txt)
 CODE_VERSION = "us_rev2"
 CODE_MAP = MAPS[CODE_VERSION]
+# the port's second copy of the game, compiled as the Japanese release (cmake/JapaneseGame.cmake)
+MAPS["jp"] = DECOMP / "build/jp/pokestadium-jp.map"
+
+
+class Game:
+    """One of the two compiled games, for the generators: `jp` on the command line picks the Japanese one."""
+
+    def __init__(self, argv):
+        self.jp = "jp" in argv[1:]
+        self.version = "jp" if self.jp else CODE_VERSION
+        self.map = MAPS[self.version]
+        self.lib = ROOT / ("build/libstadium_game_jp.a" if self.jp else "build/libstadium_game.a")
+        # both games are in one program, so the Japanese one's symbols end in _cp2j, its game code (jp_symbols.h; the
+        # decomp has names of its own that end in _jp)
+        self.suffix = "_cp2j" if self.jp else ""
+
+    def generated(self, name):
+        """src/port/generated/<name>, or <name>_jp for the Japanese game"""
+        stem, ext = name.split(".")
+        return ROOT / "src/port/generated" / (f"{stem}_jp.{ext}" if self.jp else name)
+
+    def plain(self, symbol):
+        """the decomp's name of a compiled symbol"""
+        return symbol[:-len(self.suffix)] if self.suffix and symbol.endswith(self.suffix) else symbol

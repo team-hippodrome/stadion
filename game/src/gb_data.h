@@ -64,7 +64,7 @@ typedef struct unk_D_80071D88 {
 extern ColoredString sStatusDisplayInfo[8];
 #if defined(VERSION_JP)
 // JP's battle HUD indexes the status entries from here, one past sStatusDisplayInfo's empty first entry.
-extern ColoredString sStatusDisplayLabels[];
+#define sStatusDisplayLabels (&sStatusDisplayInfo[1]) // PORT: no linker alias on the host
 #endif
 extern ColoredString D_80071D88[];
 

@@ -4,6 +4,56 @@
 #include "src/memory.h"
 #include "StadionPort.h"
 
+#if defined(VERSION_JP)
+// PORT: the Japanese release has no text archive, its text is in the code. The port's screens (src/port/enhancements)
+// read the few files below, so they are built from the names the Japanese game has.
+#include "src/gb_data.h"
+
+#define JP_TEXT_MAX_STRINGS 0xA8
+
+static char* sJpTextFile[0x27][JP_TEXT_MAX_STRINGS];
+
+void Text_InitStringTables(void) {
+    s32 i;
+
+    // the Lab's move details
+    sJpTextFile[0x6][0x12] = "タイプ ";
+    sJpTextFile[0x6][0x13] = "いりょく ";
+    sJpTextFile[0x6][0x14] = "めいちゅう ";
+    // the battle command menu
+    sJpTextFile[0x1E][0x9E] = "たたかう";
+    sJpTextFile[0x1E][0x9F] = "ポケモン";
+    for (i = 0; i < 16; i++) {
+        sJpTextFile[0x26][i] = D_80071D88[i].type_name;
+    }
+    for (i = 0; i < 165; i++) {
+        sJpTextFile[0xB][i] = gMoveDisplayInfo[i].comment; // descriptions
+        sJpTextFile[0x25][i] = gMoveDisplayInfo[i].unk_04; // names
+    }
+}
+
+char** Text_GetStringTable(s32 file_number) {
+    if (sJpTextFile[0x1E][0x9E] == NULL) {
+        Text_InitStringTables();
+    }
+    return (file_number >= 0 && file_number < 0x27) ? sJpTextFile[file_number] : NULL;
+}
+
+char* Text_GetString(char* text, s32 text_length, char** string_array, u32 file_number) {
+    char* string = "";
+
+    if (string_array == sJpTextFile[0x25] && file_number == PORT_MOVE_HEAL_BELL - 1) {
+        string = (char*)Port_TextPortString("PORT_MOVE_HEAL_BELL");
+    } else if (string_array != NULL && file_number < JP_TEXT_MAX_STRINGS && string_array[file_number] != NULL) {
+        string = string_array[file_number];
+    }
+    if (text == NULL) {
+        return string;
+    }
+    snprintf(text, text_length, "%s", string);
+    return text;
+}
+#else
 #define D_800AF740_NUM_FILES 42
 
 static BinArchive* gTextArchive;
@@ -188,6 +238,7 @@ char* Text_GetString(char* text, s32 text_length, char** string_array, u32 file_
 
     return string;
 }
+#endif // !defined(VERSION_JP)
 
 s32 Text_CountLines(s8* arg0) {
     s32 last_chr = 0;

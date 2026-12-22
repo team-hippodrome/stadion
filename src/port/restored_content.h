@@ -35,8 +35,9 @@ struct RestoredContentChoices {
     bool gallery = true;    // the Gallery can be entered
     bool jynx = false;      // both of Jynx's colours are there
     bool jynxOriginalDefault = false; // the loaded ROM's own colour is Original
-    bool nidoqueen = false; // the Japanese animation is there
-    bool nintendoCup = false; // the Nintendo Cups are there (a Japanese ROM beside a western one)
+    bool nidoqueen = false; // both animations are there
+    bool nidoqueenJapaneseDefault = false; // the loaded ROM's own animation is the Japanese one
+    bool nintendoCup = false; // the Nintendo Cups are there (the Japanese ROM is loaded or beside the loaded one)
 };
 RestoredContentChoices RestoredChoicesFor(PortRomVersion loaded, const std::vector<PortRomVersion>& extras);
 

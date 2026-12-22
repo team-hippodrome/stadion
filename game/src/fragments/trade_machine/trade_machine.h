@@ -247,7 +247,8 @@ char* Trade_GetSpeciesName(s32 arg0);
 
 // JP reads species names straight from the species data table.
 #if defined(VERSION_JP)
-#define TRADE_SPECIES_NAME(id) (*(char**)gSpeciesDataById[id])
+// PORT: the decomp reads the name through a table that starts 0x18 bytes before D_8006FF00 (gSpeciesDataById)
+#define TRADE_SPECIES_NAME(id) (D_8006FF00[(id) - 1].name)
 #else
 #define TRADE_SPECIES_NAME(id) Trade_GetSpeciesName(id)
 #endif

@@ -326,12 +326,15 @@ void Gfx_SetViewportDimensions(Vp* viewport, s16 width, s16 height) {
 // gUiRestoreTextureDL: ASCII at +0x20, JIS row 1 symbols at +0xD4, and one kana table at +0x80
 // shared by hiragana (glyphs 0xAF+) and katakana (glyphs 0x45+).
 s32 Font_MapGlyphCode(u16 index) {
+    // PORT: the original reads past gUiRestoreTextureDL (0x20 bytes there) into the table that follows it, D_8006F650;
+    // the host Gfx is twice as large, so the table is indexed directly.
+    extern u8 D_8006F650[];
     s32 glyph_code = 0;
 
     if ((index > 0x20) && (index < 0x7F)) {
-        glyph_code = ((u8*)gUiRestoreTextureDL)[index - 1];
+        glyph_code = D_8006F650[index - 0x21];
     } else if ((index >= 0x2122) && (index < 0x2178)) {
-        glyph_code = ((u8*)gUiRestoreTextureDL)[index - 0x204E];
+        glyph_code = D_8006F650[index - 0x206E];
     } else if ((index >= 0x2330) && (index < 0x233A)) {
         glyph_code = index - 0x2320;
     } else if ((index >= 0x2341) && (index < 0x235B)) {
@@ -339,9 +342,9 @@ s32 Font_MapGlyphCode(u16 index) {
     } else if ((index >= 0x2361) && (index < 0x237B)) {
         glyph_code = index - 0x22CC;
     } else if ((index >= 0x2421) && (index < 0x2474)) {
-        glyph_code = ((u8*)gUiRestoreTextureDL)[index - 0x23A1] + 0xAF;
+        glyph_code = D_8006F650[index - 0x23C1] + 0xAF;
     } else if ((index >= 0x2521) && (index < 0x2574)) {
-        glyph_code = ((u8*)gUiRestoreTextureDL)[index - 0x24A1] + 0x45;
+        glyph_code = D_8006F650[index - 0x24C1] + 0x45;
     } else if (index == 0x2574) {
         glyph_code = 0xFF;
     }
@@ -365,6 +368,11 @@ u8 Font_MapGlyphCode(u16 index) {
     return glyph_code;
 }
 #endif
+
+// PORT: whether the ROM font draws a character: a byte, or a JIS code in the Japanese game (text_lookup.cpp).
+s32 Port_FontHasGlyph(u16 code) {
+    return Font_MapGlyphCode(code) != 0;
+}
 
 #if !defined(VERSION_JP)
 u8 Font_GetGlyphAdvance(FontSet* font_set, u16 index) {
@@ -585,9 +593,9 @@ static void Font_LoadAuxTexture(FontSet* character) {
         gFontContext->flags |= 2;
 
         gDPLoadMultiBlock(gDisplayListHead++,
-                          (uintptr_t)character->texture + (character->width * 0x90 * character->height), 0x0100, 1,
-                          G_IM_FMT_I, G_IM_SIZ_8b, character->width, character->height, 0, G_TX_NOMIRROR | G_TX_CLAMP,
-                          G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                          (uintptr_t)character->texture + (character->width * JP_INTL(0x100, 0x90) * character->height),
+                          0x0100, 1, G_IM_FMT_I, G_IM_SIZ_8b, character->width, character->height, 0,
+                          G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     }
 }
 
@@ -603,7 +611,7 @@ s32 Font_DrawChar(s16 x, s16 y, s16 char_index) {
     if ((gFontContext->flags & 1) && !(gFontContext->flags & 2)) {
         gFontContext->flags |= 2;
 
-        // PORT64: host pointers, not 32-bit N64 addresses (this JP code is not built by the port).
+        // PORT64: host pointers, not 32-bit N64 addresses.
         gDPLoadMultiBlock(gDisplayListHead++, (uintptr_t)character->texture + (character->width * 0x100 * character->height),
                           0x0100, 1, G_IM_FMT_I, G_IM_SIZ_8b, character->width, character->height, 0,
                           G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD,
@@ -685,6 +693,11 @@ s32 Font_NextCode(const u8** text) {
         }
         chr = *(*text)++; // a lead byte cut from its trail (a string shortened to fit a buffer): nothing to draw
     }
+#if defined(VERSION_JP)
+    if ((chr >= 0x80) && (**text != 0)) { // a two-byte EUC-JP character, as its JIS code
+        chr = ((chr << 8) | *(*text)++) & 0x7F7F;
+    }
+#endif
     return chr;
 }
 
@@ -697,7 +710,11 @@ s32 Font_CodeAdvance(FontSet* font_set, s32 set_index, s32 code) {
         }
         return glyph.advance;
     }
+#if defined(VERSION_JP)
+    return font_set->cellWidth;
+#else
     return Font_GetGlyphAdvance(font_set, code & 0xFF);
+#endif
 }
 
 s16 Font_DrawCode(s16 x, s16 y, s32 code) {
@@ -705,7 +722,7 @@ s16 Font_DrawCode(s16 x, s16 y, s32 code) {
     PortTextGlyph glyph;
 
     if (!(code & FONT_WIDE_CODE)) {
-        return Font_DrawChar(x, y, code & 0xFF);
+        return Font_DrawChar(x, y, JP_INTL(code, code & 0xFF));
     }
     character = &gFontContext->unk_00[gFontContext->setIndex];
     if (!Port_TextGlyph(code & 0xFFFF, character->height, &glyph)) {
@@ -722,11 +739,13 @@ s16 Font_DrawCode(s16 x, s16 y, s32 code) {
     Gfx_DrawTexturedRectClipped(x, y, glyph.draw_width, glyph.height, 0, 0, 0x400, 0x400, 0);
 
     x += glyph.advance + gFontContext->letterSpacing;
+#if !defined(VERSION_JP)
     if (gFontContext->setIndex >= 2) {
         x -= 2;
     } else {
         x -= 1;
     }
+#endif
     return x;
 }
 
@@ -742,7 +761,6 @@ void Font_Printf(s32 x, s32 y, const char* fmt, ...) {
     s32 lineStartX = x;
     s32 temp_v0;
     s32 var_v0;
-    u8* var_s0;
     s32 chr;
 
     va_list args;
@@ -751,11 +769,10 @@ void Font_Printf(s32 x, s32 y, const char* fmt, ...) {
     temp_v0 = _Printf(String_CopyBytesAndAdvance, sp58, fmt, args);
 
     if (temp_v0 > 0) {
-        sp58[temp_v0] = 0;
-        chr = *(u8*)sp58;
-        var_s0 = (u8*)&sp58[1];
+        const u8* text = (const u8*)sp58; // PORT: by character (Font_NextCode), wide codes included
 
-        while (chr != 0) {
+        sp58[temp_v0] = 0;
+        while ((chr = Font_NextCode(&text)) != 0) {
             var_v0 = 1;
 
             if (!(gFontContext->flags & 4) && (chr == 0xA)) {
@@ -765,14 +782,8 @@ void Font_Printf(s32 x, s32 y, const char* fmt, ...) {
             }
 
             if (var_v0 != 0) {
-                if ((chr >= 0x80) && (*var_s0 != 0)) {
-                    chr = (chr << 8) | *var_s0++;
-                }
-                x = Font_DrawChar(x, y, chr & 0x7F7F);
+                x = Font_DrawCode(x, y, chr);
             }
-
-            chr = *var_s0;
-            var_s0++;
         }
     }
 
@@ -875,7 +886,7 @@ void Gfx_FillRectWithDisplayState(s32 x1, s32 y1, s32 width, s32 length, s32 r, 
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 }
 
-#if !defined(VERSION_JP)
+// PORT: the Japanese game has it as well, for the port's screens.
 s32 Font_MeasureTextExtent(s32 x, s32 y, const char* fmt, ...) {
     s32 temp_s0;
     s32 temp_v0;
@@ -896,7 +907,10 @@ s32 Font_MeasureTextExtent(s32 x, s32 y, const char* fmt, ...) {
     }
 
     temp_s4 = &gFontContext->unk_00[var_a0];
-    if (temp_s4->glyphWidths != NULL) {
+#if !defined(VERSION_JP)
+    if (temp_s4->glyphWidths != NULL)
+#endif
+    {
         temp_s0 = 0;
         temp_v0 = _Printf(String_CopyBytesAndAdvance, sp5C, fmt, args);
         if (temp_v0 > 0) {
@@ -908,11 +922,13 @@ s32 Font_MeasureTextExtent(s32 x, s32 y, const char* fmt, ...) {
                     temp_s0 = 0;
                 } else {
                     temp_s0 += Font_CodeAdvance(temp_s4, var_a0, chr) + y;
+#if !defined(VERSION_JP)
                     if (var_a0 >= 2) {
                         temp_s0 -= 2;
                     } else {
                         temp_s0 -= 1;
                     }
+#endif
                 }
 
                 if (var_s2 < temp_s0) {
@@ -927,6 +943,7 @@ s32 Font_MeasureTextExtent(s32 x, s32 y, const char* fmt, ...) {
     return var_s2;
 }
 
+#if !defined(VERSION_JP)
 u8 Font_GetCharWidth(UNUSED s32 arg0, s32 index) {
     return Font_GetGlyphAdvance(&gFontContext->unk_00[gFontContext->setIndex], index & 0xFF);
 }

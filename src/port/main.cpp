@@ -28,6 +28,7 @@
 #include <thread>
 #include <csignal>
 #include "StadionPort.h"
+#include "game_select.h"
 #include "restored_content.h"
 #include <spdlog/spdlog.h>
 #if defined(_WIN32)
@@ -48,8 +49,7 @@
 #include <fast/Fast3dWindow.h>
 #endif
 
-extern "C" void Main(void);
-extern "C" void Port_InputFinish(); // game entry (src/main.c): starts libultra and the idle thread
+extern "C" void Port_InputFinish();
 extern "C" void Port_ReserveLowAddressSpace(void);
 
 #if defined(_WIN32)
@@ -253,7 +253,7 @@ static void LoadEnvFile() {
 }
 #endif
 
-// The loaded ROM must be one of the original USA or European dumps (rom_check.h): any other starts and then crashes in the middle of
+// The loaded ROM must be one of the original USA, European or Japanese dumps (rom_check.h): any other starts and then crashes in the middle of
 // the game. The message goes to stderr and, as there is no console on Windows or in the macOS app, to a message box.
 // For an accepted ROM, selects how its data is read (rom_version.cpp).
 static bool RomIsOriginal(const std::string& path) {
@@ -268,11 +268,19 @@ static bool RomIsOriginal(const std::string& path) {
     char message[1024];
     snprintf(message, sizeof message,
              "%s is not an original Pokemon Stadium ROM.\n\nSHA-1 %s (%zu bytes)\nexpected one of (%zu bytes, .z64):\n%s\n"
-             "The Japanese release, a patched or translated ROM or a damaged dump do not work with the port yet.",
+             "A patched or translated ROM or a damaged dump does not work with the port.",
              path.c_str(), sha1.c_str(), Port::RomSize(), Port::kRomSize, Port::KnownRomList().c_str());
     fprintf(stderr, "%s\n", message);
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "stadion: wrong ROM", message, nullptr);
     return false;
+}
+
+// The game's entry (game/src/main.c), of the game the loaded ROM needs: starts libultra and the idle thread.
+static void StartGame() {
+    if (gPortGame->Init != nullptr) {
+        gPortGame->Init();
+    }
+    gPortGame->Main();
 }
 
 #if defined(__EMSCRIPTEN__)
@@ -288,7 +296,7 @@ static void WebLoopPass() {
             emscripten_cancel_main_loop();
             return;
         }
-        Main();
+        StartGame();
         started = true;
     }
     if (!Port::PumpFrame()) {
@@ -450,7 +458,6 @@ static int RunGame(int argc, char** argv) {
 #endif
     }
     InstallSignalHandlers();
-    Port::UseShipHomeDefaults();
     // With a ROM argument the game starts right away (scripts, replays); without one, the launcher (launcher.cpp)
     // asks for the ROM, the save and the Transfer Pak cartridges in the game window first.
     std::string romPath = argc > 1 ? argv[1] : "";
@@ -461,6 +468,7 @@ static int RunGame(int argc, char** argv) {
     if (!romPath.empty() && !RomIsOriginal(romPath)) {
         return 1;
     }
+    Port::UseShipHomeDefaults(!romPath.empty() && Port::LoadedRomVersion() == PORT_ROM_JP);
     // An interrupted interactive launch comes back to settings. Only a failure while creating the
     // graphics window selects a safe renderer; an interrupted game merely bypasses Auto-play.
     const auto recovery = std::filesystem::u8path(Port::AppPath("launcher-session.txt"));
@@ -536,7 +544,7 @@ static int RunGame(int argc, char** argv) {
         fflush(nullptr);
         _exit(0);
     }
-    Main();
+    StartGame();
 #endif
     // The window must be driven from the process's main thread; game threads run on host threads.
     while (Port::PumpFrame()) {

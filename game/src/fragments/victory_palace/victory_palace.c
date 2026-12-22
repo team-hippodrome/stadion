@@ -3,6 +3,7 @@
 #include "src/display_object_textures.h"
 #include "src/poke_icon.h"
 #include "src/model_renderer.h"
+#include "src/model_animation_events.h"
 #include "src/graphics_textures.h"
 #include "src/input.h"
 #include "src/ui_graphics.h"

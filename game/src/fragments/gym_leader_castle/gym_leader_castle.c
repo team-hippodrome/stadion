@@ -304,7 +304,7 @@ void GymLeaderCastle_DrawTrainerIntroPanels(void) {
 #if defined(VERSION_JP)
             if ((sSelectedMapNode >= GLC_TO_ELITE_4) || (i == 3)) {
                 Font_SetActive(8, -2);
-                Font_Printf((trainer_portrait_x - (s32)(strlen(hovered_map_node->title) / 2 * 18) / 2) + 64, 244, "%s",
+                Font_Printf((trainer_portrait_x - (s32)(strlen(Port_JpText(hovered_map_node->title)) / 2 * 18) / 2) + 64, 244, "%s",
                             hovered_map_node->title);
             }
 
@@ -317,7 +317,7 @@ void GymLeaderCastle_DrawTrainerIntroPanels(void) {
             }
 
             Font_SetActive(0x10, -2);
-            Font_Printf((trainer_portrait_x - (s32)(strlen(sCurrentNodeTrainers[i].name) / 2 * 22) / 2) + 64, 284,
+            Font_Printf((trainer_portrait_x - (s32)(strlen(Port_JpText(sCurrentNodeTrainers[i].name)) / 2 * 22) / 2) + 64, 284,
                         sCurrentNodeTrainers[i].name);
             Font_EndTexturedTextRendering();
 #else
@@ -462,7 +462,7 @@ void GymLeaderCastle_DrawRoomLabels(void) {
 
     for (; backwards_index > 0; backwards_index--, node++) {
         if (node->nodeState != 0) {
-            tmp = node->labelX - strlen(node->trainerName) * 22 / 4;
+            tmp = node->labelX - strlen(Port_JpText(node->trainerName)) * 22 / 4;
             Font_Printf(tmp, node->labelY, node->trainerName);
         }
     }
@@ -536,10 +536,10 @@ void GymLeaderCastle_DrawGymLeaderInfoPanel(CastleMapNode* node, u8 alpha1, u8 a
         Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, alpha2);
 #if defined(VERSION_JP)
         Font_SetActive(8, -2);
-        len = strlen(node->title) / 2;
+        len = strlen(Port_JpText(node->title)) / 2;
         Font_Printf(440 - (len * 18) / 2, 378, "%s", node->title);
         Font_SetActive(32, -4);
-        len = strlen(node->trainerName) / 2;
+        len = strlen(Port_JpText(node->trainerName)) / 2;
         Font_Printf(440 - (len * 28) / 2, 406, node->trainerName);
 #else
         Font_SetActive(8, 0);
@@ -604,7 +604,7 @@ void GymLeaderCastle_DrawEliteFourRoomInfoPanel(CastleMapNode* node, u8 alpha1, 
     Gfx_SetPrimColor(0xFF, 0xFF, 0xFF, alpha2);
 #if defined(VERSION_JP)
     Font_SetActive(0x10, -2);
-    len = strlen(node->trainerName) / 2;
+    len = strlen(Port_JpText(node->trainerName)) / 2;
     Font_Printf(408 - (len * 22) / 2, 406, node->trainerName);
 #else
     Font_SetActive(0x10, 0);

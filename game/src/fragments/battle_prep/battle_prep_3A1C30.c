@@ -128,7 +128,7 @@ static BattlePrepRuleWindowLayout gBattlePrepRuleWindowLayouts[] = {
 
 #if defined(VERSION_JP)
 // Width in pixels of an EUC-JP string drawn with 14-pixel-wide characters.
-#define BATTLE_PREP_TEXT_WIDTH(str) (strlen(str) * 14 / 2)
+#define BATTLE_PREP_TEXT_WIDTH(str) (strlen(Port_JpText(str)) * 14 / 2)
 
 // JP draws rule-window names from these tables instead of BattlePrep_GetString(0..40).
 // They are five separate arrays, laid out back to back: each function loads every
@@ -732,7 +732,7 @@ void BattlePrep_DrawOverwriteSavePrompt(BattlePrepRuleWindow* text_window, Battl
     Font_EndTexturedTextRendering();
 
     if (suspend_record.inRound2 == 1) {
-        u32 len = strlen(sCupNames[suspend_record.sessionMode - 1]);
+        u32 len = strlen(Port_JpText(sCupNames[suspend_record.sessionMode - 1]));
 
         gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 

@@ -37,6 +37,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     # the port's own strings in every language (translation/port.csv: the first-boot language prompt,
     # src/port/language_prompt.cpp) and the fonts that draw them (hippodrome-utils' assets/font, with their licences)
     z.write(root / "translation/port.csv", "translation/port.csv")
+    z.write(root / "translation/port_kana.csv", "translation/port_kana.csv") # and in kana, for the Japanese ROM's font
     # the launcher's text in every language (src/port/launcher_text.cpp)
     z.write(root / "translation/launcher.csv", "translation/launcher.csv")
     # the translations of each source ROM's text the game draws in the chosen language (src/port/text_lookup.cpp;
@@ -44,11 +45,11 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for src in ("en", "es", "fr", "de", "it", "jp"):
         if (root / f"translation/{src}.csv").exists():
             z.write(root / f"translation/{src}.csv", f"translation/{src}.csv")
-    # the Japanese ROM's COM nicknames and its text in kanji, for the Nintendo Cups taken from a Japanese ROM beside a
-    # western one (src/port/nintendo_cup.cpp)
     # the announcer's subtitles: transcriptions of each dub's voice lines and their translations (src/port/announcer.cpp)
     if (root / "translation/subtitles.csv").exists():
         z.write(root / "translation/subtitles.csv", "translation/subtitles.csv")
+    # the Japanese ROM's COM nicknames and its text in kanji, for the Nintendo Cups taken from a Japanese ROM beside a
+    # western one (src/port/nintendo_cup.cpp) and for the Japanese ROM itself (src/port/text_lookup.cpp)
     for name in ("jp_localized", "kanji"):
         if (root / f"translation/{name}.csv").exists():
             z.write(root / f"translation/{name}.csv", f"translation/{name}.csv")

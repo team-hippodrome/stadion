@@ -76,13 +76,10 @@ s32 Audio_StartMusicTrack(s32 track_id) {
     s32 file_size;
     UNUSED s32 pad;
     s32 volume_scale;
-#if !defined(VERSION_JP)
-    s32 voice_volume;
-#endif
+    s32 voice_volume = 0x80; // PORT: the decomp has it only outside JP, which never changes it
 
 #if !defined(VERSION_JP)
     volume_scale = track_id;
-    voice_volume = 0x80;
 #endif
     AudioStream_SetEnabled(1);
     Audio_SetVoiceStartTimingMode(1);

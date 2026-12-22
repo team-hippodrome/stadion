@@ -264,6 +264,9 @@ endif()
 # Per-fragment data sections, restored whenever the game loads the fragment (see tools/gen_frag_sections.py)
 execute_process(COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_frag_sections.py
                         ${CMAKE_CURRENT_SOURCE_DIR}/game/src ${CMAKE_BINARY_DIR}/generated)
+if(APPLE)  # one section per fragment, .bss included (see tools/gen_frag_sections.py)
+  set(PORT_FRAGMENT_FLAGS ";-fno-zero-initialized-in-bss")
+endif()
 include(${CMAKE_BINARY_DIR}/generated/frag_sections.cmake)
 # Type-safety ratchet: the files in cmake/strict_sources.txt are clean of the pointer/integer mismatches that break a
 # 64-bit build (int-conversion, incompatible pointer types, pointer/int casts, 64-to-32 truncation, missing returns) and
@@ -329,10 +332,15 @@ target_compile_options(stadium_game PRIVATE
   $<$<AND:$<C_COMPILER_ID:Clang,AppleClang>,$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>>:-mno-global-merge>
   ${PORT_FORCE_INCLUDE}${CMAKE_CURRENT_SOURCE_DIR}/src/port/sdk/port_compat.h)
 
+# The Japanese release's own code, for the Japanese ROM
+if(NOT EMSCRIPTEN)  # (the web build's absolute symbols, tools/gen_wasm_abs_syms.py, are the western game's only)
+  include(cmake/JapaneseGame.cmake)
+endif()
+
 # libultra runtime for the game (threads, message queues, devices). This target sees the game's SDK shim
 # headers (src/port/sdk/ultra64.h etc.); the LUS-facing code in the executable must not, because libultraship
 # headers include <ultra64.h> themselves.
-add_library(port_os STATIC src/port/rom_version.cpp src/port/generated/rom_layouts.c src/port/generated/seg_syms.c src/port/os_thread.cpp src/port/fiber.cpp src/port/os_devices.cpp src/port/transfer_pak.cpp src/port/gb_jp_save.cpp src/port/gb_audio_out.cpp src/port/audio_out.cpp src/port/sound_settings.cpp src/port/audio_hle.cpp src/port/gb_core.c src/port/cheats.cpp
+add_library(port_os STATIC src/port/rom_version.cpp src/port/game_select.cpp src/port/generated/rom_layouts.c src/port/generated/seg_syms.c src/port/os_thread.cpp src/port/fiber.cpp src/port/os_devices.cpp src/port/transfer_pak.cpp src/port/gb_jp_save.cpp src/port/gb_audio_out.cpp src/port/audio_out.cpp src/port/sound_settings.cpp src/port/audio_hle.cpp src/port/gb_core.c src/port/cheats.cpp
   src/port/jpeg_task.cpp src/port/gfx_translate.cpp)
 if(EMSCRIPTEN)
   target_sources(port_os PRIVATE src/port/web_audio.cpp) # sound output through an AudioWorklet (web_audio.h)
@@ -387,7 +395,13 @@ else()
   find_path(PORT_SDL3_INCLUDE SDL3/SDL.h HINTS /opt/homebrew/include /usr/local/include)
   set_source_files_properties(src/port/gb_audio_out.cpp src/port/audio_out.cpp PROPERTIES INCLUDE_DIRECTORIES "${PORT_SDL3_INCLUDE}")
 endif()
-target_link_libraries(stadion PRIVATE port_os stadium_game port_os)
+if(TARGET stadium_game_jp)
+  target_compile_definitions(stadion PRIVATE PORT_JAPANESE_GAME=1)
+  target_compile_definitions(port_os PRIVATE PORT_JAPANESE_GAME=1)
+  target_link_libraries(stadion PRIVATE port_os stadium_game stadium_game_jp port_os)
+else()
+  target_link_libraries(stadion PRIVATE port_os stadium_game port_os)
+endif()
 if(WIN32)
   # a window-only program (no console window next to the game; main.cpp attaches to the console it was started from),
   # with the icon and version information from src/port/stadion.rc.in
@@ -500,7 +514,11 @@ endif()
 # out-of-bounds writes that 32-bit struct layouts turn into on 64-bit).
 option(PORT_ASAN "Build game code with AddressSanitizer" OFF)
 if(PORT_ASAN)
-  foreach(t stadium_game port_os)
+  set(PORT_ASAN_TARGETS stadium_game port_os)
+  if(TARGET stadium_game_jp)
+    list(APPEND PORT_ASAN_TARGETS stadium_game_jp)
+  endif()
+  foreach(t ${PORT_ASAN_TARGETS})
     target_compile_options(${t} PRIVATE -fsanitize=address -fno-omit-frame-pointer)
   endforeach()
   target_link_options(stadion PRIVATE -fsanitize=address)

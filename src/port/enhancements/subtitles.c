@@ -41,7 +41,7 @@ static s32 Subtitles_PickFontSet(void) {
     }
     for (i = 0; i < ARRAY_COUNT(kOrder); i++) {
         FontSet* set = &gFontContext->unk_00[kOrder[i]];
-        if (set->glyphWidths != NULL && set->texture != NULL && set->height > 0) {
+        if (set->texture != NULL && set->height > 0) {
             return kOrder[i];
         }
     }
@@ -55,6 +55,9 @@ static u32 Subtitles_CodePoint(s32 code) {
     return (u32)(code & 0xFF); // the ROM font's bytes are ASCII and Latin-1
 }
 
+// The western font draws its glyphs this much closer than their widths; the Japanese one is a fixed grid
+#define SUBTITLE_TIGHTEN(setIndex) JP_INTL(0, ((setIndex) >= 2) ? 2 : 1)
+
 typedef struct SubtitleFont {
     FontSet* set;
     s32 setIndex;
@@ -64,7 +67,7 @@ typedef struct SubtitleFont {
 static int Subtitles_Advance(int index, uint32_t cp, void* user) {
     const SubtitleFont* font = (const SubtitleFont*)user;
 
-    return Font_CodeAdvance(font->set, font->setIndex, sCodes[index]) - ((font->setIndex >= 2) ? 2 : 1);
+    return Font_CodeAdvance(font->set, font->setIndex, sCodes[index]) - SUBTITLE_TIGHTEN(font->setIndex);
 }
 
 // `text` (the game's encoding) broken into lines no wider than maxWidth (hippodrome/subtitles.h): the number of lines
@@ -102,9 +105,9 @@ static s32 Subtitles_DrawCode(FontSet* set, s32 setIndex, s32 x, s32 y, s32 code
         height = glyph.height;
         advance = glyph.advance;
     } else {
-        tex = set->texture + Font_MapGlyphCode(code & 0xFF) * set->width * set->height;
+        tex = set->texture + Font_MapGlyphCode(JP_INTL(code, code & 0xFF)) * set->width * set->height;
         texWidth = set->width;
-        advance = Font_GetGlyphAdvance(set, code & 0xFF);
+        advance = Font_CodeAdvance(set, setIndex, code);
         drawWidth = advance;
         height = set->height;
     }
@@ -115,7 +118,7 @@ static s32 Subtitles_DrawCode(FontSet* set, s32 setIndex, s32 x, s32 y, s32 code
                             G_TX_NOLOD, G_TX_NOLOD);
     }
     Gfx_DrawTexturedRectClipped(x, y, drawWidth * scale, height * scale, 0, 0, 0x400 / scale, 0x400 / scale, 0);
-    return x + (advance - ((setIndex >= 2) ? 2 : 1)) * scale;
+    return x + (advance - SUBTITLE_TIGHTEN(setIndex)) * scale;
 }
 
 void Port_SubtitlesDraw(void) {

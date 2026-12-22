@@ -10,7 +10,7 @@
 #if defined(VERSION_JP)
 // Points to the EUC-JP format "ゆけっ！ %s" ("Go! %s"); one of the adjacent format pointers from
 // D_84386D80_jp in battle_engine_battle_phases data. The send-out messages pass the name for %s.
-extern char* D_84386D84_jp;
+#define D_84386D84_jp gBattleQueuedMessageTexts[0x21] // PORT: the entry at that address
 #endif
 
 void BattleScene_IntroSetupCamera(CameraNode* camera) {

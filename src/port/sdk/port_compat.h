@@ -21,6 +21,15 @@ void bzero(void* p, int n);
 #endif
 #include <stdio.h>
 #include <stdarg.h>
+#ifdef VERSION_JP
+// the Japanese ROM's strings, with kanji when the player chose them (StadionPort.h Port_JpText)
+#ifdef __cplusplus
+extern "C"
+#endif
+int Port_JpSprintf(char* out, const char* fmt, ...);
+#undef sprintf
+#define sprintf(out, ...) Port_JpSprintf((char*)(out), __VA_ARGS__)
+#endif
 
 #ifndef OS_GBPAK_POWER
 #define OS_GBPAK_POWER 0x01

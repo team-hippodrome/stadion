@@ -569,6 +569,7 @@ s32 LabItem_DrawItemRow(u8* arg0, s32 arg1, s32 arg2) {
         Font_Printf(arg1 + 0xB4, arg2 + 8, "×%02d", arg0[1]);
     }
     Font_EndTexturedTextRendering();
+    return 1; // PORT: the N64 returned the last call's nonzero v0, so WidgetTree_Draw skipped the children
 }
 #else
 s32 LabItem_DrawItemRow(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {

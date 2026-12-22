@@ -87,10 +87,11 @@ const char* Str(const char* id) {
     static std::map<std::string, std::string> cache;
     static std::string lang;
     const char* now = CVarGetString("gPort.TextLanguage", "");
-    if (now == nullptr) now = "";
-    if (lang != now) {
+    // (the Japanese ROM's text: kana or kanji)
+    const std::string chosen = std::string(now != nullptr ? now : "") + std::to_string(CVarGetInteger("gPort.JapaneseText", 0));
+    if (lang != chosen) {
         cache.clear();
-        lang = now;
+        lang = chosen;
     }
     auto it = cache.find(id);
     if (it == cache.end()) {

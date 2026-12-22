@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "save_data.h"
+#include <stddef.h>
 #include "src/save_data.h"
 #include "src/gb_data.h"
 #include "src/jpeg_stream.h"
@@ -1089,6 +1090,77 @@ static void Save_PortSwapFooter(u8* rec, s32 size) {
     Port_SwapHalves(rec + size - 2, 1);
 }
 
+#if defined(VERSION_JP)
+// Registered team, Lab box and item box: DeckRecordHeader flags, trainer ID and count.
+static void Save_PortSwapDeckRecord(u8* rec, s32 size) {
+    DeckRecordHeader* header = (DeckRecordHeader*)rec;
+
+    Port_SwapHalves(&header->unk_00, 1);
+    Port_SwapHalves(&header->unk_0C, 1);
+    Port_SwapHalves(&header->unk_0E, 1);
+    Save_PortSwapFooter(rec, size);
+}
+
+static void Save_PortSwapBank(s16 bank, void* bank_data) {
+    unk_D_800AE4E8_004_2* bank2 = bank_data;
+    unk_D_800AE4E8_004_3* bank3 = bank_data;
+    RegisteredTeamSlot* teams = bank_data;
+    s32 i;
+
+    switch (bank) {
+        case 0:
+        case 1:
+            for (i = 0; i < 4 * REGISTERED_TEAM_SLOTS; i++) {
+                Save_PortSwapDeckRecord((u8*)&teams[i], sizeof(RegisteredTeamSlot));
+            }
+            break;
+
+        case 2:
+            for (i = 0; i < REGISTERED_TEAM_SLOTS; i++) {
+                Save_PortSwapDeckRecord((u8*)&teams[i], sizeof(RegisteredTeamSlot));
+            }
+
+            // Victory Palace: u16 OT ID of each entry
+            Port_SwapHalves(&bank2->unk_0DC0.unk_000, 1);
+            for (i = 0; i < 151; i++) {
+                Port_SwapHalves((u8*)&bank2->unk_0DC0.unk_002[0] + i * sizeof(unk_D_800AE4E8_004_2_0DC0_002) + 2, 1);
+            }
+            Save_PortSwapFooter((u8*)&bank2->unk_0DC0, sizeof(bank2->unk_0DC0));
+
+            // saved battle: session trainer ID, team count
+            Port_SwapHalves(&bank2->unk_1D20.unk_000, 1);
+            Port_SwapHalves((u8*)&bank2->unk_1D20.unk_002 + 0x0E, 1);
+            Port_SwapHalves(&bank2->unk_1D20.unk_022, 1);
+            Save_PortSwapFooter((u8*)&bank2->unk_1D20, sizeof(bank2->unk_1D20));
+
+            // options and progress
+            Port_SwapHalves(&bank2->unk_1EA0.unk_00, 1);
+            Port_SwapHalves(&bank2->unk_1EA0.unk_02, 1);
+            Port_SwapHalves(&bank2->unk_1EA0.unk_04.gbTowerUnlockTier, 1);
+            Port_SwapWords(&bank2->unk_1EA0.unk_04.unk_04, 1);
+            Port_SwapHalves(&bank2->unk_1EA0.unk_0C[0].clearedModes, 1);
+            Port_SwapHalves((u8*)&bank2->unk_1EA0 + 0x14, 1); // round 2's clearedModes
+            Port_SwapHalves(&bank2->unk_1EA0.unk_1C, 1);
+            Save_PortSwapFooter((u8*)&bank2->unk_1EA0, sizeof(bank2->unk_1EA0));
+            break;
+
+        case 3:
+            for (i = 0; i < SAVE_BOX_COUNT; i++) {
+                Save_PortSwapDeckRecord((u8*)&bank3->unk_0000[i], sizeof(bank3->unk_0000[i]));
+            }
+            for (i = 0; i < 4; i++) {
+                Save_PortSwapDeckRecord((u8*)&bank3->unk_34E0[i], sizeof(bank3->unk_34E0[i]));
+            }
+            break;
+    }
+}
+
+_Static_assert(sizeof(RegisteredTeamSlot) == 0x120 && sizeof(unk_D_800AE4E8_004_2) == 0x1880 &&
+                   offsetof(unk_D_800AE4E8_004_2, unk_1D20) == 0x16F8 && offsetof(unk_D_800AE4E8_004_2, unk_1EA0) == 0x1834 &&
+                   sizeof(unk_D_800AE4E8_004_3) == 0x2E80 && offsetof(unk_D_800AE4E8_004_3, unk_34E0) == 0x2AC0 &&
+                   offsetof(SessionContinueData, unk_10) == 0x10 && sizeof(ContinueRecordBlock) == 0x13C,
+               "the Japanese save's layout");
+#else
 // Registered team, Lab box and item box: DeckRecordHeader trainer ID (0x0C) and count (0x0E).
 static void Save_PortSwapDeckRecord(u8* rec, s32 size) {
     Port_SwapHalves(rec + 0x0C, 1);
@@ -1167,6 +1239,7 @@ static void Save_PortSwapBank(s16 bank, void* bank_data) {
             break;
     }
 }
+#endif
 
 // Copy of a bank in flash order, for Flash_ProgramPages (the RAM bank stays host-native).
 static u8* Save_PortFlashImage(s16 bank, u8* src, u32 size) {

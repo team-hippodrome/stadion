@@ -111,7 +111,7 @@ void Battle_QueueMessage(s8* text, s8 message_id, const char* fmt, ...) {
     *text = message_id;
     len = 1;
     va_start(args, fmt);
-    p = (s8*)fmt;
+    p = (s8*)Port_JpText(fmt); // PORT
 
     while (*p != 0) {
         if (*p != '%') {
@@ -119,7 +119,7 @@ void Battle_QueueMessage(s8* text, s8 message_id, const char* fmt, ...) {
         } else {
             p++;
             if (*p == 's') {
-                src = va_arg(args, s8*);
+                src = (s8*)Port_JpText((char*)va_arg(args, s8*)); // PORT
                 while (*src != 0) {
                     text[len] = *src;
                     src++;

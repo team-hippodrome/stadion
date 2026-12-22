@@ -3419,7 +3419,7 @@ s32 Pokedex_AreaSeaCallback1(s32 event, GraphNode* node) {
 }
 
 #if defined(VERSION_JP)
-void func_88807D04(s32 arg0, MainPoolState* arg1, UNUSED s32 arg2, s32 arg3, s32 arg4) {
+void func_88807D04(s32 arg0, MainPoolState* arg1, UNUSED s32 arg2, uintptr_t arg3, s32 arg4) {
 #else
 void func_88807D04(intptr_t arg0, MainPoolState* arg1, UNUSED s32 arg2, uintptr_t arg3, s32 arg4, char* arg5,
                    char** arg6) {

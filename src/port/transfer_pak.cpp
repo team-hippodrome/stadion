@@ -2,6 +2,7 @@
 #include "launcher_reliability.h"
 #include "launcher_files.h"
 #include "gb_jp_save.h"
+#include "rom_version.h"
 // Transfer Pak (64GB-Pak) emulation: the libultra osGbpak* calls, served by a Game Boy cartridge held in memory.
 //
 // Configuration (environment):
@@ -14,6 +15,8 @@
 //                               image with an overseas header, and their battery RAM in the international layout,
 //                               converted back on every write. The GB Tower, which runs the Japanese game itself
 //                               (Port_GbPakRawSave), reads and writes the RAM as it is.
+//                               With the Japanese Stadium ROM nothing is converted: it reads Japanese cartridges.
+//                               Only the GB Tower gets the overseas ROM image, its code is the western one.
 //
 // The game reaches the cartridge through osGbpakReadWrite with Game Boy bus addresses: 0x0000-0x7FFF read ROM through
 // the cartridge's mapper and write mapper registers, 0xA000-0xBFFF read/write the battery RAM. The mapper (MBC1, MBC3
@@ -51,6 +54,11 @@ struct Cart {
     bool viewValid = false;
     bool viewWritten = false;
     Port::GbJpSaveMap jpMap;
+    // Japanese cartridge with the Japanese Stadium ROM: the cartridge as it is, which Stadium reads. The GB Tower code is
+    // the western releases', which wants the overseas image in 'rom'.
+    std::vector<uint8_t> nativeRom;
+
+    const std::vector<uint8_t>& RomFor(bool raw) const { return raw || nativeRom.empty() ? rom : nativeRom; }
 };
 
 std::mutex gLock;
@@ -187,8 +195,18 @@ void LoadCarts() {
         } else {
             fprintf(stderr, "[gbpak] controller %d: no save file %s (empty battery RAM)\n", ch + 1, c.savePath.c_str());
         }
-        PatchRegion(c.rom);
-        if (RegionCompat() && c.ram.size() == Port::kGbSaveSize && Port::IsJapaneseGen1Rom(c.rom.data(), c.rom.size())) {
+        // The Japanese Stadium takes Japanese cartridges as they are (and no others, like on hardware).
+        const bool overseasGame = Port::LoadedRomVersion() != PORT_ROM_JP;
+        if (overseasGame) {
+            PatchRegion(c.rom);
+        }
+        if (!overseasGame) {
+            if (Port::IsJapaneseGen1Rom(c.rom.data(), c.rom.size())) {
+                c.nativeRom = c.rom;
+                c.rom = Port::OverseasRomImage(c.rom);
+                c.mbc = c.rom[0x147] == 0x13 ? 3 : c.mbc;
+            }
+        } else if (RegionCompat() && c.ram.size() == Port::kGbSaveSize && Port::IsJapaneseGen1Rom(c.rom.data(), c.rom.size())) {
             c.rom = Port::OverseasRomImage(c.rom);
             c.mbc = c.rom[0x147] == 0x13 ? 3 : c.mbc;
             c.japanese = true;
@@ -216,12 +234,13 @@ void FlushSave(Cart& c) {
 }
 
 uint8_t BusRead(Cart& c, uint32_t a, bool raw) {
+    const std::vector<uint8_t>& rom = c.RomFor(raw);
     if (a < 0x4000) {
-        return c.rom[a % c.rom.size()];
+        return rom[a % rom.size()];
     }
     if (a < 0x8000) {
         size_t off = (size_t)c.romBank * 0x4000 + (a - 0x4000);
-        return c.rom[off % c.rom.size()];
+        return rom[off % rom.size()];
     }
     if (a >= 0xA000 && a < 0xC000) {
         if (!c.ramEnabled || c.ram.empty()) {
@@ -357,7 +376,7 @@ s32 osGbpakReadWrite(OSPfs* pfs, u16 flag, u16 address, u8* buffer, u16 size) {
     if (c == nullptr) {
         return PFS_ERR_NOPACK;
     }
-    const bool raw = c->japanese && (gRawPfs[pfs->channel] == pfs);
+    const bool raw = gRawPfs[pfs->channel] == pfs;
     for (u32 i = 0; i < size; i++) {
         if (flag == OS_READ) {
             buffer[i] = BusRead(*c, (u32)address + i, raw);
@@ -387,7 +406,7 @@ s32 osGbpakReadId(OSPfs* pfs, OSGbpakId* id, u8* status) {
     }
     c->power = true; // libultra powers the cartridge on to read the header
     *status = OS_GBPAK_GBCART_ON | OS_GBPAK_RSTB_STATUS | OS_GBPAK_POWER;
-    const uint8_t* h = &c->rom[0x100];
+    const uint8_t* h = &c->RomFor(gRawPfs[pfs->channel] == pfs)[0x100];
     auto be16 = [](const uint8_t* p) { return (u16)((p[0] << 8) | p[1]); };
     id->fixed1 = be16(h + 0x00);
     id->start_address = be16(h + 0x02);

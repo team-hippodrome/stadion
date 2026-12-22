@@ -10,7 +10,7 @@ on Linux or Windows. Instead, each game source that defines such arrays is compi
 that includes the original file and then registers the arrays' address ranges at startup
 (Port_RegisterWordArray, libultraship interpreter.cpp).
 
-Usage: tools/gen_word_arrays.py <game/src> <out dir>
+Usage: tools/gen_word_arrays.py <game/src> <out dir> [VERSION_... defined, default: US Rev 2]
 Writes <out>/wrap/<path>.c (one per source with word arrays) and <out>/word_wrappers.cmake, which sets
 PORT_WORD_WRAPPERS to a list of "original;wrapper" pairs.
 """
@@ -19,7 +19,8 @@ import os, re, sys
 PAT = re.compile(r"^(?:static\s+)?(?:const\s+)?(u16|s16|u32|s32)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\[[^\]]*\]\s*=\s*\{", re.M)
 
 
-# The game is compiled as US Rev 2 (CMakeLists.txt STADION_GAME_VERSION_DEFINITIONS); arrays that only other versions
+# The game is compiled as US Rev 2 (CMakeLists.txt STADION_GAME_VERSION_DEFINITIONS), and once more as the Japanese
+# release (cmake/JapaneseGame.cmake names VERSION_JP on the command line); arrays that only other versions
 # compile (#if defined(VERSION_JP) ...) are skipped. Conditions on anything but VERSION_* count as true.
 DEFINED_VERSIONS = {"VERSION_US", "VERSION_US_REV2"}
 DIRECTIVE = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
@@ -82,6 +83,9 @@ def write_if_changed(path, text):
 
 def main():
     src, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+    if len(sys.argv) > 3:
+        DEFINED_VERSIONS.clear()
+        DEFINED_VERSIONS.update(sys.argv[3:])
     pairs = []
     count = 0
     for root, _, files in sorted(os.walk(src)):

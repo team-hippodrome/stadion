@@ -35,7 +35,11 @@ typedef struct unk_D_82F144B0 {
     /* 0x08 */ s16 unk_08;
 } unk_D_82F144B0; // size = 0xA
 
+#if defined(VERSION_JP)
+FontContext* D_82F14420; // PORT: read by trade_machine_2942C0.c
+#else
 static FontContext* D_82F14420;
+#endif
 s32 D_82F14424;
 static s32 D_82F14428;
 static s16 D_82F1442C;

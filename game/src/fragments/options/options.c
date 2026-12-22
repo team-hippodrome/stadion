@@ -103,6 +103,37 @@ void Options_DrawValueCapsule(s16 x, s16 y) {
     Gfx_DrawTexturedRectClipped(x + 0x10, y, 88, 28, 0, 0, 0, 0x400, 0);
 }
 
+/* PORT: the text-language and subtitles rows of the panel at y. */
+static void Options_DrawPortRows(s16 y) {
+    // a long value in a smaller size, so it stays inside its capsule
+    static const s32 kSizes[] = { 0x10, 8, 4 };
+    static const s32 kRaise[] = { 0, 2, 4 };
+    const char* text;
+    s32 size = 0;
+
+    Gfx_SetEnvColor(0xFF, 0xFF, (sSelectedOption == OPTIONS_ROW_LANGUAGE) ? 0 : 0xFF, 0xFF);
+    Font_Printf(187, y + 113, "%s", Port_TextLanguageLabel());
+    text = Port_TextLanguageName(sPendingTextLanguage);
+    Font_Printf(420 - (Font_MeasureTextExtent(0x10, OPTIONS_LETTER_SPACING, "%s", text) / 2), y + 113, "%s", text);
+
+    Gfx_SetEnvColor(0xFF, 0xFF, (sSelectedOption == OPTIONS_ROW_SUBTITLES) ? 0 : 0xFF, 0xFF);
+    Font_Printf(187, y + 145, "%s", Port_SubtitlesOptionLabel());
+    // off and on are the game's own words (the VOICE row's), "non-native only" the port's
+    if (sPendingSubtitles == PORT_SUBTITLES_NON_NATIVE) {
+        text = Port_SubtitlesOptionValue(sPendingSubtitles);
+    } else {
+        text = JP_INTL(sAnnouncerNames[sPendingSubtitles == PORT_SUBTITLES_OFF],
+                       Text_GetString(NULL, 0, sOptionsText, (sPendingSubtitles == PORT_SUBTITLES_OFF) ? 3 : 2));
+    }
+    while (size < 2 && Font_MeasureTextExtent(kSizes[size], OPTIONS_LETTER_SPACING, "%s", text) > 128) {
+        size++;
+    }
+    Font_SetActive(kSizes[size], OPTIONS_LETTER_SPACING);
+    Font_Printf(420 - (Font_MeasureTextExtent(kSizes[size], OPTIONS_LETTER_SPACING, "%s", text) / 2),
+                y + 145 + kRaise[size], "%s", text);
+    Font_SetActive(0x10, OPTIONS_LETTER_SPACING);
+}
+
 /* Draws the expanding options panel, showing its rows and optional cursor when fully open. */
 void Options_DrawMainPanel(s16 opening_progress, s32 show_cursor) {
     // FAKE: unused stack slot retained for matching.
@@ -153,13 +184,15 @@ void Options_DrawMainPanel(s16 opening_progress, s32 show_cursor) {
             Font_Printf(187, y + 81, "じっきょう");
             Font_Printf(398, y + 81, sAnnouncerNames[(sPendingSoundSettings & 0x2) != 0]);
 
-            Gfx_SetEnvColor(0xFF, 0xFF, (sSelectedOption == 2) ? 0 : 0xFF, 0xFF);
-            // "Clear save data"
-            Font_Printf(187, y + 113, "セーブデータをクリア");
+            Options_DrawPortRows(y);
 
-            Gfx_SetEnvColor(0xFF, 0xFF, (sSelectedOption == 3) ? 0 : 0xFF, 0xFF);
+            Gfx_SetEnvColor(0xFF, 0xFF, (sSelectedOption == OPTIONS_ROW_DELETE) ? 0 : 0xFF, 0xFF);
+            // "Clear save data" (PORT: two rows lower, as "Exit")
+            Font_Printf(187, y + 177, "セーブデータをクリア");
+
+            Gfx_SetEnvColor(0xFF, 0xFF, (sSelectedOption == OPTIONS_ROW_QUIT) ? 0 : 0xFF, 0xFF);
             // "Exit"
-            Font_Printf(187, y + 145, "おわり");
+            Font_Printf(187, y + 209, "おわり");
 #else
             Font_BeginTranslucentTextRendering();
             Font_SetActive(0x10, 0);
@@ -188,45 +221,7 @@ void Options_DrawMainPanel(s16 opening_progress, s32 show_cursor) {
             text = Text_GetString(NULL, 0, sOptionsText, ((sPendingSoundSettings & 0x2) != 0) + 2);
             Font_Printf(420 - (Font_MeasureTextExtent(0x10, 0, text) / 2), y + 81, text);
 
-            if (sSelectedOption == OPTIONS_ROW_LANGUAGE) {
-                text_blue = 0;
-            } else {
-                text_blue = 0xFF;
-            }
-
-            Gfx_SetEnvColor(0xFF, 0xFF, text_blue, 0xFF);
-            Font_Printf(187, y + 113, "%s", Port_TextLanguageLabel());
-            text = (char*)Port_TextLanguageName(sPendingTextLanguage);
-            Font_Printf(420 - (Font_MeasureTextExtent(0x10, 0, "%s", text) / 2), y + 113, "%s", text);
-
-            if (sSelectedOption == OPTIONS_ROW_SUBTITLES) {
-                text_blue = 0;
-            } else {
-                text_blue = 0xFF;
-            }
-
-            Gfx_SetEnvColor(0xFF, 0xFF, text_blue, 0xFF);
-            Font_Printf(187, y + 145, "%s", Port_SubtitlesOptionLabel());
-            // off and on are the game's own words (the VOICE row's), "non-native only" the port's
-            if (sPendingSubtitles == PORT_SUBTITLES_NON_NATIVE) {
-                text = (char*)Port_SubtitlesOptionValue(sPendingSubtitles);
-            } else {
-                text = Text_GetString(NULL, 0, sOptionsText, (sPendingSubtitles == PORT_SUBTITLES_OFF) ? 3 : 2);
-            }
-            {
-                // a long value in a smaller size, so it stays inside its capsule
-                static const s32 kSizes[] = { 0x10, 8, 4 };
-                static const s32 kRaise[] = { 0, 2, 4 };
-                s32 size = 0;
-
-                while (size < 2 && Font_MeasureTextExtent(kSizes[size], 0, "%s", text) > 128) {
-                    size++;
-                }
-                Font_SetActive(kSizes[size], 0);
-                Font_Printf(420 - (Font_MeasureTextExtent(kSizes[size], 0, "%s", text) / 2), y + 145 + kRaise[size],
-                            "%s", text);
-                Font_SetActive(0x10, 0);
-            }
+            Options_DrawPortRows(y);
 
             if (sSelectedOption == OPTIONS_ROW_DELETE) {
                 text_blue = 0;

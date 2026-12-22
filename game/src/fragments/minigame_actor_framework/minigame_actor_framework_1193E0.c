@@ -103,7 +103,7 @@ void miniUpdateCamera(void) {
 // L and R cycle the edit mode; the Control Pad moves, rotates or zooms the camera.
 s32 minigameDebuggModeControl(void) {
     if (miniDebugMode == 0) {
-        return;
+        return 0; // PORT: a value (older clang rejects a bare return in a non-void function)
     }
 
     if (BTN_IS_PRESSED(gPlayer1Controller, BTN_L)) {

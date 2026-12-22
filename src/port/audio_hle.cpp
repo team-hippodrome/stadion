@@ -79,10 +79,12 @@ void LoadLut() {
     if (gLutLoaded) {
         return;
     }
-    // the resampler's 64 x 4 tap table is part of the microcode data (aspMainDataStart: Rev 2 ROM 0x7F7A0, + 0xB0;
+    // the resampler's 64 x 4 tap table is part of the microcode data (aspMainDataStart: Rev 2 ROM 0x7F7A0,
+    // Japanese 0x86280, + 0xB0;
     // read from wherever the loaded ROM keeps it, rom_version.cpp)
+    const uint32_t microcodeData = Port::LoadedRomVersion() == PORT_ROM_JP ? 0x86280 : 0x7F7A0;
     uint8_t raw[64 * 4 * 2];
-    if (Port::RomData() != nullptr && Port_RomRead(0x7F7A0 + 0xB0, raw, sizeof raw) == sizeof raw) {
+    if (Port::RomData() != nullptr && Port_RomRead(microcodeData + 0xB0, raw, sizeof raw) == sizeof raw) {
         for (int i = 0; i < 64 * 4; i++) {
             gLut[i] = (int16_t)((raw[2 * i] << 8) | raw[2 * i + 1]);
         }

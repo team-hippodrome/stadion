@@ -10,6 +10,15 @@
 #include "include/variables.h"
 #include "StadionPort.h"
 
+#if defined(VERSION_JP)
+// PORT: the Japanese game runs the western releases' Tower code too, with its own graphics, texts and menu layout
+// (PORT_JP_TOWER). The version branches in this file are the ones the western game takes.
+#define PORT_JP_TOWER
+#undef VERSION_JP
+#define VERSION_US
+#define VERSION_US_REV2
+#endif
+
 typedef struct GbEmuButtonBindings {
     /* 0x00 */ u8 startBinding;
     /* 0x01 */ u8 selectBinding;
@@ -973,6 +982,15 @@ static const GbEmuLayout* GbEmu_Layout(void) {
 #define STATUS_BAR_ORIGIN (GbEmu_Layout()->statusBarOrigin)
 // The speed lamps keep their place on screen when the status bar origin moves.
 #define SPEED_LAMP_POS(pos) ((pos) + 0x14 - STATUS_BAR_ORIGIN)
+#if defined(PORT_JP_TOWER)
+#define SPEED_LAMP_2_OF_3 0x5DE
+#define SPEED_LAMP_3_OF_3 0x5EE
+#define SPEED_LAMP_2_OF_2 0x5F2
+#else
+#define SPEED_LAMP_2_OF_3 SPEED_LAMP_POS(0x5D4)
+#define SPEED_LAMP_3_OF_3 SPEED_LAMP_POS(0x5E4)
+#define SPEED_LAMP_2_OF_2 SPEED_LAMP_POS(0x5DA)
+#endif
 #define PAUSE_MENU_TEXT_ORIGIN (GbEmu_Layout()->pauseMenuTextOrigin)
 #define PAUSE_MENU_ORIGIN (GbEmu_Layout()->pauseMenuOrigin)
 #define PAUSE_MENU_HELP_CURSOR_POS (GbEmu_Layout()->pauseMenuHelpCursorPos)
@@ -1124,6 +1142,7 @@ static const void* GbEmu_ReleaseData(s32 id, const void* local) {
     return (data != NULL) ? data : local;
 }
 
+#if !defined(PORT_JP_TOWER) // the Japanese game has no such arrays: its texts are drawn by the PORT_JP_TOWER functions
 #define GB_RELEASE_DATA(id, local) ((u8*)GbEmu_ReleaseData(GB_DATA_##id, (local)))
 #define sLoadingSavingText GB_RELEASE_DATA(LoadingSavingText, sLoadingSavingText)
 #define sBootLogoTiles GB_RELEASE_DATA(BootLogoTiles, sBootLogoTiles)
@@ -1152,6 +1171,7 @@ static const void* GbEmu_ReleaseData(s32 id, const void* local) {
 #define sUnableToSaveText GB_RELEASE_DATA(UnableToSaveText, sUnableToSaveText)
 #define sCleanConnectorText GB_RELEASE_DATA(CleanConnectorText, sCleanConnectorText)
 #define sPakChangedText GB_RELEASE_DATA(PakChangedText, sPakChangedText)
+#endif
 
 // .bss
 // PORT: the two frame buffers as one array: the code indexes (&sFramebuffer0)[i], which needs sFramebuffer1 right after
@@ -1868,6 +1888,61 @@ void GbPak_ServiceThread(s32 arg0) {
     }
 }
 
+#if defined(PORT_JP_TOWER)
+// PORT: data of the Japanese ROM's own Tower fragment, by its link address. Text commands and pixels are bytes in ROM
+// order, like the code below expects them.
+static u8* GbEmu_JpData(u32 vram, u32 size) {
+    return (u8*)Port_FragmentRomData((uintptr_t)fragment1_ROM_START, 0x81200000, vram, size);
+}
+
+// PORT: the western releases keep the Tower's pictures in one compressed file (sUiGraphics); the Japanese one has the
+// same pictures at these places in its fragment.
+static void GbEmu_JpLoadUiGraphics(u8* dst) {
+    static const struct {
+        u16 offset;
+        u16 size;
+        u32 vram;
+    } pictures[] = {
+        { 0x1100, 0x400, 0x812255C0 },  // framed panel
+        { 0x1500, 0x2000, 0x812235C0 }, // loading screen background
+        { 0x3500, 0x100, 0x812259C0 },  // loading screen edges
+        { 0x3600, 0x162C, 0x81228888 }, // Nintendo 64
+        { 0x4CB0, 0x2328, 0x81225AC0 }, // controller
+        { 0x8090, 0x1700, 0x81229F38 }, // cable animation
+        { 0x9790, 0x300, 0x81220BF8 },  // status bar
+        { 0x9A90, 0xB58, 0x812215D8 },  // Transfer Pak access icon
+        { 0xA5E8, 0xF0, 0x812226D0 },   // speed indicators
+        { 0xA6D8, 0xA0, 0x812227C0 },
+        { 0xA778, 0x270, 0x81222130 },
+        { 0xA9E8, 0x270, 0x812223A0 },
+        { 0xAC58, 0x60, 0x81222610 },
+        { 0xACB8, 0x60, 0x81222670 },
+        { 0xAD18, 0x140, 0x81221018 }, // Transfer Pak
+        { 0xAE58, 0x480, 0x81221158 }, // cartridges
+        { 0xB2D8, 0x180, 0x8121D3A8 }, // buttons
+        { 0xB458, 0x180, 0x8121D6A8 },
+        { 0xB5D8, 0x180, 0x8121D828 },
+        { 0xB758, 0x180, 0x8121D9A8 },
+        { 0xB8D8, 0x180, 0x8121DB28 },
+        { 0xBA58, 0x180, 0x8121DCA8 },
+        { 0xBBD8, 0x180, 0x8121DE28 },
+        { 0xBD58, 0x240, 0x8121DFA8 },
+        { 0xBF98, 0x240, 0x8121E1E8 },
+        { 0xC1D8, 0x120, 0x81220EF8 }, // status bar hint
+        { 0xC2F8, 0x140, 0x8121CB68 }, // pointer
+        { 0xC438, 0x180, 0x8121E428 },
+    };
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(pictures); i++) {
+        const u8* src = GbEmu_JpData(pictures[i].vram, pictures[i].size);
+        if (src != NULL) {
+            memcpy(dst + pictures[i].offset, src, pictures[i].size);
+        }
+    }
+}
+#endif
+
 /**
  * Draws a list of text commands into a 320-wide RGBA5551 image. Each command is
  * 0x80|flags, x, y, font height (0x0A = font1, 0x0C = font2), palette index, length,
@@ -1967,8 +2042,13 @@ void GbEmu_DrawTextCommands(u16* fb, u8* cmd) {
         count = ptr[5];
         while (count != 0) {
             count--;
+#if defined(PORT_JP_TOWER)
+            tile = ptr[6]; // PORT: Japanese commands hold glyph numbers; every glyph is as wide as it is high
+            width = tile_size;
+#else
             tile = map[ptr[6] + 0x80];
             width = map[tile];
+#endif
             src = data + tile * tile_size * 0x10;
 
             for (row = 0; row != tile_size; row++) {
@@ -2192,6 +2272,58 @@ void GbEmu_DrawAccessIcon(u16* dst, s32 direction, s32 frame) {
  * color, the text "Loading..." (text_offset == 0) or "Saving..." (text_offset != 0) decoded from
  * sLoadingSavingText, a pak icon, and the access icon.
  */
+#if defined(PORT_JP_TOWER)
+// PORT: the Japanese layout (jp/gb_emu_pak.c), ロードちゅう / セーブちゅう
+#undef ACCESS_ICON_POS
+#define ACCESS_ICON_POS 0xAE
+void GbEmu_DrawAccessOverlay(s32 overlay_index, s32 text_offset) {
+    const u8* text = GbEmu_JpData(0x81257660, 12) + ((text_offset != 0) ? 6 : 0);
+    u8* fb = (u8*)sOverlayImages[overlay_index];
+    s32 version = (sGbEmu->cartridgeVersion != 0) ? sGbEmu->cartridgeVersion - 1 : 0;
+    s32 i;
+
+    bzero(fb, 0x2800);
+    fb += ACCESS_ICON_POS;
+    GbEmu_DrawStretchedBorderRow((intptr_t)fb, sVersionColors[version], 0x70);
+    for (i = 0; i < 6; i++) {
+        GbEmu_BlendColorWithAlphaMap((u16*)(fb + 0x788 + i * 0x12), &gGbEmuFont1Data[text[i] * 0xA0], 0xFFFE, 12, 10, 16);
+    }
+    GbEmu_BlitWithPixelOp((u16*)(fb + 0x7FE), (u16*)(sUiGraphics + 0xAD18), 0, 0x10, 0xA);
+    GbEmu_BlitWithPixelOp((u16*)(fb + 0x5C2), (u16*)(sUiGraphics + 0xAE58 + version * 0x120), 0, 0xC, 0xC);
+    GbEmu_DrawAccessIcon((u16*)fb, text_offset, 0);
+    sAccessIconFrame = 0;
+}
+
+// ▲でメニュー, and the speed lamps when a speed-up is unlocked
+void GbEmu_DrawStatusBar(void) {
+    static const struct {
+        s16 bar, width, text, speed;
+    } layouts[3] = { { 0xCE, 0x50, 0xCE + 0x288, 0 }, { 0xA4, 0x7C, 0xA4 + 0x2DE, 0xA8 }, { 0x94, 0x84, 0x94 + 0x2EE, 0x94 } };
+    const u8* text = GbEmu_JpData(0x8125766C, 5);
+    intptr_t image = sStatusBarImage;
+    s32 version = (sGbEmu->cartridgeVersion != 0) ? sGbEmu->cartridgeVersion - 1 : 0;
+    s32 tier = sGbTowerUnlockTier;
+    intptr_t pos = image + layouts[tier].text + 0x280;
+    intptr_t speed = image + layouts[tier].speed;
+    s32 i;
+
+    GbEmu_DrawStretchedBorderRow(image + layouts[tier].bar, sVersionColors[version], layouts[tier].width);
+    if (tier == 1) {
+        GbEmu_BlitWithPixelOp((u16*)(speed + 0x16BE), (u16*)(sUiGraphics + 0xA6D8), 0, 0x10, 5);
+        GbEmu_BlitWithPixelOp((u16*)(speed + 0x506), (u16*)(sUiGraphics + 0xA778), 0, 0x18, 0xD);
+    } else if (tier == 2) {
+        GbEmu_BlitWithPixelOp((u16*)(speed + 0x16BE), (u16*)(sUiGraphics + 0xA5E8), 0, 0x18, 5);
+        GbEmu_BlitWithPixelOp((u16*)(speed + 0x506), (u16*)(sUiGraphics + 0xA9E8), 0, 0x18, 0xD);
+    }
+    for (i = 0; tier != 0 && i <= tier; i++) {
+        GbEmu_BlitWithPixelOp((u16*)(speed + 0x53A + i * 0x10), (u16*)(sUiGraphics + (i == 0 ? 0xAC58 : 0xACB8)), 0, 8, 6);
+    }
+    GbEmu_BlitWithPixelOp((u16*)pos, (u16*)(sUiGraphics + 0xC1D8), 0, 0xC, 0xC);
+    for (i = 0; i < 5; i++) {
+        GbEmu_BlendColorWithAlphaMap((u16*)(pos + 0x1C + i * 0x18), &gGbEmuFont2Data[text[i] * 0xC0], 0xFFFE, 12, 12, 16);
+    }
+}
+#else
 void GbEmu_DrawAccessOverlay(s32 overlay_index, s32 text_offset) {
     u8* fb;
     s32 x;
@@ -2308,6 +2440,8 @@ void GbEmu_DrawStatusBar(void) {
     }
 }
 
+#endif
+
 /**
  * Draws the animated link between the controller and the Transfer Pak on the
  * loading screen; the segment count depends on sActivePort, frame is the animation frame (0-7).
@@ -2396,6 +2530,11 @@ void GbEmu_DrawLoadingScreen(u16* dst, u16 (*party_icons)[6][0x640], s32 port, s
         bzero((void*)D_8122C750, 0x2580);
         x++;
 
+#if defined(PORT_JP_TOWER)
+        (void)xpos;
+        GbEmu_DrawTextCommands((u16*)D_8122C750, GbEmu_JpData(0x8122B638, 0x28));
+        x = 0;
+#endif
         if (x != 0) {
             for (i = j; i != 0; i++) {
                 GbEmu_BlendColorWithAlphaMap((u16*)((xpos * 2) + D_8122C750 + LOADING_SCREEN_TEXT_POS),
@@ -2454,6 +2593,14 @@ void GbEmu_DrawLoadingScreen(u16* dst, u16 (*party_icons)[6][0x640], s32 port, s
     GbEmu_BlitWithPixelOp(dst + 0x4E38, (u16*)(sUiGraphics + 0x3600), 0, 0x56, 0x21);
     GbEmu_BlitWithPixelOp((u16*)(D_8122C754 + 0x61E0), (u16*)(sUiGraphics + 0x4CB0), 0, 0x3C, 0x4B);
 
+#if defined(PORT_JP_TOWER)
+    // PORT: smaller cartridge pictures (Red, Green, Blue, Yellow) lower on the controller
+    if (version_index >= 0 && version_index < 4) {
+        GbEmu_BlitWithPixelOp((u16*)(D_8122C754 + 0x7608),
+                              (u16*)GbEmu_JpData(0x81227DE8 + version_index * 0x2A8, 0x286), 0, 0x13, 0x11);
+    }
+    version_index = -1;
+#endif
     switch (version_index) {
         case 0:
             GbEmu_BlitWithPixelOp((u16*)(D_8122C754 + 0x6706), (u16*)(sUiGraphics + 0x6FD8), 0, 0x17, 0x19);
@@ -2736,9 +2883,13 @@ void GbEmu_InitSession(s32 arg0, s32 port, OSId thread_id, s32 thread_priority, 
         }
     }
 
+#if defined(PORT_JP_TOWER)
+    GbEmu_JpLoadUiGraphics(sGbEmuHeapCursor);
+#else
     Dma_WriteChunks((uintptr_t)(sGbEmuHeapCursor + 0xC5C0), (uintptr_t)D_102BA0,
                     ((uintptr_t)fragment2_ROM_START + 1) & ~1, 0);
     Yay0_Decompress((void*)((uintptr_t)sGbEmuHeapCursor + 0xC5C0), sGbEmuHeapCursor);
+#endif
     sUiGraphics = sGbEmuHeapCursor;
     sGbEmuHeapCursor += 0xC5C0;
     sGbEmu->unk_5C58 = sUiGraphics;
@@ -2782,6 +2933,21 @@ void GbEmu_InitSession(s32 arg0, s32 port, OSId thread_id, s32 thread_priority, 
         sGbEmuHeapCursor += 0x2800;
     }
 
+#if defined(PORT_JP_TOWER)
+    // PORT: the Japanese ROM has the palette (first in the western files) and the picture of each frame apart
+    for (i = 1; i <= ((sGbTowerUnlockTier == 2) ? 2 : 1); i++) {
+        static const u32 frames[3][3] = {
+            { 0x812385CC, 0x8122B660, 0x5DC }, { 0x812387CC, 0x8122BC3C, 0x866C }, { 0x812389CC, 0x812342A8, 0x4324 }
+        };
+        const u32* frame = frames[(sGbTowerUnlockTier == 0) ? 0 : i];
+        const u8* palette = GbEmu_JpData(frame[0], 0x200);
+        u8* picture = GbEmu_JpData(frame[1], frame[2]);
+        if (palette != NULL && picture != NULL) {
+            memcpy(sBorderImages[i], palette, 0x200);
+            Yay0_Decompress(picture, (u8*)sBorderImages[i] + 0x200);
+        }
+    }
+#else
     switch (sGbTowerUnlockTier) {
         case 2:
             Dma_WriteChunks((uintptr_t)sBorderImages[0], (uintptr_t)D_FDE40, ((uintptr_t)D_102BA0_END + 1) & ~1, 0);
@@ -2797,6 +2963,7 @@ void GbEmu_InitSession(s32 arg0, s32 port, OSId thread_id, s32 thread_priority, 
             Yay0_Decompress(sBorderImages[0], sBorderImages[1]);
             break;
     }
+#endif
 
     // PORT: the original spins forever unless exactly GB_EMU_HEAP_SIZE bytes were handed out; host struct sizes differ
     if ((sGbEmuHeapCursor - (u8*)sGbEmuHeapStart) > GB_EMU_HEAP_SIZE + 0x1000) {
@@ -3304,6 +3471,167 @@ update_menu:
     }
 }
 
+#if defined(PORT_JP_TOWER)
+// PORT: the Japanese pause menu (jp/gb_emu_screen.c), driven by the western sPauseMenuState. Offsets are bytes.
+#define JP_BLIT(pos, vram, width, height) \
+    GbEmu_BlitWithPixelOp((u16*)(pos), (u16*)GbEmu_JpData(vram, (width) * (height) * 2), 0, width, height)
+#define JP_TEXT_SIZE 0x80
+
+static void GbEmu_JpDrawMenuItems(u8* fb, s32 cursor) {
+    static const struct {
+        u32 item, help;
+    } texts[3] = {
+        { 0x8121E924, 0x8121E934 }, // ゲームをつづける
+        { 0x8121E964, 0x8121E974 }, // ゲームをやめる
+        { 0x8121E9CC, 0x8121E9E0 }, // せつめい・コンフィグ
+    };
+    s32 selected = (cursor == 5) ? 1 : cursor;
+    s32 i;
+
+    GbEmu_DrawTextCommands((u16*)fb, GbEmu_JpData(0x8121E918, JP_TEXT_SIZE));
+    for (i = 0; i != 0x140; i += 0x20) {
+        JP_BLIT(fb + 0xC806 + i, 0x8121CAF0, 0xC, 5);
+    }
+    JP_BLIT(fb + selected * 0x2D00 + 0x4618, 0x8121CB68, 0x10, 0xA);
+    for (i = 0; i < 3; i++) {
+        u8* item = GbEmu_JpData(texts[i].item, JP_TEXT_SIZE);
+        item[4] = (i == selected) ? 8 : 0xA;
+        GbEmu_DrawTextCommands((u16*)fb, item);
+    }
+    // 5: 「レポート」した? ホントに おわってもいい?
+    GbEmu_DrawTextCommands((u16*)fb, GbEmu_JpData((cursor == 5) ? 0x8121E9A8 : texts[selected].help, JP_TEXT_SIZE));
+}
+
+static void GbEmu_JpDrawQuitConfirm(u8* fb, s32 no) {
+    u8* text = GbEmu_JpData(0x8121EABC, JP_TEXT_SIZE);
+
+    GbEmu_JpDrawMenuItems(fb, 5);
+    text[no ? 4 : 0xC] = 8;
+    text[no ? 0xC : 4] = 0xA;
+    GbEmu_DrawTextCommands((u16*)fb, text);
+    JP_BLIT(fb + 0x13B00 + (no ? 0xE : 0x45) * 2, 0x8121CB68, 0x10, 0xA);
+}
+
+// the button a binding stands for: 0 START, 1 L, 2 R, 3 C-Left, 4 C-Down
+static void GbEmu_JpDrawButtonIcon(u8* pos, s32 binding) {
+    static const u16 icons[5] = { 0xBBD8, 0xB8D8, 0xBA58, 0xB5D8, 0xB458 };
+
+    GbEmu_BlitWithPixelOp((u16*)pos, (u16*)(sUiGraphics + icons[(binding >= 0 && binding < 5) ? binding : 0]), 0, 0x10, 0xC);
+}
+
+static void GbEmu_JpDrawButtonChoices(u8* fb, s32 binding) {
+    s32 i;
+
+    JP_BLIT(fb + binding * 0x24, 0x8121E5A8, 0x18, 0x12);
+    for (i = 0; i < 5; i++) {
+        GbEmu_JpDrawButtonIcon(fb + 0x786 + i * 0x24, i);
+    }
+}
+
+// `select` edits the SELECT row, `slide` (0-6) opens the row for the five choices
+static void GbEmu_JpDrawButtonConfig(u8* fb, s32 select, s32 slide) {
+    u8* frame;
+    s32 start_x = 0x2D - ((!select) ? slide * 6 : 0);
+    s32 select_x = 0x2B - (select ? slide * 6 : 0);
+    s32 i;
+
+    if (sGbTowerUnlockTier == 0) {
+        fb -= 0x4B00;
+    } else {
+        JP_BLIT(fb + 0xF22, 0x8121D9A8, 0x10, 0xC);
+        GbEmu_DrawTextCommands((u16*)fb, GbEmu_JpData(0x8121EA0C, JP_TEXT_SIZE));
+        GbEmu_DrawTextCommands((u16*)fb, GbEmu_JpData((sGbTowerUnlockTier == 1) ? 0x8121EA54 : 0x8121EA7C, JP_TEXT_SIZE));
+    }
+    GbEmu_DrawTextCommands((u16*)fb, GbEmu_JpData(0x8121EAA0, JP_TEXT_SIZE));
+    GbEmu_DrawTextCommands((u16*)fb, GbEmu_JpData(0x8121EAAC, JP_TEXT_SIZE));
+    JP_BLIT(fb + 0x138AE, 0x8121D3A8, 0x10, 0xC);
+
+    frame = fb + 0xBB80;
+    JP_BLIT(frame, 0x8121CCA8, 8, 8);
+    for (i = 0; i < 18; i++) {
+        if (i == 1) {
+            i = 8; // (the title is in the gap)
+        }
+        JP_BLIT(frame + 0x10 + i * 0x10, 0x8121CD28, 8, 8);
+    }
+    JP_BLIT(frame + 0x130, 0x8121CDA8, 8, 8);
+    for (i = 1; i <= 6; i++) {
+        JP_BLIT(frame + i * 0x1400, 0x8121CE28, 8, 8);
+        JP_BLIT(frame + i * 0x1400 + 0x130, 0x8121CEA8, 8, 8);
+    }
+    JP_BLIT(frame + 7 * 0x1400, 0x8121CF28, 8, 8);
+    JP_BLIT(frame + 7 * 0x1400 + 0x130, 0x8121D028, 8, 8);
+    for (i = 0; i < 18; i++) {
+        JP_BLIT(frame + 7 * 0x1400 + 0x10 + i * 0x10, 0x8121CFA8, 8, 8);
+    }
+
+    if (slide == 6) {
+        GbEmu_JpDrawButtonChoices(fb + (select ? 0xFF76 : 0xCAF6), select ? sButtonBindings.selectBinding : sButtonBindings.startBinding);
+    } else if (slide == 0) {
+        JP_BLIT(fb + (select ? 0x10BA8 : 0xD728), 0x8121CB68, 0x10, 0xA);
+    }
+    JP_BLIT(fb + start_x * 2 + 0xD200, 0x8121E1E8, 0x18, 0xC);
+    JP_BLIT(fb + start_x * 2 + 0xD236, 0x8121E428, 0x10, 0xC);
+    JP_BLIT(fb + select_x * 2 + 0x10680, 0x8121DFA8, 0x18, 0xC);
+    JP_BLIT(fb + select_x * 2 + 0x106BA, 0x8121E428, 0x10, 0xC);
+    if (slide == 0 || select) {
+        GbEmu_JpDrawButtonIcon(fb + 0xD2C4, sButtonBindings.startBinding);
+    }
+    if (slide == 0 || !select) {
+        GbEmu_JpDrawButtonIcon(fb + 0x10744, sButtonBindings.selectBinding);
+    }
+}
+
+void GbEmu_DrawPauseMenu(intptr_t framebuffer) {
+    u8* fb = (u8*)framebuffer + 0x787C;
+    s32 state = sPauseMenuState;
+
+    switch (state) {
+        case 1:
+        case 17:
+            GbEmu_JpDrawMenuItems(fb, 0);
+            break;
+        case 2:
+            GbEmu_JpDrawMenuItems(fb, 1);
+            break;
+        case 3:
+            GbEmu_JpDrawMenuItems(fb, 2);
+            break;
+        case 4:
+        case 5:
+        case 14:
+            GbEmu_JpDrawQuitConfirm(fb, state == 5);
+            break;
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            GbEmu_JpDrawButtonConfig(fb, state >= 10, (state == 6 || state == 10) ? 0 : D_8122C4F8 * 6 / 10);
+            break;
+        case 0x12:
+        case 0x13:
+            GbEmu_DrawTextCommands((u16*)framebuffer, GbEmu_JpData(0x8121EAD0, JP_TEXT_SIZE)); // セーブできませんでした
+            /* fallthrough */
+        case 0x14:
+        case 0x15:
+            if (state == 0x15) {
+                GbEmu_DrawTextCommands((u16*)framebuffer, GbEmu_JpData(0x8121EB40, JP_TEXT_SIZE));
+            }
+            GbEmu_DrawTextCommands((u16*)framebuffer, GbEmu_JpData(0x8121EAE4, JP_TEXT_SIZE));
+            sOverlayIndex ^= 1;
+            sAccessIconFrame = (sAccessIconFrame + 1) % 11;
+            GbEmu_DrawAccessIcon((u16*)(sOverlayImages[sOverlayIndex] + ACCESS_ICON_POS), 1, sAccessIconFrame);
+            sRenderTasks[sFramebufferIndex].task.t.ucode_data_size = 0x1010;
+            sRenderTasks[sFramebufferIndex].task.t.ucode_data = (u64*)sOverlayImages[sOverlayIndex];
+            sRenderTasks[sFramebufferIndex].task.t.yield_data_size &= 0xFFFF;
+            break;
+    }
+}
+#else
 /**
  * Draws the pause menu, help texts, quit prompt, config screen or error message
  * for the current sPauseMenuState into the framebuffer.
@@ -3620,6 +3948,8 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
             base[(row + 17) * 320 + x + i] = GB_PX(0xE71C);
     }
 }
+
+#endif
 
 // Revision 1 lowers the PAL vertical scale and also applies it when a transfer starts.
 #if defined(VERSION_US_REV1) || defined(VERSION_US_REV2) || defined(VERSION_PAL)
@@ -4056,13 +4386,13 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
                 emu->speedMultiplier = i;
                 switch (sGbTowerUnlockTier) {
                     case 2:
-                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_POS(0x5D4)),
+                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_2_OF_3),
                                               (u16*)(((i >= 2) ? 0xAC58 : 0xACB8) + sUiGraphics), 0, 8, 6);
-                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_POS(0x5E4)),
+                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_3_OF_3),
                                               (u16*)(((i == 4) ? 0xAC58 : 0xACB8) + sUiGraphics), 0, 8, 6);
                         break;
                     case 1:
-                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_POS(0x5DA)),
+                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_2_OF_2),
                                               (u16*)(((i >= 2) ? 0xAC58 : 0xACB8) + sUiGraphics), 0, 8, 6);
                         break;
                 }
@@ -4188,8 +4518,13 @@ void GbEmu_Init(unk_D_800AA660* client) {
     sButtonBindings.startBinding = ((client->session.buttonBindings & 0xFF00) >> 8);
     sButtonBindings.selectBinding = (client->session.buttonBindings + 1) & 0xFF;
     GbEmu_ApplyButtonMapping();
+#if defined(PORT_JP_TOWER)
+    gGbEmuFont1Data = client->font1; // PORT: the Japanese game's fonts start at the first glyph
+    gGbEmuFont2Data = client->font2;
+#else
     gGbEmuFont1Data = client->font1 + 0x90;
     gGbEmuFont2Data = client->font2 + 0x90;
+#endif
     GbEmu_InitSession(0, GbSave_GetActivePort(), 5, 0x50, &gSIEventMesgQueue, client->session.partyIcons);
 }
 
