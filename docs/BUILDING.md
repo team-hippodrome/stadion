@@ -127,7 +127,7 @@ moves `latest` and creates the GitHub release, after asking. `--only macos,windo
 changes in that repository, then update the submodule pointer here after the fork commit is available remotely.
 Setup and CI use the pinned source directly; do not export or apply a libultraship patch.
 
-The pin moves only by a commit here. Every six hours `.github/workflows/update-libultraship.yml` checks the fork's
+The pin moves only by a commit here. Every Monday `.github/workflows/update-libultraship.yml` checks the fork's
 `main` and, if it has changes, opens a pull request from the branch `libultraship-update` (or adds to the open one) and
 builds it. Nothing merges by itself: compare the replays first, as the pull request says.
 

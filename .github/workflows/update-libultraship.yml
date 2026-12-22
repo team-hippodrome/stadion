@@ -1,11 +1,11 @@
 # Opens a pull request when Team Hippodrome's libultraship has changes Stadion does not have yet, and starts the Build
-# workflow on it. Checks every six hours; run it by hand from the Actions tab to check at once. Never merges anything.
+# workflow on it. Checks every Monday (14:17 UTC); run it by hand from the Actions tab to check at once. Never merges anything.
 # Needs "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General).
 name: Update libultraship
 
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 14 * * 1'
   workflow_dispatch:
 
 permissions:
