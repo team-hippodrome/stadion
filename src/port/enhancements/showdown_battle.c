@@ -668,6 +668,11 @@ void PortReplay_AfterMove(void) {
     Replay_SetEffects(!sReplay.side, &action->moved[!sReplay.side]);
 }
 
+// An action the log does not show (a trapped Pokémon's, in old logs) has no poison, burn or Leech Seed of its own either
+int PortReplay_SkipResidual(void) {
+    return sReplay.battle != NULL && sReplay.action == NULL;
+}
+
 // and after them: the engine keeps the HP each step leaves (unk_0E, unk_10) until it shows it
 void PortReplay_AfterResidual(void) {
     const SdAction* action = sReplay.action;

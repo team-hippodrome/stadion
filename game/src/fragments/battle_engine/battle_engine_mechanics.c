@@ -2015,7 +2015,7 @@ void Battle_ResolveMonAction(void) {
     ProcessBattleTurn();
     PortReplay_AfterMove(); // PORT: Showdown replay
     // PORT: in harder Vs. Mewtwo's Round 2, Mewtwo takes residual damage after its second action, not its first
-    if (!PortEnh_MewtwoSkipResidual()) {
+    if (!PortEnh_MewtwoSkipResidual() && !PortReplay_SkipResidual()) {
         Battle_ApplyResidualEffects();
     }
     PortEnh_MewtwoActionResolved();

@@ -8,6 +8,7 @@
 #include <libultraship/libultraship.h>
 #include <fast/Fast3dWindow.h>
 #include <fast/interpreter.h>
+#include <ship/window/FileDrop.h>
 #include <ship/config/Config.h>
 #include <ship/config/ConsoleVariable.h>
 #include <ship/debug/Console.h>
@@ -417,6 +418,8 @@ bool Init() {
     sContext->GetChildren().Add(crashHandler);
     CrashHandlerSetComponent(crashHandler);
 
+    // files dropped onto the window: the SDL and DXGI backends hand them to the context's FileDrop (Showdown replays)
+    sContext->GetChildren().Add(std::make_shared<Ship::FileDrop>(sWindow));
     sContext->GetChildren().Add(sWindow);
     WindowSetWindowComponent(sWindow);
     GfxSetFast3dWindow(sWindow);
