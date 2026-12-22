@@ -67,6 +67,14 @@ player's Transfer Pak. Select **PLAY** to start; your choices are remembered.
 
 ## Configuration
 
+### Launcher language
+
+The launcher is in English, Spanish, Japanese, Portuguese, German, Korean, French and
+Italian. It uses the first of your system's preferred languages that it supports, or a
+closely related one (Spanish for Catalan, for example), and English otherwise. **Language**
+at the top of the launcher picks another one at once. The game's own text has its own
+setting, in the game's Options menu, and the save editor is in English.
+
 ### Controllers and local multiplayer
 
 Controllers are detected automatically. Each one gets its own player in the order

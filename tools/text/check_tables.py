@@ -52,10 +52,15 @@ def main():
         if h != head:
             errors.append(f"{name}: header {','.join(h)}\n  expected {','.join(head)}"); continue
         src = T.source_of(path)
-        if src is None:  # port.csv: ids unique, the English cell filled
+        if src is None:  # port.csv, launcher.csv: ids unique, the English cell filled
             ids = [d["id"] for d in dicts]
             errors += [f"{name}: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
             errors += [f"{name}: {d['id']} has no English" for d in dicts if not d["en"]]
+            for d in dicts:  # {0}, {rom} ...: every translation keeps the English cell's placeholders
+                if os.path.basename(path) == "launcher.csv":
+                    want = set(re.findall(r"\{\d\}", d["en"]))
+                    errors += [f"{name}: {d['id']} {l}: placeholders differ from the English cell"
+                               for l in T.LANGS if d[l] and set(re.findall(r"\{\d\}", d[l])) != want]
             continue
         seen, prev = set(), None
         for n, (d, rr) in enumerate(zip(dicts, raw_rows), start=2):

@@ -111,6 +111,32 @@ strings it misses by hand with `ROM_` ids.
 (`src/port/language_prompt.cpp`), in every language. It is not ROM text. `{rom}` and `{locale}` stand for the
 `LANGUAGE_NAME_*` of the ROM's and the system's language in the cell's language; English `{a_rom}` adds "a" or "an".
 
+## The launcher
+
+`launcher.csv` (`id,en,es,jp,pt,de,ko,fr,it,note`) holds all of the launcher's text; `src/port/launcher.cpp` has none of
+its own. `Port::Tr("ID", { ... })` (`src/port/launcher_text.h`) gives the cell in the launcher's language, with `{0}`,
+`{1}` replaced by the arguments; an empty cell falls back to English. Ids name what the text is for, not where it is
+drawn, so another layout can use the same rows. A new string needs a row and its `Tr` call, nothing else.
+
+- `MSG_*` rows are the messages that code without the table writes in English (the file checks, the save import). The
+  launcher finds the row by its English text (`Port::TrMessage`), so the `en` cell has to match the source.
+- `CHEAT_<key>` and `CHEAT_<key>_HINT` belong to the cheats of `src/port/cheats.cpp`.
+- `MODE_ON` / `MODE_OFF` are the settings with more than two choices; `ON` / `OFF` a plain switch (Oui / Non).
+- A line break in a cell, or `\n`, starts a new line, also on a button.
+- Labels shrink a little to fit their button and hints wrap, but short labels look best. Characters Pop and Unifont
+  both lack (hippodrome-utils `assets/font`) show as `?`.
+
+`python3 -m unittest tools/test_launcher_text.py tools/test_launcher_language.py` checks the ids against the code, that
+every language is filled in, and the choice of the language:
+
+1. the first of the system's preferred languages that is supported, exactly or without its region (`es-MX`, `pt-BR`);
+2. else the first one that Unicode CLDR's language matching data puts close to a supported language (Catalan, Galician
+   and Basque to Spanish, Luxembourgish to German, ...; `src/port/launcher_language.cpp`);
+3. else English.
+
+The launcher's **Language** button overrides it (`gLauncher.Language`). To test, set `PORT_LOCALE` to a list of
+languages (`PORT_LOCALE=ca-ES,nl`).
+
 ## In the game
 
 The loaded ROM's language picks `<src>.csv` (packed into `pokestadium.o2r` with Unifont's and Pop's glyphs), and the
