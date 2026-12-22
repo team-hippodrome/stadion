@@ -111,6 +111,9 @@ uint32_t Port_FragmentRomWord(uintptr_t fragmentRom, uint32_t fragmentVram, uint
 // A file of a ROM archive that restored content takes from another release (src/port/restored_content.h): archiveRaw
 // is the archive's start as Port_RomToRaw marks it; sets *start (marked) and *size and returns 1, else 0.
 int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, uint32_t* size);
+// A species' battle cues (PokemonBattleCues, at ROM offset romStart) from the release its model is taken from: the
+// offset to read them at (romStart itself for the loaded ROM's own).
+uint32_t Port_RestoredBattleCues(int species, uint32_t romStart);
 
 // The Nintendo Cups (nintendo_cup.cpp). Port_NcAvailable: a Japanese ROM was provided beside a western one, so the
 // stadium select screen offers Nintendo Cup '97, '98 and '99 beside the Poké Cup. Session mode 3 is the Poké Cup or,

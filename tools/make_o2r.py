@@ -37,6 +37,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     # the port's own strings in every language (translation/port.csv: the first-boot language prompt,
     # src/port/language_prompt.cpp) and the fonts that draw them (hippodrome-utils' assets/font, with their licences)
     z.write(root / "translation/port.csv", "translation/port.csv")
+    # the launcher's text in every language (src/port/launcher_text.cpp)
+    z.write(root / "translation/launcher.csv", "translation/launcher.csv")
     # the translations of each source ROM's text the game draws in the chosen language (src/port/text_lookup.cpp;
     # translation/README.md). Only the tables: they hold no ROM text.
     for src in ("en", "es", "fr", "de", "it", "jp"):

@@ -52,6 +52,9 @@ void Port_Enh_SetNidoqueenAnimation(int animation);
 // A file of an archive read from the ROM (archiveRaw: the archive's start as Port_RomToRaw marks it, index: the file)
 // that restored content takes from another ROM: sets *start (a marked offset) and *size and returns 1, else 0.
 int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, uint32_t* size);
+// Where to read a species' battle cues (PokemonBattleCues: which of its model's animations each cue plays) that the
+// game keeps at ROM offset romStart: they have to come from the release the model comes from.
+uint32_t Port_RestoredBattleCues(int species, uint32_t romStart);
 
 // The Nintendo Cups' hooks (Port_Nc*) are declared in StadionPort.h.
 

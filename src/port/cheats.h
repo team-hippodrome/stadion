@@ -46,9 +46,7 @@ void Port_GbCheatsApply(void (*write)(uint16_t address, uint8_t value), int port
 
 namespace Port {
 struct CheatInfo {
-    const char* key;   // gCheats.<key>: player mask
-    const char* label; // launcher row
-    const char* hint;  // launcher tooltip
+    const char* key; // gCheats.<key>: player mask; its name and tooltip: CHEAT_<key>[_HINT] in translation/launcher.csv
 };
 const CheatInfo& Cheat(int cheat);
 // gCheats.Gb<port+1>.Codes: the codes as typed

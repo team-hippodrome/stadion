@@ -545,6 +545,8 @@ void Battle_LoadAnimationAndMarkMoveIllegality(ActivePokemon* pokemon, s32 mark_
     if ((pokemon->displayObject.objectType == PIKACHU) && (battle_mon->rentalInfo & 0x80)) {
         rom_address = (uintptr_t)_70D3A0_ROM_START + ((u32)D_80075BD0[PARTNER_PIKACHU_CUE_BANK] & 0xFFFFFF);
     }
+    // PORT: restored content: the Japanese Nidoqueen's animations are numbered differently
+    rom_address = Port_RestoredBattleCues(species + 1, rom_address);
     transform_end = ((uintptr_t)_70D3A0_ROM_START + ((uintptr_t)(D_6E910 + (species << 5)) & 0xFFFFFF)) + 0x20;
     Dma_WriteChunks(sSideBattleCues[side_index], rom_address, rom_address + 0xBC0, 0);
 
