@@ -6,7 +6,9 @@
 //   three pieces are read from it; the Gallery's text stays the loaded ROM's own (its textdata has the Gallery tables
 //   translated). Without one the Gallery cannot be entered, as on those cartridges.
 // - Nidoqueen's animation: the Japanese release has its own (Pokémon model archive file 30). With a Japanese ROM
-//   provided, either one can be chosen; otherwise the loaded ROM's own is used.
+//   provided, either one can be chosen; otherwise the loaded ROM's own is used. That model has one animation more
+//   than the western one (number 6), so the later ones (being hit, fainting) have other numbers: its battle cues, which
+//   name them, are read from the Japanese ROM too.
 // - The Nintendo Cups: with a Japanese ROM provided, Nintendo Cup '97, '98 and '99 beside the Poké Cup
 //   (nintendo_cup.cpp).
 // - Jynx's colour: Original (USA 1.0 and the Japanese release) or Purple (every later release): model archive file
@@ -42,6 +44,9 @@ constexpr uint32_t kIconArchive = 0x81D000;                    // menu icons, th
 // where the Japanese release keeps them (it has no layout table: rom_version.h)
 constexpr uint32_t kJpModelArchive = 0x920000;
 constexpr uint32_t kJpIconArchive = 0x818000;
+// the per-species battle cues (PokemonBattleCues), at the same offsets from the start in every release
+constexpr uint32_t kBattleCues = 0x70E6B0;
+constexpr uint32_t kJpBattleCues = 0x711360;
 constexpr int kNidoqueenFile = 31 - 1;
 constexpr int kJynxFile = 124 - 1;
 
@@ -115,6 +120,11 @@ int EnvChoice(const char* name, const char* first, const char* second) {
     if (strcmp(v, first) == 0) return 1;
     if (strcmp(v, second) == 0) return 2;
     return 0;
+}
+
+// the extra ROM Nidoqueen's model and battle cues come from (0: the loaded ROM)
+int NidoqueenSlot() {
+    return Port_Enh_NidoqueenAnimation() == PORT_NIDOQUEEN_JAPANESE ? gJapanSlot : 0;
 }
 
 // the Rev 2 archive's file `index` in the ROM in slot: its marked start and size (false when it cannot be read)
@@ -273,7 +283,7 @@ int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, ui
         if (color == PORT_JYNX_ORIGINAL) slot = gOriginalSlot;
         else if (color == PORT_JYNX_PURPLE) slot = gPurpleSlot;
     } else if (index == kNidoqueenFile && models) {
-        if (Port_Enh_NidoqueenAnimation() == PORT_NIDOQUEEN_JAPANESE) slot = gJapanSlot;
+        slot = NidoqueenSlot();
     }
     if (slot <= 0) {
         return 0; // the loaded ROM's own
@@ -282,6 +292,11 @@ int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, ui
                          start, size)
                ? 1
                : 0;
+}
+
+uint32_t Port_RestoredBattleCues(int species, uint32_t romStart) {
+    const int slot = species == kNidoqueenFile + 1 ? NidoqueenSlot() : 0;
+    return slot > 0 ? Port_RomRawIn(slot, kJpBattleCues + (romStart - kBattleCues)) : romStart;
 }
 
 } // extern "C"
