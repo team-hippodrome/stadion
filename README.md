@@ -28,10 +28,13 @@ To download the game, please see the [latest release](https://github.com/team-hi
 - A launcher that checks your ROM and save files, imports existing N64 saves and backs them up automatically.
 - Restored Content from the Japanese and English Version
 - Harder Vs Mewtwo Fight
+- Continues in the Gym Leader Castle.
+- Bug Fixes
 - Trainer Memory: have a record of what moves opponent trainers have used
 - Move Queuing: Press Z during move animations to queue a move
 - Hue editor to change your Pokemon's hue without changing its nickname
 - Move descriptions: Press the D pad to get a description of moves.
+- Watch Pokemon Showdown replays in-game.
 
 ## Acknowledgments
 - The [decompilation contributors](https://github.com/michiiik/pokestadium).
