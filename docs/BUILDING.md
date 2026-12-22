@@ -127,6 +127,10 @@ moves `latest` and creates the GitHub release, after asking. `--only macos,windo
 changes in that repository, then update the submodule pointer here after the fork commit is available remotely.
 Setup and CI use the pinned source directly; do not export or apply a libultraship patch.
 
+The pin moves only by a commit here. Every Monday `.github/workflows/update-libultraship.yml` checks the fork's
+`main` and, if it has changes, opens a pull request from the branch `libultraship-update` (or adds to the open one) and
+builds it. Nothing merges by itself: compare the replays first, as the pull request says.
+
 For an existing checkout, first save any local libultraship edits (including untracked files) outside the checkout.
 If the old setup applied the renderer patch, restore the tracked files to the old pinned revision only after
 backing up those edits. Then run `tools/setup.sh`: it synchronizes the submodule URL before updating the pin.
