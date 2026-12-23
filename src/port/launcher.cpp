@@ -2929,7 +2929,8 @@ class LauncherWindow : public Ship::GuiWindow {
         ImDrawList* dl = ImGui::GetWindowDrawList();
         dl->AddRectFilled(P(x, y), P(x + w, y + h), Hex(Theme::card), 8 * mScale);
         dl->AddRect(P(x, y), P(x + w, y + h), Hex(Theme::cardBorder), 8 * mScale);
-        Heading(x, y, w, Tr("ENH_TITLE"), Tr("ENH_HINT"), 140, 108);
+        // (the hint says that the enhancements are on by default; the gags are not)
+        Heading(x, y, w, Tr("ENH_TITLE"), mEnhancementsPage == kGagsPage ? "" : Tr("ENH_HINT"), 140, 108);
         if (Button(Tr("DONE"), x + w - 108, y + 9, 94, 26)) {
             mEnhancements = false;
         }
@@ -2940,8 +2941,8 @@ class LauncherWindow : public Ship::GuiWindow {
         }
         const float lx = x + 14;
         {
-            const int p = Choice("enh-page", { Tr("ENH_PAGE_QOL"), Tr("ENH_PAGE_GAMEPLAY"), Tr("ENH_PAGE_STATEXP"), Tr("ENH_PAGE_LOOKS"), Tr("ENH_PAGE_RESTORED") },
-                                 mEnhancementsPage, lx, y + 56, 130, w - 28);
+            const int p = Choice("enh-page", { Tr("ENH_PAGE_QOL"), Tr("ENH_PAGE_GAMEPLAY"), Tr("ENH_PAGE_STATEXP"), Tr("ENH_PAGE_LOOKS"), Tr("ENH_PAGE_RESTORED"), Tr("ENH_PAGE_GAGS") },
+                                 mEnhancementsPage, lx, y + 56, std::min(130.0f, (w - 28) / kEnhancementPages), w - 28);
             if (p >= 0) mEnhancementsPage = p;
         }
         const float top = y + 98; // the page's first row
@@ -2952,11 +2953,30 @@ class LauncherWindow : public Ship::GuiWindow {
             case 1: bottom = GameplayRows(x, top, w); break;
             case 2: bottom = StatExpRows(x, top, w); break;
             case 3: bottom = AestheticsRows(x, top, w); break;
-            default: bottom = RestoredRows(x, top, w); break;
+            case 4: bottom = RestoredRows(x, top, w); break;
+            default: bottom = GagsRows(x, top, w); break;
         }
         EndScroll(bottom + 4);
     }
-    static constexpr int kEnhancementPages = 5;
+    static constexpr int kEnhancementPages = 6;
+    static constexpr int kGagsPage = 5;
+
+    // Enhancements > Gags: the jokes (enhancements/gags.c), off by default
+    float GagsRows(float x, float y, float w) {
+        const float lx = x + 14, cx = x + 190, tx = x + 370;
+        float ry = y + Hint(lx, y + 1, w - 40, Tr("ENH_GAGS_HINT")) + 18;
+        auto row = [&](const char* name, const char* id, const char* hint, int on, void (*set)(int)) {
+            Text(lx, ry + 5, Tr(name), gFonts.body, Theme::text, cx - lx - 8);
+            const float hintH = Hint(tx, ry + 1, x + w - 24 - tx, Tr(hint));
+            const int c = Choice(id, OnOff(), on != 0 ? 0 : 1, cx, ry, 64, tx - cx - 14);
+            if (c >= 0) set(c == 0);
+            ry += std::max(44.0f, hintH + 14);
+        };
+        row("ENH_BALDTRES", "baldtres", "ENH_BALDTRES_HINT", Port_Enh_BaldtresEnabled(), Port_Enh_SetBaldtresEnabled);
+        row("ENH_METRONOME", "metronome", "ENH_METRONOME_HINT", Port_Enh_MetronomeModeEnabled(), Port_Enh_SetMetronomeModeEnabled);
+        row("ENH_MISSINGNO", "missingno", "ENH_MISSINGNO_HINT", Port_Enh_MissingnoRentalEnabled(), Port_Enh_SetMissingnoRentalEnabled);
+        return ry;
+    }
 
     // Enhancements > Quality of Life: on / off rows; returns the design y under the last row
     float QualityOfLifeRows(float x, float y, float w) {

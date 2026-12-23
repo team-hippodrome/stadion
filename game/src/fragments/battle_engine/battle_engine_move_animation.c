@@ -603,6 +603,8 @@ void Battle_LoadAnimationAndMarkMoveIllegality(ActivePokemon* pokemon, s32 mark_
     Dma_WriteChunks(sPlayerTagTeam[side_index], rom_address, rom_address + 0x10, 0);
 
     Battle_DmaLoadSpeciesLearnsets(species, &pokemon->redBlueLearnsets[0], &pokemon->yellowLearnsets[0]);
+    // PORT: the Substitute's doll has no entry in the last three tables, nor a faint of its own (gags.c)
+    PortEnh_MissingnoPresentation(pokemon, side_index);
 
     if (sPlayerTagTeam[side_index]->firstPartner != 0) {
         Battle_DmaLoadSpeciesLearnsets(sPlayerTagTeam[side_index]->firstPartner - 1, &pokemon->redBlueLearnsets[1],

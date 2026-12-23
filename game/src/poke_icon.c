@@ -132,6 +132,9 @@ void func_8001A324(unk_func_8001A024* arg0, s32 arg1, s32 arg2, u16 arg3) {
         w = arg0->unk_08[arg1].unk_0C->width;
         h = arg0->unk_08[arg1].unk_0C->height;
         bzero(arg0->unk_08[arg1].unk_0C->img_p, w * h * 2);
+        arg0->unk_08[arg1].unk_10.raw = 0;
+        // PORT: Missingno Rental (src/port/enhancements/gags.c)
+        PortEnh_MissingnoVariant(arg2, &arg0->unk_08[arg1].unk_10);
         if ((arg2 <= 0) || (arg2 >= 0x98)) {
             arg2 = 0x98;
         }
@@ -139,7 +142,6 @@ void func_8001A324(unk_func_8001A024* arg0, s32 arg1, s32 arg2, u16 arg3) {
         arg0->unk_08[arg1].unk_02 = arg3 & ~1;
         arg0->unk_08[arg1].unk_14.raw = arg2;
         arg0->unk_08[arg1].unk_08 = arg0->unk_18[arg2 - 1].unk_02 / 100.0f;
-        arg0->unk_08[arg1].unk_10.raw = 0;
         if (arg0->unk_18[arg2 - 1].name == NULL) {
             arg0->unk_08[arg1].unk_04 = arg0->unk_18[arg2 - 1].unk_08 - 0xE38;
         } else {
@@ -156,7 +158,8 @@ void func_8001A46C(unk_func_8001A024* arg0, s32 arg1, BattleMon* arg2, u16 arg3)
         w = arg0->unk_08[arg1].unk_0C->width;
         h = arg0->unk_08[arg1].unk_0C->height;
         bzero(arg0->unk_08[arg1].unk_0C->img_p, w * h * 2);
-        if (((s32)arg2->species.id > 0) && ((s32)arg2->species.id < 0x98)) {
+        if (((s32)arg2->species.id > 0) &&
+            (((s32)arg2->species.id < 0x98) || PortEnh_IsMissingno(arg2->species.id))) { // PORT: Missingno Rental (gags.c)
             arg0->unk_08[arg1].unk_00 = 3;
             arg0->unk_08[arg1].unk_14.raw = arg2;
             ;
@@ -332,10 +335,11 @@ s32 PokeIcon_ProcessAllSlots(unk_func_8001A024* arg0, s32 arg1) {
             if (Display_IsFrameReady() == 0) {
                 do { } while (Display_IsFrameReady() == 0); }
 
-            sp48.raw = 0;
+            // PORT: MissingNo.'s textures are glitched as its model loads, not the finished picture (gags.c)
+            sp48.raw = PortEnh_IsGlitch(temp_s1->unk_10.raw) ? temp_s1->unk_10.raw : 0;
             if (temp_s1->unk_00 & 2) {
                 PokeIcon_RequestFrameLoad(arg0->unk_04, *temp_s1->unk_14.ptr, sp48);
-                if (temp_s1->unk_10.raw != 0) {
+                if (temp_s1->unk_10.raw != sp48.raw) {
                     temp_s1->unk_00 |= 4;
                 }
             } else {
@@ -480,5 +484,9 @@ void PokeIcon_LoadModelTextureForMon(u16* arg0, s32 arg1, BattleMon* arg2) {
 
     Model_ComputeNicknameColorVariant(&sp1C, arg2);
     PokeIcon_LoadModelTexture(arg0, arg2->species.id);
+    if (PortEnh_IsGlitch(sp1C.raw)) { // PORT: Missingno Rental (src/port/enhancements/gags.c)
+        PortEnh_GlitchTexels((u8*)arg0, 40, 40);
+        return;
+    }
     PokeIcon_AdjustImageColors(arg0, 0x640, sp1C);
 }

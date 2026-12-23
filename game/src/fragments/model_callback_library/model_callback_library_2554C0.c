@@ -163,6 +163,13 @@ void DisplayList_InitAnimatedModelTexture(s32 arg0, unk_func_80011B94* display_n
     temp_v1 = ModelRenderer_GetActiveMode(); //! bug: Installation can read a NULL D_8006F09C before the event check.
     if (arg0 == 2) {
         PortEnhCardEffect* cardEffect = PortEnh_ActiveCardEffect();
+        // PORT: the Baldtres gag (src/port/enhancements/gags.c): no flame on Moltres' head
+        if (D_8006F09C != NULL && PortEnh_BaldtresHidesFlame(D_8006F09C->objectType)) {
+            gfx = Gfx_AllocDisplayList(sizeof(Gfx));
+            state->gfx = gfx;
+            gSPEndDisplayList(gfx);
+            return;
+        }
         addresses = (DisplayListAddresses*)Port_PdlWords(state->addresses);
         gfx = Gfx_AllocDisplayList(GFX_N64_BYTES(0x140));
         state->gfx = gfx;

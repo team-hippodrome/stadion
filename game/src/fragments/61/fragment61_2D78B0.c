@@ -81,6 +81,9 @@ s32 TeamSelection_CheckCartRemoved(s32 arg0) {
 
 #if !defined(VERSION_JP)
 char* TeamSelection_GetTextFromSetA(s32 arg0) {
+    if (PortEnh_MissingnoName(arg0) != NULL) { // PORT: Missingno Rental (src/port/enhancements/gags.c)
+        return (char*)PortEnh_MissingnoName(arg0);
+    }
     return Text_GetString(NULL, 0, sRentalSelectPokemonNames, arg0 - 1);
 }
 
@@ -1212,6 +1215,8 @@ void Rental_LoadRosterForMode(void) {
             // PORT: Stat Exp difficulty (an enhancement, Vanilla by default), once per loaded roster
             PortEnh_StatExpRentals(D_84211B38->unk_04, n);
         }
+        // PORT: the Missingno Rental gag (src/port/enhancements/gags.c)
+        D_84211B38 = PortEnh_MissingnoRentals(D_84211B38);
     }
 }
 

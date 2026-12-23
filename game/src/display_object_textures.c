@@ -32,6 +32,12 @@ void func_80018C40(unk_D_86002F34* arg0, arg1_func_80010CA8 arg1) {
             if (t[0] != 0 || tex == NULL || (uintptr_t)tex < 0x100000000ULL) {
                 continue;
             }
+            if (PortEnh_IsGlitch(arg1.raw)) { // Missingno Rental (src/port/enhancements/gags.c): its textures are type 2
+                if (t[1] == unk_D_86002F34_018_GFX_TYPE_2) {
+                    PortEnh_GlitchTexels(tex, (t[2] << 8) | t[3], (t[4] << 8) | t[5]);
+                }
+                continue;
+            }
             if (t[1] == unk_D_86002F34_018_GFX_TYPE_2) {
                 for (j = 0; j < n; j++, tex += 2) {
                     u16 v = Color_AdjustRGB5551((u16)((tex[0] << 8) | tex[1]), arg1);
@@ -48,7 +54,7 @@ void func_80018C40(unk_D_86002F34* arg0, arg1_func_80010CA8 arg1) {
                 }
             }
         }
-        for (i = 0; c != NULL && i < arg0->unk_25; i++, c += 0xC) {
+        for (i = 0; c != NULL && i < arg0->unk_25 && !PortEnh_IsGlitch(arg1.raw); i++, c += 0xC) {
             u8* tex = (u8*)Util_ConvertAddrToVirtAddr(PORT_BE32(*(const u32*)(c + 4)));
             s32 n = (s32)PORT_BE32(*(const u32*)c);
             if (tex == NULL || (uintptr_t)tex < 0x100000000ULL) {

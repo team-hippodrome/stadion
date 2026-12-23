@@ -224,7 +224,7 @@ void PortCheat_InitRuntime(ActivePokemon* ap) {
         return;
     }
     rt = &ap->state.runtime;
-    if (rt->id < 1 || rt->id > 151) {
+    if (rt->id < 1 || rt->id > ARRAY_COUNT(gSpeciesData)) {
         return;
     }
     perfect = Cheat_OnFor(PORT_CHEAT_PERFECT_STATS, ap);

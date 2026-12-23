@@ -562,6 +562,35 @@ struct BattleAiTeamState;
 int PortEnh_SleepClauseNotResting(struct ActivePokemon* active_pokemon, int slot, int game_slot);
 void PortEnh_SleepClauseSleepLanded(struct ActivePokemon* target);
 int PortEnh_SleepClauseFoeAsleep(struct BattleAiTeamState* team);
+// Gags (gags.c; hippodrome-utils docs/specs/GAGS.md), all off by default.
+// Baldtres: DisplayList_InitAnimatedModelTexture leaves out the flame of the species being drawn.
+// Metronome Mode: MetronomeTurn as a turn starts, before its order is worked out (Battle_StartTurn); MetronomeMove as a
+// Pokémon that can act does (ProcessBattleTurn); KeepsPp: 1 = no PP is spent (Battle_DecrementPP) or given back
+// (Battle_RefundSelectedMovePP); InitRuntime: end of Battle_InitPokemonRuntimeState.
+// Missingno Rental: MissingNo. is species 152, the Substitute's doll. IsMissingno: 1 when `species` is it and the option
+// is on. MissingnoName: its name, or NULL for any other species. MissingnoRentals: the rental roster with it added
+// (Rental_LoadRosterForMode). MissingnoPresentation: Battle_LoadAnimationAndMarkMoveIllegality, what the per-species
+// tables lack for the doll; FaintFrame: the frame of a faint animation (BattleScene_UpdateFaintAnimation and its
+// alternate). MissingnoVariant / MissingnoModel: the colour variant that stands for its glitched textures
+// (Model_ComputeNicknameColorVariant, Trainer_RequestPokeIcon), which the code that recolours a model's textures or an
+// icon tells by IsGlitch and draws with GlitchTexels.
+int PortEnh_BaldtresHidesFlame(int species);
+void PortEnh_MetronomeTurn(void);
+void PortEnh_MetronomeMove(struct BattleMonRuntime* runtime);
+int PortEnh_MetronomeKeepsPp(void);
+void PortEnh_MetronomeInitRuntime(struct ActivePokemon* active);
+struct RentalRoster;
+struct BattleSessionTeams;
+union arg1_func_80010CA8;
+int PortEnh_IsMissingno(int species);
+const char* PortEnh_MissingnoName(int species);
+struct RentalRoster* PortEnh_MissingnoRentals(struct RentalRoster* roster);
+void PortEnh_MissingnoPresentation(struct ActivePokemon* active, int32_t side);
+int32_t PortEnh_FaintFrame(struct ActivePokemon* active);
+void PortEnh_MissingnoVariant(int species, union arg1_func_80010CA8* variant);
+void PortEnh_MissingnoModel(struct BattleSessionTeams* teams, int species, union arg1_func_80010CA8* variant);
+int PortEnh_IsGlitch(uint32_t variant);
+void PortEnh_GlitchTexels(uint8_t* texels, int32_t width, int32_t height);
 // Continues in the Gym Leader Castle (glc_continues.c; hippodrome-utils docs/specs/CONTINUES_IN_GLC.md).
 // Active: a castle battle with the option on (battle_prep: perfect wins, Keep battling?, the loss menu). LastBattle: the
 // castle battle is the last of its run (the gym leader or the rival: no extra continue label). RivalBattle: active and

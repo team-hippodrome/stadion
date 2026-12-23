@@ -411,6 +411,7 @@ void Battle_StartTurn(void) {
     state1 = &sActivePokemon[0]->state;
     state2 = &sActivePokemon[1]->state;
     BattleScene_SetCameraSubstate(1, 1);
+    PortEnh_MetronomeTurn(); // PORT: the Metronome Mode gag (src/port/enhancements/gags.c)
 
     side = sBattleScene.scene->actingSide;
     sBattleScene.scene->actingSide = Battle_DetermineMoveOrder(sActivePokemon[0], sActivePokemon[1]);
@@ -997,13 +998,13 @@ void BattleScene_UpdateFaintAnimation(CameraNode* camera) {
         }
 
         if (((faint_cue->animationDuration >> 1) ==
-             (sActivePokemon[!sBattleScene.scene->actingSide]->displayObject.transformAnim.frameFixed >> 0x10)) &&
+             PortEnh_FaintFrame(sActivePokemon[!sBattleScene.scene->actingSide])) && // PORT: (gags.c)
             (active_pokemon_state->replacementState != REPLACEMENT_DEFEAT_PENDING)) {
             BattleBox_Open(9);
         }
 
         if (faint_cue->frameCounter ==
-            ((sActivePokemon[!sBattleScene.scene->actingSide]->displayObject.transformAnim.frameFixed >> 0x10) + 3)) {
+            (PortEnh_FaintFrame(sActivePokemon[!sBattleScene.scene->actingSide]) + 3)) { // PORT: (gags.c)
             sActivePokemon[!sBattleScene.scene->actingSide]->displayObject.node.renderFlags &= ~0x20;
             Battle_SetRuntimeFlags(sActivePokemon[!sBattleScene.scene->actingSide], ACTIVE_HOLD_RENDER);
             BattleScene_ResetCameraFrameCounter();
@@ -1162,13 +1163,13 @@ void BattleScene_UpdateAlternateFaintAnimation(CameraNode* camera) {
         }
 
         if (((move_cue->animationDuration >> 1) ==
-             (sActivePokemon[!sBattleScene.scene->actingSide]->displayObject.transformAnim.frameFixed >> 0x10)) &&
+             PortEnh_FaintFrame(sActivePokemon[!sBattleScene.scene->actingSide])) && // PORT: (gags.c)
             (acting_pokemon_state->replacementState != REPLACEMENT_DEFEAT_PENDING)) {
             BattleBox_Open(9);
         }
 
         if (move_cue->frameCounter ==
-            ((sActivePokemon[!sBattleScene.scene->actingSide]->displayObject.transformAnim.frameFixed >> 0x10) + 3)) {
+            (PortEnh_FaintFrame(sActivePokemon[!sBattleScene.scene->actingSide]) + 3)) { // PORT: (gags.c)
             sActivePokemon[!sBattleScene.scene->actingSide]->displayObject.node.renderFlags &= ~0x20;
             Battle_SetRuntimeFlags(sActivePokemon[!sBattleScene.scene->actingSide], 0x100);
             BattleScene_ResetCameraFrameCounter();

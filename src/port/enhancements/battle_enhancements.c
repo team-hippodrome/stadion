@@ -98,7 +98,7 @@ static hu_status StatusOf(u8 condition, u8 toxic) {
 }
 
 static u8 BaseSpeed(u8 species) {
-    return (species >= 1 && species <= 151) ? gSpeciesData[species - 1].baseSpeed : 0;
+    return (species >= 1 && species <= ARRAY_COUNT(gSpeciesData)) ? gSpeciesData[species - 1].baseSpeed : 0;
 }
 
 // The card's picture: the game's own menu icon of the species (the model icon archive the team select screens load,
@@ -110,6 +110,7 @@ static u8 BaseSpeed(u8 species) {
 #else
 #define ICON_ARCHIVE 0x81D000u
 #endif
+#define ICON_SPECIES 152 // the 151 Pokémon and the Substitute's doll (Missingno Rental: gags.c)
 #define ICON_BYTES (PORT_ENH_ICON * PORT_ENH_ICON * 2)
 
 static u32 ReadBE32(const u8* p) {
@@ -122,17 +123,19 @@ static uint32_t LoadIconVariant(u8 species, arg1_func_80010CA8 variant) {
     u8 head[0x10], entry[0x10];
     u32 base, offset, size;
     uint32_t key;
+    s32 glitch;
     s32 i;
 
-    if (species < 1 || species > 151) {
+    if (species < 1 || species > ICON_SPECIES) {
         return 0;
     }
-    key = (uint32_t)species | ((uint32_t)(u16)variant.unk_00 << 8) | 0x80000000u;
+    glitch = PortEnh_IsGlitch(variant.raw);
+    key = (uint32_t)species | ((uint32_t)(u16)variant.unk_00 << 8) | (glitch ? 0x40000000u : 0) | 0x80000000u;
     if (Port_Enh_HasCardIcon(key)) {
         return key;
     }
     base = Port_RomToRaw(ICON_ARCHIVE);
-    if (Port_RomRead(base, head, sizeof head) != sizeof head || ReadBE32(head + 0x0C) < 151 ||
+    if (Port_RomRead(base, head, sizeof head) != sizeof head || ReadBE32(head + 0x0C) < ICON_SPECIES ||
         ReadBE32(head + 0x0C) > 0x400 ||
         Port_RomRead(base + (u32)species * 0x10, entry, sizeof entry) != sizeof entry) {
         return 0;
@@ -150,6 +153,10 @@ static uint32_t LoadIconVariant(u8 species, arg1_func_80010CA8 variant) {
         EnhLog("card icon: species %d not readable (size 0x%x)", species, (unsigned)size);
         return 0;
     }
+    if (glitch) {
+        PortEnh_GlitchTexels(raw, PORT_ENH_ICON, PORT_ENH_ICON);
+        variant.raw = 0;
+    }
     for (i = 0; i < PORT_ENH_ICON * PORT_ENH_ICON; i++) {
         u16 px = (u16)((raw[i * 2] << 8) | raw[i * 2 + 1]);
         px = Color_AdjustRGB5551(px, variant);
@@ -164,7 +171,7 @@ static uint32_t LoadIconVariant(u8 species, arg1_func_80010CA8 variant) {
 
 static uint32_t LoadIcon(BattleMon* mon) {
     arg1_func_80010CA8 variant;
-    if (mon == NULL || mon->species.id < 1 || mon->species.id > 151) {
+    if (mon == NULL || mon->species.id < 1 || mon->species.id > ICON_SPECIES) {
         return 0;
     }
     Model_ComputeNicknameColorVariant(&variant, mon);
