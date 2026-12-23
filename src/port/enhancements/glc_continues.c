@@ -18,8 +18,8 @@
 // one run's continues: the gyms in pairs (Pewter then Cerulean, Vermilion then Celadon, Fuchsia then Saffron, Cinnabar
 // then Viridian) and the Elite Four followed by the rival's room, which in Cup holds four trainers: the rival with his
 // rental team (the one with Clefable), Blue with his Red/Blue/Green team and Gary with his Yellow team for the starter
-// the player's Game Boy game picked (the rival battle's own rule, RIVAL_BUG_FIX.md; with rentals, the Charmander row:
-// Blastoise and Vaporeon), and Prof. Oak. Each battle keeps its own castle selection (gSessionContext.modeSelection),
+// the player's Game Boy game picked (the rival battle's own rule, RIVAL_BUG_FIX.md; with rentals, the Squirtle row:
+// Venusaur and Jolteon), and Prof. Oak. Each battle keeps its own castle selection (gSessionContext.modeSelection),
 // so the arena, music, banner and trainer file are the vanilla ones; a cup is modeSelection 2k then 2k+1 (the Elite
 // Four: 8 then 9), and winning the first half's 4th battle goes on to the second half's first. The castle map shows
 // a cup's two rooms as one (gym_leader_castle.c).
@@ -147,7 +147,8 @@ int PortEnh_GlcCupRivalSlot(int vanilla_slot) {
 
 // Blue's and Gary's slots for the player's starter row, as the rival battle picks them (Team_LoadOpponentPreset):
 // gbStarterChoice is the Red/Blue/Green rival's starter (0x99 Venusaur, 0xB0 Charizard, 0xB1 Blastoise) or Yellow's
-// fight history (1, 2, 3); rentals (anything else) take the Charmander row, as Gary in the anime.
+// fight history (1, 2, 3); rentals (anything else) take the Squirtle row
+// (Venusaur and Jolteon), whose teams share the fewest Pokemon.
 static void GlcCupRivalSlots(int* blue, int* gary) {
     switch (gSessionContext.gbStarterChoice) {
         case 0x99: // Squirtle row
@@ -162,9 +163,15 @@ static void GlcCupRivalSlots(int* blue, int* gary) {
             *gary = 5;
             break;
 
-        default: // Charmander row (0xB1, 3, rentals)
+        case 0xB1: // Charmander row
+        case 0x3:
             *blue = 1;
             *gary = 3;
+            break;
+
+        default: // rentals (no Game Boy starter): Venusaur / Jolteon teams, so the two share fewer Pokemon
+            *blue = 0;
+            *gary = 4;
             break;
     }
 }
