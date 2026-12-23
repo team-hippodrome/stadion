@@ -100,7 +100,7 @@ static void SyncMissingnoRecord(s32 on) {
     }
     *record = original;
     if (on) {
-        record->baseHitPoints = 30;
+        record->baseHitPoints = 33;
         record->baseAttack = 136;
         record->baseDefense = 0;
         record->baseSpeed = 29;
