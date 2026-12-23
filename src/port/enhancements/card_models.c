@@ -176,7 +176,7 @@ static s32 LoadCard(CardModel* c, BattleMon* mon) {
     f32 scale;
 
     FreeCard(c);
-    if (species < 1 || species > 151) {
+    if (species < 1 || species > ARRAY_COUNT(D_8006FF00)) {
         return 0;
     }
     c->memory = malloc(CARD_MODEL_POOL);

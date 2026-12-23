@@ -29,7 +29,7 @@ static void PortEnh_SeApply(BattleMon* mon, const hu_se_bounds* bounds, hu_se_si
     u16 old_max_hp = mon->maxHp;
     s32 species = mon->species.id;
 
-    if (species == 0 || species > 151) {
+    if (species == 0 || species > ARRAY_COUNT(gSpeciesData)) {
         return;
     }
     // BattleMon keeps the Game Boy order: HP, Attack, Defense, Speed, Special stat exp, then the DVs (unk_1E)

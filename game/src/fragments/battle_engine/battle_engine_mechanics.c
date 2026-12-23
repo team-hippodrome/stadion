@@ -621,7 +621,8 @@ void Battle_DecrementPP(s32 arg0) {
     temp_a2 = &sActivePokemon[arg0]->teamRoster->pokemonPicked[temp_a1->rosterIndex];
 
     if ((temp_v0->usedMove != 0xA5) && !(temp_v0->immobilizedReason & 7) && !(temp_v0->volatileStatusFlags & 0x40) &&
-        !PortCheat_KeepPp(arg0)) { // PORT: cheat Infinite PP (src/port/enhancements/cheats_battle.c)
+        // PORT: cheat Infinite PP (src/port/enhancements/cheats_battle.c), the Metronome Mode gag (gags.c)
+        !PortCheat_KeepPp(arg0) && !PortEnh_MetronomeKeepsPp()) {
         temp_v0->pp[temp_a1->selectedMoveIndex]--;
         if (!(temp_v0->uniqueStatusFlags & 8)) {
             temp_a2->pp[temp_a1->selectedMoveIndex] -= 1;
@@ -847,6 +848,7 @@ void Battle_InitPokemonRuntimeState(ActivePokemon* arg0) {
     for (i = 0; i < 8; i++) { sp24->statChanges[i] = 7; }
     // clang-format on
     PortCheat_InitRuntime(arg0); // PORT: cheats Perfect stats / Opponent minimum stats (cheats_battle.c)
+    PortEnh_MetronomeInitRuntime(arg0); // PORT: the Metronome Mode gag (gags.c)
 }
 
 /* Report whether the roster entry selected by actionChosen - 1 has HP remaining. */
@@ -1039,6 +1041,10 @@ void Battle_RefundSelectedMovePP(void) {
                    ->teamRoster->pokemonPicked[sActivePokemon[sBattleScene.scene->actingSide]->state.rosterIndex];
     temp_a1 = &sActivePokemon[sBattleScene.scene->actingSide]->state;
 
+    // PORT: no PP to give back when none was spent (cheat Infinite PP, the Metronome Mode gag)
+    if (PortCheat_KeepPp(sBattleScene.scene->actingSide) || PortEnh_MetronomeKeepsPp()) {
+        return;
+    }
     sBattleUser->pp[temp_a1->selectedMoveIndex]++;
     if (!(ptr->uniqueStatusFlags & 8)) {
         temp_a0->pp[temp_a1->selectedMoveIndex]++;
@@ -1581,6 +1587,10 @@ void ProcessBattleTurn(void) {
         D_843C4DB3 = 0xA;
 
         port_can_act = Battle_CheckMonCanAct();
+        // PORT: the Metronome Mode gag, for the actions Battle_StartTurn did not see (src/port/enhancements/gags.c)
+        if (port_can_act == 2) {
+            PortEnh_MetronomeMove(sBattleUser);
+        }
         // PORT: arm the summary bars only for a new move attempt, before hit/failure resolution. Other results
         // are inability to act or continuations of moves already attempted on a previous turn.
         if (port_can_act == 2 || port_can_act == 3) {

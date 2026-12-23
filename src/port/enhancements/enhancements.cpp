@@ -42,6 +42,11 @@ int Setting(const char* env_name, const char* cvar) {
     return env >= 0 ? env : CVarGetInteger(cvar, 1) != 0; // on by default (Julius: customisability first)
 }
 
+int GagSetting(const char* env_name, const char* cvar) {
+    const int env = EnvOverride(env_name);
+    return env >= 0 ? env : CVarGetInteger(cvar, 0) != 0; // the gags are off by default (their spec)
+}
+
 void SetSetting(const char* cvar, int on) {
     CVarSetInteger(cvar, on ? 1 : 0);
     CVarSave();
@@ -116,6 +121,32 @@ extern "C" int Port_Enh_SleepClauseIgnoresRestEnabled(void) {
 
 extern "C" void Port_Enh_SetSleepClauseIgnoresRestEnabled(int on) {
     SetSetting("gEnhancements.SleepClauseIgnoresRest", on);
+}
+
+// ---- the gags ----
+
+extern "C" int Port_Enh_BaldtresEnabled(void) {
+    return GagSetting("PORT_BALDTRES", "gEnhancements.Baldtres");
+}
+
+extern "C" void Port_Enh_SetBaldtresEnabled(int on) {
+    SetSetting("gEnhancements.Baldtres", on);
+}
+
+extern "C" int Port_Enh_MetronomeModeEnabled(void) {
+    return GagSetting("PORT_METRONOME_MODE", "gEnhancements.MetronomeMode");
+}
+
+extern "C" void Port_Enh_SetMetronomeModeEnabled(int on) {
+    SetSetting("gEnhancements.MetronomeMode", on);
+}
+
+extern "C" int Port_Enh_MissingnoRentalEnabled(void) {
+    return GagSetting("PORT_MISSINGNO_RENTAL", "gEnhancements.MissingnoRental");
+}
+
+extern "C" void Port_Enh_SetMissingnoRentalEnabled(int on) {
+    SetSetting("gEnhancements.MissingnoRental", on);
 }
 
 // ---- the rival bug fix ----

@@ -220,6 +220,8 @@ arg1_func_80010CA8* Model_ComputeNicknameColorVariant(arg1_func_80010CA8* arg0, 
     }
     sp34.unk_00 = PortEnh_HueShift(arg1, sp34.unk_00); // PORT: the player's hue choice (an enhancement, on by default)
 
+    PortEnh_MissingnoVariant(arg1->species.id, &sp34); // PORT: Missingno Rental (enhancements/gags.c)
+
     if (PORT_GETENV_ONCE("PORT_TRACE_VARIANT")) {
         fprintf(stderr,
                 "[variant] species %d nickname \"%s\" species name \"%s\" OT \"%s\" id 0x%04x range %d..%d -> %d\n",
@@ -263,6 +265,7 @@ void Trainer_RequestPokeIcon(BattleSessionTeams* arg0) {
                 sp2A = 0x99;
             }
         }
+        PortEnh_MissingnoModel(arg0, sp2A, &sp2C); // PORT: a Pokémon that transformed into MissingNo. (gags.c)
         if (!(arg0->unk_10->flags & 4)) {
             while (Display_IsFrameReady() == 0) {}
         }

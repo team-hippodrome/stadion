@@ -33,6 +33,16 @@ void Port_Enh_SetOrderQueueEnabled(int on);
 int Port_Enh_AnalogToDigitalEnabled(void);
 void Port_Enh_SetAnalogToDigitalEnabled(int on);
 
+// Gags (GAGS, gags.c): jokes, on a launcher page of their own and, unlike the rest, off by default.
+// gEnhancements.Baldtres / MetronomeMode / MissingnoRental; PORT_BALDTRES, PORT_METRONOME_MODE and
+// PORT_MISSINGNO_RENTAL=0/1 override them.
+int Port_Enh_BaldtresEnabled(void);
+void Port_Enh_SetBaldtresEnabled(int on);
+int Port_Enh_MetronomeModeEnabled(void);
+void Port_Enh_SetMetronomeModeEnabled(int on);
+int Port_Enh_MissingnoRentalEnabled(void);
+void Port_Enh_SetMissingnoRentalEnabled(int on);
+
 // Stat Exp difficulty (STATEXP_DIFFICULTY): for the rental Pokémon and for the opponent (COM) Pokémon, a Minimum and
 // a Maximum, each Vanilla (the default), Casual / Easy / Medium / Hard / Kaizo (hippodrome-utils' quadratic presets,
 // the other way round for rentals) or Custom (gEnhancements.StatExpDifficulty.<Rental|Opponent>.<Min|Max>.Mode, a

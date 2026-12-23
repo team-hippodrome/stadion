@@ -910,7 +910,8 @@ u8 EventBattle_CheckPartyEligibility(EventBattleTrainerParty* trainer_card, s16 
 
     for (i = 0; i < 6; i++, pokemon++) {
         pokemon->unk_25 = 1;
-        if ((pokemon->species.id > 0) && (pokemon->species.id < 152)) {
+        // PORT: or MissingNo., when it is a rental (src/port/enhancements/gags.c)
+        if ((pokemon->species.id > 0) && ((pokemon->species.id < 152) || PortEnh_IsMissingno(pokemon->species.id))) {
             if (EventBattle_HasValidMoveIds(pokemon) != 0) {
                 // FAKE: the all-ones mask preserves the unsigned index expression used for matching.
                 cup_rules = &sCupRules[(rule_category - 1) & 0xFFFFFFFF];

@@ -1391,6 +1391,9 @@ char* Text_CopySpeciesName(char* arg0, s32 arg1) {
         arg0[0] = '\0';
         return arg0;
     }
+    if (PortEnh_MissingnoName(arg1) != NULL) { // PORT: Missingno Rental (src/port/enhancements/gags.c)
+        return Text_CopyString(arg0, (char*)PortEnh_MissingnoName(arg1));
+    }
     Text_CopyString(arg0,
                     D_8006FF00[arg1 - 1]
                         .name); // PORT: was a raw read at 0x8006FEE8 + 0x1C * id (the name pointer, +4 of record id-1)
@@ -1420,6 +1423,7 @@ char* Text_GetTmHmName(s32 arg0, char* arg1) {
 void Pokemon_FromGbRecord(BattleMon* arg0, GbPokemonRecord* arg1) {
     arg0->species.id = Species_FromInternalIndex(arg1->unk_00);
     arg0->species.unk_01 = arg1->unk_00;
+    PortEnh_IsMissingno(arg0->species.id); // PORT: Missingno Rental (gags.c): its species record is up to date
     arg0->hp = GbData_ReadU16BE(arg1->unk_01);
 
     arg0->unk_04 = arg1->unk_03;
