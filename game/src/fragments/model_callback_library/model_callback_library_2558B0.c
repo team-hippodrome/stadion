@@ -686,7 +686,7 @@ Gfx* Particle31_BuildDisplayList(Gfx* gfx, SpeciesParticle* arg1, SpeciesParticl
 #if defined(VERSION_JP)
 void Particle31_SpeciesEffectCallback(s32 arg0, unk_func_80011B94* display_node) {
     s32 pad[2];
-    s32 sp5C;
+    intptr_t sp5C; // PORT: was s32
     s32 pad3[4];
     SpeciesParticle* sp1C;
     s32 sp18;
@@ -695,13 +695,14 @@ void Particle31_SpeciesEffectCallback(s32 arg0, unk_func_80011B94* display_node)
     Gfx* gfx;
     s32 pad2[1];
 
-    sp5C = (DisplayListAddresses*)display_node->node.callbackArg;
+    // PORT: the model's words are big-endian link addresses, as in the other releases' half below
+    sp5C = (intptr_t)Port_PdlWords(((DisplayListState*)display_node)->addresses);
     if (arg0 == 0) {
     } else if (arg0 == 2) {
         if (sEffectCallbackCount == 0) {
-            display_node->gfx = Gfx_AllocDisplayList(0x418);
+            display_node->gfx = Gfx_AllocDisplayList(GFX_N64_BYTES(0x418));
         } else {
-            display_node->gfx = Gfx_AllocDisplayList(8);
+            display_node->gfx = Gfx_AllocDisplayList(GFX_N64_BYTES(8));
         }
         gfx = display_node->gfx;
         temp_v1 = D_8006F09C->effectSlot;
