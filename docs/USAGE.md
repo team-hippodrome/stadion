@@ -235,6 +235,15 @@ replays of the same trainer. The hues stay in the species' own range unless Hue 
 
 Cheats and queued orders do nothing during a replay. Battles of other generations are refused.
 
+### Gags
+
+Jokes, all off by default, under **Enhancements** > **Gags**:
+
+- **Baldtres**: Moltres without the flame on its head.
+- **Metronome Mode**: every move turns into Metronome, for both sides, and no move costs PP. Showdown replays are left
+  alone.
+- **Missingno Rental**: MissingNo., after the last rental Pokémon in every mode.
+
 ### Cheats
 
 Cheats are all off by default. Tick **Debug** in the launcher, then open **Cheats**
