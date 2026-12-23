@@ -371,20 +371,18 @@ static s32 CardOf(s32 s, s32 shown) {
     return (p >= 0 && p < 6) ? sCardOf[s][m][p] : -1;
 }
 
-// How many times the paralysis cut has been applied to the active Pokémon's speed since it was last recomputed: the
-// difference between its stage-applied raw stat and its live speed. Every cut happens on screen (paralysis, then each
-// stat change of the opponent: Gen 1's quirk), so this is information the player has.
+// The stage and paralysis cuts that take the active Pokémon's raw Speed to its live one, read back from the engine's own
+// numbers. Not from its status: Transform copies the target's Speed with its cut, but not its paralysis. Every cut
+// happens on screen, so this is information the player has.
 static hu_speed_mods ModsOf(const BattleMonRuntime* rt) {
     hu_speed_mods m = hu_speed_mods_none();
     u16 v;
     m.stage = (s8)(rt->statChanges[2] - 7);
-    if (rt->pendingStatusCondition & 0x40) {
-        v = hu_apply_stage(&hu_gb_speed_rules, rt->unmodifiedSpeed, m.stage);
-        while (v > rt->modifiedSpeed && m.paralysis_cuts < 8) {
-            v = v >> 2;
-            if (v == 0) v = 1;
-            m.paralysis_cuts++;
-        }
+    v = hu_apply_stage(&hu_gb_speed_rules, rt->unmodifiedSpeed, m.stage);
+    while (v > rt->modifiedSpeed && v > 1) {
+        v = v >> 2;
+        if (v == 0) v = 1;
+        m.paralysis_cuts++;
     }
     return m;
 }
