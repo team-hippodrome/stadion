@@ -1,6 +1,6 @@
 // Pokémon Showdown Gen 1 replays: reads a battle log into the turns the battle engine plays.
 //
-// The battle engine has a mechanics setting close to the Game Boy's rules (sBattleMechanicsSetting), but not every rule
+// The battle engine runs with rules close to the Game Boy's (rules/rules.json "replay_viewer"), but not every rule
 // matches and Showdown's random rolls are its own. So this does not only say what each side chose: for every action it
 // also records what the log shows it did (hit, critical hit, side effect, the HP after each hit) and the state of both
 // Pokémon after it, and enhancements/showdown_battle.c makes the engine arrive there.

@@ -722,6 +722,7 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
     DepthBuffer* thumbnail_depth;
     unk_D_86002F30* model;
 
+    PortRule_BattleBegin(); // PORT: battle rules
     Battle_SetStageTintColor(0xFF, 0xFF, 0xFF);
     Battle_SetStageScale(1.0f);
 

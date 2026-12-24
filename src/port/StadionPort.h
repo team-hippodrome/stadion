@@ -415,6 +415,8 @@ uint32_t Port_TextWideCodePoint(uint32_t wide_index);
 // Enhancements (src/port/enhancements/; hippodrome-utils docs/specs). Each hook does nothing while its option is off.
 // ---------------------------------------------------------------------------------------------------------------------
 
+#include "rules/port_rules.h" // the battle rules' hooks (PortRule_*)
+
 struct BattleMon;
 struct TeamRoster;
 // Stat Exp difficulty (statexp_difficulty.c): the rental setting on the Pokémon select screen's rental roster as it
