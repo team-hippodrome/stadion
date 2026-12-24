@@ -28,3 +28,7 @@ s32 PortRule_BideReleaseCanMiss(void) {
 s32 PortRule_SwiftHitsFlyAndDig(void) {
     return !RULE_IS(ACC_SWIFT_ALWAYS_HITS_VS_FLY_DIG, ONLY_IF_THE_TARGET_HAS);
 }
+
+s32 PortRule_SwiftNeverMisses(void) {
+    return RULE_IS(ACC_SWIFT_ALWAYS_HITS_ACCURACY, IT_NEVER_MISSES);
+}

@@ -12,6 +12,7 @@
 
 #include <stdint.h>
 
+struct ActivePokemon;
 struct BattleMonRuntime;
 struct StatStageMultiplier;
 
@@ -30,6 +31,9 @@ void PortRule_BattleBegin(void);
 // critical_hits.c
 int32_t PortRule_CritChance(int32_t chance, int32_t base_speed, int32_t focus_energy, int32_t high_crit); // of 256
 int32_t PortRule_FocusEnergyHelps(void);
+int32_t PortRule_CritSpecies(struct BattleMonRuntime* user);
+void PortRule_CritStats(struct BattleMonRuntime* user, struct BattleMonRuntime* target, int32_t special,
+                        uint16_t* attack, uint16_t* defense);
 
 // accuracy.c
 struct StatStageMultiplier* PortRule_AccuracyStages(void* accuracy_table, struct StatStageMultiplier* general_table);
@@ -37,6 +41,7 @@ int32_t PortRule_SwiftIgnoresStages(void);
 int32_t PortRule_SwiftHitsFlyAndDig(void);
 int32_t PortRule_AccuracyStartsFresh(struct BattleMonRuntime* user); // each turn of a move that goes on by itself
 int32_t PortRule_BideReleaseCanMiss(void);            // against Fly and Dig
+int32_t PortRule_SwiftNeverMisses(void);
 
 // chances.c. roll: a random byte
 int32_t PortRule_ChanceComesUp(int32_t roll, int32_t percent); // a side effect's
@@ -57,6 +62,9 @@ int32_t PortRule_BrokenSubstituteSavesExploder(void);
 int32_t PortRule_SubstituteStops(int32_t effect, int32_t games_own);
 int32_t PortRule_SubstituteStopsConfusionChance(void);
 int32_t PortRule_SubstituteCostsTooMuch(int32_t cost, int32_t hp);
+int32_t PortRule_SubstituteStopsDrain(int32_t effect);
+int32_t PortRule_SelfHitLandsElsewhere(struct BattleMonRuntime* hurt, struct BattleMonRuntime* other);
+int32_t PortRule_CrashLandsElsewhere(struct BattleMonRuntime* hurt, struct BattleMonRuntime* other);
 
 // sleep.c
 int32_t PortRule_SleepClause(void);
@@ -64,8 +72,6 @@ int32_t PortRule_SleepClauseKeepsRecharge(void);
 int32_t PortRule_SleepRollMask(int32_t games_own);
 
 // status_effects.c
-int32_t PortRule_RepeatsParalysisCut(int32_t speed_changed, int32_t stat);
-int32_t PortRule_RepeatsBurnCut(int32_t attack_changed, int32_t stat);
 int32_t PortRule_BlizzardFreezesRarely(void);
 int32_t PortRule_FlinchMovesCancelRecharge(void);
 int32_t PortRule_HazeCuresUser(void);
@@ -75,6 +81,23 @@ int32_t PortRule_FaintingEndsFreeze(void);
 int32_t PortRule_ThawedUsesStoredMove(struct BattleMonRuntime* thawed);
 int32_t PortRule_RestEndsBadPoison(void);
 int32_t PortRule_RestUndoesStatCuts(void);
+int32_t PortRule_FlinchCancelsRecharge(void);
+int32_t PortRule_FreezeClause(void);
+int32_t PortRule_FreezingCancelsRecharge(struct BattleMonRuntime* frozen);
+int32_t PortRule_AfterFullParalysis(int32_t reason); // immobilizedReason
+int32_t PortRule_ToxicSteps(int32_t counter);
+
+// stat_changes.c. stat: an index of statChanges
+int32_t PortRule_DropRepeatsParalysisCut(int32_t speed_changed, int32_t stat);
+int32_t PortRule_DropRepeatsBurnCut(int32_t attack_changed, int32_t stat);
+int32_t PortRule_RaiseRepeatsParalysisCut(int32_t speed_changed, int32_t stat, int32_t rage);
+int32_t PortRule_RaiseRepeatsBurnCut(int32_t attack_changed, int32_t stat, int32_t rage);
+void PortRule_BoostByBadges(struct ActivePokemon* pokemon);
+void PortRule_StatLowered(struct ActivePokemon* lowered);
+void PortRule_StatRaised(struct ActivePokemon* raised, struct ActivePokemon* other, int32_t stat, int32_t rage);
+int32_t PortRule_StageAtStatLimit(int32_t stage, int32_t stage_before);
+int32_t PortRule_ComStatDropFails(struct BattleMonRuntime* user);
+int32_t PortRule_EntersUncut(struct ActivePokemon* pokemon);
 
 // com_by_priority.c: a second way for the computer to think
 struct TeamRoster;
@@ -93,6 +116,9 @@ int32_t PortRule_DamageOfStrikes(int32_t total, int32_t last); // a multi-hit mo
 int32_t PortRule_DamageToCounter(int32_t damage, struct BattleMonRuntime* foe);
 int32_t PortRule_DamageForBide(int32_t damage, struct BattleMonRuntime* foe);
 int32_t PortRule_LastSeedDrain(int32_t drain, int32_t hp_left); // what the seeder gets
+int32_t PortRule_ScalesStats(uint16_t* attack, uint16_t* defense);
+int32_t PortRule_BaseDamage(int32_t games_own, int32_t raw);
+int32_t PortRule_RollsPsywave(struct BattleMonRuntime* user, int32_t* damage);
 
 // moves.c
 int32_t PortRule_TrappingNeedsVulnerableTarget(void);
@@ -104,11 +130,17 @@ int32_t PortRule_AfterLostTurn(struct BattleMonRuntime* mon, struct BattleMonRun
 int32_t PortRule_TransformBlocksDitto(void);
 int32_t PortRule_ChargeTurnIsLastMove(void);
 int32_t PortRule_CounterKeepsCritText(void);
+int32_t PortRule_BideErasesTargetsEffect(void);
+int32_t PortRule_TakesHpForFull(int32_t hp, int32_t max_hp);
+int32_t PortRule_TransformCannotCopy(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+void PortRule_Transformed(struct ActivePokemon* user);
 
 // pp.c
 int32_t PortRule_PpSlot(struct BattleMonRuntime* user, int32_t selected); // -1: none pays
 int32_t PortRule_SlotHasPp(int32_t move);
 int32_t PortRule_TransformedRefundsPartyPp(void);
+int32_t PortRule_DisableSkips(struct BattleMonRuntime* target, int32_t slot);
+int32_t PortRule_DisableFindsNoPp(struct BattleMonRuntime* target);
 
 // random.c. stream 1: accuracy
 int32_t PortRule_RollsByTimer(int32_t stream, int32_t* roll);
