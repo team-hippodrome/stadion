@@ -129,6 +129,8 @@ int Port_NcMode(void);
 // A trainer archive file (archiveRaw: the archive's marked start) that the Nintendo Cups take from the Japanese ROM,
 // converted to the western layout: its bytes and size, or NULL for the loaded ROM's own.
 const void* Port_NcTrainerFile(uint32_t archiveRaw, int index, uint32_t* size);
+// The name, in the chosen text language, of trainer `slot` of such a file (NULL: not a Nintendo Cup's trainer file)
+const char* Port_NcTrainerName(int file, int slot);
 // The Nintendo Cups' text in the game's encoding and the chosen text language (translation/jp.csv)
 #define PORT_NC_TEXT_NAME_97 0
 #define PORT_NC_TEXT_NAME_98 1
