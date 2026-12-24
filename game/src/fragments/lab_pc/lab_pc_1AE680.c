@@ -211,8 +211,8 @@ void func_88206110(BattleMon* arg0) {
     // Copied as an 11-byte struct, not with HAL_Strcpy.
     *(Str11*)arg0->unk_40 = *(Str11*)"スタジアム";
 #else
-    HAL_Strcpy(arg0->nickname, Text_GetString(NULL, 0, sPokemonNameTable, arg0->species.id - 1));
-    HAL_Strcpy(arg0->unk_3B, Text_GetString(NULL, 0, sPcPokemonText, 0x17));
+    HAL_Strcpy(arg0->nickname, Text_GetRomString(sPokemonNameTable, arg0->species.id - 1)); // PORT: the ROM's, for the save
+    HAL_Strcpy(arg0->unk_3B, Text_GetRomString(sPcPokemonText, 0x17));
 #endif
 
     Pokemon_SetDisplayNameFromOt(arg0);

@@ -45,6 +45,8 @@ constexpr uint32_t kMon = 0x54;
 constexpr uint32_t kMonsAt = 0x3C;   // a record's first Pokémon
 constexpr uint32_t kNickAt = 0x30;   // a Pokémon's nickname
 constexpr uint32_t kOtAt = 0x3B;     // western: its trainer's name (11 bytes)
+constexpr uint32_t kJpOtAt = 0x40;   // Japanese: its trainer's name
+constexpr uint32_t kIdAt = 0x0E;     // its trainer's id (two bytes)
 constexpr int kRound2 = 0x1F;
 
 int gIs99 = 0;
@@ -239,6 +241,15 @@ void ReadLoadedNames() {
     }
 }
 
+// the sum of a name's bytes, up to its terminator
+uint8_t ByteSum(const uint8_t* name, size_t room) {
+    uint8_t sum = 0;
+    for (size_t i = 0; i < room && name[i] != 0; i++) {
+        sum = (uint8_t)(sum + name[i]);
+    }
+    return sum;
+}
+
 // a Japanese Pokémon record (0x50 bytes at Japanese ROM offset `address`) in the western layout (0x54 bytes)
 void ConvertMon(uint8_t* out, const uint8_t* in, uint32_t address, const uint8_t* trainerName, bool rental,
                 const std::string& lang) {
@@ -258,6 +269,12 @@ void ConvertMon(uint8_t* out, const uint8_t* in, uint32_t address, const uint8_t
         memcpy(out + kNickAt, own->second.data(), 11); // the species' name
     }
     PutName(out + kOtAt, 11, std::string((const char*)trainerName, strnlen((const char*)trainerName, 12)));
+    // A nicknamed Pokémon's colour comes from the sum of the bytes of its nickname, trainer's name and trainer id
+    // (Model_ComputeNicknameColorVariant). The names are now in the text language, so the id makes up the difference:
+    // the colour stays the Japanese cartridge's in every language.
+    const uint8_t diff = (uint8_t)(ByteSum(in + kNickAt, 11) + ByteSum(in + kJpOtAt, kJpMon - kJpOtAt) -
+                                   ByteSum(out + kNickAt, 11) - ByteSum(out + kOtAt, 11));
+    out[kIdAt + 1] = (uint8_t)(out[kIdAt + 1] + diff);
 }
 
 // Japanese trainer archive file `index` (COM trainers) in the western format
@@ -419,6 +436,15 @@ const void* Port_NcTrainerFile(uint32_t archiveRaw, int index, uint32_t* size) {
     }
     *size = (uint32_t)it->second.size();
     return it->second.data();
+}
+
+const char* Port_NcTrainerName(int file, int slot) {
+    uint32_t size = 0;
+    const uint8_t* data = (const uint8_t*)Port_NcTrainerFile(Port_RomToRaw(kTrainerArchive), file, &size);
+    if (data == nullptr || slot < 0 || (uint32_t)slot >= Be32(data)) {
+        return nullptr;
+    }
+    return (const char*)data + (uint32_t)slot * kRecord + 4;
 }
 
 const char* Port_NcText(int id) {

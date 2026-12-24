@@ -7038,6 +7038,7 @@
 #define PortEnh_TmKey PortEnh_TmKey_cp2j
 #define PortEnh_TmKeyForSession PortEnh_TmKeyForSession_cp2j
 #define PortEnh_TmLoadPortraits PortEnh_TmLoadPortraits_cp2j
+#define PortEnh_TmName PortEnh_TmName_cp2j
 #define PortEnh_TmScreenKeys PortEnh_TmScreenKeys_cp2j
 #define PortEnh_TmTrainerLoaded PortEnh_TmTrainerLoaded_cp2j
 #define PortEnh_TurnOrder PortEnh_TurnOrder_cp2j
