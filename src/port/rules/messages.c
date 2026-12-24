@@ -24,3 +24,7 @@ s32 PortRule_SelfHitNamesMetronomesMove(void) {
 s32 PortRule_RampageTellsOfConfusion(void) {
     return !RULE_IS(RAMPAGE_CONFUSION_MESSAGE, NO_MESSAGE);
 }
+
+s32 PortRule_PartnerPikachuSpeaks(void) {
+    return !RULE_IS(UI_STARTER_PIKACHU, NO_SPECIAL_TREATMENT);
+}

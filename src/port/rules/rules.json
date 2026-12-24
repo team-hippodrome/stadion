@@ -6968,19 +6968,6 @@
    "impl": "event_battle.c:EventBattle_CheckPartyEligibility"
   },
   {
-   "id": "rule.timer",
-   "level": "uncommon",
-   "title": "Battle clock and choice clock",
-   "question": "Is there a time limit for the battle and for each choice?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "none", "label": "None", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The game waits without limit."},
-    {"id": "event_battle_only", "label": "Event Battle only: 15 minutes and 30 seconds by default", "sets": ["stadium1", "gen2"], "detail": "One clock for the whole battle and one for each choice; both can be switched off and changed. Stadium 1 allows 5-90 minutes and 10-90 seconds; the range in Stadium 2 was not read."},
-    {"id": "per_player", "label": "7 minutes per player, about 55 seconds per turn", "sets": ["modern"], "detail": "Official (VGC) timer: 90 seconds for team preview, 7 minutes total time and at most 55 seconds per turn. The server enforces it."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_InitializeBattleTimers"
-  },
-  {
    "id": "stat.party_status_reset_at_start",
    "level": "uncommon",
    "title": "Condition of the team at the start of a battle",
@@ -6993,23 +6980,6 @@
    "impl": "pokemon_stats.c:Pokemon_PrepareBattleMon",
    "uncertain": ["gen2"],
    "note": "For Stadium 2 the status wipe is certain, but not every mode was checked for the refill of HP and PP."
-  },
-  {
-   "id": "rule.cup_levels",
-   "level": "uncommon",
-   "title": "Cup level limits",
-   "question": "Which level range and which level total does each cup enforce?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "poke_50_55_total_155_pika", "label": "Poke 50-55 (total 155), Pika 15-20 (50), Petit 25-30 (80)", "sets": ["yellow"], "detail": "Colosseum 2 cups. Each player brings exactly 3 Pokémon; every level must be in the range and the three levels together may not exceed the total. Levels are never scaled. The normal Colosseum has no limits."},
-    {"id": "same_three_cups_plus_a_prime", "label": "Same three cups plus a Prime Cup for levels 1-100", "sets": ["stadium1"], "detail": "Register 6, pick 3: Poke Cup 50-55 with total 155, Petit Cup 25-30 with total 80, Pika Cup 15-20 with total 50, Prime Cup 1-100. The Japanese version has Nintendo Cup 97 (50-55, total 155), 98 (levels 1-30) and 99 (levels 1-50) instead of the single Poke Cup."},
-    {"id": "one_cup_at_50_55_total", "label": "One cup at 50-55 (total 155) and four cups for levels 1-30", "sets": ["stadium0"], "detail": "Pick 3 of 6. In the 50-55 rules two picks adding up to 106 or more, or three adding up to 156 or more, are refused. The four level 1-30 cups have no total. COM teams in 50-55 also need a total of at least 150."},
-    {"id": "little_cup_level_5_poke_cup", "label": "Little Cup level 5, Poke Cup 50-55 (total 155), Prime 1-100", "sets": ["gen2"], "detail": "Values from the US rule presets. The Challenge Cup uses its own rental teams."},
-    {"id": "all_pokemon_set_to_level_50", "label": "All Pokémon set to level 50, bring 6 and pick 3", "sets": ["modern"], "detail": "Official flat rules: every Pokémon above level 50 is lowered to 50. There is no level total by default."},
-    {"id": "not_applicable", "label": "Not applicable: no cups", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "Link battles accept any level."}
-   ],
-   "impl": "event_battle.c:EventBattle_CheckPartyEligibility",
-   "note": "Japanese Yellow uses the same numbers as international Yellow; the rule tables of Stadium 2 in other regions were not compared."
   },
   {
    "id": "rule.species_item_clause",
@@ -7055,21 +7025,6 @@
    "uncertain": ["gen2"]
   },
   {
-   "id": "stat.level_range",
-   "level": "uncommon",
-   "title": "Level limits and scaling",
-   "question": "Which levels may take part, and are levels adjusted for the battle?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "levels_1_to_100_no_limit", "label": "Levels 1 to 100, no limit and no scaling", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Every Pokémon fights at its stored level, also between two players. Glitch levels work arithmetically, with overflows in the critical hit level above 127."},
-    {"id": "stadium_0_formats_50_55_1", "label": "Stadium 0 formats: 50-55, 1-30 or free", "sets": ["stadium0"], "detail": "Levels 50-55 with a sum of at most 155 for three Pokémon, or 1-30, or no check in Free Battle. Pokémon outside the range are refused, never scaled."},
-    {"id": "stadium_1_cups_50_55_25", "label": "Stadium 1 cups: 50-55, 25-30, 15-20 or 1-100", "sets": ["stadium1"], "detail": "Poké Cup 50-55 (sum 155), Petit Cup 25-30 (sum 80), Pika Cup 15-20 (sum 50), Prime Cup 1-100. Pokémon outside the range are refused, never scaled. The Japanese version also has cups for levels 1-30 and 1-50."},
-    {"id": "stadium_2_cups_with_com_teams", "label": "Stadium 2 cups, with COM teams raised to your level", "sets": ["gen2"], "detail": "Little Cup level 5, Poké Cup 50-55 (sum 155), Prime Cup 1-100. In some modes COM teams are raised to the higher of 50 and the highest level of the player."},
-    {"id": "official_rules_lower_higher_levels", "label": "Official rules lower higher levels to 50", "sets": ["modern"], "detail": "The usual flat rules reduce every level above 50 to 50 and leave lower levels alone. Without that rule, levels 1 to 100 fight as they are."}
-   ],
-   "impl": "event_battle.c:sCupRules"
-  },
-  {
    "id": "rule.yellow_cup_sleep",
    "level": "uncommon",
    "title": "Shorter sleep only in tournaments",
@@ -7082,66 +7037,6 @@
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep",
    "note": "Stadium 1 still contains the code for sleep of 1-7 turns behind an unused rule switch; Japanese Yellow has the cup rule too."
-  },
-  {
-   "id": "rule.species_whitelist",
-   "level": "uncommon",
-   "title": "Species that may enter",
-   "question": "Which of the 151 species may take part?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "all_species", "label": "All species", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "No species check exists."},
-    {"id": "cups_all_but_mew_petit_cup", "label": "Cups: all but Mew; Petit Cup 45 species", "sets": ["yellow"], "detail": "Mewtwo is legal in the Poke and Pika Cup. The normal Colosseum accepts everything."},
-    {"id": "only_40_species_33_of_them", "label": "Only 40 species, 33 of them in the level 1-30 cups", "sets": ["stadium0"], "detail": "The other species cannot be used in the game at all."},
-    {"id": "poke_and_pika_cup_without_mewtwo", "label": "Poke and Pika Cup without Mewtwo and Mew; Petit 45; Prime all", "sets": ["stadium1"], "detail": "One flag byte per species: 149 species for the Poke and Pika Cup, 45 for the Petit Cup and 151 for the Prime Cup. Free Battle without rules and the Gym Leader Castle accept all."},
-    {"id": "poke_cup_without_mewtwo_and_mew", "label": "Poke Cup without Mewtwo and Mew; Little Cup by list", "sets": ["gen2"], "detail": "The Poke Cup also bans Lugia, Ho-Oh and Celebi. The Little Cup accepts 86 species."},
-    {"id": "official_rules_ban_mewtwo_and_mew", "label": "Official rules ban Mewtwo and Mew", "sets": ["modern"], "detail": "Flat rules ban restricted legendaries and mythical Pokémon; Smogon formats use tiers."}
-   ],
-   "impl": "rental_rules_2C13F0.c:RentalRules_SpeciesMatchesCategory",
-   "note": "The Japanese Stadium 1 has two more lists: 33 species for the 1998 cup and 126 for the 1999 cup."
-  },
-  {
-   "id": "rule.draw_condition",
-   "level": "uncommon",
-   "title": "When a battle ends in a draw",
-   "question": "In which cases does a battle end without a winner?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "only_when_both_linked_players_run", "label": "Only when both linked players run on the same turn", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "A double knockout of the last Pokémon is not a draw: each Game Boy reports a loss for its own player."},
-    {"id": "never", "label": "Never", "sets": ["stadium0"], "detail": "A double knockout always has a winner and there is no battle clock. The draw result is set only by demo and debug modes."},
-    {"id": "only_when_time_runs_out", "label": "Only when time runs out with equal scores", "sets": ["stadium1"], "detail": "The battle clock must expire with the same number of Pokémon left and the same sum of HP colour scores. A double knockout always has a winner."},
-    {"id": "double_knockout_except_by_explosion", "label": "Double knockout (except by Explosion) or tied time-up", "sets": ["gen2"], "detail": "If the last Pokémon of both sides faint together, the result is a draw unless the move in use was Self-Destruct or Explosion, whose user loses. A time-up with equal Pokémon and equal average HP is also a draw."},
-    {"id": "never_on_a_knockout_ties_only", "label": "Never on a knockout; ties only at turn 1000 or by agreement", "sets": ["modern"], "detail": "The side whose Pokémon fainted last wins a double knockout. Ties come from reaching turn 1000, the Endless Battle Clause or an agreed tie."}
-   ],
-   "impl": "battle_engine_battle_phases.c:BattleScene_PrepareWinnerPresentation; battle_engine_action_selection.c:BattleScene_DetermineWinner"
-  },
-  {
-   "id": "rule.timeout_hp_tiers",
-   "level": "uncommon",
-   "depends_on": {"rule.timer": ["event_battle_only", "per_player"]},
-   "title": "Winner when the battle clock runs out",
-   "question": "How is the winner decided when time is up?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "pokemon_left_then_hp_bar_colours", "label": "Pokémon left, then HP bar colours, then a draw", "sets": ["stadium1"], "detail": "Each Pokémon scores 1 (below 10/48 of its HP, fainted ones included), 2 (below 27/48) or 3; the higher sum wins and equal sums are a draw. In tag battles only the active partner's team is counted."},
-    {"id": "pokemon_left_then_average_hp_percentage", "label": "Pokémon left, then average HP percentage, then a draw", "sets": ["gen2"], "detail": "Real HP fractions are averaged over the picked team, fainted Pokémon counting as 0."},
-    {"id": "the_player_who_ran_out", "label": "The player who ran out of time loses", "sets": ["modern"], "detail": "HP plays no role. A separate tiebreak command compares Pokémon left, then summed HP percentage, then summed HP."},
-    {"id": "not_applicable", "label": "Not applicable: no battle clock", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Battles have no time limit."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_DetermineWinner"
-  },
-  {
-   "id": "rule.endless_battle",
-   "level": "edgecase",
-   "title": "Battles that cannot make progress",
-   "question": "Is there a rule that ends a battle in which neither side can win?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "no_it_goes_on_forever", "label": "No, it goes on forever", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The battle loop runs until one side has fainted out, ran away or gave up."},
-    {"id": "only_the_optional_battle_clock_ends", "label": "Only the optional battle clock ends it", "sets": ["stadium1", "gen2"], "detail": "Without a battle clock the fight can go on forever; with one, the winner is decided when it runs out."},
-    {"id": "tie_at_turn_1000", "label": "Tie at turn 1000, and an Endless Battle Clause", "sets": ["modern"], "detail": "The battle is a tie once turn 1000 has been passed. After turn 100 the optional Endless Battle Clause ends a battle that the players keep from progressing: a tie, or a loss for the only side that can recycle healing berries."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_InitializeBattleTimers"
   },
   {
    "id": "slp.clause_covers_partner",
@@ -7200,23 +7095,9 @@
    "note": "Japanese Yellow has the same leftover flag."
   },
   {
-   "id": "rule.choice_timer_action",
-   "level": "edgecase",
-   "depends_on": {"rule.timer": ["event_battle_only", "per_player"]},
-   "title": "When the choice clock runs out",
-   "question": "What happens to a player who does not choose in time?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "first_usable_move_or_first_living", "label": "First usable move or first living Pokémon is chosen", "sets": ["stadium1", "gen2"], "detail": "When the choice clock reaches zero the game picks the first move that can be used, or the first living Pokémon if a replacement is due."},
-    {"id": "automatic_default_choice_losing_the_game", "label": "Automatic default choice; losing the game when total time is gone", "sets": ["modern"], "detail": "Tournament (VGC) timer: a turn that runs out is filled with the default choice, and a player whose total time is used up loses. This is enforced by the server, not by the battle engine."},
-    {"id": "not_applicable", "label": "Not applicable: no choice clock", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The game waits without limit for a choice."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_IsActionSelectionTimerExpired",
-   "note": "Only matters when a choice clock is switched on."
-  },
-  {
    "id": "ai.damage_knowledge",
    "level": "common",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM judges moves by type or by real damage",
    "question": "Does the COM calculate how much damage a move would do?",
    "category": "COM behaviour",
@@ -7230,6 +7111,7 @@
   {
    "id": "ai.status_moves_by_type",
    "level": "common",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM likes status moves because of their type",
    "question": "Does the COM prefer moves such as Agility just because their type is super effective?",
    "category": "COM behaviour",
@@ -7262,8 +7144,8 @@
    "options": [
     {"id": "points_per_move_from_up", "label": "Points per move from up to three simple rules, random among the best", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Every move starts at 10 points and the lowest number wins: +5 for status moves on a target with a status, -1 for set-up moves at one moment, -1 super effective, +1 not very effective if another kind of move exists. The disabled move is ruled out. The rules used depend on the trainer class."},
     {"id": "the_same_system_with_a_fourth", "label": "The same system with a fourth rule and many more checks", "sets": ["kep"], "detail": "It also avoids moves that would fail and favours healing below half HP, status moves and Dream Eater on a sleeping target. Neutral attacks get the same bonus as super effective ones because of a wrong comparison."},
-    {"id": "a_fixed_list_of_priorities", "label": "A fixed list of priorities", "sets": ["stadium0"], "detail": "Heal, set up, Toxic or Leech Seed, paralysis, sleep, lower a stat, then attack: a move that does more than half of the opponent's HP, a stat raise, an explosion when nearly beaten, or the strongest move. Hyper Beam is replaced if another move also wins. Level 3 uses random moves while the opponent has 31% HP or more."},
-    {"id": "score_from_an_exchange_of_damage", "label": "Score from an exchange of damage, weighted by trainer", "sets": ["stadium1"], "detail": "Own damage, expected damage in return, accuracy and side effects are added up with the weights of the profile. Ties are random, and some profiles take the second-best move at times."},
+    {"id": "a_fixed_list_of_priorities", "label": "A fixed list of priorities", "sets": ["stadium0"], "detail": "It heals, sets up, uses Toxic or Leech Seed, paralyses, puts to sleep, lowers a stat, then attacks: a move that does more than half of the opponent's HP, a stat raise, an explosion when nearly beaten, or the strongest move. It knows the player's moves once it has seen them and guesses the stats from the species. In Free Battle on Easy, and by a smaller amount on Normal, luck decides more of its team.", "works": true},
+    {"id": "score_from_an_exchange_of_damage", "label": "Score from an exchange of damage, weighted by trainer", "sets": ["stadium1"], "detail": "Own damage, expected damage in return, accuracy and side effects are added up with the weights of the profile. Ties are random, and some profiles take the second-best move at times. There are 80 profiles, one per trainer; Hard, Normal and Easy in Free Battle are three of them.", "works": true},
     {"id": "score_for_every_move_of_every", "label": "Score for every move of every Pokémon in the team", "sets": ["gen2"], "detail": "All 24 combinations of Pokémon and move are scored with the trainer's weights and the best is played, so switching is part of the same decision. Ties are random; some profiles use a random or the first move."},
     {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
    ],
@@ -7278,8 +7160,8 @@
    "category": "COM behaviour",
    "options": [
     {"id": "the_next_living_pokemon_in_party", "label": "The next living Pokémon in party order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The scan starts at slot 1 and skips fainted Pokémon and the active one. Voluntary switches use the same order."},
-    {"id": "the_best_match_up_relaxing", "label": "The best match-up, relaxing its demands until one fits", "sets": ["stadium0"], "detail": "Damage ratios are compared; then conditions such as healthy, faster, at least 55% HP and not frozen are dropped one by one until a living Pokémon passes."},
-    {"id": "best_match_up_or_a_random", "label": "Best match-up or a random one, depending on the trainer", "sets": ["stadium1"], "detail": "Trainer profiles with flag 0x80 score every candidate; the others take a random living Pokémon. If both active Pokémon fainted, a bug can return the wrong slot, and a random living Pokémon is taken if that one has fainted."},
+    {"id": "the_best_match_up_relaxing", "label": "By a list of demands, relaxed until one fits", "sets": ["stadium0"], "detail": "First it wants a better match-up, no sleep or Toxic, Explosion or Selfdestruct, the higher Speed, at least 55% HP and no freeze. The demands are dropped one by one, the match-up first, until a living Pokémon passes. Of several, the last in the party comes in.", "works": true},
+    {"id": "best_match_up_or_a_random", "label": "Best match-up or a random one, depending on the trainer", "sets": ["stadium1"], "detail": "Trainer profiles with flag 0x80 score every candidate; the others take a random living Pokémon. If both active Pokémon fainted, a bug can return the wrong slot, and a random living Pokémon is taken if that one has fainted.", "works": true},
     {"id": "the_best_scoring_pokemon_and_move", "label": "The best-scoring Pokémon and move together", "sets": ["gen2"], "detail": "Every living Pokémon is scored with each of its moves. Some trainer profiles pick at random or take the first slot."},
     {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot."}
    ],
@@ -7294,8 +7176,8 @@
    "options": [
     {"id": "only_juggler_agatha_and_cooltrainer_f", "label": "Only Juggler, Agatha and Cooltrainer F", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Juggler 25% per turn, Agatha 8% per turn, Cooltrainer F whenever HP is below 1/5. The next living Pokémon comes in, without regard to the match-up. Red and Blue allow it also while the Pokémon is locked in a move."},
     {"id": "the_same_three_with_other_chances", "label": "The same three, with other chances", "sets": ["kep"], "detail": "Juggler 25%, Agatha 10%, Cooltrainer F 25% when HP is below 1/5. The next living Pokémon comes in."},
-    {"id": "when_frozen_badly_poisoned_asleep", "label": "When frozen, badly poisoned, asleep, or for a better match-up", "sets": ["stadium0"], "detail": "Freeze and Toxic force a search for a replacement; sleep does so while evasion is below +3. Otherwise a teammate with 40% HP or more must beat the damage ratio by a threshold that starts at 0.5 or 10 depending on the level, falls by 0.05 per turn and returns to 10 after a switch."},
-    {"id": "by_a_probability_from_comparing_match", "label": "By a probability from comparing match-ups", "sets": ["stadium1"], "detail": "The best teammate is compared with staying in, and the score is the chance out of 255 to switch. Trainers without profile flag 0x40 never switch by choice."},
+    {"id": "when_frozen_badly_poisoned_asleep", "label": "When frozen, badly poisoned, asleep, or for a better match-up", "sets": ["stadium0"], "detail": "Freeze and Toxic force a search for a replacement; sleep does so while evasion is below +3. Otherwise a teammate with 40% HP or more must beat the damage ratio by 0.5, or by 10 on Easy. That falls by 0.05 per turn and returns to 10 after a switch.", "works": true},
+    {"id": "by_a_probability_from_comparing_match", "label": "By a probability from comparing match-ups", "sets": ["stadium1"], "detail": "The best teammate is compared with staying in, and the score is the chance out of 255 to switch. Trainers without profile flag 0x40 never switch by choice.", "works": true},
     {"id": "when_a_switch_scores_higher_than", "label": "When a switch scores higher than every move", "sets": ["gen2"], "detail": "Switches are scored together with moves. Profile flag 2 forbids voluntary switches."},
     {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
    ],
@@ -7305,6 +7187,7 @@
   {
    "id": "ai.jp_ignores_pp",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM checks whether a move has PP left",
    "question": "Does the COM look at PP before it chooses a move?",
    "category": "COM behaviour",
@@ -7317,24 +7200,9 @@
    "note": "The Japanese Stadium 1 lacks the final check: the COM can pick an empty move, whose PP then wrap round to 63."
   },
   {
-   "id": "ai.mode_by_cup",
-   "level": "uncommon",
-   "title": "COM difficulty levels",
-   "question": "How does the game decide how clever a COM opponent is?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "each_trainer_class_has_a_list", "label": "Each trainer class has a list of simple scoring rules", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "47 classes in the Game Boy games choose from three layers: avoid status moves on a target with a status, favour set-up moves at one moment, judge by type. The Kanto Expansion Pak adds a fourth layer (heal and use status when useful). There is no numeric level, and wild Pokémon use none."},
-    {"id": "four_levels_chosen_by_cup", "label": "Four levels chosen by cup and rules", "sets": ["stadium0"], "detail": "Level 0 in the 50-55 cup; levels 2, 0 and 1 in Free Battle; levels 3, 3, 2 and 1 in the four level 1-30 cups. Level 3 mostly uses random moves; levels 2 and 3 rarely switch."},
-    {"id": "80_profiles_one_per_trainer_free", "label": "80 profiles, one per trainer; Free Battle has three levels", "sets": ["stadium1"], "detail": "Each profile holds flags and limits for three stages. Free Battle Hard, Normal and Easy are profiles 0, 1 and 2. Trainers have other profiles in round 2."},
-    {"id": "254_profiles_of_weights_one_per", "label": "254 profiles of weights, one per trainer", "sets": ["gen2"], "detail": "A profile is a set of flags and about 60 byte weights (neutral value 0x80). Flags include: ignore types, never switch, random move, first move. The cup itself is not considered."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_LoadConfiguration",
-   "note": "10 of the 80 profiles differ in the Japanese Stadium 1 (5 are empty, 5 have other flags)."
-  },
-  {
    "id": "ai.last_mon_boom_guard_bug",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM explodes with its last Pokémon",
    "question": "Does the COM avoid Self-Destruct and Explosion when it has only one Pokémon left?",
    "category": "COM behaviour",
@@ -7350,6 +7218,7 @@
   {
    "id": "ai.redundant_moves/heal_full_hp",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM heals at full HP",
    "question": "Does the COM avoid Recover, Softboiled and Rest at full HP?",
    "category": "COM behaviour",
@@ -7379,14 +7248,13 @@
   {
    "id": "ai.remembers_speed_order",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["a_fixed_list_of_priorities", "score_from_an_exchange_of_damage"]},
    "title": "COM learns who is faster",
    "question": "Does the COM learn from play which Pokémon is faster?",
    "category": "COM behaviour",
    "options": [
-    {"id": "no_it_never_considers_speed", "label": "No, it never considers Speed", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Neither the Speed value nor earlier turns are used."},
-    {"id": "no_need_it_reads_the_true", "label": "No need: it reads the true Speed", "sets": ["gen2", "kep"], "detail": "The current Speed of the player's Pokémon is read directly. The Kanto Expansion Pak uses it only for one-hit KO moves."},
-    {"id": "yes_it_remembers_the_order", "label": "Yes, it remembers the order for each pair of Pokémon", "sets": ["stadium0"], "detail": "After each turn it notes who moved first, ignoring turns with Quick Attack or Counter."},
-    {"id": "yes_it_corrects_its_speed_estimate", "label": "Yes, it corrects its Speed estimate (some trainers)", "sets": ["stadium1"], "detail": "With profile flag 8 the estimated Speed is set just above or just below its own."},
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "The Game Boy games never look at Speed. Stadium 2 and the Kanto Expansion Pak read the true Speed of the player's Pokémon instead.", "works": true},
+    {"id": "yes", "label": "Yes", "sets": ["stadium0", "stadium1"], "detail": "Stadium 0 remembers who went first for each pair of Pokémon. Stadium 1 corrects its Speed estimate, for the trainers whose profile says so. Turns with Quick Attack or Counter are ignored.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_RecordUsedMove"
@@ -7394,12 +7262,13 @@
   {
    "id": "ai.predicts_switch",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["score_from_an_exchange_of_damage", "score_for_every_move_of_every"]},
    "title": "COM predicts the player's switch",
    "question": "Can the COM choose its move for the Pokémon it expects to come in?",
    "category": "COM behaviour",
    "options": [
-    {"id": "no_it_judges_the_pokemon", "label": "No, it judges the Pokémon in battle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The Game Boy COM does not need to guess, because it chooses after the player has switched."},
-    {"id": "yes_for_trainers_whose_profile_allows", "label": "Yes, for trainers whose profile allows it", "sets": ["stadium1"], "detail": "With profile flag 4 it works out the player's best switch, rolls whether the player will make it, and then may aim at that Pokémon."},
+    {"id": "no_it_judges_the_pokemon", "label": "No, it judges the Pokémon in battle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The Game Boy COM does not need to guess, because it chooses after the player has switched.", "works": true},
+    {"id": "yes_for_trainers_whose_profile_allows", "label": "Yes, for trainers whose profile allows it", "sets": ["stadium1"], "detail": "With profile flag 4 it works out the player's best switch, rolls whether the player will make it, and then may aim at that Pokémon.", "works": true},
     {"id": "yes_unless_the_trainers_profile_forbids", "label": "Yes, unless the trainer's profile forbids it", "sets": ["gen2"], "detail": "Profile flag 4 turns the prediction off."},
     {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
    ],
@@ -7408,6 +7277,7 @@
   {
    "id": "ai.mod1_scope",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM status moves on a target with a status",
    "question": "Does the COM avoid status moves if the player already has a status condition?",
    "category": "COM behaviour",
@@ -7422,22 +7292,9 @@
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
   },
   {
-   "id": "ai.switch_when_badly_poisoned",
-   "level": "uncommon",
-   "title": "COM switches because of Toxic",
-   "question": "Does the COM treat bad poisoning as a reason to switch?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Status is never a reason to switch."},
-    {"id": "yes_it_always_looks", "label": "Yes, it always looks for a replacement", "sets": ["stadium0"], "detail": "Bad poisoning is handled like being frozen."},
-    {"id": "more_likely_each_turn_not_forced", "label": "More likely each turn, not forced", "sets": ["stadium1", "gen2"], "detail": "Stadium 1 adds 77 to the switch score for each step of the Toxic counter and doubles the whole score if Leech Seed is active too. Stadium 2 lowers the value of staying by 32 times the trainer's weight times the counter."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ScoreAttackVsSwitch"
-  },
-  {
    "id": "ai.redundant_moves/dream_eater",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses Dream Eater on an awake target",
    "question": "Does the COM avoid Dream Eater while the target is awake?",
    "category": "COM behaviour",
@@ -7452,6 +7309,7 @@
   {
    "id": "ai.redundant_moves/ohko_slower",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses one-hit KO moves that must fail",
    "question": "Does the COM avoid Fissure, Guillotine and Horn Drill when they cannot work?",
    "category": "COM behaviour",
@@ -7466,6 +7324,7 @@
   {
    "id": "ai.mod3_first_type_only",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM view of dual types",
    "question": "How does the COM judge a move against a Pokémon with two types?",
    "category": "COM behaviour",
@@ -7484,32 +7343,17 @@
    "category": "COM behaviour",
    "options": [
     {"id": "no_choice_a_fixed_party", "label": "No choice: a fixed party in a fixed order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The first living Pokémon is always sent."},
-    {"id": "by_match_up_with_special_rules", "label": "By match-up, with special rules for about a dozen trainers", "sets": ["stadium0"], "detail": "For example, one trainer prefers Gengar if the player brought Tauros."},
-    {"id": "by_match_up_only_the_trainer", "label": "By match-up; only the trainer profile changes the choice", "sets": ["stadium1"], "detail": "Three of six Pokémon are scored against the player's team. No trainer is named in the code."},
+    {"id": "by_match_up_with_special_rules", "label": "By match-up, with some luck", "sets": ["stadium0"], "detail": "Every Pokémon is scored against all of the player's, by type, accuracy, Speed and healing moves. Then the one with the best damage ratio leads half of the time. Stadium 0's special rules for a dozen of its own trainers are left out.", "works": true},
+    {"id": "by_match_up_only_the_trainer", "label": "By match-up; only the trainer profile changes the choice", "sets": ["stadium1"], "detail": "Three of six Pokémon are scored against the player's team. No trainer is named in the code.", "works": true},
     {"id": "by_match_up_with_nine_profile", "label": "By match-up, with nine profile flags", "sets": ["gen2"], "detail": "Flags cover random scores, a random lead, holding back the strongest, choosing among the best 8 trios instead of 4, always bringing the first or last slot, keeping the order, leaving out one of the two best, and one Pokémon from each group of slots."},
     {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
    ],
    "impl": "battle_engine_com_decision_logic.c:func_843831A0; battle_engine_main.c:Battle_SelectComRoster"
   },
   {
-   "id": "ai.estimates_hidden_stats",
-   "level": "uncommon",
-   "title": "What the COM knows about the player",
-   "question": "Which data of the player's Pokémon can the COM read?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "only_types_and_status", "label": "Only types and status", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Stats, moves, HP and PP of the player are not used at all."},
-    {"id": "types_status_speed_and_active_effects", "label": "Types, status, Speed and active effects, all true values", "sets": ["kep"], "detail": "It reads confusion, Leech Seed, Disable and the current Speed directly. Other stats, moves and PP are ignored."},
-    {"id": "stats_guessed_from_the_species_moves", "label": "Stats guessed from the species, moves only once seen", "sets": ["stadium0"], "detail": "It assumes base stats with all DVs at 7 and maximum stat experience. HP, status and stages are exact. Until four moves are known it assumes any move the species can learn from a list of 78."},
-    {"id": "stats_guessed_by_profile_corrected", "label": "Stats guessed by profile, corrected by turn order; moves once seen", "sets": ["stadium1"], "detail": "DVs are assumed by the trainer profile; guesses about Speed are corrected when the turn order contradicts them. HP and status are exact. Unseen moves are guessed from starting, level-up and machine moves. A transformed Pokémon is read exactly."},
-    {"id": "true_speed_dvs_and_hp_other", "label": "True Speed, DVs and HP; other stats guessed; moves once seen", "sets": ["gen2"], "detail": "The other stats use the true DVs and guessed stat experience. Profile flag 0x8000 reveals all moves of the opponent."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_InitTeamContext"
-  },
-  {
    "id": "ai.mod2_timing",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "When the COM likes to set up",
    "question": "On which turn does the COM prefer stat moves and other set-up moves?",
    "category": "COM behaviour",
@@ -7525,6 +7369,7 @@
   {
    "id": "ai.yellow_changes",
    "level": "uncommon",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "Which trainer classes use which AI rules",
    "question": "Which table decides the scoring rules of each trainer class?",
    "category": "COM behaviour",
@@ -7555,6 +7400,7 @@
   {
    "id": "ai.redundant_moves/confusion",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM confuses a confused target",
    "question": "Does the COM avoid pure confusion moves on a target that is already confused?",
    "category": "COM behaviour",
@@ -7583,12 +7429,13 @@
   {
    "id": "ai.super_fang_estimate",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["a_fixed_list_of_priorities", "score_from_an_exchange_of_damage", "score_for_every_move_of_every"]},
    "title": "COM estimate for Super Fang",
    "question": "Whose HP does the COM halve to estimate the damage of Super Fang?",
    "category": "COM behaviour",
    "options": [
-    {"id": "the_targets_hp", "label": "The target's HP", "sets": ["stadium0", "gen2"], "detail": "Half of the target's current HP."},
-    {"id": "its_own_hp_bug", "label": "Its own HP (bug)", "sets": ["stadium1"], "detail": "The estimate halves the current HP of the attacker, so it misjudges the move whenever the two HP values differ."},
+    {"id": "the_targets_hp", "label": "The target's HP", "sets": ["stadium0", "gen2"], "detail": "Half of the target's current HP.", "works": true},
+    {"id": "its_own_hp_bug", "label": "Its own HP (bug)", "sets": ["stadium1"], "detail": "The estimate halves the current HP of the attacker, so it misjudges the move whenever the two HP values differ.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no damage estimate", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The Game Boy COM does not estimate damage; it only counts Super Fang as a better choice than a resisted move."}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyMoveEffectDamageOverride"
@@ -7626,6 +7473,7 @@
   {
    "id": "ai.ppup_empty_move",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM picks an empty move that has PP Ups",
    "question": "Can the COM choose a move with 0 PP because PP Ups were used on it?",
    "category": "COM behaviour",
@@ -7642,6 +7490,7 @@
   {
    "id": "ai.rev2_random_switch_fix",
    "level": "edgecase",
+   "depends_on": {"rule.trainer_sendout_order": "best_match_up_or_a_random"},
    "title": "COM random replacement in tag battles",
    "question": "How does the COM turn a random choice into a team slot when two trainers play together?",
    "category": "COM behaviour",
@@ -7656,6 +7505,7 @@
   {
    "id": "ai.better_move_scan_overrun",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM reads past its four moves",
    "question": "When the COM looks for a better damaging move, how many move slots does it read?",
    "category": "COM behaviour",
@@ -7670,12 +7520,13 @@
   {
    "id": "ai.wrong_move_accuracy_index",
    "level": "edgecase",
+   "depends_on": {"ai.trainer_specific_picks": "by_match_up_with_special_rules"},
    "title": "COM reads the wrong move's accuracy",
    "question": "Which move's accuracy does the COM use when it picks its team?",
    "category": "COM behaviour",
    "options": [
-    {"id": "that_of_the_next_move", "label": "That of the next move in the move list (bug)", "sets": ["stadium0"], "detail": "The table is read one entry too far, so each move is rated with the accuracy of the move after it."},
-    {"id": "that_of_the_right_move", "label": "That of the right move", "sets": ["stadium1", "gen2"], "detail": "Both games read the correct entry."},
+    {"id": "that_of_the_next_move", "label": "That of the next move in the move list (bug)", "sets": ["stadium0"], "detail": "The table is read one entry too far, so each move is rated with the accuracy of the move after it.", "works": true},
+    {"id": "that_of_the_right_move", "label": "That of the right move", "sets": ["stadium1", "gen2"], "detail": "Both games read the correct entry.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: accuracy is never considered", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The Game Boy COM does not read accuracy and does not pick a team; Showdown has no COM."}
    ],
    "impl": "battle_engine_com_decision_logic.c:func_843831A0"
@@ -7683,6 +7534,7 @@
   {
    "id": "ai.redundant_moves/screens_mist_focus",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM repeats screens, Mist or Focus Energy",
    "question": "Does the COM avoid Reflect, Light Screen, Mist and Focus Energy while they are already active?",
    "category": "COM behaviour",
@@ -7696,6 +7548,7 @@
   {
    "id": "ai.redundant_moves/stat_limits",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM stops at the stat stage limit",
    "question": "Does the COM avoid stat moves that can no longer change the stat?",
    "category": "COM behaviour",
@@ -7710,6 +7563,7 @@
   {
    "id": "ai.redundant_moves/disable",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses Disable twice",
    "question": "Does the COM avoid Disable while a move of the player is already disabled?",
    "category": "COM behaviour",
@@ -7724,6 +7578,7 @@
   {
    "id": "ai.redundant_moves/haze",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses Haze when nothing would change",
    "question": "Does the COM avoid Haze if there is nothing to reset?",
    "category": "COM behaviour",
@@ -7737,6 +7592,7 @@
   {
    "id": "ai.redundant_moves/leech_seed",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses Leech Seed on a bad target",
    "question": "Does the COM avoid Leech Seed on Grass types and on targets that already have it?",
    "category": "COM behaviour",
@@ -7751,6 +7607,7 @@
   {
    "id": "ai.redundant_moves/mirror_move",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses Mirror Move too early",
    "question": "Does the COM avoid Mirror Move before the player has used a move?",
    "category": "COM behaviour",
@@ -7765,6 +7622,7 @@
   {
    "id": "ai.redundant_moves/phazing",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses Roar, Whirlwind or Teleport",
    "question": "Does the COM know that Roar, Whirlwind and Teleport do nothing in trainer battles?",
    "category": "COM behaviour",
@@ -7781,6 +7639,7 @@
   {
    "id": "ai.redundant_moves/substitute",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "COM uses Substitute without enough HP",
    "question": "Does the COM avoid Substitute when HP are too low or one is already up?",
    "category": "COM behaviour",
@@ -7793,27 +7652,15 @@
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
   },
   {
-   "id": "ai.speed_tie_assumption",
-   "level": "edgecase",
-   "title": "COM view of a Speed tie",
-   "question": "Who does the COM expect to move first when both Speeds are equal?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "the_player", "label": "The player", "sets": ["stadium0", "gen2"], "detail": "It needs a strictly higher Speed to count as first. Stadium 0 makes an exception if it has seen itself move first against that Pokémon. Stadium 2 ignores the Quick Claw."},
-    {"id": "itself", "label": "Itself", "sets": ["stadium1", "kep"], "detail": "A tie counts as \"not slower\". The Kanto Expansion Pak compares Speed only for one-hit KO moves."},
-    {"id": "not_applicable", "label": "Not applicable: Speed is never considered", "sets": ["jp_rg", "intl_rb", "yellow", "modern"], "detail": "The Game Boy COM does not compare Speed; Showdown has no COM."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_BuildMoveCandidateScores"
-  },
-  {
    "id": "crit.received_crit_ai",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": "a_fixed_list_of_priorities"},
    "title": "Computer opponent and critical hits it took",
    "question": "Does the computer count damage from a critical hit only at half when it remembers it?",
    "category": "COM behaviour",
    "options": [
-    {"id": "yes_remembered_at_half", "label": "Yes, remembered at half", "sets": ["stadium0"], "detail": "If the damage came from a critical hit, the remembered amount is lost HP / 2."},
-    {"id": "no_critical_hits_are_not_discounted", "label": "No, critical hits are not discounted", "sets": ["stadium1"], "detail": "The game stores that the last hit was critical but never reads it again."},
+    {"id": "yes_remembered_at_half", "label": "Yes, remembered at half", "sets": ["stadium0"], "detail": "If the damage came from a critical hit, the remembered amount is lost HP / 2.", "works": true},
+    {"id": "no_critical_hits_are_not_discounted", "label": "No, critical hits are not discounted", "sets": ["stadium1"], "detail": "The game stores that the last hit was critical but never reads it again.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: the computer keeps no damage record", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "The computer does not remember how much damage it took."},
     {"id": "not_applicable_no_computer_opponent", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "The simulator has no computer opponent of its own."}
    ],
@@ -7822,6 +7669,7 @@
   {
    "id": "ai.dewgong_type_blind",
    "level": "edgecase",
+   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "Lorelei's Dewgong sometimes ignores types",
    "question": "Does one particular trainer Pokémon skip the type check at random?",
    "category": "COM behaviour",
@@ -7832,20 +7680,6 @@
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance",
    "note": "Japanese Yellow lacks this rule."
-  },
-  {
-   "id": "ai.damage_estimate",
-   "level": "edgecase",
-   "title": "Random factor and crits in the COM's estimate",
-   "question": "Which damage roll, crits and hit counts does the COM assume when it estimates damage?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_random_factor_no_crits_multi", "label": "No random factor, no crits, multi-hit moves count double", "sets": ["stadium0"], "detail": "High-crit moves get 75% extra damage."},
-    {"id": "roll_of_217_255_set", "label": "Roll of 217-255 set by the trainer, multi-hit moves count 4 times", "sets": ["stadium1"], "detail": "The profile sets the roll. A crit is assumed when the crit chance is above a limit. Two-hit moves count twice. Accuracy is weighted separately."},
-    {"id": "average_roll_of_0_93_high_crit", "label": "Average roll of 0.93; high-crit moves count at full strength", "sets": ["gen2"], "detail": "Fixed-damage moves are exact and Psywave counts as 0.75 times the level."},
-    {"id": "not_applicable", "label": "Not applicable: the COM does not estimate damage", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The Game Boy COM only knows whether a move has power; Showdown has no COM."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_PredictDamage; battle_engine_com_decision_logic.c:BattleAI_ScoreMove"
   },
   {
    "id": "type.effectiveness_message",
@@ -8024,9 +7858,9 @@
    "question": "Does the player's Pikachu from Yellow get special treatment in battle?",
    "category": "Messages",
    "options": [
-    {"id": "no_special_treatment", "label": "No special treatment", "sets": ["jp_rg", "intl_rb", "stadium0", "modern", "kep"], "detail": "Pikachu is treated like any other Pokémon."},
+    {"id": "no_special_treatment", "label": "No special treatment", "sets": ["jp_rg", "intl_rb", "stadium0", "modern", "kep"], "detail": "Pikachu is treated like any other Pokémon.", "works": true},
     {"id": "own_entrance_and_voice_clips", "label": "Own entrance and voice clips", "sets": ["yellow"], "detail": "A Pikachu with the player's name and number enters without a ball, slides off when recalled and speaks when it enters or faints. Friendship changes, but battles never read it. Japanese Yellow does the same."},
-    {"id": "voice_clips", "label": "Voice clips", "sets": ["stadium1"], "detail": "The sound code has separate cries for the partner Pikachu. The battle rules are unchanged."},
+    {"id": "voice_clips", "label": "Voice clips", "sets": ["stadium1"], "detail": "A Pikachu from the player's Yellow cartridge speaks instead of its usual cry. The battle rules are unchanged.", "works": true},
     {"id": "own_model_and_voice_clips", "label": "Own model and voice clips", "sets": ["gen2"], "detail": "A Pikachu loaded from Yellow uses a separate model and cry. The battle rules are unchanged."}
    ],
    "impl": "cry.c:Cry_Play",
@@ -8098,20 +7932,6 @@
     {"id": "not_applicable", "label": "Not applicable: damage is at least 1", "sets": ["modern"], "detail": "Resistances cannot reduce damage to 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
-  },
-  {
-   "id": "ui.victory_music_double_ko",
-   "level": "edgecase",
-   "title": "Victory music when both sides faint",
-   "question": "Does victory music play when both sides' last Pokémon faint together?",
-   "category": "Messages",
-   "options": [
-    {"id": "yes_in_wild_battles", "label": "Yes, in wild battles", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "The music starts as soon as the wild Pokémon faints, before the player's team is checked. In trainer battles it starts only after a real win."},
-    {"id": "no", "label": "No", "sets": ["kep"], "detail": "The player's team is checked first."},
-    {"id": "yes_with_a_shot", "label": "Yes, with a shot of the empty field", "sets": ["stadium1"], "detail": "The winner's music plays even when no side has won, and the camera shows no Pokémon."},
-    {"id": "not_applicable", "label": "Not applicable: no wild battles or draw scene known", "sets": ["stadium0", "gen2", "modern"], "detail": "These games have no wild battles. Which music Stadium 2 plays for a draw was not traced, and Stadium 0 always names a winner."}
-   ],
-   "impl": "battle_engine_battle_phases.c:BattleScene_PrepareWinnerPresentation"
   },
   {
    "id": "slp.status_vs_miss_message",
