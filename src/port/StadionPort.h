@@ -376,6 +376,9 @@ void Port_TextLanguageSet(int choice);
 // The port's own string `id` (translation/port.csv) in the chosen text language, or the ROM's language when none is
 // chosen, in the game's encoding (as Port_TextLookup's); English when that cell is empty, `id` when there is none.
 const char* Port_TextPortString(const char* id);
+// Whether the text language is one no ROM has (Korean, Portuguese): the pictures with words on them, which are in the
+// ROM's language, are then drawn as language-neutral symbols (game/src/type_symbols.h).
+int Port_TextNeedsSymbols(void);
 // `text` (the game's encoding) as UTF-8 into out (size bytes, always terminated): for the port's own windows (ImGui).
 // Returns the bytes written.
 int Port_TextToUtf8(const char* text, char* out, int size);

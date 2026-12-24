@@ -3,6 +3,7 @@
 #include "src/graphics_textures.h"
 #include "src/ui_graphics.h"
 #include "src/status_icons.h"
+#include "src/type_symbols.h" // PORT
 #include "src/gb_data.h"
 #include "src/text_system.h"
 #include "src/audio_sfx.h"
@@ -224,6 +225,7 @@ void Trade_DrawInfoBox(unk_D_82F20A10* arg0) {
     static u8* D_82F13C68[] = {
         D_303E330, D_303FC30, D_3040590, D_3040270, D_303F910, D_303F5F0, D_3040590, D_303FF50,
         D_3040BD0, D_303E650, D_303E970, D_303EFB0, D_303F2D0, D_30408B0, D_303EC90, D_3040EF0,
+        NULL, // PORT: Dark (type_symbols.h draws its tile)
     };
 
     s32 i;
@@ -285,6 +287,14 @@ void Trade_DrawInfoBox(unk_D_82F20A10* arg0) {
             }
 
             if (Trade_IsMoveInvalid(sp11C->moves[i]) == 0) {
+                // PORT: the port's own tile where the ROM's does not do (type_symbols.h)
+                gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+                if (TypeSymbols_DrawOwnTile(D_82F13C54[i] + arg0->unk_04, D_82F13C5C[i] + arg0->unk_06,
+                                            gMoveDisplayInfo[sp11C->moves[i] - 1].type)) {
+                    gSPDisplayList(gDisplayListHead++, D_8006F4E0);
+                    continue;
+                }
+                gSPDisplayList(gDisplayListHead++, D_8006F4E0);
                 Gfx_DrawTextureRgba16(D_82F13C54[i] + arg0->unk_04, D_82F13C5C[i] + arg0->unk_06, 0x14, 0x14,
                                       D_82F13C68[gMoveDisplayInfo[sp11C->moves[i] - 1].type], 0x14, 0x200000);
             }
