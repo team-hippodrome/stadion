@@ -296,9 +296,10 @@ void TeamSelection_Preview_DrawPokemonDetails(unk_D_8423D3A8* arg0, s32 arg1) {
 
     temp_s4 = arg0->unk_06;
     temp_s5 = arg0->unk_08;
-    temp_s6 = PortRule_ShownMon(&arg0->unk_2C->unk_004); // PORT: battle rules
+    temp_s6 = &arg0->unk_2C->unk_004;
 
     if (arg0->unk_00 != 0) {
+        temp_s6 = PortRule_ShownMon(temp_s6); // PORT: battle rules (only here: unk_2C is unset while the card is hidden)
         TeamSelection_DrawCornerFrame(temp_s4, temp_s5, arg0->unk_0A, arg0->unk_0C);
         if ((arg0->unk_0A == 0x228) && (arg0->unk_0C == 0xCC)) {
             if (arg0->unk_2C->unk_000 == 4) {
@@ -408,14 +409,14 @@ void TeamSelection_Preview_DrawPokemonDetails(unk_D_8423D3A8* arg0, s32 arg1) {
             Font_SetActive(4, 0);
             temp_v0_8 = TeamSelection_GetLabelText(9);
             Font_Printf((temp_s4 - (Font_MeasureTextExtent(4, 0, temp_v0_8) / 2)) + 0x90, temp_s5 + 0x26, temp_v0_8);
-            temp_v0_8 = TeamSelection_GetModeText(PokemonType_ToDisplayIndex(temp_s6->type1));
+            temp_v0_8 = TeamSelection_GetModeText(temp_s6->type1); // PORT: it converts itself; twice made Fire Steel
             Font_Printf((temp_s4 - (Font_MeasureTextExtent(4, 0, temp_v0_8) / 2)) + 0x90, temp_s5 + 0x3A, temp_v0_8);
 
             if (temp_s6->type1 != temp_s6->type2) {
                 temp_v0_8 = TeamSelection_GetLabelText(0xA);
                 Font_Printf((temp_s4 - (Font_MeasureTextExtent(4, 0, temp_v0_8) / 2)) + 0xE0, temp_s5 + 0x26,
                             temp_v0_8);
-                temp_v0_8 = TeamSelection_GetModeText(PokemonType_ToDisplayIndex(temp_s6->type2));
+                temp_v0_8 = TeamSelection_GetModeText(temp_s6->type2); // PORT: it converts itself; twice made Fire Steel
                 Font_Printf((temp_s4 - (Font_MeasureTextExtent(4, 0, temp_v0_8) / 2)) + 0xE0, temp_s5 + 0x3A,
                             temp_v0_8);
             }
