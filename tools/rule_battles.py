@@ -6,63 +6,10 @@ Usage: tools/rule_battles.py [rule ...] [--out DIR] [--jobs N]
 Needs the built port (--bin, default build/stadion; on Linux linked with -DCMAKE_EXE_LINKER_FLAGS=-rdynamic, so that a
 roll can be forced for one function) and the ROM ($ROM), and on Linux without a screen xvfb-run. A battle takes a few
 seconds. A working option without a battle here is reported."""
-import concurrent.futures, json, os, pathlib, shutil, subprocess, sys, tempfile
+import concurrent.futures, json, os, pathlib, sys, tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-import battle_xcheck as bx  # noqa: E402
-
-SLASH, SPLASH, SUBSTITUTE, DOUBLE_TEAM, HYPER_BEAM, SPORE = 163, 150, 164, 104, 63, 147
-MEWTWO, CHANSEY, GENGAR, DITTO, SNORLAX, CATERPIE = 150, 113, 94, 132, 143, 10
-RECHARGE, TOXIC, TRANSFORMED = 0x20, 0x01, 0x08  # game/include/status.h
-
-
-def mon(species, *moves, level=100, **fields):
-    text = f"species={species} level={level}" + "".join(f" m{i + 1}={m}" for i, m in enumerate(moves))
-    return text + "".join(f" {k}={v}" for k, v in fields.items())
-
-
-class Battle:
-    """a: the side whose move is under test, b: the other. Moves always hit and are never critical unless `rolls` says
-    otherwise (a random function, "@" its caller, and the values it gives in turn)."""
-
-    def __init__(self, a, b, acts_a, acts_b, turns=1, **rolls):
-        self.lines = [f"seed 1\nintro 0\nthink 1\nnomusic\nstop {turns}"]
-        for side, (mons, acts) in enumerate(((a, acts_a), (b, acts_b))):
-            for slot, text in enumerate(mons if isinstance(mons, list) else [mons]):
-                self.lines.append(f"mon {side} {slot} {text}")
-            self.lines.append(f"act {side} {acts}")
-        forced = {"Battle_RandomAccuracy": 0, "Battle_Random@Battle_CheckCriticalHit": 255,
-                  "Battle_Random@Battle_CheckMonCanAct": 255}
-        forced.update({k.replace("_at_", "@"): v for k, v in rolls.items()})
-        self.lines += [f"rule {name} {value}" for name, value in forced.items()]
-
-
-FAST = {"spd": 900}
-idle = mon(CHANSEY, SPLASH)
-behind_doll = mon(CHANSEY, SUBSTITUTE, **FAST)
-evasive = mon(CHANSEY, DOUBLE_TEAM, SPLASH, **FAST)
-
-
-# what a battle is judged by: the state after its last action (see battle_xcheck.STATE for the names)
-def a(field):
-    return lambda s: s["0.rt." + field]
-
-
-def b(field):
-    return lambda s: s["1.rt." + field]
-
-
-def flag(value, bit):
-    return lambda s: bool(value(s) & bit)
-
-
-def b_hurt(s):
-    return s["1.rt.hp"] < s["1.rt.max_hp"]
-
-
-owes_recharge = flag(a("unk_4D"), RECHARGE)
-b_owes_recharge = flag(b("unk_4D"), RECHARGE)
+from rule_battle_kit import *  # noqa: F403
+from rule_battles_stadium0 import BATTLES as STADIUM0
 
 # rule: (the battle, what to look at, {option: what it should be})
 BATTLES = {
@@ -158,20 +105,12 @@ BATTLES = {
     "sm.transform_ditto_block": (Battle(mon(DITTO, 144, **FAST), mon(DITTO, 144, SPLASH), "m0", "m1"),
                                  flag(a("unk_4E"), TRANSFORMED), {"allowed": True, "blocked": False}),
 }
+BATTLES.update(STADIUM0)
 
-
-def play(out, binary, battle, rules):
-    out.mkdir(parents=True, exist_ok=True)
-    case = out / "script.txt"  # (battle_boot copies it to case.txt)
-    case.write_text("\n".join(battle.lines) + "\n")
-    command = [sys.executable, str(ROOT / "tools/battle_boot.py"), "--bin", binary, "--out", str(out), "--case", str(case), "--trace"]
-    if sys.platform.startswith("linux") and "DISPLAY" not in os.environ and shutil.which("xvfb-run"):
-        command = ["xvfb-run", "-a", "-s", "-screen 0 640x480x24"] + command
-    env = dict(os.environ, PORT_RULES=rules, PORT_RENDER_EVERY="0", PORT_LOG_FILE=str(out / "port.log"))
-    with open(out / "boot.log", "w") as log:
-        subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=120)
-    events = [r for r in bx.parse_trace(str(out / "trace.txt")) if r["t"] == "E" and r["name"] == "resolved"]
-    return bx.decode_event(events[-1], "<")
+NO_BATTLE = {
+    "rng.generator": "a scripted battle forces every roll",
+    "rng.crit_vs_accuracy_streams": "a scripted battle forces every roll",
+}
 
 
 def main():
@@ -188,6 +127,9 @@ def main():
         if wanted and rule["id"] not in wanted:
             continue
         expected = BATTLES[rule["id"]][2] if rule["id"] in BATTLES else {}
+        if rule["id"] in NO_BATTLE:
+            print(f"none {rule['id']}: {NO_BATTLE[rule['id']]}")
+            continue
         if set(expected) != set(keys):
             print(f"FAIL {rule['id']}: no battle for {sorted(set(keys) - set(expected))}")
             failed += 1
@@ -197,7 +139,7 @@ def main():
         rule, key = job
         battle, look, expected = BATTLES[rule]
         try:
-            got = look(play(out / rule.replace("/", "_") / key, binary, battle, f"stadium1 {rule}={key}"))
+            got = look(play(out / rule.replace("/", "_") / key, binary, battle, f"{rule}={key}"))
         except Exception as e:  # the game did not get that far
             got = f"{type(e).__name__}: {e}"
         return rule, key, got, expected[key]

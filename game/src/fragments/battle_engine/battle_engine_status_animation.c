@@ -24,6 +24,7 @@ void BattleAnim_StartFreezeStatusAnimation(ActivePokemon* active_pokemon) {
 
     if ((runtime->pendingStatusCondition & STATUS_FREEZE) && (party_pokemon->statusCondition & STATUS_FREEZE) &&
         !(pokemon_state->flags & ACTIVE_FREEZE) &&
+        (PortRule_FaintingEndsFreeze() || (party_pokemon->hp != 0)) && // PORT: battle rules: it faints without the ice
         ((active_pokemon->displayObject.transformAnim.frameFixed >> 0x10) >= 3)) {
         ModelAnim_SetAnimation(&active_pokemon->displayObject, hit_cue->id);
         ModelAnim_SetFrame(&active_pokemon->displayObject, 4);
