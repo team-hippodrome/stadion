@@ -122,7 +122,17 @@ BATTLES = {
     "slp.duration": (Battle(mon(SNORLAX, SPORE), mon(CHANSEY, SPLASH, **FAST), "m0", "m0", Battle_Random_at_BattleEffect_Sleep=7),
                      b("status"), {"one_to_seven": 7, "one_to_three": 3}),
     "sec.blizzard": (Battle(mon(MEWTWO, 59, spc=100), idle, "m0", "m0", Battle_Random_at_BattleEffect_SecondaryStatusChance=50),
-                     lambda s: s["1.rt.status"] != 0, {"chance_77_of_256": True, "chance_26_of_256": False}),
+                     lambda s: s["1.rt.status"] != 0, {"chance_30_percent": True, "chance_10_percent": False}),
+    # a paralysis roll of 63 (25% is 64 of 256), then Flamethrower's burn on 25 (10% is 25.6)
+    "rng.chances": (Battle(mon(MEWTWO, 53, spc=100, status=64), idle, "m0", "m0", Battle_Random_at_Battle_CheckMonCanAct=63,
+                           Battle_Random_at_BattleEffect_SecondaryStatusChance=25),
+                    lambda s: (b_hurt(s), s["1.rt.status"] != 0),
+                    {"x_of_256": (True, True), "one_less": (True, False), "exact": (False, False)}),
+    "rng.chances_confusion": (Battle(mon(MEWTWO, 60, spc=100), idle, "m0", "m0", Battle_Random_at_BattleEffect_ConfuseChance=25),
+                              flag(b("unk_4C"), 0x80), {"yes": False, "no": True}),
+    # Growl twice
+    "acc.one_in_256_miss": (Battle(mon(MEWTWO, 45), idle, "m0 m0", "m0 m0", turns=2, Battle_RandomAccuracy="255,255,0"),
+                            b("stage_atk"), {"yes": 7, "almost_never": 6, "no": 5}),
     "stat.stage_recalc_reapplies_status/paralysis": (Battle(mon(MEWTWO, 14, status=64), idle, "m0", "m0"),
                                                      lambda s: s["0.rt.spd"] < s["0.rt.unk_3C"] // 5,
                                                      {"any_change_repeats": True, "one_cut": False}),

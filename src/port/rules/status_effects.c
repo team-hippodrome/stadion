@@ -28,7 +28,7 @@ s32 PortRule_RepeatsBurnCut(s32 attack_changed, s32 stat) {
 
 // Blizzard's data say 77 in 256; the code makes it 26
 s32 PortRule_BlizzardFreezesRarely(void) {
-    return !RULE_IS(SEC_BLIZZARD, CHANCE_77_OF_256);
+    return !RULE_IS(SEC_BLIZZARD, CHANCE_30_PERCENT);
 }
 
 s32 PortRule_FlinchMovesCancelRecharge(void) {
