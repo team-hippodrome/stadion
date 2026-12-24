@@ -1,5 +1,6 @@
 #include "battle_engine.h"
 #include "status.h"
+#include "StadionPort.h" // PORT
 #include "src/model_animation.h"
 #include "src/model_animation_events.h"
 #include "src/model_renderer.h"
@@ -54,7 +55,9 @@ void BattleAnim_ResetFreezeStatusAndRestoreAnimation(ActivePokemon* pokemon) {
     BattleMon* party_pokemon = &pokemon->teamRoster->pokemonPicked[pokemon->state.rosterIndex];
 
     if (pokemon->state.flags & ACTIVE_FREEZE) {
-        party_pokemon->statusCondition = 0;
+        if (PortRule_FaintingEndsFreeze()) { // PORT: battle rules
+            party_pokemon->statusCondition = 0;
+        }
         BattleAnim_StopOwnerCategoryParticles(1, pokemon);
         pokemon->displayObject.node.renderFlags |= 0x20;
         Battle_ClearRuntimeFlags(pokemon, ACTIVE_FREEZE);

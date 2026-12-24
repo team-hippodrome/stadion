@@ -22,3 +22,11 @@ s32 PortRule_SubstituteStops(s32 effect, s32 games_own) {
     }
     return games_own;
 }
+
+s32 PortRule_SubstituteStopsConfusionChance(void) {
+    return !RULE_IS(SUB_BLOCKS_SECONDARY, ALL_EXCEPT_THE_CHANCE_TO_CONFUSE);
+}
+
+s32 PortRule_SubstituteCostsTooMuch(s32 cost, s32 hp) {
+    return RULE_IS(SUB_HP_25_PERCENT_FAINT, YES_AND_THE_USER_DROPS) ? cost > hp : cost >= hp;
+}

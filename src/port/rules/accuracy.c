@@ -24,3 +24,7 @@ s32 PortRule_AccuracyStartsFresh(BattleMonRuntime* user) {
 s32 PortRule_BideReleaseCanMiss(void) {
     return !RULE_IS(BIDE_VS_FLY_DIG_SUB, HITS);
 }
+
+s32 PortRule_SwiftHitsFlyAndDig(void) {
+    return !RULE_IS(ACC_SWIFT_ALWAYS_HITS_VS_FLY_DIG, ONLY_IF_THE_TARGET_HAS);
+}

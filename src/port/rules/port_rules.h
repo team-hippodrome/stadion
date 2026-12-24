@@ -34,6 +34,7 @@ int32_t PortRule_FocusEnergyHelps(void);
 // accuracy.c
 struct StatStageMultiplier* PortRule_AccuracyStages(void* accuracy_table, struct StatStageMultiplier* general_table);
 int32_t PortRule_SwiftIgnoresStages(void);
+int32_t PortRule_SwiftHitsFlyAndDig(void);
 int32_t PortRule_AccuracyStartsFresh(struct BattleMonRuntime* user); // each turn of a move that goes on by itself
 int32_t PortRule_BideReleaseCanMiss(void);            // against Fly and Dig
 
@@ -54,6 +55,8 @@ void PortRule_HyperBeamBrokeSubstitute(struct BattleMonRuntime* user);
 int32_t PortRule_BrokenSubstituteEndsMultiHit(void);
 int32_t PortRule_BrokenSubstituteSavesExploder(void);
 int32_t PortRule_SubstituteStops(int32_t effect, int32_t games_own);
+int32_t PortRule_SubstituteStopsConfusionChance(void);
+int32_t PortRule_SubstituteCostsTooMuch(int32_t cost, int32_t hp);
 
 // sleep.c
 int32_t PortRule_SleepClause(void);
@@ -66,17 +69,46 @@ int32_t PortRule_RepeatsBurnCut(int32_t attack_changed, int32_t stat);
 int32_t PortRule_BlizzardFreezesRarely(void);
 int32_t PortRule_FlinchMovesCancelRecharge(void);
 int32_t PortRule_HazeCuresUser(void);
+int32_t PortRule_HazeStopsCharging(void);
+int32_t PortRule_HazeLostTurn(struct BattleMonRuntime* target, int32_t games_own); // the target's usedMove
+int32_t PortRule_FaintingEndsFreeze(void);
+int32_t PortRule_ThawedUsesStoredMove(struct BattleMonRuntime* thawed);
 int32_t PortRule_RestEndsBadPoison(void);
 int32_t PortRule_RestUndoesStatCuts(void);
 
 // damage.c
 int32_t PortRule_StruggleHasNoType(void);
 int32_t PortRule_LastDamageResetsOften(void);
+int32_t PortRule_DamageOfStrikes(int32_t total, int32_t last); // a multi-hit move ended: what is remembered
+int32_t PortRule_DamageToCounter(int32_t damage, struct BattleMonRuntime* foe);
+int32_t PortRule_DamageForBide(int32_t damage, struct BattleMonRuntime* foe);
+int32_t PortRule_LastSeedDrain(int32_t drain, int32_t hp_left); // what the seeder gets
 
 // moves.c
 int32_t PortRule_TrappingNeedsVulnerableTarget(void);
-int32_t PortRule_TrappingHoldsImmuneTarget(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+int32_t PortRule_TrappingStartsBeforeHit(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+int32_t PortRule_TrappingHitCancelsRecharge(void);
+int32_t PortRule_SubstituteStopsTrapping(struct BattleMonRuntime* target);
+int32_t PortRule_SwitchAlwaysEndsHoldersTurn(void);
+int32_t PortRule_AfterLostTurn(struct BattleMonRuntime* mon, struct BattleMonRuntime* other); // its next usedMove
 int32_t PortRule_TransformBlocksDitto(void);
+int32_t PortRule_ChargeTurnIsLastMove(void);
+int32_t PortRule_CounterKeepsCritText(void);
+
+// pp.c
+int32_t PortRule_PpSlot(struct BattleMonRuntime* user, int32_t selected); // -1: none pays
+int32_t PortRule_SlotHasPp(int32_t move);
+int32_t PortRule_TransformedRefundsPartyPp(void);
+
+// random.c. stream 1: accuracy
+int32_t PortRule_RollsByTimer(int32_t stream, int32_t* roll);
+int32_t PortRule_AccuracyRollsApart(void);
+
+// messages.c
+int32_t PortRule_EffectivenessShown(int32_t games_own, int32_t last_row, int32_t immune_row);
+int32_t PortRule_FailedMirrorMoveIsUnannounced(void);
+int32_t PortRule_SelfHitNamesMetronomesMove(void);
+int32_t PortRule_RampageTellsOfConfusion(void);
 
 #ifdef __cplusplus
 }
