@@ -159,6 +159,9 @@ __attribute__((noinline)) u8 Battle_Random(void) { // PORT: noinline: the cross-
                           __builtin_return_address(0))) { // PORT: battle cross-check against ares (src/port/xcheck.cpp)
         return ret;
     }
+    if (PortRule_RollsByTimer(0, &ret)) { // PORT: battle rules
+        return ret;
+    }
     var_v1 = (osGetCount() & 0xFF0) >> 4;
 
     while (var_v1 > 0) {
@@ -181,6 +184,12 @@ __attribute__((noinline)) u8 Battle_RandomAccuracy(void) { // PORT: (as Battle_R
 
     if (Port_XcheckRandom(1, 0, &ret,
                           __builtin_return_address(0))) { // PORT: battle cross-check against ares (src/port/xcheck.cpp)
+        return ret;
+    }
+    if (!PortRule_AccuracyRollsApart()) { // PORT: battle rules
+        return Battle_Random();
+    }
+    if (PortRule_RollsByTimer(1, &ret)) { // PORT: battle rules
         return ret;
     }
     var_v1 = (osGetCount() & 0xFF0) >> 4;
@@ -616,17 +625,20 @@ void Battle_DecrementPP(s32 arg0) {
     BattleMonRuntime* temp_v0;
     ActivePokemonState* temp_a1;
     BattleMon* temp_a2;
+    s32 port_slot;
 
     temp_v0 = &sActivePokemon[arg0]->state.runtime;
     temp_a1 = &sActivePokemon[arg0]->state;
     temp_a2 = &sActivePokemon[arg0]->teamRoster->pokemonPicked[temp_a1->rosterIndex];
 
+    port_slot = PortRule_PpSlot(temp_v0, temp_a1->selectedMoveIndex); // PORT: battle rules
     if ((temp_v0->usedMove != 0xA5) && !(temp_v0->immobilizedReason & 7) && !(temp_v0->volatileStatusFlags & 0x40) &&
+        (port_slot >= 0) &&
         // PORT: cheat Infinite PP (src/port/enhancements/cheats_battle.c), the Metronome Mode gag (gags.c)
         !PortCheat_KeepPp(arg0) && !PortEnh_MetronomeKeepsPp()) {
-        temp_v0->pp[temp_a1->selectedMoveIndex]--;
+        temp_v0->pp[port_slot]--;
         if (!(temp_v0->uniqueStatusFlags & 8)) {
-            temp_a2->pp[temp_a1->selectedMoveIndex] -= 1;
+            temp_a2->pp[port_slot] -= 1;
         }
     }
 }
@@ -705,7 +717,7 @@ void HandleMoveEffectFlags(void) {
 
     if (sBattleTarget->immobilizedReason & 0x40) {
 #if !defined(VERSION_JP)
-        if (sBattleUser->moveCache.effect != 0x11)
+        if (!PortRule_SwiftHitsFlyAndDig() || (sBattleUser->moveCache.effect != 0x11)) // PORT: battle rules
 #endif
         {
             MarkAttackFailed();
@@ -1044,7 +1056,7 @@ void Battle_RefundSelectedMovePP(void) {
         return;
     }
     sBattleUser->pp[temp_a1->selectedMoveIndex]++;
-    if (!(ptr->uniqueStatusFlags & 8)) {
+    if (!(ptr->uniqueStatusFlags & 8) || PortRule_TransformedRefundsPartyPp()) { // PORT: battle rules
         temp_a0->pp[temp_a1->selectedMoveIndex]++;
     }
 }
@@ -1116,7 +1128,7 @@ void Battle_ApplyLeechSeedDamage(void) {
     }
 
     if (sBattleUser->unk_10 < var_a0) {
-        var_a0 = sBattleUser->unk_10;
+        var_a0 = PortRule_LastSeedDrain(var_a0, sBattleUser->unk_10); // PORT: battle rules
         sBattleUser->unk_10 = 0;
     } else {
         sBattleUser->unk_10 -= var_a0;
@@ -1168,8 +1180,10 @@ void func_843718DC(void) {
 s32 Battle_TryLoadFollowupMoveFromTarget(void) {
     if ((sBattleTarget->lastMove == 0x77) || (sBattleTarget->lastMove == 0)) {
 #if !defined(VERSION_JP)
-        sBattleMessageQueues->buffer[13][0] = 0;
-        sBattleMessageQueues->buffer[13][1] = 0;
+        if (PortRule_FailedMirrorMoveIsUnannounced()) { // PORT: battle rules
+            sBattleMessageQueues->buffer[13][0] = 0;
+            sBattleMessageQueues->buffer[13][1] = 0;
+        }
 #endif
         sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_NO_ACTION;
         BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[1], 0x20);
@@ -1191,6 +1205,8 @@ void Battle_ApplyTypeEffectAndSTAB(void) {
     u8 temp_a3;
     u8 temp_t1;
     TypeEffectivenessEntry* var_a3;
+    s32 port_last = 0xA; // PORT: battle rules
+    s32 port_immune = 0;
 
     var_v0 = 3;
 
@@ -1224,6 +1240,8 @@ void Battle_ApplyTypeEffectAndSTAB(void) {
                 }
 #endif
 
+                port_last = var_a3->unk_02; // PORT: battle rules
+                port_immune |= port_last == 0;
                 sBattleDamage = (sBattleDamage * var_a3->unk_02) / 10;
 
                 if (sBattleDamage == 0) {
@@ -1249,6 +1267,8 @@ void Battle_ApplyTypeEffectAndSTAB(void) {
                 break;
         }
 #endif
+        // PORT: battle rules
+        D_843C4DB3 = (D_843C4DB3 & 0x80) + PortRule_EffectivenessShown(D_843C4DB3 & 0x7F, port_last, port_immune);
     }
 }
 
@@ -1280,6 +1300,7 @@ s32 Battle_Effect_Counter(void) {
             return 0;
         }
 
+        sBattleDamage = PortRule_DamageToCounter(sBattleDamage, sBattleTarget); // PORT: battle rules
         if (sBattleDamage >= 0x8000) {
             sBattleDamage = 0xFFFF;
         } else {
@@ -1287,7 +1308,9 @@ s32 Battle_Effect_Counter(void) {
         }
 
         sBattleMoveFailed = 0;
-        sBattleCritFlag = 0;
+        if (!PortRule_CounterKeepsCritText()) { // PORT: battle rules
+            sBattleCritFlag = 0;
+        }
         HandleMoveEffectFlags();
         return 0;
     }
@@ -1449,7 +1472,9 @@ s32 Battle_CheckMonCanAct(void) {
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[5], 0xD, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             D_843C4DA2 = PortReplay_Roll(PORT_REPLAY_ROLL_CONFUSION, Battle_Random()); // PORT: Showdown replay
             if (D_843C4DA2 >= 0x80) {
-                Battle_QueueMetronomeMoveMessage();
+                if (PortRule_SelfHitNamesMetronomesMove() || (sBattleUser->usedMove != METRONOME)) { // PORT: battle rules
+                    Battle_QueueMetronomeMoveMessage();
+                }
                 sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_CONFUSION_SELF_HIT;
                 sBattleUser->immobilizedReason &= 0x80;
                 BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[4], 0xE);
@@ -1517,7 +1542,7 @@ s32 Battle_CheckMonCanAct(void) {
 
     if (sBattleUser->immobilizedReason & 1) {
         sBattleUser->moveCache.moveId = 0;
-        sBattleUser->effectCounter += sBattleDamage;
+        sBattleUser->effectCounter += PortRule_DamageForBide(sBattleDamage, sBattleTarget); // PORT: battle rules
         sBattleUser->effectTurnsLeft -= 1;
         if (sBattleUser->effectTurnsLeft != 0) {
             sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_BIDE;
@@ -1551,7 +1576,9 @@ s32 Battle_CheckMonCanAct(void) {
             return 4;
         }
 
-        BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[5], -0x45);
+        if (PortRule_RampageTellsOfConfusion()) { // PORT: battle rules
+            BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[5], -0x45);
+        }
         sBattleUser->immobilizedReason &= 0xFFFD;
         sBattleUser->immobilizedReason |= 0x80;
         sBattleUser->confusionTurnsLeft = (Battle_Random() & 3) + 2;
@@ -1615,7 +1642,9 @@ void ProcessBattleTurn(void) {
                             }
 
                             BattleEffect_ExecuteMoveEffect();
-                            sBattleUser->lastMove = sBattleUser->usedMove;
+                            if (PortRule_ChargeTurnIsLastMove()) { // PORT: battle rules
+                                sBattleUser->lastMove = sBattleUser->usedMove;
+                            }
                             return;
                     }
                 }
@@ -1637,7 +1666,7 @@ void ProcessBattleTurn(void) {
                 }
 
                 if (IsByteInArray(sBattleUser->moveCache.effect, D_8438ADFC, 1) != 0 ||
-                    PortRule_TrappingHoldsImmuneTarget(sBattleUser, sBattleTarget)) { // PORT: battle rules
+                    PortRule_TrappingStartsBeforeHit(sBattleUser, sBattleTarget)) { // PORT: battle rules
                     BattleEffect_ExecuteMoveEffect();
                 }
             case 4:
@@ -1730,7 +1759,7 @@ void ProcessBattleTurn(void) {
                             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[14], 4, sp2C);
                             sBattleScene.scene->hitReactionKind = BATTLE_HIT_REACTION_MULTI_HIT;
                             sBattleUser->effectCounter = 0;
-                            sBattleDamage = D_843C4DA0;
+                            sBattleDamage = PortRule_DamageOfStrikes(D_843C4DA0, sBattleDamage); // PORT: battle rules
                         }
                         if (sBattleUser->moveCache.effect == 0) {
                             break;

@@ -305,7 +305,8 @@ void BattleEffect_SecondaryStatusChance(void) {
     if (sBattleTarget->pendingStatusCondition != 0) {
         if ((sBattleTarget->pendingStatusCondition & STATUS_FREEZE) && (sBattleUser->moveCache.type == FIRE)) {
             sBattleTarget->pendingStatusCondition = 0;
-            if (state->moveIndex != 4) {
+            if (PortRule_ThawedUsesStoredMove(runtime)) { // PORT: battle rules
+            } else if (state->moveIndex != 4) {
                 runtime->usedMove = runtime->moves[state->selectedMoveIndex];
             } else {
                 state->moveIndex = 0;
@@ -830,10 +831,12 @@ void BattleEffect_TwoTurnMove(void) {
 void BattleEffect_Trap(void) {
     s32 rng;
 
-    if (!(sBattleUser->immobilizedReason & IMMOBILIZED_TRAPPING) &&
+    if (!(sBattleUser->immobilizedReason & IMMOBILIZED_TRAPPING) && !PortRule_SubstituteStopsTrapping(sBattleTarget) && // PORT: battle rules
         (!PortRule_TrappingNeedsVulnerableTarget() || (sBattleUser->moveCache.type != NORMAL) || // PORT: battle rules
          ((sBattleTarget->types[0] != GHOST) && (sBattleTarget->types[1] != GHOST)))) {
-        sBattleTarget->volatileStatusFlags &= (0xFFFF & ~VOLATILE_STATUS_RECHARGE);
+        if (PortRule_TrappingHitCancelsRecharge()) { // PORT: battle rules
+            sBattleTarget->volatileStatusFlags &= (0xFFFF & ~VOLATILE_STATUS_RECHARGE);
+        }
         sBattleUser->immobilizedReason |= IMMOBILIZED_TRAPPING;
         rng = PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 3; // PORT: Showdown replay
         if (rng >= 2) {
@@ -899,7 +902,8 @@ void BattleEffect_Recoil(void) {
 
 /* Roll secondary confusion and initialize its duration unless Substitute blocks it. */
 void BattleEffect_ConfuseChance(void) {
-    if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) &&
+    if ((!PortRule_SubstituteStopsConfusionChance() || // PORT: battle rules
+         !(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE)) &&
         PortRule_ConfusionChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random())) && // PORT: battle rules, replay
         !(sBattleTarget->immobilizedReason & IMMOBILIZED_CONFUSED)) {
         sBattleScene.scene->hitReactionKind = BATTLE_HIT_REACTION_SECONDARY;
@@ -974,7 +978,7 @@ void BattleEffect_Substitute(void) {
     }
 
     substitute_health = sBattleUser->maxHp >> 2;
-    if (substitute_health >= sBattleUser->displayHp) {
+    if (PortRule_SubstituteCostsTooMuch(substitute_health, sBattleUser->displayHp)) { // PORT: battle rules
         BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[1], BATTLE_MSG_SUBSTITUTE_LOW_HP);
         return;
     }
@@ -1117,8 +1121,8 @@ void BattleEffect_Haze(void) {
     pokemon_runtime2->modifiedSpecial = pokemon_runtime2->unmodifiedSpecial;
 
     if ((sBattleTarget->pendingStatusCondition & (STATUS_FREEZE | STATUS_SLEEP_MASK)) &&
-        !(sBattleTarget->immobilizedReason & IMMOBILIZED_CHARGING)) {
-        sBattleTarget->usedMove = 0xFE;
+        (!(sBattleTarget->immobilizedReason & IMMOBILIZED_CHARGING) || PortRule_HazeStopsCharging())) { // PORT: battle rules
+        sBattleTarget->usedMove = PortRule_HazeLostTurn(sBattleTarget, 0xFE); // PORT: battle rules
     }
 
     sBattleTarget->pendingStatusCondition = 0;

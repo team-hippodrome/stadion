@@ -287,13 +287,13 @@ s32 BattleScene_SelectFallbackWhenNoUsableMoves(ActivePokemon* pokemon) {
 
     if (pokemon->state.runtime.disabledMoveState != 0) {
         for (i = 0; i < 4; i++) {
-            if (((runtime->disabledMoveState >> 4) != i) && (runtime->moves[i] != 0)) {
+            if (((runtime->disabledMoveState >> 4) != i) && PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 num_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (runtime->moves[i] != 0) {
+            if (PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 num_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
@@ -479,13 +479,13 @@ s32 BattleScene_CpuHasNoUsableMoves(ActivePokemon* pokemon) {
 
     if (runtime->disabledMoveState != 0) {
         for (i = 0; i < 4; i++) {
-            if (((runtime->disabledMoveState >> 4) != i) && (runtime->moves[i] != 0)) {
+            if (((runtime->disabledMoveState >> 4) != i) && PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 has_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (runtime->moves[i] != 0) {
+            if (PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 has_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
@@ -776,7 +776,7 @@ void BattleScene_CommitPlayerSwitchAction(ActivePokemon* arg0) {
     ActivePokemonState* temp_v0 = &arg0->state;
     BattleMonRuntime* temp_v1 = &sActivePokemon[BattleScene_GetParticipantSideIndex(arg0) == 0]->state.runtime;
 
-    if (temp_v1->immobilizedReason & IMMOBILIZED_TRAPPING) {
+    if ((temp_v1->immobilizedReason & IMMOBILIZED_TRAPPING) && PortRule_SwitchAlwaysEndsHoldersTurn()) { // PORT: battle rules
         arg0->state.runtime.usedMove = 0xFF;
     }
 
@@ -982,13 +982,13 @@ s32 BattleScene_HandleNoUsableMoveSelection(ActivePokemon* pokemon) {
     if (runtime->disabledMoveState != 0) {
         temp_a1 = runtime->disabledMoveState >> 4;
         for (i = 0; i < 4; i++) {
-            if ((temp_a1 != i) && (runtime->moves[i] != 0)) {
+            if ((temp_a1 != i) && PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 num_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (runtime->moves[i] != 0) {
+            if (PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 num_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }

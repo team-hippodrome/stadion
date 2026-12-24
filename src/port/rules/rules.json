@@ -1720,9 +1720,7 @@
    "question": "Does an accuracy boost exactly cancel an equal evasion boost?",
    "category": "Accuracy and evasion",
    "options": [
-    {"id": "two_rounded_steps_with_the_general", "label": "Two rounded steps with the general stat table", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Accuracy is multiplied by the accuracy factor, then by the mirrored evasion factor, rounding down each time, minimum 1 and capped at 255 only at the end. A 255 move at equal boosts of 1 to 6 ends at 252, 255, 254, 252, 249, 255."},
-    {"id": "two_rounded_steps_with_the_stadium", "label": "Two rounded steps with the Stadium 1 accuracy table", "sets": ["stadium1"], "detail": "Same two steps with the separate accuracy table. A 255 move at equal boosts of 1 to 6 ends at 254, 255 (279 before the cap), 255, 255, 244, 252."},
-    {"id": "two_rounded_steps_with_the_gen", "label": "Two rounded steps with the Gen 2 accuracy table", "sets": ["gen2"], "detail": "Same two steps with the Gen 2 table. A 255 move at equal boosts of 1 to 6 ends at 254, 253, 255, 255, 244, 252."},
+    {"id": "two_rounded_steps", "label": "Two rounded steps", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy is multiplied by the accuracy factor, then by the mirrored evasion factor, rounding down each time. With the general table a 100% move at equal boosts of 1 to 6 ends at 252, 255, 254, 252, 249 and 255 of 255."},
     {"id": "exact_the_evasion_stage_is_subtracted", "label": "Exact: the evasion stage is subtracted from the accuracy stage", "sets": ["modern"], "detail": "One net stage, limited to -6 to +6, is used, so equal boosts give the unchanged accuracy. +6 accuracy against -6 evasion still counts as only +6."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers"
@@ -1739,20 +1737,6 @@
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "The result of a move is the same in most cases; it shows in the use of random numbers and in stored damage."
-  },
-  {
-   "id": "acc.demo_battles_never_miss",
-   "level": "edgecase",
-   "title": "Accuracy in demo battles",
-   "question": "Can moves miss in the demo battles shown on the title screen?",
-   "category": "Accuracy and evasion",
-   "options": [
-    {"id": "yes_accuracy_works_as_usual", "label": "Yes, accuracy works as usual", "sets": ["jp_rg", "intl_rb", "yellow", "stadium1", "kep"], "detail": "The accuracy check has no exception for demo or tutorial battles."},
-    {"id": "a_miss_is_shown_as", "label": "A miss is shown as a hit with 0 damage", "sets": ["stadium0"], "detail": "In the demo scene modes (5, 6, 9 and 10) a failed check sets the damage to 0 but does not mark the move as failed, unless the target is using Fly or Dig."},
-    {"id": "moves_never_miss", "label": "Moves never miss", "sets": ["gen2"], "detail": "With automatically generated demo teams, accuracy, evasion, Bright Powder and the roll are all skipped. Fly and Dig still protect."},
-    {"id": "not_applicable", "label": "Not applicable: no demo battles", "sets": ["modern"], "detail": "The simulator has no demo mode."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
   {
    "id": "acc.formula/overflow",
@@ -2078,8 +2062,8 @@
    "question": "Does a frozen Pokémon that has fainted still count for Freeze Clause?",
    "category": "Freeze",
    "options": [
-    {"id": "a_fainted_frozen_pokemon_still_counts", "label": "A fainted frozen Pokémon still counts", "sets": ["stadium0"], "detail": "Fainting clears only a sleep status in the party, and the clause does not test HP, so the side is safe from freezing for the rest of the battle."},
-    {"id": "only_living_pokemon_count", "label": "Only living Pokémon count", "sets": ["stadium1", "gen2", "modern"], "detail": "In Stadium 1 the faint clears the status of the Pokémon, except possibly if it faints while airborne."},
+    {"id": "a_fainted_frozen_pokemon_still_counts", "label": "A fainted frozen Pokémon still counts", "sets": ["stadium0"], "detail": "Fainting clears only a sleep status in the party, and the clause does not test HP, so the side is safe from freezing for the rest of the battle.", "works": true},
+    {"id": "only_living_pokemon_count", "label": "Only living Pokémon count", "sets": ["stadium1", "gen2", "modern"], "detail": "In Stadium 1 the faint clears the status of the Pokémon, except possibly if it faints while airborne.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no Freeze Clause", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The freeze effect never looks at the rest of the party."}
    ],
    "impl": "battle_engine_helper.c:Battle_FreezeClauseInEffect",
@@ -2119,8 +2103,8 @@
    "question": "Which move does a Pokémon use if a Fire move thaws it before it acts?",
    "category": "Freeze",
    "options": [
-    {"id": "the_move_stored_before_it_froze", "label": "The move stored before it froze, even one of another Pokémon", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "No move could be chosen while frozen and switching does not reset the stored move, so a newcomer can use a move it does not know. In the Game Boy games a stored 0 loads garbage data. In Stadium 0 PP comes from the highlighted slot, and a stored \"no move\" means it does nothing."},
-    {"id": "the_move_in_the_slot_highlighted", "label": "The move in the slot highlighted this turn", "sets": ["stadium1"], "detail": "The thaw reloads the move from the highlighted slot; Struggle if no slot is usable."},
+    {"id": "the_move_stored_before_it_froze", "label": "The move stored before it froze, even one of another Pokémon", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "No move could be chosen while frozen and switching does not reset the stored move, so a newcomer can use a move it does not know. In the Game Boy games a stored 0 loads garbage data. In Stadium 0 PP comes from the highlighted slot, and a stored \"no move\" means it does nothing.", "works": true},
+    {"id": "the_move_in_the_slot_highlighted", "label": "The move in the slot highlighted this turn", "sets": ["stadium1"], "detail": "The thaw reloads the move from the highlighted slot; Struggle if no slot is usable.", "works": true},
     {"id": "the_move_the_player_chose_this", "label": "The move the player chose this turn", "sets": ["gen2", "modern"], "detail": "A frozen Pokémon chooses a move normally each turn."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
@@ -2492,18 +2476,6 @@
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
   {
-   "id": "cnf.secondary_vs_substitute/psybeam",
-   "level": "uncommon",
-   "title": "Psybeam and Confusion against a Substitute",
-   "question": "Can the side effect of Psybeam and Confusion confuse a Pokémon behind a Substitute?",
-   "category": "Confusion",
-   "options": [
-    {"id": "the_side_effect_passes_through", "label": "The side effect passes through a Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "It is rolled as usual, unless this hit breaks the Substitute, which removes the effect. Confuse Ray is still blocked."},
-    {"id": "a_substitute_blocks_the_side_effect", "label": "A Substitute blocks the side effect", "sets": ["stadium1", "gen2", "modern"], "detail": "Neither the side effect nor Confuse Ray passes."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_ConfuseChance"
-  },
-  {
    "id": "cnf.self_hit_interrupts",
    "level": "uncommon",
    "title": "What a confusion self-hit cancels",
@@ -2640,9 +2612,9 @@
    "question": "How much does the seeder heal when the seeded Pokémon has less HP left than the drain?",
    "category": "Leech Seed",
    "options": [
-    {"id": "heals_the_full_nominal_amount", "label": "Heals the full nominal amount", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The seeder gains the calculated drain (including any Toxic multiplier) even if the victim had less HP left, capped only by the seeder's maximum HP."},
-    {"id": "heals_nothing", "label": "Heals nothing", "sets": ["stadium0"], "detail": "If the drain exceeds the remaining HP, HP is set to 0 and the healing amount is then read back from it, giving 0. If the victim has enough HP the nominal amount is healed."},
-    {"id": "heals_only_the_hp_really_lost", "label": "Heals only the HP really lost", "sets": ["stadium1", "gen2", "modern"], "detail": "The drain is capped to the remaining HP before it is added to the seeder (3 HP left heals 3), limited by the seeder's maximum HP."}
+    {"id": "heals_the_full_nominal_amount", "label": "Heals the full nominal amount", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The seeder gains the calculated drain (including any Toxic multiplier) even if the victim had less HP left, capped only by the seeder's maximum HP.", "works": true},
+    {"id": "heals_nothing", "label": "Heals nothing", "sets": ["stadium0"], "detail": "If the drain exceeds the remaining HP, HP is set to 0 and the healing amount is then read back from it, giving 0. If the victim has enough HP the nominal amount is healed.", "works": true},
+    {"id": "heals_only_the_hp_really_lost", "label": "Heals only the HP really lost", "sets": ["stadium1", "gen2", "modern"], "detail": "The drain is capped to the remaining HP before it is added to the seeder (3 HP left heals 3), limited by the seeder's maximum HP.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyLeechSeedDamage"
   },
@@ -2740,8 +2712,8 @@
    "question": "Which side effects of an attack does a Substitute stop?",
    "category": "Substitute",
    "options": [
-    {"id": "all_except_the_chance_to_confuse", "label": "All except the chance to confuse", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Burn, freeze, paralysis, poison, flinching and stat drops are blocked. Confusion from Psybeam and Confusion passes, as long as the hit did not break the Substitute."},
-    {"id": "all_side_effects_on_the_target", "label": "All side effects on the target", "sets": ["stadium1", "gen2", "modern"], "detail": "Confusion is blocked as well. Stadium 1: thawing by a Fire move is blocked too. Gen 2: Acid can still lower Defense if its hit breaks the Substitute, because that chance is rolled after the damage. Effects on the user still happen, except where a broken Substitute cancels them."}
+    {"id": "all_except_the_chance_to_confuse", "label": "All except the chance to confuse", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Burn, freeze, paralysis, poison, flinching and stat drops are blocked. Confusion from Psybeam and Confusion passes, as long as the hit did not break the Substitute.", "works": true},
+    {"id": "all_side_effects_on_the_target", "label": "All side effects on the target", "sets": ["stadium1", "gen2", "modern"], "detail": "Confusion is blocked as well. Stadium 1: thawing by a Fire move is blocked too. Gen 2: Acid can still lower Defense if its hit breaks the Substitute, because that chance is rolled after the damage. Effects on the user still happen, except where a broken Substitute cancels them.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance; battle_engine_move_mechanics.c:BattleEffect_Flinch; battle_engine_move_mechanics.c:BattleEffect_ConfuseChance"
   },
@@ -2863,8 +2835,8 @@
    "question": "Can Substitute be used with exactly a quarter of maximum HP left?",
    "category": "Substitute",
    "options": [
-    {"id": "yes_and_the_user_drops", "label": "Yes, and the user drops to 0 HP and faints", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "It fails only if current HP is lower than the cost. The user, now at 0 HP, faints at the next check after its action."},
-    {"id": "no_the_move_fails", "label": "No, the move fails", "sets": ["stadium1", "gen2", "modern"], "detail": "Current HP must be greater than the cost. Modern compares with max HP / 4 without rounding; Stadium 1 and Gen 2 use the rounded-down cost."}
+    {"id": "yes_and_the_user_drops", "label": "Yes, and the user drops to 0 HP and faints", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "It fails only if current HP is lower than the cost. The user, now at 0 HP, faints at the next check after its action.", "works": true},
+    {"id": "no_the_move_fails", "label": "No, the move fails", "sets": ["stadium1", "gen2", "modern"], "detail": "Current HP must be greater than the cost. Modern compares with max HP / 4 without rounding; Stadium 1 and Gen 2 use the rounded-down cost.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Substitute"
   },
@@ -2942,8 +2914,7 @@
    "category": "Substitute",
    "options": [
     {"id": "the_confused_pokemons_own_effect", "label": "The confused Pokémon's own effect is erased", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The damage goes to the Substitute HP of the foe; a break clears that Substitute and the loaded effect of the confused Pokémon. The multi-hit move of the foe is not altered."},
-    {"id": "the_opponents_effect_is_erased", "label": "The opponent's effect is erased", "sets": ["stadium0"], "detail": "The own Substitute breaks, and the opponent counts as the attacker, so its loaded move effect is set to 0."},
-    {"id": "the_opponents_effect_is_erased_or_its_multi_hit_move_runs_again", "label": "The opponent's effect is erased, or its multi-hit move runs again", "sets": ["stadium1"], "detail": "As in Stadium 0, but if the loaded effect of the opponent is a multi-hit move, that effect runs once with the sides swapped and its remaining hits are set to 1. An Explosion effect is kept."},
+    {"id": "the_opponents_effect_is_erased", "label": "The opponent's effect is erased", "sets": ["stadium0", "stadium1"], "detail": "The own Substitute breaks, and the opponent counts as the attacker, so its loaded move effect is erased. If breaking a Substitute ends multi-hit moves, a loaded multi-hit effect first runs once more."},
     {"id": "not_applicable", "label": "Not applicable: self-hits never touch a Substitute", "sets": ["gen2", "modern"], "detail": "The damage always goes to HP."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
@@ -2982,8 +2953,8 @@
    "category": "Trapping moves",
    "options": [
     {"id": "a_players_pokemon_repeats_the_move", "label": "A player's Pokémon repeats the move on the newcomer", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "The stored move is used again without a menu, with a new accuracy check and 1 PP from its own slot; at 0 PP it wraps to 63 and the PP Up count changes. When the player leaves the COM's hold, the COM chooses a new move freely."},
-    {"id": "it_loses_its_action_repeats_if", "label": "It loses its action; repeats if a COM target leaves at once", "sets": ["stadium0"], "detail": "A held human side is marked as unable to move, and its switch ends the turn. A COM that switches on its first held turn (or while its Pokémon is asleep or frozen) lacks that mark: the move restarts on the newcomer with a new roll and 1 PP."},
-    {"id": "it_always_loses_its_action", "label": "It always loses its action and the hold ends", "sets": ["stadium1"], "detail": "The switching side is marked as unable to move, for player and COM alike, and the clean-up after the switch then ends the turn."},
+    {"id": "it_loses_its_action_repeats_if", "label": "It loses its action; repeats if a COM target leaves at once", "sets": ["stadium0"], "detail": "A held human side is marked as unable to move, and its switch ends the turn. A COM that switches on its first held turn (or while its Pokémon is asleep or frozen) lacks that mark: the move restarts on the newcomer with a new roll and 1 PP.", "works": true},
+    {"id": "it_always_loses_its_action", "label": "It always loses its action and the hold ends", "sets": ["stadium1"], "detail": "The switching side is marked as unable to move, for player and COM alike, and the clean-up after the switch then ends the turn.", "works": true},
     {"id": "a_players_pokemon_loses_its_turn", "label": "A player's Pokémon loses its turn, the COM chooses freely", "sets": ["kep"], "detail": "When the enemy switches, the hold ends and the player's move is cancelled, so 0 PP can never wrap. When the player switches out of the COM's hold, the COM selects normally."},
     {"id": "not_applicable", "label": "Not applicable: the target cannot switch by choice", "sets": ["gen2", "modern"], "detail": "If it is forced out or escapes, the trap simply ends. There is no repeated attack."}
    ],
@@ -3008,10 +2979,10 @@
    "question": "Does Wrap, Bind, Clamp or Fire Spin hold a target behind a Substitute?",
    "category": "Trapping moves",
    "options": [
-    {"id": "yes_always_even_after_the_substitute", "label": "Yes, always, even after the Substitute breaks", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The hold is set before the damage. Repeated hits go to the Substitute, and after it breaks to the Pokémon, without freeing it."},
-    {"id": "yes_unless_the_first_hit_breaks", "label": "Yes, unless the first hit breaks the Substitute", "sets": ["stadium1"], "detail": "The hold starts after the hit. A surviving Substitute does not prevent it and absorbs the repeats; a first hit that breaks it starts no hold."},
+    {"id": "yes_always_even_after_the_substitute", "label": "Yes, always, even after the Substitute breaks", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The hold is set before the damage. Repeated hits go to the Substitute, and after it breaks to the Pokémon, without freeing it.", "works": true},
+    {"id": "yes_unless_the_first_hit_breaks", "label": "Yes, unless the first hit breaks the Substitute", "sets": ["stadium1"], "detail": "The hold starts after the hit. A surviving Substitute does not prevent it and absorbs the repeats; a first hit that breaks it starts no hold.", "works": true},
     {"id": "only_if_the_hit_breaks", "label": "Only if the hit breaks the Substitute", "sets": ["gen2"], "detail": "The hold is set after the damage if no Substitute stands at that moment, so the hit that breaks it starts the 2-5 turn trap."},
-    {"id": "never", "label": "Never", "sets": ["modern"], "detail": "The Substitute takes the hit and no trap starts, even if it breaks."}
+    {"id": "never", "label": "Never", "sets": ["modern"], "detail": "The Substitute takes the hit and no trap starts, even if it breaks.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Trap; battle_engine_mechanics.c:Battle_ApplyDamage"
   },
@@ -3037,9 +3008,9 @@
    "question": "Does a trapping move cancel the target's recharge turn?",
    "category": "Trapping moves",
    "options": [
-    {"id": "yes_even_if_the_trapping_move", "label": "Yes, even if the trapping move misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The recharge is cancelled before the hit check, so after a miss the target can act that turn."},
-    {"id": "yes_but_only_if_it_hits", "label": "Yes, but only if it hits", "sets": ["stadium1"], "detail": "A miss changes nothing."},
-    {"id": "no_never", "label": "No, never", "sets": ["gen2", "modern"], "detail": "The target still has to recharge."}
+    {"id": "yes_even_if_the_trapping_move", "label": "Yes, even if the trapping move misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The recharge is cancelled before the hit check, so after a miss the target can act that turn.", "works": true},
+    {"id": "yes_but_only_if_it_hits", "label": "Yes, but only if it hits", "sets": ["stadium1"], "detail": "A miss changes nothing.", "works": true},
+    {"id": "no_never", "label": "No, never", "sets": ["gen2", "modern"], "detail": "The target still has to recharge.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Trap; battle_engine_mechanics.c:D_8438ADFC"
   },
@@ -3057,29 +3028,18 @@
    "note": "Generation 2 and modern trapping moves do not stop the target from acting."
   },
   {
-   "id": "order.trapping_flag_timing",
-   "level": "uncommon",
-   "title": "When a trapping move takes hold",
-   "question": "Is the hold set before the hit test or only after a hit?",
-   "category": "Trapping moves",
-   "options": [
-    {"id": "before_the_hit_test_a_miss", "label": "Before the hit test; a miss undoes the hold but not the lost recharge", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The hold is set, its length rolled and the recharge of the target cancelled before damage. A miss removes only the hold, so a missed Wrap still frees the target from recharging."},
-    {"id": "only_after_a_hit", "label": "Only after a hit", "sets": ["stadium1", "gen2", "modern"], "detail": "A miss changes nothing. In Stadium 1 the recharge of the target is cancelled only by a hit."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Trap; battle_engine_mechanics.c:ProcessBattleTurn"
-  },
-  {
    "id": "trap.pp_slot_after_menu",
    "level": "edgecase",
    "title": "PP slot charged when the trapping move restarts",
    "question": "Which move pays the PP when a trapping move is repeated after a switch?",
    "category": "Trapping moves",
    "options": [
-    {"id": "the_trapping_moves_own_slot", "label": "The trapping move's own slot", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "No move menu is shown, so the stored slot still points at it. 0 PP wraps to 63."},
-    {"id": "the_slot_highlighted_in_the_menu", "label": "The slot highlighted in the menu that turn", "sets": ["stadium0"], "detail": "The locked menu can still move the cursor, and the highlighted slot is charged. 0 PP wraps as well."},
+    {"id": "the_trapping_moves_own_slot", "label": "The trapping move's own slot", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "No move menu is shown, so the stored slot still points at it. 0 PP wraps to 63.", "works": true},
+    {"id": "the_slot_highlighted_in_the_menu", "label": "The slot highlighted in the menu that turn", "sets": ["stadium0"], "detail": "The locked menu can still move the cursor, and the highlighted slot is charged. 0 PP wraps as well.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: the move is never repeated", "sets": ["stadium1", "gen2", "modern", "kep"], "detail": "The switch ends the hold."}
    ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CommitSelectedMoveAction; battle_engine_mechanics.c:Battle_DecrementPP"
+   "impl": "battle_engine_action_selection.c:BattleScene_CommitSelectedMoveAction; battle_engine_mechanics.c:Battle_DecrementPP",
+   "depends_on": {"trap.on_target_switch": ["a_players_pokemon_repeats_the_move", "it_loses_its_action_repeats_if"]}
   },
   {
    "id": "trap.pp_slot_4_write",
@@ -3088,11 +3048,12 @@
    "question": "Can a trapping user without usable moves change PP outside its four slots?",
    "category": "Trapping moves",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium1", "gen2", "modern", "kep"], "detail": "The slot used for PP is always one of the four. In Stadium 1 the route is closed because the move is never repeated after a switch."},
-    {"id": "yes_a_fifth_slot_can_be", "label": "Yes, a fifth slot can be written", "sets": ["stadium0"], "detail": "With no usable move the slot number becomes 4 while trapping. A restart of the move then lowers the byte behind the four PP values."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium1", "gen2", "modern", "kep"], "detail": "The slot used for PP is always one of the four. In Stadium 1 the route is closed because the move is never repeated after a switch.", "works": true},
+    {"id": "yes_a_fifth_slot_can_be", "label": "Yes, a fifth slot can be written", "sets": ["stadium0"], "detail": "With no usable move the slot number becomes 4 while trapping. A restart of the move then lowers the byte behind the four PP values.", "works": true}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CommitSelectedMoveAction; battle_engine_mechanics.c:Battle_DecrementPP",
-   "uncertain": ["stadium1"]
+   "uncertain": ["stadium1"],
+   "depends_on": {"trap.pp_slot_after_menu": "the_slot_highlighted_in_the_menu"}
   },
   {
    "id": "trap.trapped_side_selected_move",
@@ -3137,11 +3098,11 @@
    "id": "multi.counter",
    "level": "uncommon",
    "title": "Counter against multi-hit moves",
-   "question": "Which damage does Counter return after a multi-hit move?",
+   "question": "After a multi-hit move, does Counter return one strike or all of them?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "twice_the_last_strike_only", "label": "Twice the last strike only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Each strike overwrites the stored damage."},
-    {"id": "twice_the_total_of_all_strikes", "label": "Twice the total of all strikes", "sets": ["stadium1"], "detail": "The sum of all strikes is stored when the move ends."}
+    {"id": "twice_the_last_strike_only", "label": "Twice the last strike only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Each strike overwrites the stored damage.", "works": true},
+    {"id": "twice_the_total_of_all_strikes", "label": "Twice the total of all strikes", "sets": ["stadium1"], "detail": "The sum of all strikes is stored when the move ends.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3166,19 +3127,6 @@
    "options": [
     {"id": "once_every_strike_repeats_the_same", "label": "Once, every strike repeats the same damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Critical hit, matchup and random factor are decided before the first strike. Changes between strikes, such as a Rage boost, do not alter the damage; only the state of the Substitute is looked at again."},
     {"id": "every_strike_is_calculated_again", "label": "Every strike is calculated again", "sets": ["gen2", "modern"], "detail": "Each strike has its own critical hit roll and random factor and uses the current stats and state of the target."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
-  },
-  {
-   "id": "dmg.multi_total_is_last_damage",
-   "level": "uncommon",
-   "title": "Multi-hit moves and the last damage value",
-   "question": "After a multi-hit move, is one strike or the whole total remembered as the last damage?",
-   "category": "Multi-hit moves",
-   "options": [
-    {"id": "only_the_last_strike", "label": "Only the last strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "kep"], "detail": "Counter and other effects that read the last damage see one strike."},
-    {"id": "the_total_of_all_strikes", "label": "The total of all strikes", "sets": ["stadium1"], "detail": "The strikes are added up and the sum is stored when the move ends normally. If a strike knocks the target out the loop ends early and only that strike is stored."},
-    {"id": "last_strike_for_counter_all_strikes", "label": "Last strike for Counter, all strikes for Bide", "sets": ["modern"], "detail": "Counter doubles the last strike only, while Bide adds up every strike it takes."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3238,8 +3186,8 @@
    "question": "Can Swift hit a Pokémon in the middle of Fly or Dig?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "yes_always", "label": "Yes, always", "sets": ["intl_rb", "yellow", "stadium1", "kep"], "detail": "Fly and Dig give no protection from Swift."},
-    {"id": "only_if_the_target_has", "label": "Only if the target has a Substitute", "sets": ["jp_rg", "stadium0"], "detail": "The test for a Substitute comes first and lets Swift through; without one Swift misses."},
+    {"id": "yes_always", "label": "Yes, always", "sets": ["intl_rb", "yellow", "stadium1", "kep"], "detail": "Fly and Dig give no protection from Swift.", "works": true},
+    {"id": "only_if_the_target_has", "label": "Only if the target has a Substitute", "sets": ["jp_rg", "stadium0"], "detail": "The test for a Substitute comes first and lets Swift through; without one Swift misses.", "works": true},
     {"id": "no_swift_misses", "label": "No, Swift misses", "sets": ["gen2", "modern"], "detail": "Fly and Dig are checked before the rule that Swift always hits."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
@@ -3301,8 +3249,8 @@
    "question": "Does the charge turn already count as the last move used?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "no_only_the_release_turn_counts", "label": "No, only the release turn counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Mirror Move used during the charge turn copies the move used before it."},
-    {"id": "yes_from_the_charge_turn_on", "label": "Yes, from the charge turn on", "sets": ["stadium1", "gen2", "modern"], "detail": "Mirror Move copies the two-turn move and starts its own charge turn. Where Mirror Move needs a hit check it still misses a target on Fly or Dig."}
+    {"id": "no_only_the_release_turn_counts", "label": "No, only the release turn counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Mirror Move used during the charge turn copies the move used before it.", "works": true},
+    {"id": "yes_from_the_charge_turn_on", "label": "Yes, from the charge turn on", "sets": ["stadium1", "gen2", "modern"], "detail": "Mirror Move copies the two-turn move and starts its own charge turn. Where Mirror Move needs a hit check it still misses a target on Fly or Dig.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3611,8 +3559,7 @@
    "category": "Rampage and Rage",
    "options": [
     {"id": "badge_boosts_and_the_attackers_status", "label": "Badge boosts and the attacker's status cuts", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Badge boosts are applied again if the raging Pokémon is the player's. The burn or paralysis cut of the opponent that hit it is applied again."},
-    {"id": "the_raging_pokemons_own_burn", "label": "The raging Pokémon's own burn and paralysis cuts", "sets": ["stadium0"], "detail": "Its Attack is cut again if burned and its Speed again if paralyzed, on every boost. There are no badges."},
-    {"id": "only_its_own_burn_cut", "label": "Only its own burn cut, on the new Attack", "sets": ["stadium1"], "detail": "Attack is recalculated and halved once if burned. Speed and the opponent are untouched."},
+    {"id": "the_raging_pokemons_own_cuts", "label": "The raging Pokémon's own burn and paralysis cuts", "sets": ["stadium0", "stadium1"], "detail": "Its Attack is worked out anew and cut again if burned. Whether its Speed is cut again as well is the rule on repeated status cuts."},
     {"id": "none", "label": "None", "sets": ["gen2", "modern"], "detail": "Gen 2 does not change a stat; Modern applies status effects separately."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost"
@@ -3723,8 +3670,7 @@
    "question": "What does Bide store on a turn in which the opponent deals no damage?",
    "category": "Bide",
    "options": [
-    {"id": "the_previous_damage_again_unless", "label": "The previous damage again, unless a move reset it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Some status moves, items, switching and turns lost to sleep, freeze or flinching leave the old value, so one hit can be stored several times. Other moves without power reset it to 0."},
-    {"id": "nothing_after_a_status_move", "label": "Nothing after a status move or switch, else the old value", "sets": ["stadium1"], "detail": "Status moves, switches, charge turns, recharge turns and full paralysis reset the value to 0. Turns lost to sleep, freeze or flinching leave it, and it is added again."},
+    {"id": "the_last_damage_again", "label": "The last damage again, unless something reset it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "One hit can be stored several times. What resets the last damage is a rule of its own."},
     {"id": "nothing", "label": "Nothing", "sets": ["gen2", "modern"], "detail": "Damage is stored only when a hit lands."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_CheckMonCanAct"
@@ -3824,8 +3770,8 @@
    "question": "How much of a multi-hit move does Bide store?",
    "category": "Bide",
    "options": [
-    {"id": "only_the_last_strike", "label": "Only the last strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The shared damage value holds one strike."},
-    {"id": "all_strikes", "label": "All strikes", "sets": ["stadium1", "gen2", "modern"], "detail": "Stadium 1 stores the total when the move ends; Gen 2 and Modern add each strike."}
+    {"id": "only_the_last_strike", "label": "Only the last strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The shared damage value holds one strike.", "works": true},
+    {"id": "all_strikes", "label": "All strikes", "sets": ["stadium1", "gen2", "modern"], "detail": "Stadium 1 stores the total when the move ends; Gen 2 and Modern add each strike.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3896,8 +3842,7 @@
    "question": "Does Counter accept old damage when the foe did not attack this turn?",
    "category": "Counter",
    "options": [
-    {"id": "yes_any_leftover_damage_value_counts", "label": "Yes, any leftover damage value counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Counter doubles one damage value shared by both sides (cap 65535) and tests the power and type of the foe's loaded move. A foe that switched, slept or was fully paralyzed leaves both in place. Only moves that reach the damage step reset the value: stat moves, sleep moves, Disable, Bide, Metronome and Mirror Move, plus any miss."},
-    {"id": "yes_but_many_events_reset", "label": "Yes, but many events reset the damage to 0", "sets": ["stadium1"], "detail": "Leftover damage still counts after a turn lost to sleep, freeze, trapping, flinching or Disable. Status moves, the first turn of a charge move, a recharge turn, full paralysis and every send-out set the value to 0."},
+    {"id": "yes", "label": "Yes, any leftover damage counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "Counter doubles one damage value shared by both sides and tests the power and type of the foe's loaded move. What resets the last damage is a rule of its own."},
     {"id": "no_only_damage_taken", "label": "No, only damage taken in the same turn", "sets": ["gen2", "modern"], "detail": "Gen 2 also needs the user to act second and the foe's recorded last move to be a physical move other than Counter. Gen 9 returns twice the last physical hit of the turn, or 1 if that hit did 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
@@ -3988,18 +3933,6 @@
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter",
    "note": "Returning the 1 HP crash damage of the foe's Jump Kick is covered by move.crash_then_counter."
-  },
-  {
-   "id": "counter.switch",
-   "level": "edgecase",
-   "title": "Counter damage memory survives a switch",
-   "question": "Does the remembered damage stay after either side switches?",
-   "category": "Counter",
-   "options": [
-    {"id": "yes_damage_and_the_old_move", "label": "Yes, damage and the old move data stay", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Neither a voluntary switch nor a send-out resets the shared damage or the power and type loaded for that side. Counter can succeed against a newcomer that has not attacked."},
-    {"id": "no_a_switch_clears_it", "label": "No, a switch clears it", "sets": ["stadium1", "gen2", "modern"], "detail": "Stadium 1 sets the damage to 0 on every voluntary or forced send-out. Gen 2 zeroes it each turn and clears the last move on a switch. Gen 9 keeps nothing beyond the turn."}
-   ],
-   "impl": "battle_engine_battle_phases.c:BattleScene_PhaseVoluntarySwitch; battle_engine_mechanics.c:Battle_Effect_Counter"
   },
   {
    "id": "counter.priority_accuracy/priority",
@@ -4676,8 +4609,7 @@
    "question": "After Haze, are the user's halved Attack or quartered Speed restored?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_although_the_user_keeps", "label": "Yes, although the user keeps its status", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "All stats are copied from their unmodified values and no cut is applied again. Badge boosts disappear as well."},
-    {"id": "yes_together_with_the_status_itself", "label": "Yes, together with the status itself", "sets": ["stadium1"], "detail": "Both Pokémon are cured and their stats reset, so no mismatch remains."},
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "All stats are copied from their unmodified values and no cut is applied again, whether or not Haze also cures the user."},
     {"id": "no_the_cut_stays", "label": "No, the cut stays", "sets": ["gen2", "modern"], "detail": "Gen 2 recomputes the stats with the cuts, and in Gen 9 the cut follows the status."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
@@ -4806,8 +4738,8 @@
    "question": "Does a target cured by Haze during the charge turn of a two-turn move lose its action?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "It loses the turn and stays stuck as long as the charge lock lasts."},
-    {"id": "no_it_releases_the_move", "label": "No, it releases the move", "sets": ["stadium1"], "detail": "The lost turn is applied only when the target is not charging, so the charged move goes off."},
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "It loses the turn and stays stuck as long as the charge lock lasts.", "works": true},
+    {"id": "no_it_releases_the_move", "label": "No, it releases the move", "sets": ["stadium1"], "detail": "The lost turn is applied only when the target is not charging, so the charged move goes off.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: Haze cures nothing", "sets": ["gen2", "modern"], "detail": "There is no cured sleeper."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
@@ -4821,8 +4753,8 @@
    "question": "What happens when Haze cures a sleeping or frozen Pokémon that is in Rage or Thrash?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "it_never_acts_again_until", "label": "It never acts again until it faints or switches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Haze replaces its chosen move with \"cannot move\". A locked Pokémon does not choose a new move, so the marker stays and the lock's counter no longer moves."},
-    {"id": "it_loses_one_turn_and_then", "label": "It loses one turn and then carries on", "sets": ["stadium1"], "detail": "The marker is replaced at the end of the turn, and the lock continues with its stored move data."},
+    {"id": "it_never_acts_again_until", "label": "It never acts again until it faints or switches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Haze replaces its chosen move with \"cannot move\". A locked Pokémon does not choose a new move, so the marker stays and the lock's counter no longer moves.", "works": true},
+    {"id": "it_loses_one_turn_and_then", "label": "It loses one turn and then carries on", "sets": ["stadium1"], "detail": "The marker is replaced at the end of the turn, and the lock continues with its stored move data.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: Haze cures nothing", "sets": ["gen2", "modern"], "detail": "There is no cured sleeper."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
@@ -6665,8 +6597,7 @@
    "question": "Can paying PP at 0 wrap around and give the move 63 PP?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "yes_0_pp_becomes_63_pp", "label": "Yes, 0 PP becomes 63 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0"], "detail": "The subtraction has no test for 0 and also changes the stored PP Up count: none becomes three, otherwise one is borrowed. The usual cause is a trapping move that restarts by itself after the target switches out."},
-    {"id": "not_guarded_but_no_way", "label": "Not guarded, but no way to reach it is known", "sets": ["stadium1", "kep"], "detail": "The subtraction has no test for 0. In Stadium 1 a switch by the target ends the turn, and the Expansion Pak ends the trap when the opponent switches, which closes the usual route."},
+    {"id": "yes_0_pp_becomes_63_pp", "label": "Yes, 0 PP becomes 63 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The subtraction has no test for 0 and also changes the PP Up count. The usual cause is a trapping move that restarts by itself after its target switches out; where that cannot happen, no way to reach 0 is known."},
     {"id": "no_pp_never_goes_below_0", "label": "No, PP never goes below 0", "sets": ["gen2", "modern"], "detail": "PP is only reduced while it is above 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_DecrementPP",
@@ -6707,9 +6638,8 @@
    "question": "What PP do empty slots have after copying a Pokémon with fewer than four moves?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "old_pp_stays_and_can_block", "label": "Old PP stays and can block Struggle", "sets": ["jp_rg", "stadium0"], "detail": "Copying stops at the first empty slot. The leftover PP passes the test for remaining PP, so Struggle is not offered when the copied moves run out."},
-    {"id": "old_pp_stays_but_is_ignored", "label": "Old PP stays but is ignored", "sets": ["stadium1"], "detail": "Copying stops at the first empty slot, but the test for usable moves skips slots without a move."},
-    {"id": "empty_slots_get_no_pp", "label": "Empty slots get no PP", "sets": ["intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Empty slots are set to 0 PP, or do not exist in modern."}
+    {"id": "old_pp_stays_and_can_block", "label": "Old PP stays and can block Struggle", "sets": ["jp_rg", "stadium0"], "detail": "Copying stops at the first empty slot. The leftover PP passes the test for remaining PP, so Struggle is not offered when the copied moves run out.", "works": true},
+    {"id": "empty_slots_have_no_pp", "label": "Empty slots have no PP", "sets": ["stadium1", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Struggle is offered as soon as the copied moves run out.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform",
    "note": "International Yellow and Japanese Yellow both write 0."
@@ -6721,8 +6651,8 @@
    "question": "Does the original move gain PP when a transformed Pokémon calls a move?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "yes_1_pp_per_called_move", "label": "Yes, 1 PP per called move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Using moves while transformed spends only the copied PP, but the refund of Metronome and Mirror Move is also added to the team member's stored PP in the same slot."},
-    {"id": "no", "label": "No", "sets": ["stadium1", "gen2", "modern"], "detail": "Stadium 1 skips the stored PP for both cost and refund. Gen 2 and Gen 9 have no refund."}
+    {"id": "yes_1_pp_per_called_move", "label": "Yes, 1 PP per called move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Using moves while transformed spends only the copied PP, but the refund of Metronome and Mirror Move is also added to the team member's stored PP in the same slot.", "works": true},
+    {"id": "no", "label": "No", "sets": ["stadium1", "gen2", "modern"], "detail": "Stadium 1 skips the stored PP for both cost and refund. Gen 2 and Gen 9 have no refund.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_RefundSelectedMovePP",
    "note": "Overlaps with pp.called_move_party_gain."
@@ -6934,8 +6864,7 @@
    "question": "In which order does a move make its random rolls?",
    "category": "Random numbers",
    "options": [
-    {"id": "trap_or_rampage_length_critical_damage", "label": "Trap or rampage length, critical, damage, accuracy, hits, effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The length of trapping and rampage moves is drawn before everything else. The number of hits is drawn after the first strike has landed. Misses still use the critical hit and damage rolls."},
-    {"id": "rampage_length_critical_damage_accuracy_hits", "label": "Rampage length, critical, damage, accuracy, hits, effect", "sets": ["stadium1"], "detail": "As on the Game Boy, but the length of trapping moves is drawn only after a hit. Accuracy comes from a separate random stream."},
+    {"id": "length_critical_damage_accuracy_hits", "label": "Length, critical, damage, accuracy, hits, effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "The length of a rampage is drawn before everything else, that of a trapping move when its hold begins. The number of hits is drawn after the first strike has landed. Misses still use the critical hit and damage rolls."},
     {"id": "critical_damage_accuracy_effect_chance", "label": "Critical, damage, accuracy, effect chance", "sets": ["gen2"], "detail": "The effect chance is drawn before the damage is dealt. Thunder, rampage, trapping and multi-hit moves roll accuracy first."},
     {"id": "accuracy_hits_then_critical_damage", "label": "Accuracy, hits, then critical, damage and effect per strike", "sets": ["modern"], "detail": "A miss uses no further rolls. 100% accuracy and a certain critical hit still use up a roll."}
    ],
@@ -6950,8 +6879,8 @@
    "category": "Random numbers",
    "options": [
     {"id": "game_boy_timer_mix", "label": "Game Boy timer mix, or a shared list in link battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Alone: the hardware divider is added with carry to one byte, which is the result, and subtracted from another. Link: 9 of 10 exchanged bytes are used in turn, then each becomes 5n + 1 mod 256."},
-    {"id": "timer_accumulator", "label": "Timer accumulator", "sets": ["stadium0"], "detail": "Each call adds (CPU counter / 5577) mod 65536 * 255 / 65535 to an 8-bit value. The step changes only about every 30 ms, so rolls within one action are related. All values can occur, but an even spread is not proven."},
-    {"id": "two_generators_combined_advanced", "label": "Two generators combined, advanced by the CPU timer", "sets": ["stadium1"], "detail": "x * 0x41C64E6D + 0x303B combined by exclusive or with a 16-bit shift register, both advanced 0 to 255 steps per call. The low byte is the result and is evenly spread."},
+    {"id": "timer_accumulator", "label": "Timer accumulator", "sets": ["stadium0"], "detail": "Each call adds (CPU counter / 5577) mod 65536 * 255 / 65535 to an 8-bit value. The step changes only about every 30 ms, so rolls within one action are related. All values can occur, but an even spread is not proven.", "works": true},
+    {"id": "two_generators_combined_advanced", "label": "Two generators combined, advanced by the CPU timer", "sets": ["stadium1"], "detail": "x * 0x41C64E6D + 0x303B combined by exclusive or with a 16-bit shift register, both advanced 0 to 255 steps per call. The low byte is the result and is evenly spread.", "works": true},
     {"id": "ten_bytes_each_stepping_by_5n", "label": "Ten bytes, each stepping by 5n + 1", "sets": ["gen2"], "detail": "Ten bytes from 0 to 254 are made from a seed and used in turn; after ten calls each becomes 5n + 1 mod 256. Every tenth roll is therefore related."},
     {"id": "modern_high_quality_generator", "label": "Modern high quality generator", "sets": ["modern"], "detail": "32-bit outputs scaled to the needed range, with no noticeable bias."}
    ],
@@ -6972,28 +6901,14 @@
    "impl": "battle_engine_com_decision_logic.c:BattleAI_RandomBelowInclusive"
   },
   {
-   "id": "rng.repeat_previous_value",
-   "level": "edgecase",
-   "title": "Repeated random numbers",
-   "question": "Can the generator return the same value twice in a row by design?",
-   "category": "Random numbers",
-   "options": [
-    {"id": "yes_in_1_of_256_calls", "label": "Yes, in 1 of 256 calls", "sets": ["stadium1"], "detail": "If the timer gives 0 steps, the previous byte is returned again. With chance repeats this makes about 2 in 256."},
-    {"id": "yes_for_about_30_ms", "label": "Yes, for about 30 ms at a time", "sets": ["stadium0"], "detail": "If the timer step is 0, every call returns the same byte until the step changes, about once every 7.8 seconds."},
-    {"id": "no_only_by_chance", "label": "No, only by chance", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "No path returns the last value again on purpose."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_Random",
-   "uncertain": ["stadium0"]
-  },
-  {
    "id": "rng.crit_vs_accuracy_streams",
    "level": "edgecase",
    "title": "Separate random numbers for accuracy",
    "question": "Do accuracy rolls use their own random stream?",
    "category": "Random numbers",
    "options": [
-    {"id": "yes_accuracy_has_its_own_stream", "label": "Yes, accuracy has its own stream", "sets": ["stadium1"], "detail": "A second generator of the same kind, with its own state, is used only for accuracy."},
-    {"id": "no_one_stream_for_all_battle", "label": "No, one stream for all battle rolls", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Critical hits, damage, accuracy and effects draw from the same source. In Stadium 0 only the slot for Mimic comes from elsewhere."}
+    {"id": "yes_accuracy_has_its_own_stream", "label": "Yes, accuracy has its own stream", "sets": ["stadium1"], "detail": "A second generator of the same kind, with its own state, is used only for accuracy.", "works": true},
+    {"id": "no_one_stream_for_all_battle", "label": "No, one stream for all battle rolls", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Critical hits, damage, accuracy and effects draw from the same source. In Stadium 0 only the slot for Mimic comes from elsewhere.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_RandomAccuracy"
   },
@@ -7477,22 +7392,6 @@
    "impl": "battle_engine_com_decision_logic.c:BattleAI_RecordUsedMove"
   },
   {
-   "id": "ai.switch_vs_player_trap",
-   "level": "uncommon",
-   "title": "COM leaves the player's trapping move",
-   "question": "What happens to the player's Wrap when the COM switches out?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "wrap_is_used_again", "label": "Wrap is used again on the new Pokémon and costs PP", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "The hold ends. If the player still has to act that turn, the stored move starts again with a new accuracy check. At 0 PP the count wraps round to 63."},
-    {"id": "it_restarts_on_the_first_held", "label": "It restarts on the first held turn; later the turn is lost", "sets": ["stadium0"], "detail": "The hold always ends. On the first held turn the move starts again on the newcomer for 1 PP; on later held turns the player's action is lost."},
-    {"id": "the_hold_ends_and_the_player", "label": "The hold ends and the player loses the turn", "sets": ["stadium1", "kep"], "detail": "The trapping move is not repeated on the newcomer, so no PP are spent and the PP count cannot wrap round."},
-    {"id": "the_com_cannot_switch_while", "label": "The COM cannot switch while it is held", "sets": ["gen2"], "detail": "Only a forced replacement such as Roar ends the hold. The trapping side is never locked, so it loses nothing."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CommitPlayerSwitchAction; battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance",
-   "note": "Corrected for Stadium 1: the switch ends the turn, so the trapping move does not restart."
-  },
-  {
    "id": "ai.predicts_switch",
    "level": "uncommon",
    "title": "COM predicts the player's switch",
@@ -7955,8 +7854,8 @@
    "question": "What do \"super effective\" and \"not very effective\" refer to?",
    "category": "Messages",
    "options": [
-    {"id": "only_the_last_matching_chart_row", "label": "Only the last matching chart row", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0"], "detail": "Each matching row overwrites the previous one, so a hit that is neutral overall can still print either text. Damage is not affected."},
-    {"id": "the_combined_result_of_both_types", "label": "The combined result of both types", "sets": ["stadium1", "gen2", "modern", "kep"], "detail": "A weakness and a resistance cancel, and no text appears."}
+    {"id": "only_the_last_matching_chart_row", "label": "Only the last matching chart row", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0"], "detail": "Each matching row overwrites the previous one, so a hit that is neutral overall can still print either text. Damage is not affected.", "works": true},
+    {"id": "the_combined_result_of_both_types", "label": "The combined result of both types", "sets": ["stadium1", "gen2", "modern", "kep"], "detail": "A weakness and a resistance cancel, and no text appears.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB",
    "note": "The Japanese version of Stadium 1 still shows the last row; the western versions fixed it."
@@ -7968,9 +7867,9 @@
    "question": "Which text appears when a damaging move hits an immune target?",
    "category": "Messages",
    "options": [
-    {"id": "doesnt_affect_only_if_the_immunity", "label": "\"Doesn't affect\" only if the immunity is the last chart row", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0"], "detail": "If the other type of the target has a later matching row, the text is \"attack missed\" instead."},
-    {"id": "always_attack_missed", "label": "Always \"attack missed\"", "sets": ["stadium1"], "detail": "The western versions do not count immune rows, so every immunity looks like a miss, also against a single type."},
-    {"id": "always_doesnt_affect", "label": "Always \"doesn't affect\"", "sets": ["gen2", "modern", "kep"], "detail": "One immune type is enough, whatever the other type is."}
+    {"id": "doesnt_affect_only_if_the_immunity", "label": "\"Doesn't affect\" only if the immunity is the last chart row", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0"], "detail": "If the other type of the target has a later matching row, the text is \"attack missed\" instead.", "works": true},
+    {"id": "always_attack_missed", "label": "Always \"attack missed\"", "sets": ["stadium1"], "detail": "The western versions do not count immune rows, so every immunity looks like a miss, also against a single type.", "works": true},
+    {"id": "always_doesnt_affect", "label": "Always \"doesn't affect\"", "sets": ["gen2", "modern", "kep"], "detail": "One immune type is enough, whatever the other type is.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB; battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil",
    "note": "The Japanese version of Stadium 1 behaves like Stadium 0."
@@ -8035,8 +7934,8 @@
    "question": "Can Counter show a critical hit message although its damage is not raised?",
    "category": "Messages",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Counter has a power of 1, so a critical hit is rolled before its damage is replaced by the doubled last damage. The text can appear but the damage stays the same."},
-    {"id": "no", "label": "No", "sets": ["stadium1", "gen2", "modern"], "detail": "Stadium 1 clears the result when Counter succeeds; Stadium 2 and Gen 9 do not roll one for Counter."}
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Counter has a power of 1, so a critical hit is rolled before its damage is replaced by the doubled last damage. The text can appear but the damage stays the same.", "works": true},
+    {"id": "no", "label": "No", "sets": ["stadium1", "gen2", "modern"], "detail": "Stadium 1 clears the result when Counter succeeds; Stadium 2 and Gen 9 do not roll one for Counter.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -8047,8 +7946,7 @@
    "question": "Which number of hits is announced when a multi-hit move breaks a Substitute?",
    "category": "Messages",
    "options": [
-    {"id": "no_count_if_strike_one_broke", "label": "No count if strike one broke it, else the full count", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "After a break by strike one there is no text. After a later break all rolled strikes are carried out, so the rolled number is also the true one. No text if the target faints."},
-    {"id": "the_rolled_count_even_though", "label": "The rolled count, even though the move stopped early", "sets": ["stadium1"], "detail": "A 2-5 hit move ends at the break but announces the number it had rolled. A two-hit move that breaks the Substitute with strike one shows no count."},
+    {"id": "the_rolled_count", "label": "The rolled count", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "If the move ends at the break, it still announces the number it had rolled. No text if strike one broke the Substitute of a move whose number was not rolled yet, or if the target faints."},
     {"id": "the_real_number_of_strikes", "label": "The real number of strikes", "sets": ["gen2", "modern"], "detail": "The strikes continue after the break and all are counted."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage; battle_engine_mechanics.c:ProcessBattleTurn"
@@ -8073,8 +7971,8 @@
    "question": "Is the queued \"used\" text removed when Mirror Move fails?",
    "category": "Messages",
    "options": [
-    {"id": "removed", "label": "Removed", "sets": ["stadium1"], "detail": "The western versions blank the queued text before adding the failure text."},
-    {"id": "not_removed", "label": "Not removed", "sets": ["stadium0"], "detail": "The failure text goes to another place in the queue and the old text stays there. What appears on screen was not tested."},
+    {"id": "removed", "label": "Removed", "sets": ["stadium1"], "detail": "The western versions blank the queued text before adding the failure text.", "works": true},
+    {"id": "not_removed", "label": "Not removed", "sets": ["stadium0"], "detail": "The failure text goes to another place in the queue and the old text stays there. What appears on screen was not tested.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no leftover text can exist", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Texts are printed in order, so Mirror Move is announced and then fails."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_TryLoadFollowupMoveFromTarget",
@@ -8102,8 +8000,8 @@
    "question": "Is the player told that the user became confused by its rampage?",
    "category": "Messages",
    "options": [
-    {"id": "no_message", "label": "No message", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "kep"], "detail": "The confusion is noticed only on the next turn."},
-    {"id": "a_message_is_shown", "label": "A message is shown", "sets": ["stadium1", "modern"], "detail": "Stadium 1 adds a line on the turn of the last attack; Modern reports confusion from fatigue."}
+    {"id": "no_message", "label": "No message", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "kep"], "detail": "The confusion is noticed only on the next turn.", "works": true},
+    {"id": "a_message_is_shown", "label": "A message is shown", "sets": ["stadium1", "modern"], "detail": "Stadium 1 adds a line on the turn of the last attack; Modern reports confusion from fatigue.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -8114,8 +8012,8 @@
    "question": "Is a move named when a confused Pokémon that chose Metronome hits itself?",
    "category": "Messages",
    "options": [
-    {"id": "no_move_is_named", "label": "No move is named", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Only the confusion texts appear."},
-    {"id": "a_random_move_is_named", "label": "A random move is named", "sets": ["stadium1"], "detail": "The announcement for Metronome runs before the self-hit, so a random move is named although none is used."}
+    {"id": "no_move_is_named", "label": "No move is named", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Only the confusion texts appear.", "works": true},
+    {"id": "a_random_move_is_named", "label": "A random move is named", "sets": ["stadium1"], "detail": "The announcement for Metronome runs before the self-hit, so a random move is named although none is used.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -8200,19 +8098,6 @@
     {"id": "not_applicable", "label": "Not applicable: damage is at least 1", "sets": ["modern"], "detail": "Resistances cannot reduce damage to 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
-  },
-  {
-   "id": "ohko.failure_message",
-   "level": "edgecase",
-   "title": "Texts for a failed one-hit KO move",
-   "question": "Which text appears when a one-hit KO move is barred, meets an immune type or misses?",
-   "category": "Messages",
-   "options": [
-    {"id": "three_texts_unaffected_doesnt_affect_missed", "label": "Three texts: unaffected, doesn't affect, missed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "A user barred by the Speed or level condition gets \"unaffected\", an immune type \"doesn't affect\" and a failed roll the ordinary miss text. In Gen 1 the Speed test comes first, so a slower user against an immune target reads \"unaffected\"; in Gen 2 the immunity text wins."},
-    {"id": "two_texts_an_immune_type_reads", "label": "Two texts: an immune type reads as a miss", "sets": ["stadium1"], "detail": "A slower user gets \"unaffected\". An immune type leaves the effectiveness value untouched in the western versions, so it prints \"attack missed\"."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil",
-   "note": "Japanese Pokémon Stadium 2 (the counterpart of Stadium 1) records the zero multiplier and therefore still prints the immunity text."
   },
   {
    "id": "ui.victory_music_double_ko",

@@ -629,11 +629,11 @@ void BattleScene_CleanupActionAndAdvance(void) {
             sBattleScene.scene->phase = BATTLE_PHASE_END_TURN;
 
             if ((acting_pokemon_state->usedMove & 0xF0) == 0xF0) {
-                acting_pokemon_state->usedMove = STRUGGLE;
+                acting_pokemon_state->usedMove = PortRule_AfterLostTurn(acting_pokemon_state, other_pokemon_state); // PORT: battle rules
             }
 
             if ((other_pokemon_state->usedMove & 0xF0) == 0xF0) {
-                other_pokemon_state->usedMove = STRUGGLE;
+                other_pokemon_state->usedMove = PortRule_AfterLostTurn(other_pokemon_state, acting_pokemon_state); // PORT: battle rules
             }
         } else {
             Battle_ActSecondAttacker(BATTLE_PHASE_SECOND_ACTION);
@@ -653,11 +653,11 @@ void BattleScene_CleanupActionAndAdvance(void) {
         sBattleScene.scene->phase = BATTLE_PHASE_END_TURN;
 
         if ((acting_pokemon_state->usedMove & 0xF0) == 0xF0) {
-            acting_pokemon_state->usedMove = STRUGGLE;
+            acting_pokemon_state->usedMove = PortRule_AfterLostTurn(acting_pokemon_state, other_pokemon_state); // PORT: battle rules
         }
 
         if ((other_pokemon_state->usedMove & 0xF0) == 0xF0) {
-            other_pokemon_state->usedMove = STRUGGLE;
+            other_pokemon_state->usedMove = PortRule_AfterLostTurn(other_pokemon_state, acting_pokemon_state); // PORT: battle rules
         }
     }
 }
