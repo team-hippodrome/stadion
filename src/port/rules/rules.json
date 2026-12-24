@@ -4754,7 +4754,7 @@
    "category": "Status and stat moves",
    "options": [
     {"id": "it_never_acts_again_until", "label": "It never acts again until it faints or switches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Haze replaces its chosen move with \"cannot move\". A locked Pokémon does not choose a new move, so the marker stays and the lock's counter no longer moves.", "works": true},
-    {"id": "it_loses_one_turn_and_then", "label": "It loses one turn and then carries on", "sets": ["stadium1"], "detail": "The marker is replaced at the end of the turn, and the lock continues with its stored move data.", "works": true},
+    {"id": "it_acts_again_once_the_opponent", "label": "It acts again once the opponent switches", "sets": ["stadium1"], "detail": "It does nothing turn after turn. A switch by the opponent replaces the marker, and the lock then continues with its stored move data.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: Haze cures nothing", "sets": ["gen2", "modern"], "detail": "There is no cured sleeper."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
@@ -6638,7 +6638,7 @@
    "question": "What PP do empty slots have after copying a Pokémon with fewer than four moves?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "old_pp_stays_and_can_block", "label": "Old PP stays and can block Struggle", "sets": ["jp_rg", "stadium0"], "detail": "Copying stops at the first empty slot. The leftover PP passes the test for remaining PP, so Struggle is not offered when the copied moves run out.", "works": true},
+    {"id": "old_pp_stays_and_can_block", "label": "Old PP stays and can block Struggle", "sets": ["jp_rg", "stadium0"], "detail": "Copying stops at the first empty slot. The leftover PP passes the test for remaining PP, so Struggle is not offered when the copied moves run out. The computer goes on using a move without PP, and running out of time can pick the empty slot.", "works": true},
     {"id": "empty_slots_have_no_pp", "label": "Empty slots have no PP", "sets": ["stadium1", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Struggle is offered as soon as the copied moves run out.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform",
@@ -8009,10 +8009,10 @@
    "id": "ui.metronome_confusion_name",
    "level": "edgecase",
    "title": "Move name when a confused Metronome user hits itself",
-   "question": "Is a move named when a confused Pokémon that chose Metronome hits itself?",
+   "question": "Is a called move named when a confused Pokémon that chose Metronome hits itself?",
    "category": "Messages",
    "options": [
-    {"id": "no_move_is_named", "label": "No move is named", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Only the confusion texts appear.", "works": true},
+    {"id": "no_move_is_named", "label": "No called move is named", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "Metronome itself may be announced along with the confusion texts, but no other move.", "works": true},
     {"id": "a_random_move_is_named", "label": "A random move is named", "sets": ["stadium1"], "detail": "The announcement for Metronome runs before the self-hit, so a random move is named although none is used.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
