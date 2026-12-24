@@ -95,6 +95,7 @@ set(PORT_MAIN_SOURCES
   src/port/enhancements/enhancements.cpp
   src/port/enhancements/summary_bars.cpp
   src/port/enhancements/memory_screen.cpp
+  src/port/rules/rules.cpp
   src/port/rom_check.cpp
   src/port/restored_content.cpp # reads CVars, so it needs libultraship's include paths (nlohmann/json)
   src/port/nintendo_cup.cpp
@@ -182,7 +183,9 @@ list(APPEND STADIUM_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/port/generated/
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/generated/port_fragment_entries.c)
 # the game-side parts of the hippodrome-utils enhancements: they read the game's structs, so they are compiled with the
 # game code, but kept in the port (src/port/enhancements/enhancements.h)
-file(GLOB PORT_ENHANCEMENT_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/*.c)
+# (and the battle rules' functions, src/port/rules/port_rules.h)
+file(GLOB PORT_ENHANCEMENT_GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/*.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/port/rules/*.c)
 list(APPEND STADIUM_GAME_SOURCES ${PORT_ENHANCEMENT_GAME_SOURCES})
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ultralib_sources.txt)
 # C arrays of 16/32-bit words in the game sources (textures among them need N64 byte order): their files are compiled

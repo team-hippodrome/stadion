@@ -167,7 +167,9 @@ u8 BattleAI_EstimateCriticalHitChance(BattleMonRuntime* arg0, BattleMonRuntime* 
     if (var_v1 <= 0) {
         var_v1 = 1;
     }
-    return var_v1;
+    return PortRule_CritChance(var_v1, gSpeciesData[arg0->id - 1].baseSpeed, // PORT: battle rules
+                               arg0->volatileStatusFlags & 4,
+                               (arg2 == 2) || (arg2 == 0x4B) || (arg2 == 0x98) || (arg2 == 0xA3));
 }
 
 u16 BattleAI_ApplyMoveEffectDamageOverride(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
@@ -1462,11 +1464,7 @@ u8 BattleAI_CalcStagedMovePower(BattleMonRuntime* arg0, BattleMonRuntime* arg1, 
         return 0;
     }
 
-    if (sBattleMechanicsSetting[0] == 1) {
-        var_a0 = D_8438ACD4;
-    } else {
-        var_a0 = &sStatStageMultipliers->multiplier;
-    }
+    var_a0 = PortRule_AccuracyStages(D_8438ACD4, sStatStageMultipliers); // PORT: battle rules
 
     tmp1 = arg0->statChanges[4];
     tmp2 = 14 - arg1->statChanges[5];
@@ -1483,7 +1481,7 @@ u8 BattleAI_CalcStagedMovePower(BattleMonRuntime* arg0, BattleMonRuntime* arg1, 
     }
 
     var_t0 = (var_t0 * var_a0[tmp2 - 1].multiplier) / var_a0[tmp2 - 1].divisor;
-    if ((sBattleMechanicsSetting[0] == 1) && (arg2 == 0x81)) {
+    if (PortRule_SwiftIgnoresStages() && (arg2 == 0x81)) { // PORT: battle rules
         var_t0 = 0xFF;
     }
 
@@ -1933,7 +1931,7 @@ void BattleAI_BuildMoveCandidateScores(BattleAiMonState* arg0, BattleAiMonState*
             case 0x50:
                 if (var_s0->modifiedSpeed >= var_s3->modifiedSpeed) {
                     if (var_s1 >= var_s3->displayHp) {
-                        if (sBattleMechanicsSetting[0] != 1) {
+                        if (!PortRule_HyperBeamRechargesOnKnockout()) { // PORT: battle rules
                             BattleAI_ApplyInverseWeightScale(spFB, &spFA);
                         }
                     } else {
@@ -1948,7 +1946,7 @@ void BattleAI_BuildMoveCandidateScores(BattleAiMonState* arg0, BattleAiMonState*
                         BattleAI_ApplyInverseWeightScale(spFA, &spFB);
                     }
 
-                    if ((var_s1 >= var_s3->displayHp) && (sBattleMechanicsSetting[0] != 1)) {
+                    if ((var_s1 >= var_s3->displayHp) && !PortRule_HyperBeamRechargesOnKnockout()) { // PORT: battle rules
                         BattleAI_ApplyInverseWeightScale(spFB, &spFA);
                     } else {
                         arg1->unk_12.volatileStatusFlags &= 0xFFDF;
@@ -3068,7 +3066,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
             case 0x2F:
                 if (arg4) {
                     if (!(temp_s6->volatileStatusFlags & 4)) {
-                        if (sBattleMechanicsSetting[0] == 1) {
+                        if (PortRule_FocusEnergyHelps()) { // PORT: battle rules
                             var_s1 += spB7 * 3;
                             if (temp_s7->unk_14 >= 0x9A) {
                                 var_s1 -= temp_t0 * 3;
@@ -3081,7 +3079,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                     } else {
                         spF8 = 1;
                     }
-                } else if (sBattleMechanicsSetting[0] == 1) {
+                } else if (PortRule_FocusEnergyHelps()) { // PORT: battle rules
                     var_s1 += spB7 * 3;
                 }
                 break;
