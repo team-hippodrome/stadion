@@ -2,6 +2,7 @@
 from rule_battle_kit import *  # noqa: F403
 
 ICE_BEAM, WRAP, METRONOME, MIRROR_MOVE, COUNTER, BIDE, DOUBLE_KICK, THRASH, HAZE = 58, 35, 118, 119, 68, 117, 24, 37, 114
+NIDOKING = 34
 NORMAL, FLYING, POISON, GROUND, GHOST = 0, 2, 3, 4, 8  # types
 TRAPPING, CHARGING, SUBSTITUTE_UP, CONFUSED, FREEZE = 0x20, 0x10, 0x10, 0x80, 0x20
 SAME_DAMAGE = {"Battle_Random_at_Battle_ApplyDamageRandomFactor": 255}
@@ -54,6 +55,19 @@ def counters_text(s):
 def rampage_text(s):  # on its last attack, after which it is confused
     e = next(e for e in s["all"] if e["0.rt.unk_4C"] & CONFUSED)
     return any("confus" in t for t in texts(e))
+
+
+def com(b, a=mon(SNORLAX, SPLASH, SLASH, maxhp=900, hp=900), acts_a="m0 m0", turns=1, **more):
+    return Battle(a, b, acts_a, None, turns=turns, **more)
+
+
+# the engine's own computer opponent never makes its roll to switch
+STAYS = {"BattleAI_RandomBelowInclusive_at_BattleAI_ChooseAction": 254}
+
+
+def first_choice(s):
+    e = s["all"][0]
+    return e["1.rt.species"], e["1.rt.used_move"]
 
 
 BATTLES = {
@@ -180,4 +194,38 @@ BATTLES = {
     # Confuse Ray, then the Metronome user hits itself
     "ui.metronome_confusion_name": (Battle(mon(SNORLAX, METRONOME, atk=50), mon(CHANSEY, 109, **FAST), "m0", "m0"),
                                     names_called_move, {"no_move_is_named": False, "a_random_move_is_named": True}),
+
+    # ---- the computer opponent (b): the first thing that it does ----
+    # A healthy target: Toxic comes before any attack that doesn't win at once
+    "ai.move_choice": (com([mon(MEWTWO, 94, 92, 86)]),
+                       first_choice, {"a_fixed_list_of_priorities": (MEWTWO, 92), "score_from_an_exchange_of_damage": (MEWTWO, 94)}),
+    # frozen: Gengar is fast and has Explosion, so it meets most demands
+    "ai.switch": (com([mon(MEWTWO, 33, status=FREEZE), mon(CHANSEY, 33), mon(GENGAR, 33, 153)], **STAYS),
+                  lambda s: s["1.rt.species"], {"when_frozen_badly_poisoned_asleep": GENGAR,
+                                                "by_a_probability_from_comparing_match": MEWTWO}),
+    # Snorlax does more damage than the others; but nobody meets all the demands, and of those who meet the rest the last
+    # one comes in
+    "rule.trainer_sendout_order": (com([mon(CATERPIE, SPLASH, maxhp=20, hp=1), mon(CHANSEY, SPLASH), mon(SNORLAX, 34, 63),
+                                        mon(GENGAR, SPLASH)], mon(MEWTWO, 34, **BIG, **FAST), "m0 m0", turns=2,
+                                       **STAYS),
+                                   lambda s: s["1.rt.species"], {"the_best_match_up_relaxing": GENGAR,
+                                                                 "best_match_up_or_a_random": SNORLAX}),
+    # Super Fang against 900 HP, by a user with 100
+    "ai.super_fang_estimate": (com([mon(MEWTWO, SLASH, 162, maxhp=400, hp=100)]),
+                               first_choice, {"the_targets_hp": (MEWTWO, 162), "its_own_hp_bug": (MEWTWO, SLASH)}),
+    # Electrode ought to be faster, but this one is not: once that is known, Mewtwo dares to use Recover
+    "ai.remembers_speed_order": (com([mon(MEWTWO, 94, 105, spd=200, maxhp=400, hp=100)], mon(101, SPLASH, spd=5, **BIG),
+                                     turns=2, rules="ai.move_choice=a_fixed_list_of_priorities"),
+                                 b("used_move"), {"no": 94, "yes": 105}),
+    # a critical hit for more than half of Mewtwo's HP: too much to heal, or half as much
+    "crit.received_crit_ai": (com([mon(MEWTWO, 33, 105, spd=200, maxhp=400, hp=400, **{"def": 100})],
+                                  mon(SNORLAX, SLASH, SPLASH, spd=5, atk=168, **BIG), "m0 m1", turns=2,
+                                  rules="ai.move_choice=a_fixed_list_of_priorities",
+                                  Battle_Random_at_Battle_CheckCriticalHit="255,0", **SAME_DAMAGE),
+                              b("used_move"), {"yes_remembered_at_half": 105, "no_critical_hits_are_not_discounted": 33}),
+    # Earthquake for Magneton, or Ice Beam for the Dragonite that would come in
+    "ai.predicts_switch": (com([mon(NIDOKING, 89, ICE_BEAM)], [mon(82, SPLASH, maxhp=300, hp=250), mon(149, 89, 57, **BIG)],
+                               BattleAI_RandomBelowInclusive_at_BattleAI_ChooseAction=0),
+                           first_choice, {"no_it_judges_the_pokemon": (NIDOKING, 89),
+                                          "yes_for_trainers_whose_profile_allows": (NIDOKING, ICE_BEAM)}),
 }

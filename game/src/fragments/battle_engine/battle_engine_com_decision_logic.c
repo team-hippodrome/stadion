@@ -180,7 +180,7 @@ u16 BattleAI_ApplyMoveEffectDamageOverride(BattleMonRuntime* arg0, BattleMonRunt
             break;
 
         case 40:
-            D_843C613A = arg0->displayHp / 2;
+            D_843C613A = PortRule_ComSuperFangHp(arg0, arg1) / 2; // PORT: battle rules
             if (D_843C613A == 0) {
                 D_843C613A = 1;
             }
@@ -344,6 +344,20 @@ u16 BattleAI_PredictDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1, u8 ar
     }
 
     BattleAI_ClampDamageRatio();
+    return BattleAI_ApplyMoveEffectDamageOverride(arg0, arg1);
+}
+
+// PORT: the same without a critical hit, for the other computer opponent (src/port/rules/com_by_priority.c). It gives moves
+// without power the damage formula's 2 as well.
+s32 BattleAI_PredictPlainDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1, s32 move) {
+    D_843C6144 = 0;
+    BattleAI_PrepareDamageCalcState(arg0, arg1, move);
+    if (D_843C613C != 0) {
+        BattleAI_CalcDamage(arg0, arg1);
+    } else {
+        D_843C613A = 2;
+    }
+    BattleAI_ApplyTypeEffectAndStab(arg0, arg1);
     return BattleAI_ApplyMoveEffectDamageOverride(arg0, arg1);
 }
 
@@ -5626,6 +5640,7 @@ s32 func_843831A0(TeamRoster* arg0, TeamRoster* arg1, TeamRoster* ai_roster, s32
 void BattleAI_RecordUsedMove(UNUSED s32 arg0, UNUSED s32 arg1, s32 arg2) {
     u8 i;
 
+    PortRule_ComSawMoves(arg2); // PORT: battle rules
     D_843C60AC->unk_02 = sActivePokemon[gBattleAI_ActivePokemon->unk_000]->state.runtime.usedMove;
     D_843C60B0->unk_02 = sActivePokemon[1 - gBattleAI_ActivePokemon->unk_000]->state.runtime.usedMove;
 
@@ -5665,7 +5680,7 @@ void BattleAI_RecordUsedMove(UNUSED s32 arg0, UNUSED s32 arg1, s32 arg2) {
             D_843C60B8, &sActivePokemon[1 - gBattleAI_ActivePokemon->unk_000]->state.runtime, D_843C60AC->unk_02, 0);
     }
 
-    if ((arg2 == 0) && (D_843C5564->unk_00 & 8)) {
+    if ((arg2 == 0) && (D_843C5564->unk_00 & 8) && PortRule_ComLearnsWhoIsFaster()) { // PORT: battle rules
         if ((D_843C60B4->modifiedSpeed < D_843C60B8->modifiedSpeed) && (D_843C60AC->unk_02 != 0x62) &&
             (D_843C60B0->unk_02 != 0x44)) {
             D_843C60B8->modifiedSpeed = D_843C60B4->modifiedSpeed - 1;
@@ -5680,7 +5695,7 @@ void BattleAI_RecordUsedMove(UNUSED s32 arg0, UNUSED s32 arg1, s32 arg2) {
         }
     }
 
-    if ((arg2 == 1) && (D_843C5564->unk_00 & 8)) {
+    if ((arg2 == 1) && (D_843C5564->unk_00 & 8) && PortRule_ComLearnsWhoIsFaster()) { // PORT: battle rules
         if ((D_843C60B8->modifiedSpeed < D_843C60B4->modifiedSpeed) && (D_843C60B0->unk_02 != 0x62) &&
             (D_843C60AC->unk_02 != 0x44)) {
             D_843C60B8->modifiedSpeed = D_843C60B4->modifiedSpeed + 1;
@@ -5700,6 +5715,16 @@ void BattleAI_RecordUsedMove(UNUSED s32 arg0, UNUSED s32 arg1, s32 arg2) {
             gBattleAI_ActivePokemon[i].unk_016[gBattleAI_ActivePokemon[i].unk_012].unk_03 = 2;
         }
     }
+}
+
+// PORT: a move after BattleAI_ChooseAction wanted to switch and the battle rules say no
+s32 BattleAI_ChooseMoveWithoutSwitch(void) {
+    s32 slot = BattleAI_ChooseMoveForCandidate();
+
+    if ((slot < 0) || (slot > 3) || (D_843C60B4->moves[slot] == 0) || (D_843C60B4->pp[slot] == 0)) {
+        slot = BattleAI_SelectRandomUsableMoveSlot(D_843C60B4);
+    }
+    return slot;
 }
 
 s32 BattleAI_ChooseAction(UNUSED s32 arg0) {
@@ -5765,7 +5790,7 @@ label1:
     }
 
     D_843C60BC = 0;
-    if ((D_843C60B8->displayHp != 0) && (D_843C5564->unk_00 & 4)) {
+    if ((D_843C60B8->displayHp != 0) && (D_843C5564->unk_00 & 4) && PortRule_ComPredictsSwitch()) { // PORT: battle rules
         if ((D_843C5564->unk_08 + 0x33) < BattleAI_ScaleSignedRatio(D_843C60B4->displayHp, D_843C60B4->maxHp)) {
             sp42 = BattleAI_ScoreAttackVsSwitch(D_843C60B0, D_843C60AC, D_843C60A8, D_843C60A4, &sp40, 0) >> D_8438AFB0;
             if (BattleAI_RandomBelowInclusive(0xFE) < sp42) {
@@ -5816,7 +5841,7 @@ label1:
     block_44:
         sp44 = BattleAI_SelectRandomUsableMoveSlot(D_843C60B4);
     }
-    return sp44;
+    return PortRule_ComChooses(sp44); // PORT: battle rules
 }
 
 void BattleAI_InitTrainerRecords(void) {

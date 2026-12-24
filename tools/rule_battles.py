@@ -110,6 +110,9 @@ BATTLES.update(STADIUM0)
 NO_BATTLE = {
     "rng.generator": "a scripted battle forces every roll",
     "rng.crit_vs_accuracy_streams": "a scripted battle forces every roll",
+    "ai.trainer_specific_picks": "a scripted battle's teams are fixed",
+    "ai.wrong_move_accuracy_index": "a scripted battle's teams are fixed",
+    "ui.starter_pikachu": "it can only be heard",
 }
 
 

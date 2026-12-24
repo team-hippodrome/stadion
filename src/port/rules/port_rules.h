@@ -76,6 +76,16 @@ int32_t PortRule_ThawedUsesStoredMove(struct BattleMonRuntime* thawed);
 int32_t PortRule_RestEndsBadPoison(void);
 int32_t PortRule_RestUndoesStatCuts(void);
 
+// com_by_priority.c: a second way for the computer to think
+struct TeamRoster;
+void PortRule_ComPicksTeam(struct TeamRoster* player, struct TeamRoster* partner, struct TeamRoster* com, uint8_t* order,
+                           int32_t count);
+int32_t PortRule_ComChooses(int32_t games_own);
+void PortRule_ComSawMoves(int32_t order);
+int32_t PortRule_ComLearnsWhoIsFaster(void);
+int32_t PortRule_ComPredictsSwitch(void);
+int32_t PortRule_ComSuperFangHp(const struct BattleMonRuntime* user, const struct BattleMonRuntime* target);
+
 // damage.c
 int32_t PortRule_StruggleHasNoType(void);
 int32_t PortRule_LastDamageResetsOften(void);
@@ -108,6 +118,7 @@ int32_t PortRule_AccuracyRollsApart(void);
 int32_t PortRule_EffectivenessShown(int32_t games_own, int32_t last_row, int32_t immune_row);
 int32_t PortRule_FailedMirrorMoveIsUnannounced(void);
 int32_t PortRule_SelfHitNamesMetronomesMove(void);
+int32_t PortRule_PartnerPikachuSpeaks(void);
 int32_t PortRule_RampageTellsOfConfusion(void);
 
 #ifdef __cplusplus

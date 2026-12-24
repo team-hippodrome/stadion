@@ -1,4 +1,5 @@
 #include "battle_engine.h"
+#include "StadionPort.h" // PORT
 #include "src/model_animation.h"
 #include "src/display_object_textures.h"
 #include "src/model_renderer.h"
@@ -4704,7 +4705,7 @@ void BattleAnim_PlayMenuErrorSoundEffect(void) {
 }
 
 void BattleAnim_PlayOwnerCry(ActivePokemon* active_pokemon, s16 species) {
-    if (BattleScene_IsPartnerPikachu(active_pokemon) != 0) {
+    if (BattleScene_IsPartnerPikachu(active_pokemon) != 0 && PortRule_PartnerPikachuSpeaks()) { // PORT: battle rules
         Cry_Play(0xC8, 2);
     } else {
         Cry_Play(species, 2);
