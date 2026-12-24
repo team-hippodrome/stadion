@@ -217,7 +217,7 @@ BattleMon* Pokemon_CreateDefault(BattleMon* arg0, u8 arg1, s16 arg2) {
 
     arg0->hp = arg0->maxHp;
 
-    Text_CopySpeciesName(arg0->nickname, arg1);
+    Text_CopyRomSpeciesName(arg0->nickname, arg1);
 #if defined(VERSION_JP)
     // Copied as a 9-byte struct, not with HAL_Strcpy. The default trainer name is "Ninten".
     *(Str9*)arg0->unk_40 = *(Str9*)"ニンテン";

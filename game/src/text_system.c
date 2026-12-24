@@ -158,7 +158,7 @@ void Text_SubstituteTokens(char* text, u32 text_length, s8* token) {
 
                     if ((current_char >= 0x14) && (current_char < 0x2A)) {
                         if (gTextTokenTable[current_char] != NULL) {
-                            replacement = gTextTokenTable[current_char];
+                            replacement = (s8*)Port_NameText(gTextTokenTable[current_char]); // PORT
                             in_replace_mode = 1;
                         }
                         continue;
@@ -185,6 +185,13 @@ void Text_SubstituteTokens(char* text, u32 text_length, s8* token) {
 
 end:
     *text++ = '\x00';
+}
+
+char* Text_GetRomString(char** string_array, u32 index) {
+    if (string_array == NULL || index >= ((u32*)string_array)[0]) {
+        return "";
+    }
+    return (char*)string_array + ((u32*)string_array)[index + 1];
 }
 
 char* Text_GetString(char* text, s32 text_length, char** string_array, u32 file_number) {

@@ -353,6 +353,10 @@ const char* Port_TextLookup(uint32_t table, uint32_t index);
 // The Japanese ROM's strings are in its code: with kanji chosen (gPort.JapaneseText 2) a string of the ROM's gives its
 // cell in translation/kanji.csv, anything else itself. The printf forms look up the format and each %s string.
 const char* Port_JpText(const char* text);
+// A name from the ROM's trainer data (a rental or COM Pokémon's, a trainer's) in the chosen text language when that is
+// Korean or Portuguese, which have no Stadium release; anything else itself. Only for drawing: the game's records keep the
+// ROM's bytes (saves hold them, and a Pokémon's colour comes from its nickname's). The pointer stays valid.
+const char* Port_NameText(const char* text);
 int Port_JpVsnprintf(char* out, size_t size, const char* fmt, va_list args);
 int Port_JpSprintf(char* out, const char* fmt, ...);
 // A wide character's glyph at the font set's height (10 to 32 pixels): an IA8 texture of tex_width (a multiple of 8)

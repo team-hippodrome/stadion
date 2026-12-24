@@ -70,6 +70,13 @@ gimmick (a prefix, a suffix, a transformation) applied to the species' native na
 the spec's `BURGLAR_ARCANINE` example. In-universe terms follow TPCI's official localizations (PokeAPI), with the
 spec's dialect fallbacks.
 
+### Names from the trainer data
+
+Rental and COM Pokémon's names and trainers' names are in the ROM's trainer data, not in textdata. In Korean and
+Portuguese, which have no Stadium release, the port draws the tables' cells for them (`Port_NameText`), matched by
+`md5`: species names (`T24`), then `<src>_localized.csv`, then `ROM_` and `T23` rows. Every other language keeps the
+ROM's own names there.
+
 ## Tools
 
 ```
@@ -181,8 +188,7 @@ the dub's language is not the text language) or On.
 
 ## Not done yet
 
-- `ROM_` rows (the GB Tower's menu, COM trainer names) and `<src>_localized.csv` (COM nicknames) are not drawn yet:
-  that text is not read through textdata.
+- The GB Tower's menu (`ROM_` rows) is not drawn yet: that text is not read through textdata.
 - Strings outside textdata in the western ROMs (code data, COM trainer tables) are not listed by the tool, except the
   Game Boy Tower's in-game menu (17 draw lists near 0x8E000 in each western ROM: `ROM_<offset>`, md5 of the whole
   draw list, the cell is its lines joined by spaces). The rest are added by hand with `ROM_` ids.

@@ -16,6 +16,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -25,6 +26,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace {
@@ -296,6 +298,76 @@ const std::unordered_map<uint32_t, std::string>& Load(const std::string& lang) {
     return cells;
 }
 
+// RFC 1321, lowercase hex: the tables' md5 column (the key of names that are drawn from the ROM's data)
+std::string Md5Hex(std::string_view in) {
+    static const int kShift[4][4] = { { 7, 12, 17, 22 }, { 5, 9, 14, 20 }, { 4, 11, 16, 23 }, { 6, 10, 15, 21 } };
+    std::string msg(in);
+    msg += (char)0x80;
+    while (msg.size() % 64 != 56) msg += '\0';
+    const uint64_t bits = (uint64_t)in.size() * 8;
+    for (int i = 0; i < 8; i++) msg += (char)(bits >> (8 * i));
+    uint32_t h[4] = { 0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476 };
+    for (size_t at = 0; at < msg.size(); at += 64) {
+        uint32_t v[4] = { h[0], h[1], h[2], h[3] };
+        for (int i = 0; i < 64; i++) {
+            uint32_t f;
+            int g;
+            switch (i / 16) {
+                case 0: f = (v[1] & v[2]) | (~v[1] & v[3]); g = i; break;
+                case 1: f = (v[3] & v[1]) | (~v[3] & v[2]); g = (5 * i + 1) % 16; break;
+                case 2: f = v[1] ^ v[2] ^ v[3]; g = (3 * i + 5) % 16; break;
+                default: f = v[2] ^ (v[1] | ~v[3]); g = (7 * i) % 16; break;
+            }
+            uint32_t word = 0;
+            for (int b = 0; b < 4; b++) word |= (uint32_t)(uint8_t)msg[at + g * 4 + b] << (8 * b);
+            f += v[0] + (uint32_t)(std::fabs(std::sin((double)(i + 1))) * 4294967296.0) + word;
+            const int s = kShift[i / 16][i % 4];
+            v[0] = v[3];
+            v[3] = v[2];
+            v[2] = v[1];
+            v[1] += (f << s) | (f >> (32 - s));
+        }
+        for (int i = 0; i < 4; i++) h[i] += v[i];
+    }
+    char out[33];
+    for (int i = 0; i < 16; i++) snprintf(out + i * 2, 3, "%02x", (h[i / 4] >> (8 * (i % 4))) & 0xFF);
+    return out;
+}
+
+// The names in the ROM's trainer data (rental and COM Pokémon, trainers), which are not read through textdata: md5 ->
+// `lang`'s cell. Species names come first, then COM nicknames, then trainers.
+const std::unordered_map<std::string, std::string>& NameCells(const std::string& lang) {
+    static std::map<std::string, std::unordered_map<std::string, std::string>> sCells;
+    auto found = sCells.find(lang);
+    if (found != sCells.end()) {
+        return found->second;
+    }
+    auto& cells = sCells[lang];
+    ReadTable();
+    auto add = [&](const std::vector<std::string>& head, const std::vector<std::vector<std::string>>& rows, const char* prefix) {
+        const size_t col = (size_t)(std::find(head.begin(), head.end(), lang) - head.begin());
+        for (const auto& row : rows) {
+            if (row.size() > col && !row[col].empty() && row[0].rfind(prefix, 0) == 0) cells.emplace(row[1], row[col]);
+        }
+    };
+    add(gState.head, gState.rows, "T24_");
+    auto localized = Port::ParseCsv(Port::ArchiveText(("translation/" + gState.source + "_localized.csv").c_str()));
+    if (!localized.empty()) {
+        const std::vector<std::string> head = localized[0];
+        localized.erase(localized.begin());
+        add(head, localized, "");
+    }
+    add(gState.head, gState.rows, "ROM_");
+    add(gState.head, gState.rows, "T23_");
+    return cells;
+}
+
+// Korean and Portuguese have no Stadium release of their own, so their names come from the tables; the other languages
+// keep the ROM's (Julius, 2026-12-24).
+bool TranslatesNames(const std::string& lang) {
+    return !lang.empty() && !Port::IsOfficialLanguage(lang) && Port::LoadedRomVersion() != PORT_ROM_JP;
+}
+
 void ReadFonts() {
     if (gFontsRead) {
         return;
@@ -390,6 +462,9 @@ std::string NameCharacters(const std::string& lang) {
     const auto col = std::find(gState.head.begin(), gState.head.end(), lang);
     if (col == gState.head.end()) { // the ROM's own language
         return all;
+    }
+    if (TranslatesNames(lang)) {
+        for (const auto& [md5, name] : NameCells(lang)) all += name;
     }
     const size_t c = (size_t)(col - gState.head.begin());
     for (const auto& row : gState.rows) {
@@ -520,6 +595,7 @@ void Port_TextLanguageSet(int choice) {
 }
 
 int Port_TextToUtf8(const char* text, char* out, int size) {
+    text = Port_NameText(text);
     // the reverse of Encode: ASCII, the ROM font's own Latin-1 bytes, the font's ♀ / ♂ and the port's wide codes
     int n = 0;
     auto put = [&](uint32_t cp) {
@@ -601,14 +677,52 @@ const char* Port_JpText(const char* text) {
     return it == cells.end() ? text : it->second.c_str();
 }
 
+const char* Port_NameText(const char* text) {
+    constexpr size_t kLongest = 40; // a trainer record's full name
+    if (text == nullptr || *text == '\0') {
+        return text;
+    }
+    const std::string lang = Chosen();
+    if (!TranslatesNames(lang)) {
+        return text;
+    }
+    const size_t length = strnlen(text, kLongest + 1);
+    if (length > kLongest) {
+        return text;
+    }
+    // each string is hashed once; the names' cells stay, so the pointers stay valid
+    static std::map<std::string, std::unordered_map<std::string, std::string>> sNames;
+    static std::map<std::string, std::unordered_set<std::string>> sOthers;
+    auto& names = sNames[lang];
+    auto& others = sOthers[lang];
+    const std::string key(text, length);
+    if (auto it = names.find(key); it != names.end()) {
+        return it->second.c_str();
+    }
+    if (others.count(key) != 0) {
+        return text;
+    }
+    const auto& cells = NameCells(lang);
+    auto cell = cells.find(Md5Hex(key));
+    if (cell == cells.end() && key.back() == '\n') { // (a few full names end in a line break)
+        cell = cells.find(Md5Hex(std::string_view(key).substr(0, key.size() - 1)));
+    }
+    if (cell == cells.end()) {
+        if (others.size() >= 4096) others.clear(); // (text with numbers in it keeps changing)
+        others.insert(key);
+        return text;
+    }
+    return names.emplace(key, Encode(cell->second)).first->second.c_str();
+}
+
 int Port_JpVsnprintf(char* out, size_t size, const char* fmt, va_list args) {
-    if (!KanjiText()) {
+    if (!KanjiText() && !TranslatesNames(Chosen())) {
         return vsnprintf(out, size, fmt, args);
     }
     // conversion by conversion, so that a %s string is looked up too
     std::string text;
     char part[0x200];
-    for (const char* p = Port_JpText(fmt); *p != '\0';) {
+    for (const char* p = Port_NameText(Port_JpText(fmt)); *p != '\0';) {
         if (*p != '%') {
             text += *p++;
             continue;
@@ -626,7 +740,7 @@ int Port_JpVsnprintf(char* out, size_t size, const char* fmt, va_list args) {
                 text += '%';
                 continue;
             case 's':
-                snprintf(part, sizeof part, spec.c_str(), Port_JpText(va_arg(args, const char*)));
+                snprintf(part, sizeof part, spec.c_str(), Port_NameText(Port_JpText(va_arg(args, const char*))));
                 break;
             case 'f':
             case 'g':
