@@ -16,7 +16,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = (project.findProperty("portVersionCode") ?: "1").toInteger()
-        versionName = project.findProperty("portVersion") ?: "0.1.0"
+        versionName = project.findProperty("portVersion") ?: "0.1.1"
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_static", "-DPORT_VERSION=${versionName}"
