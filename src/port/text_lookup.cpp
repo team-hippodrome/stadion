@@ -576,6 +576,11 @@ const char* Port_TextPortString(const char* id) {
     return it->second.c_str();
 }
 
+int Port_TextNeedsSymbols(void) {
+    const std::string lang = Port::TextTargetLanguage();
+    return lang == "ko" || lang == "pt";
+}
+
 const char* Port_JpText(const char* text) {
     if (text == nullptr || !KanjiText()) {
         return text;

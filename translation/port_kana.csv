@@ -17,6 +17,7 @@ PORT_MEMORY_BACK,B：もどる,
 PORT_MEMORY_NOT_MET,まだ　あっていない,
 PORT_MEMORY_TEAM_UNKNOWN,てもちは　まだ　わからない,
 PORT_MOVE_HEAL_BELL,いやしのすず,Official name
+PORT_TYPE_DARK,あく,Official name
 PORT_HEAL_BELL_CHIMED,すずの　おとが　ひびきわたった！,
 PORT_MEWTWO_WATCHING,{0}は　{1}を　じっと　みている,
 GLC_CUP_BLUE,グリーン,Official name
