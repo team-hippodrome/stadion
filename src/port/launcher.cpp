@@ -892,7 +892,7 @@ void LoadFonts(const State& s) {
     // font draws Latin-1 except '-', which its 16 px raster leaves blank (a one-pixel stroke lost when rasterized:
     // the cards' unknown moves and Speed ranges lost their dashes). The game text's own font, Unifont or Pop
     // (gPort.TextFont 1, as text_lookup.cpp), draws '-' and every other character the built-in one lacks: ♀ / ♂ and
-    // the port.csv text of the system's and the ROM's languages.
+    // the port.csv text of the system's and the ROM's languages. (UpdateGameFonts adds the chosen text language's.)
     static const ImWchar kGameLatin[] = { 0x0020, 0x002C, 0x002E, 0x00FF, 0 };
     ExtraFont& gameFallback = GameTextInPop(gJapaneseRom || Port::RomLanguage(s.rom) == "jp") ? gPopFont : gUnifont;
     if (gameFallback.data.empty()) {
@@ -950,6 +950,29 @@ bool HasLanguageGlyphs() {
                                  (!gJapaneseRom || gLanguageGlyphs.count({ "japanese-rom", 0 }) != 0));
 }
 
+// Adds the characters of `text` that `into` lacks, from Unifont and Pop (`popFirst`: Pop's where both have one)
+void MergeGlyphs(ImFont* into, float pixels, const std::string& text, bool popFirst) {
+    if (gPopFont.data.empty()) LoadExtraFont(gPopFont, "fonts/pop_subset.ttf");
+    if (gUnifont.data.empty()) LoadExtraFont(gUnifont, "fonts/unifont_subset.otf");
+    static std::list<ImVector<ImWchar>> sRanges; // (the atlas keeps pointers to them)
+    ImFontAtlas* atlas = ImGui::GetIO().Fonts;
+    ImFontGlyphRangesBuilder builder;
+    builder.AddText(text.c_str());
+    sRanges.emplace_back();
+    builder.BuildRanges(&sRanges.back());
+    for (ExtraFont* font : { popFirst ? &gPopFont : &gUnifont, popFirst ? &gUnifont : &gPopFont }) {
+        if (font->data.empty()) continue;
+        ImFontConfig cfg;
+        cfg.MergeMode = true; // (what the font already has stays as it is)
+        cfg.DstFont = into;
+        cfg.PixelSnapH = true;
+        // the atlas would copy the file for every font; it is told to keep this one, and then that it is not its own
+        cfg.FontDataOwnedByAtlas = true;
+        atlas->AddFontFromMemoryTTF(font->data.data(), (int)font->data.size(), pixels, &cfg, sRanges.back().Data);
+        atlas->Sources.back().FontDataOwnedByAtlas = false;
+    }
+}
+
 // Not between NewFrame and Render: the atlas is locked then.
 void AddLanguageGlyphs() {
     const std::string language = Port::LauncherLanguage();
@@ -957,31 +980,10 @@ void AddLanguageGlyphs() {
     const bool newLanguage = gLanguageGlyphs.insert({ language, gFontSet }).second;
     const bool newRom = gJapaneseRom && gLanguageGlyphs.insert({ "japanese-rom", 0 }).second;
     if (!newLanguage && !newRom) return;
-    if (gPopFont.data.empty()) LoadExtraFont(gPopFont, "fonts/pop_subset.ttf");
-    if (gUnifont.data.empty()) LoadExtraFont(gUnifont, "fonts/unifont_subset.otf");
-    static std::list<ImVector<ImWchar>> sRanges; // (the atlas keeps pointers to them)
-    ImFontAtlas* atlas = ImGui::GetIO().Fonts;
-    auto merge = [&](ImFont* into, float pixels, const std::string& text, bool popFirst) {
-        ImFontGlyphRangesBuilder builder;
-        builder.AddText(text.c_str());
-        sRanges.emplace_back();
-        builder.BuildRanges(&sRanges.back());
-        for (ExtraFont* font : { popFirst ? &gPopFont : &gUnifont, popFirst ? &gUnifont : &gPopFont }) {
-            if (font->data.empty()) continue;
-            ImFontConfig cfg;
-            cfg.MergeMode = true; // (what the font already has stays as it is)
-            cfg.DstFont = into;
-            cfg.PixelSnapH = true;
-            // the atlas would copy the file for every font; it is told to keep this one, and then that it is not its own
-            cfg.FontDataOwnedByAtlas = true;
-            atlas->AddFontFromMemoryTTF(font->data.data(), (int)font->data.size(), pixels, &cfg, sRanges.back().Data);
-            atlas->Sources.back().FontDataOwnedByAtlas = false;
-        }
-    };
     if (newRom) { // in every set: the game picks one by the size it draws at (CardFont)
         const std::string text = Port::PortTextCharacters({ "jp", "kana" });
         for (const FontSet& set : gFontSets) {
-            merge(set.fonts.game, 16 * set.rasterScale, text, GameTextInPop(true));
+            MergeGlyphs(set.fonts.game, 16 * set.rasterScale, text, GameTextInPop(true));
         }
     }
     if (!newLanguage) return;
@@ -989,11 +991,11 @@ void AddLanguageGlyphs() {
     const std::string all = Port::LauncherTextCharacters(language);
     // Unifont's thin strokes go with the built-in font's; the smallest text reads better in the bolder Pop, and PLAY
     // looks better in it. (The game size keeps the font LoadFonts gave it for port.csv's characters.)
-    merge(set.fonts.body, 13 * set.rasterScale, all, false);
-    merge(set.fonts.small, 11 * set.rasterScale, all, true);
-    merge(set.fonts.game, 16 * set.rasterScale, all, GameTextInPop(gJapaneseRom));
-    merge(set.fonts.title, 20 * set.rasterScale, Tr("NO_STADIUM_ROM"), false);
-    merge(set.fonts.play, 32 * set.rasterScale, Tr("PLAY"), true);
+    MergeGlyphs(set.fonts.body, 13 * set.rasterScale, all, false);
+    MergeGlyphs(set.fonts.small, 11 * set.rasterScale, all, true);
+    MergeGlyphs(set.fonts.game, 16 * set.rasterScale, all, GameTextInPop(gJapaneseRom));
+    MergeGlyphs(set.fonts.title, 20 * set.rasterScale, Tr("NO_STADIUM_ROM"), false);
+    MergeGlyphs(set.fonts.play, 32 * set.rasterScale, Tr("PLAY"), true);
 }
 
 // Has the renderer take the font atlas again after AddLanguageGlyphs changed it (ImGui 1.91 uploads it only once)
@@ -4041,6 +4043,32 @@ void EnsureGameFonts() {
             AddLanguageGlyphs();
         }
     }
+}
+
+void UpdateGameFonts() {
+    static std::string sLanguage;
+    // (the Japanese ROM has no other text languages: AddLanguageGlyphs)
+    if (gFontSets.empty() || gJapaneseRom || Port::LoadedRomVersion() == PORT_ROM_JP) return;
+    const std::string language = Port::TextTargetLanguage();
+    if (language == sLanguage) return;
+    sLanguage = language;
+    const std::string all = Port::PortTextCharacters({ language }) + Port::NameCharacters(language) +
+                            Port::NintendoCupNameCharacters(language);
+    // only what the font lacks: Latin languages mostly need nothing, and the atlas stays as it is
+    const bool built = ImGui::GetIO().Fonts->IsBuilt();
+    ImFont* have = gFontSets.front().fonts.game;
+    std::string missing;
+    for (const char* c = all.c_str(); *c != '\0';) {
+        unsigned int code = 0;
+        const int n = std::max(1, ImTextCharFromUtf8(&code, c, nullptr));
+        if (code > 0xFF && (!built || have->FindGlyphNoFallback((ImWchar)code) == nullptr)) missing.append(c, n);
+        c += n;
+    }
+    if (missing.empty()) return;
+    for (const FontSet& set : gFontSets) { // (every set: CardFont picks one by the size it draws at)
+        MergeGlyphs(set.fonts.game, 16 * set.rasterScale, missing, GameTextInPop(false));
+    }
+    if (built) ReloadFontTexture();
 }
 
 std::string RunLauncher(const std::shared_ptr<Fast::Fast3dWindow>& window, bool& restart) {
