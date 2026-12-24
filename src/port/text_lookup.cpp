@@ -384,6 +384,22 @@ std::string TextTargetLanguage() {
     return lang;
 }
 
+std::string NameCharacters(const std::string& lang) {
+    ReadTable();
+    std::string all;
+    const auto col = std::find(gState.head.begin(), gState.head.end(), lang);
+    if (col == gState.head.end()) { // the ROM's own language
+        return all;
+    }
+    const size_t c = (size_t)(col - gState.head.begin());
+    for (const auto& row : gState.rows) {
+        if (row.size() > c && (row[0].rfind("T23_", 0) == 0 || row[0].rfind("T24_", 0) == 0 || row[0].rfind("T25_", 0) == 0)) {
+            all += row[c];
+        }
+    }
+    return all;
+}
+
 std::string PortStringTargetLanguage() {
     return PortStringLanguage();
 }

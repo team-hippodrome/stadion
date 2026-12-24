@@ -36,6 +36,7 @@ namespace {
 
 // Japanese ROM offsets (CP2J): the trainer archive and the strings the cups' text is translated from
 constexpr uint32_t kJpTrainerArchive = 0x890000;
+constexpr uint32_t kJpTrainerArchiveEnd = 0x8D0000; // (past its last trainer)
 constexpr uint32_t kTrainerArchive = 0x895000; // Rev 2
 constexpr uint32_t kJpRecord = 0x218;
 constexpr uint32_t kRecord = 0x230;
@@ -329,6 +330,20 @@ void ResetNintendoCup() {
     gMode = 0;
     gLoaded = LoadedNames();
     gFiles.clear();
+}
+
+std::string NintendoCupNameCharacters(const std::string& lang) {
+    std::string all;
+    if (!Port_NcAvailable()) {
+        return all;
+    }
+    for (const auto& [address, row] : Table(gJp, "translation/jp.csv").byAddress) {
+        if (address >= kJpTrainerArchive && address < kJpTrainerArchiveEnd) all += Cell(gJp, row, lang);
+    }
+    for (size_t r = 0; r < Table(gJpLocalized, "translation/jp_localized.csv").rows.size(); r++) {
+        all += Cell(gJpLocalized, r, lang);
+    }
+    return all;
 }
 
 } // namespace Port
