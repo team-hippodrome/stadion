@@ -31,7 +31,7 @@
   "slp.clause": "off",
   "slp.recharge_cleared_by_sleep": "always_cancelled",
   "slp.duration": "one_to_seven",
-  "sec.blizzard": "chance_77_of_256",
+  "sec.blizzard": "chance_30_percent",
   "stat.stage_recalc_reapplies_status/paralysis": "any_change_repeats",
   "stat.stage_recalc_reapplies_status/burn": "any_change_repeats",
   "stat.accuracy_drop_recuts_status": "changed_pokemon",
@@ -239,9 +239,7 @@
    "question": "Can Counter miss after its conditions are met?",
    "category": "Counter",
    "options": [
-    {"id": "rolls_accuracy_with_stages_1", "label": "Rolls accuracy with stages; 1 in 256 miss at neutral", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Accuracy byte 255 is scaled by accuracy and evasion stages and compared with a random byte."},
-    {"id": "rolls_accuracy_with_stages_about_1", "label": "Rolls accuracy with stages; about 1 in 65536 miss at neutral", "sets": ["stadium1"], "detail": "A random 255 is rolled again once before the comparison."},
-    {"id": "rolls_accuracy_with_stages_never_misses", "label": "Rolls accuracy with stages; never misses at neutral", "sets": ["modern"], "detail": "100% accuracy, changed by accuracy and evasion stages."},
+    {"id": "rolls_accuracy", "label": "Yes, like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "modern"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
     {"id": "never_rolls_ignores_accuracy_evasion", "label": "Never rolls, ignores accuracy, evasion and Protect", "sets": ["gen2"], "detail": "Once the conditions are met Counter always connects."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
@@ -291,13 +289,13 @@
   {
    "id": "acc.one_in_256_miss",
    "level": "top",
-   "title": "1 in 256 miss",
+   "title": "Miss chance of sure moves",
    "question": "Can a move with 100% accuracy miss?",
    "category": "Accuracy and evasion",
    "options": [
-    {"id": "yes", "label": "Yes, 1 time in 256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "A move hits when a random byte is lower than its accuracy, and accuracy is at most 255, so a roll of 255 always misses. In the Expansion Pak that roll shows the text for an evaded attack."},
-    {"id": "almost_never", "label": "Almost never, about 1 in 65536", "sets": ["stadium1"], "detail": "The same test, but a roll of 255 is drawn once more and only the second result counts. This also raises lower accuracies slightly: the chance is A/256 * (1 + 1/256)."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "In Stadium 2 a final accuracy of 255 skips the roll; anything lower, for example after a stage change or Bright Powder, is compared normally. In Gen 9 100% always hits at neutral stages."}
+    {"id": "yes", "label": "Yes, 1 time in 256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "A move hits when a random byte is lower than its accuracy, and accuracy is at most 255, so a roll of 255 always misses. In the Expansion Pak that roll shows the text for an evaded attack.", "works": true},
+    {"id": "almost_never", "label": "Almost never, about 1 in 65536", "sets": ["stadium1"], "detail": "The same test, but a roll of 255 is drawn once more and only the second result counts. This also raises lower accuracies slightly: the chance is A/256 * (1 + 1/256).", "works": true},
+    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "In Stadium 2 a final accuracy of 255 skips the roll; anything lower, for example after a stage change or Bright Powder, is compared normally. In Gen 9 100% always hits at neutral stages.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "X Accuracy skips the roll in the Game Boy games, and Swift does so in most rule sets."
@@ -341,6 +339,20 @@
    ],
    "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect",
    "note": "The Smogon version could be offered as an extra choice. How Rest counts is a separate switch, rule.sleep_clause_rest."
+  },
+  {
+   "id": "rng.chances",
+   "level": "common",
+   "title": "How chances are rounded",
+   "question": "What are 10%, 25% and other chances really?",
+   "category": "Random numbers",
+   "options": [
+    {"id": "x_of_256", "label": "x/256: 10% is 26/256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Side effects are rounded up: 10% is 26, 20% is 52, 30% is 77, 33% is 85 and 40% is 103 of 256. Accuracy (90% is 229) and full paralysis (63) are one lower than that even here.", "works": true},
+    {"id": "one_less", "label": "(x-1)/256: 10% is 25/256", "sets": ["gen2"], "detail": "Side effects get the lower value as well: 10% is 25, 20% is 51, 30% is 76, 33% is 84 and 40% is 102 of 256. Accuracy and full paralysis are the same as with x/256.", "works": true},
+    {"id": "exact", "label": "Exact: 10% is 10%", "sets": ["modern"], "detail": "Side effects, accuracy, full paralysis and critical hits at the top of their range get their exact chance.", "works": true}
+   ],
+   "impl": "battle_engine_move_mechanics.c, every side effect; battle_engine_mechanics.c:HandleMoveEffectFlags, Battle_CheckMonCanAct, Battle_CheckCriticalHit",
+   "note": "One rule for every roll (Julius). Whether a sure move can miss is acc.one_in_256_miss."
   },
   {
    "id": "stat.base_stat_revisions/table",
@@ -1573,19 +1585,6 @@
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
-   "id": "crit.max_rate_255_256",
-   "level": "uncommon",
-   "title": "Highest possible critical hit rate",
-   "question": "Can a critical hit ever be guaranteed?",
-   "category": "Critical hits",
-   "options": [
-    {"id": "no_at_most_255_out", "label": "No, at most 255 out of 256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The threshold is capped at 255 and the random byte must be lower, so 1 roll in 256 always fails."},
-    {"id": "no_at_most_1_in_2", "label": "No, at most 1 in 2", "sets": ["gen2"], "detail": "The last stage has a threshold of 128 out of 256."},
-    {"id": "yes_from_stage_3_on", "label": "Yes, from stage 3 on", "sets": ["modern"], "detail": "For example Focus Energy together with a high critical move always gives a critical hit."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit"
-  },
-  {
    "id": "crit.base_speed_source",
    "level": "edgecase",
    "depends_on": {"crit.rate_formula": ["half_speed", "speed_plus_76"]},
@@ -1683,24 +1682,12 @@
    "question": "Does Swift really never miss?",
    "category": "Accuracy and evasion",
    "options": [
-    {"id": "it_never_misses", "label": "It never misses", "sets": ["intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Accuracy, evasion and the 1 in 256 miss are skipped. Type immunity still applies."},
-    {"id": "normal_roll", "works": true, "label": "Only certain against a Substitute, otherwise a normal roll", "sets": ["jp_rg", "stadium0"], "detail": "Without a Substitute on the target, Swift is a 100% accurate move that is affected by accuracy and evasion and can miss 1 time in 256."},
-    {"id": "ignores_stages", "works": true, "label": "Ignores accuracy and evasion, but misses about 1 in 65536", "sets": ["stadium1"], "detail": "It is still compared with 255, and a roll of 255 is drawn once more. Against a Substitute it always hits."}
+    {"id": "it_never_misses", "label": "It never misses", "sets": ["intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "The accuracy roll is skipped. Type immunity still applies."},
+    {"id": "normal_roll", "works": true, "label": "Only certain against a Substitute, otherwise a normal roll", "sets": ["jp_rg", "stadium0"], "detail": "Without a Substitute on the target, Swift is like any 100% accurate move: accuracy and evasion count."},
+    {"id": "ignores_stages", "works": true, "label": "Ignores accuracy and evasion", "sets": ["stadium1"], "detail": "It still misses as rarely as any other sure move. Against a Substitute it always hits."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "All Japanese Game Boy versions, including Blue and Yellow, behave like Japanese Red and Green; confirmed in the ROMs."
-  },
-  {
-   "id": "acc.scale",
-   "level": "uncommon",
-   "title": "Accuracy scale",
-   "question": "Is accuracy counted in steps of 1/256 or in percent?",
-   "category": "Accuracy and evasion",
-   "options": [
-    {"id": "bytes_from_0_to_255", "label": "Bytes from 0 to 255", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The stored value is floor(percent * 255 / 100): 100% is 255, 95% is 242, 90% is 229, 85% is 216, 70% is 178, 30% is 76. A move hits when a random byte is lower."},
-    {"id": "whole_percent", "label": "Whole percent", "sets": ["modern"], "detail": "A move hits when a random number from 0 to 99 is lower than its accuracy."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
   {
    "id": "acc.formula/combination",
@@ -2066,7 +2053,7 @@
    "category": "Freeze",
    "options": [
     {"id": "never_freeze_lasts_until_a_fire", "label": "Never; freeze lasts until a Fire move or Haze cures it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "There is no random thaw."},
-    {"id": "25_256_9_8_at_the_end", "label": "25/256 (9.8%) at the end of each turn", "sets": ["gen2"], "detail": "Not on the turn it was frozen. The Pokémon can act on the next turn. No upper limit."},
+    {"id": "25_256_9_8_at_the_end", "label": "10% at the end of each turn", "sets": ["gen2"], "detail": "Not on the turn it was frozen. The Pokémon can act on the next turn. No upper limit."},
     {"id": "20_before_each_move_attempt", "label": "20% before each move attempt", "sets": ["modern"], "detail": "Rolled already on the first frozen turn; the Pokémon moves in the same turn. No upper limit."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
@@ -2234,18 +2221,6 @@
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "The leftover invulnerability is also listed as charge.invulnerability_glitch."
-  },
-  {
-   "id": "par.full_para_chance",
-   "level": "uncommon",
-   "title": "Chance of full paralysis",
-   "question": "How often does paralysis stop a move?",
-   "category": "Paralysis",
-   "options": [
-    {"id": "63_256_24_6", "label": "63/256 (24.6%)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "A random byte below 63. It is the last check before the move, after confusion and the disabled move."},
-    {"id": "exactly_25", "label": "Exactly 25%", "sets": ["modern"], "detail": "The last check before PP is paid."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
   {
    "id": "type.no_secondary_status_same_type/electric_moves_electric",
@@ -2621,19 +2596,6 @@
     {"id": "it_is_marked_but_the_flinch", "label": "It is marked, but the flinch expires the same turn", "sets": ["modern"], "detail": "Sleep and freeze stop the action first."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
-   "id": "fln.chance_table/byte_rounding",
-   "level": "edgecase",
-   "title": "Rounding of flinch chances",
-   "question": "What exactly do 10% and 30% flinch chances mean?",
-   "category": "Flinch",
-   "options": [
-    {"id": "26_256_10_2_and_77_256", "label": "26/256 (10.2%) and 77/256 (30.1%)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte below 26 or 77."},
-    {"id": "25_256_9_8_and_76_256", "label": "25/256 (9.8%) and 76/256 (29.7%)", "sets": ["gen2"], "detail": "A random byte below 25 or 76."},
-    {"id": "exactly_10_20_or_30", "label": "Exactly 10%, 20% or 30%", "sets": ["modern"], "detail": "Rolled in percent."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
   {
    "id": "seed.fraction",
@@ -3239,7 +3201,7 @@
    "question": "How often is Twineedle's chance to poison rolled?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "once_per_move_applied_after", "label": "Once per move, applied after the last strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "52/256 (about 20%), rolled after the last strike and skipped if the target has fainted. Gen 2: 51/256, rolled at the start and applied after the last strike."},
+    {"id": "once_per_move_applied_after", "label": "Once per move, applied after the last strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "20%, rolled after the last strike and skipped if the target has fainted. In Gen 2 it is rolled at the start and applied after the last strike."},
     {"id": "on_each_strike", "label": "On each strike", "sets": ["modern"], "detail": "20% per strike, 36% over both."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_MultiHit; battle_engine_move_mechanics.c:BattleEffect_Poison"
@@ -4084,8 +4046,8 @@
    "question": "What is the hit chance of Guillotine, Horn Drill and Fissure?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "30_76_in_256_whatever", "label": "30% (76 in 256), whatever the levels", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The accuracy byte is 76, then changed by accuracy and evasion stages. X Accuracy makes the move certain on the Game Boy if the Speed condition is met."},
-    {"id": "76_2_per_level_of_advantage", "label": "76 + 2 per level of advantage, in 256", "sets": ["gen2"], "detail": "Capped at 255 and then run through the ordinary accuracy routine, stages included."},
+    {"id": "30_76_in_256_whatever", "label": "30%, whatever the levels", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The accuracy byte is 76, then changed by accuracy and evasion stages. X Accuracy makes the move certain on the Game Boy if the Speed condition is met."},
+    {"id": "76_2_per_level_of_advantage", "label": "30%, more for each level of advantage", "sets": ["gen2"], "detail": "2 more out of 256 per level, up to 255, and then run through the ordinary accuracy routine, stages included."},
     {"id": "30_1_per_level_of_advantage", "label": "30% + 1% per level of advantage", "sets": ["modern"], "detail": "Accuracy and evasion stages are ignored."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
@@ -4898,9 +4860,7 @@
    "question": "Can Mimic miss?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "rolls_accuracy_1_in_256_miss", "label": "Rolls accuracy; 1 in 256 miss at neutral stages", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Accuracy byte 255, changed by accuracy and evasion stages."},
-    {"id": "rolls_accuracy_about_1_in_65536", "label": "Rolls accuracy; about 1 in 65536 miss at neutral stages", "sets": ["stadium1"], "detail": "A random 255 is rolled again once."},
-    {"id": "rolls_accuracy_no_miss_at_neutral", "label": "Rolls accuracy; no miss at neutral stages", "sets": ["gen2"], "detail": "An unchanged accuracy of 255 always hits, lowered accuracy can miss."},
+    {"id": "rolls_accuracy", "label": "Yes, like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
     {"id": "never_misses", "label": "Never misses", "sets": ["modern"], "detail": "No accuracy roll."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Mimic; battle_engine_mechanics.c:HandleMoveEffectFlags",
@@ -4954,9 +4914,9 @@
    "question": "How often does Acid lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "85_in_256_33_2_defense_1", "label": "85 in 256 (33.2%): Defense -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 85."},
-    {"id": "25_in_256_9_8_defense_1", "label": "25 in 256 (9.8%): Defense -1", "sets": ["gen2"], "detail": "A random byte must be below 25. Rolled a second time after damage, which only matters when the hit breaks a Substitute."},
-    {"id": "10_special_defense_1", "label": "10%: Special Defense -1", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_33_percent", "label": "33%: Defense -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "label": "10%: Defense -1", "sets": ["gen2"], "detail": "Rolled a second time after damage, which only matters when the hit breaks a Substitute."},
+    {"id": "chance_10_percent_special_defense", "label": "10%: Special Defense -1", "sets": ["modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4967,9 +4927,8 @@
    "question": "How often does Bite make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "26_in_256_10_2_target_flinches", "label": "26 in 256 (10.2%): target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "76_in_256_29_7_target_flinches", "label": "76 in 256 (29.7%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_target_flinches", "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
+    {"id": "chance_10_percent", "label": "10%: target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "label": "30%: target flinches", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -4980,13 +4939,11 @@
    "question": "How often does Blizzard freeze the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_77_of_256", "works": true, "label": "77 in 256 (30.1%): freezes", "sets": ["jp_rg"], "detail": "A random byte must be below 77. All Japanese Game Boy versions store the 30% freeze effect."},
-    {"id": "chance_26_of_256", "works": true, "label": "26 in 256 (10.2%): freezes", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26. The Yellow engine has a 30% branch, reduced to 10% in cups, but international Blizzard never reaches it. In both Stadium games the move data store the 30% class and the code cuts it to 26 by testing for Blizzard itself. Stadium 1's unused built-in rule set 2 skips that test and gives 77 in 256."},
-    {"id": "25_in_256_9_8_freezes", "label": "25 in 256 (9.8%): freezes", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_freezes", "label": "10%: freezes", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_30_percent", "works": true, "label": "30%: freezes", "sets": ["jp_rg"], "detail": "All Japanese Game Boy versions store the 30% freeze effect."},
+    {"id": "chance_10_percent", "works": true, "label": "10%: freezes", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2", "modern"], "detail": "In both Stadium games the move data give Blizzard the 30% class and the code lowers it."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
-   "note": "Japanese Yellow also has the 30% chance, except in its three cups, where it is 26 in 256."
+   "note": "Japanese Yellow also has 30%, except in its three cups."
   },
   {
    "id": "sec.fire_moves_burn/fire_blast",
@@ -4995,9 +4952,8 @@
    "question": "How often does Fire Blast burn the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "77_in_256_30_1_burns", "label": "77 in 256 (30.1%): burns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 77."},
-    {"id": "25_in_256_9_8_burns", "label": "25 in 256 (9.8%): burns", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_burns", "label": "10%: burns", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_30_percent", "label": "30%: burns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "label": "10%: burns", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
@@ -5008,9 +4964,8 @@
    "question": "How often does Psychic lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "85_in_256_33_2_special_1", "label": "85 in 256 (33.2%): Special -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 85. The single Special stat covers both attack and defense."},
-    {"id": "25_in_256_9_8_special_defense", "label": "25 in 256 (9.8%): Special Defense -1", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_special_defense_1", "label": "10%: Special Defense -1", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_33_percent", "label": "33%: Special -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The single Special stat covers both attack and defense."},
+    {"id": "chance_10_percent", "label": "10%: Special Defense -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -5022,8 +4977,7 @@
    "category": "Secondary effects",
    "options": [
     {"id": "never_flinches", "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Rock Slide has no such side effect."},
-    {"id": "76_in_256_29_7_target_flinches", "label": "76 in 256 (29.7%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_target_flinches", "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
+    {"id": "chance_30_percent", "label": "30%: target flinches", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -5034,9 +4988,8 @@
    "question": "How often does Thunder paralyze the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "26_in_256_10_2_paralyzes", "label": "26 in 256 (10.2%): paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "76_in_256_29_7_paralyzes", "label": "76 in 256 (29.7%): paralyzes", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_paralyzes", "label": "30%: paralyzes", "sets": ["modern"], "detail": "Exactly 30 in 100."}
+    {"id": "chance_10_percent", "label": "10%: paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "label": "30%: paralyzes", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
@@ -5048,8 +5001,7 @@
    "category": "Secondary effects",
    "options": [
     {"id": "none", "label": "No side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Tri Attack is a plain attack."},
-    {"id": "chance_51_of_256", "label": "51 in 256 (19.9%): paralysis, freeze or burn at random", "sets": ["gen2"], "detail": "The chance is rolled after damage, then one of the three is picked with equal odds. No second pick if the target cannot get it."},
-    {"id": "chance_20_percent", "label": "20%: burn, paralysis or freeze at random", "sets": ["modern"], "detail": "Exactly 20 in 100, then one of the three with equal odds. Nothing happens if the target is immune to the pick."}
+    {"id": "chance_20_percent", "label": "20%: paralysis, freeze or burn at random", "sets": ["gen2", "modern"], "detail": "The chance is rolled after damage, then one of the three is picked with equal odds. No second pick if the target cannot get it. Then one of the three with equal odds. Nothing happens if the target is immune to the pick."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -5060,9 +5012,8 @@
    "question": "How often does Aurora Beam lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "85_in_256_33_2_attack_1", "label": "85 in 256 (33.2%): Attack -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 85."},
-    {"id": "25_in_256_9_8_attack_1", "label": "25 in 256 (9.8%): Attack -1", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_attack_1", "label": "10%: Attack -1", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_33_percent", "label": "33%: Attack -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "label": "10%: Attack -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -5073,9 +5024,8 @@
    "question": "How often does Bubble Beam lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "85_in_256_33_2_speed_1", "label": "85 in 256 (33.2%): Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 85."},
-    {"id": "25_in_256_9_8_speed_1", "label": "25 in 256 (9.8%): Speed -1", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_speed_1", "label": "10%: Speed -1", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_33_percent", "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -5086,9 +5036,8 @@
    "question": "How often does Bubble lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "85_in_256_33_2_speed_1", "label": "85 in 256 (33.2%): Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 85."},
-    {"id": "25_in_256_9_8_speed_1", "label": "25 in 256 (9.8%): Speed -1", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_speed_1", "label": "10%: Speed -1", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_33_percent", "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -5100,24 +5049,10 @@
    "category": "Secondary effects",
    "options": [
     {"id": "never_confuses", "label": "Never confuses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Dizzy Punch has no such side effect."},
-    {"id": "51_in_256_19_9_confuses", "label": "51 in 256 (19.9%): confuses", "sets": ["gen2"], "detail": "A random byte must be below 51."},
-    {"id": "20_confuses", "label": "20%: confuses", "sets": ["modern"], "detail": "Exactly 20 in 100."}
+    {"id": "chance_20_percent", "label": "20%: confuses", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ConfuseChance",
    "note": "Power is 70 in every rule set."
-  },
-  {
-   "id": "acc.secondary_1_in_256",
-   "level": "uncommon",
-   "title": "Exact side effect chances",
-   "question": "Which exact odds stand behind a 10%, 20% or 30% side effect?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "slightly_above_the_nominal_value_26", "label": "Slightly above the nominal value: 26, 52, 77, 103 of 256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "10% is 26/256, 20% is 52/256, 30% is 77/256, 33% is 85/256, 40% is 103/256. The 10% confusion chance is the exception with 25/256."},
-    {"id": "slightly_below_it_25_51_76", "label": "Slightly below it: 25, 51, 76, 102 of 256", "sets": ["gen2"], "detail": "10% is 25/256, 20% is 51/256, 30% is 76/256, 40% is 102/256. A certain effect is 255/256 and so fails once in 256."},
-    {"id": "exact_percentages", "label": "Exact percentages", "sets": ["modern"], "detail": "A random number from 0 to 99 must be lower than the chance; 100% always works."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
   {
    "id": "sec.freeze_and_recharge",
@@ -5139,8 +5074,7 @@
    "question": "How often does Low Kick make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "77_in_256_30_1_target_flinches", "label": "77 in 256 (30.1%): target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 77."},
-    {"id": "76_in_256_29_7_target_flinches", "label": "76 in 256 (29.7%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 76."},
+    {"id": "chance_30_percent", "label": "30%: target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": ""},
     {"id": "never_flinches", "label": "Never flinches", "sets": ["modern"], "detail": "Low Kick has no such side effect."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
@@ -5152,9 +5086,8 @@
    "question": "How often does Poison Sting poison the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "52_in_256_20_3_poisons", "label": "52 in 256 (20.3%): poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 52."},
-    {"id": "76_in_256_29_7_poisons", "label": "76 in 256 (29.7%): poisons", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_poisons", "label": "30%: poisons", "sets": ["modern"], "detail": "Exactly 30 in 100."}
+    {"id": "chance_20_percent", "label": "20%: poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "label": "30%: poisons", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
@@ -5190,9 +5123,8 @@
    "question": "How often does Sludge poison the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "103_in_256_40_2_poisons", "label": "103 in 256 (40.2%): poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 103."},
-    {"id": "76_in_256_29_7_poisons", "label": "76 in 256 (29.7%): poisons", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_poisons", "label": "30%: poisons", "sets": ["modern"], "detail": "Exactly 30 in 100."}
+    {"id": "chance_40_percent", "label": "40%: poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "label": "30%: poisons", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
@@ -5205,32 +5137,6 @@
    "options": [
     {"id": "never_flinches", "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Waterfall has no such side effect."},
     {"id": "20_target_flinches", "label": "20%: target flinches", "sets": ["modern"], "detail": "Exactly 20 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
-  },
-  {
-   "id": "sec.body_slam_lick/body_slam",
-   "level": "edgecase",
-   "title": "Body Slam: paralysis chance",
-   "question": "How often does Body Slam paralyze the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "77_in_256_30_1_paralyzes", "label": "77 in 256 (30.1%): paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 77."},
-    {"id": "76_in_256_29_7_paralyzes", "label": "76 in 256 (29.7%): paralyzes", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_paralyzes", "label": "30%: paralyzes", "sets": ["modern"], "detail": "Exactly 30 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.flinch_moves/bone_club",
-   "level": "edgecase",
-   "title": "Bone Club: flinch chance",
-   "question": "How often does Bone Club make the target flinch?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_target_flinches", "label": "26 in 256 (10.2%): target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_target_flinches", "label": "25 in 256 (9.8%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_target_flinches", "label": "10%: target flinches", "sets": ["modern"], "detail": "Exactly 10 in 100."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -5249,232 +5155,22 @@
    "note": "The difference shows only if Tri Attack can cause a status."
   },
   {
-   "id": "sec.confusion_moves/confusion",
-   "level": "edgecase",
-   "title": "Confusion: confusion chance",
-   "question": "How often does Confusion confuse the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "25_in_256_9_8_confuses", "label": "25 in 256 (9.8%): confuses", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "A random byte must be below 25."},
-    {"id": "26_in_256_10_2_confuses", "label": "26 in 256 (10.2%): confuses", "sets": ["stadium0", "stadium1"], "detail": "A random byte must be below 26."},
-    {"id": "10_confuses", "label": "10%: confuses", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_ConfuseChance"
-  },
-  {
    "id": "sec.stat_moves/constrict",
    "level": "edgecase",
    "title": "Constrict: stat drop chance",
    "question": "How often does Constrict lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "85_in_256_33_2_speed_1", "label": "85 in 256 (33.2%): Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 85."},
-    {"id": "25_in_256_9_8_speed_1", "label": "25 in 256 (9.8%): Speed -1", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_speed_1", "label": "10%: Speed -1", "sets": ["modern"], "detail": "Exactly 10 in 100."}
+    {"id": "chance_33_percent", "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat",
    "note": "For all six stat-lowering attacks, a Game Boy opponent controlled by the game fails an extra 25% of the time, except in the Kanto Expansion Pak."
   },
   {
-   "id": "sec.fire_moves_burn/ember",
-   "level": "edgecase",
-   "title": "Ember: burn chance",
-   "question": "How often does Ember burn the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_burns", "label": "26 in 256 (10.2%): burns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_burns", "label": "25 in 256 (9.8%): burns", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_burns", "label": "10%: burns", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.fire_moves_burn/fire_punch",
-   "level": "edgecase",
-   "title": "Fire Punch: burn chance",
-   "question": "How often does Fire Punch burn the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_burns", "label": "26 in 256 (10.2%): burns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_burns", "label": "25 in 256 (9.8%): burns", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_burns", "label": "10%: burns", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.fire_moves_burn/flamethrower",
-   "level": "edgecase",
-   "title": "Flamethrower: burn chance",
-   "question": "How often does Flamethrower burn the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_burns", "label": "26 in 256 (10.2%): burns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_burns", "label": "25 in 256 (9.8%): burns", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_burns", "label": "10%: burns", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
-   "note": "Fire Spin has no burn chance in any rule set."
-  },
-  {
-   "id": "sec.flinch_moves/headbutt",
-   "level": "edgecase",
-   "title": "Headbutt: flinch chance",
-   "question": "How often does Headbutt make the target flinch?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "77_in_256_30_1_target_flinches", "label": "77 in 256 (30.1%): target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 77."},
-    {"id": "76_in_256_29_7_target_flinches", "label": "76 in 256 (29.7%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_target_flinches", "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
-  },
-  {
-   "id": "sec.flinch_moves/hyper_fang",
-   "level": "edgecase",
-   "title": "Hyper Fang: flinch chance",
-   "question": "How often does Hyper Fang make the target flinch?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_target_flinches", "label": "26 in 256 (10.2%): target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_target_flinches", "label": "25 in 256 (9.8%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_target_flinches", "label": "10%: target flinches", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
-  },
-  {
-   "id": "sec.ice_punch_beam/ice_beam",
-   "level": "edgecase",
-   "title": "Ice Beam: freeze chance",
-   "question": "How often does Ice Beam freeze the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_freezes", "label": "26 in 256 (10.2%): freezes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_freezes", "label": "25 in 256 (9.8%): freezes", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_freezes", "label": "10%: freezes", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.ice_punch_beam/ice_punch",
-   "level": "edgecase",
-   "title": "Ice Punch: freeze chance",
-   "question": "How often does Ice Punch freeze the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_freezes", "label": "26 in 256 (10.2%): freezes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_freezes", "label": "25 in 256 (9.8%): freezes", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_freezes", "label": "10%: freezes", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.body_slam_lick/lick",
-   "level": "edgecase",
-   "title": "Lick: paralysis chance",
-   "question": "How often does Lick paralyze the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "77_in_256_30_1_paralyzes", "label": "77 in 256 (30.1%): paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 77."},
-    {"id": "76_in_256_29_7_paralyzes", "label": "76 in 256 (29.7%): paralyzes", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_paralyzes", "label": "30%: paralyzes", "sets": ["modern"], "detail": "Exactly 30 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.confusion_moves/psybeam",
-   "level": "edgecase",
-   "title": "Psybeam: confusion chance",
-   "question": "How often does Psybeam confuse the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "25_in_256_9_8_confuses", "label": "25 in 256 (9.8%): confuses", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "A random byte must be below 25."},
-    {"id": "26_in_256_10_2_confuses", "label": "26 in 256 (10.2%): confuses", "sets": ["stadium0", "stadium1"], "detail": "A random byte must be below 26."},
-    {"id": "10_confuses", "label": "10%: confuses", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_ConfuseChance"
-  },
-  {
-   "id": "sec.flinch_moves/rolling_kick",
-   "level": "edgecase",
-   "title": "Rolling Kick: flinch chance",
-   "question": "How often does Rolling Kick make the target flinch?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "77_in_256_30_1_target_flinches", "label": "77 in 256 (30.1%): target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 77."},
-    {"id": "76_in_256_29_7_target_flinches", "label": "76 in 256 (29.7%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_target_flinches", "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
-  },
-  {
-   "id": "sec.poison_moves/smog",
-   "level": "edgecase",
-   "title": "Smog: poison chance",
-   "question": "How often does Smog poison the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "103_in_256_40_2_poisons", "label": "103 in 256 (40.2%): poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 103."},
-    {"id": "102_in_256_39_8_poisons", "label": "102 in 256 (39.8%): poisons", "sets": ["gen2"], "detail": "A random byte must be below 102."},
-    {"id": "40_poisons", "label": "40%: poisons", "sets": ["modern"], "detail": "Exactly 40 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
-  },
-  {
-   "id": "sec.flinch_moves/stomp",
-   "level": "edgecase",
-   "title": "Stomp: flinch chance",
-   "question": "How often does Stomp make the target flinch?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "77_in_256_30_1_target_flinches", "label": "77 in 256 (30.1%): target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 77."},
-    {"id": "76_in_256_29_7_target_flinches", "label": "76 in 256 (29.7%): target flinches", "sets": ["gen2"], "detail": "A random byte must be below 76."},
-    {"id": "30_target_flinches", "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
-  },
-  {
-   "id": "sec.thunder_moves_par/thunder_punch",
-   "level": "edgecase",
-   "title": "Thunder Punch: paralysis chance",
-   "question": "How often does Thunder Punch paralyze the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_paralyzes", "label": "26 in 256 (10.2%): paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_paralyzes", "label": "25 in 256 (9.8%): paralyzes", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_paralyzes", "label": "10%: paralyzes", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.thunder_moves_par/thunder_shock",
-   "level": "edgecase",
-   "title": "Thunder Shock: paralysis chance",
-   "question": "How often does Thunder Shock paralyze the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_paralyzes", "label": "26 in 256 (10.2%): paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_paralyzes", "label": "25 in 256 (9.8%): paralyzes", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_paralyzes", "label": "10%: paralyzes", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
-   "id": "sec.thunder_moves_par/thunderbolt",
-   "level": "edgecase",
-   "title": "Thunderbolt: paralysis chance",
-   "question": "How often does Thunderbolt paralyze the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "26_in_256_10_2_paralyzes", "label": "26 in 256 (10.2%): paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 26."},
-    {"id": "25_in_256_9_8_paralyzes", "label": "25 in 256 (9.8%): paralyzes", "sets": ["gen2"], "detail": "A random byte must be below 25."},
-    {"id": "10_paralyzes", "label": "10%: paralyzes", "sets": ["modern"], "detail": "Exactly 10 in 100."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
-  },
-  {
    "id": "sec.tri_attack_type_exempt/tri_attack",
    "level": "edgecase",
-   "depends_on": {"sec.tri_attack/status": ["chance_51_of_256", "chance_20_percent"]},
+   "depends_on": {"sec.tri_attack/status": "chance_20_percent"},
    "title": "Tri Attack status on Fire, Ice and Electric types",
    "question": "Can Tri Attack burn Fire types, freeze Ice types and paralyze Electric types?",
    "category": "Secondary effects",
@@ -5488,7 +5184,7 @@
   {
    "id": "sec.tri_attack/thaw",
    "level": "edgecase",
-   "depends_on": {"sec.tri_attack/status": ["chance_51_of_256", "chance_20_percent"]},
+   "depends_on": {"sec.tri_attack/status": "chance_20_percent"},
    "title": "Tri Attack: thawing a frozen target",
    "question": "Can Tri Attack thaw a frozen Pokémon?",
    "category": "Secondary effects",
@@ -5497,19 +5193,6 @@
     {"id": "thaws_one_time_in_three", "label": "Thaws one time in three", "sets": ["gen2"], "detail": "One of three statuses is picked on every hit, even when the 20% roll fails. If burn is picked and the target is frozen, the burn routine thaws it. A Substitute that is still standing prevents this."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
-  },
-  {
-   "id": "sec.poison_moves/twineedle",
-   "level": "edgecase",
-   "title": "Twineedle: poison chance",
-   "question": "How often does Twineedle poison the target?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "52_in_256_20_3_poisons", "label": "52 in 256 (20.3%): poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A random byte must be below 52. Rolled once, after the last strike."},
-    {"id": "51_in_256_19_9_poisons", "label": "51 in 256 (19.9%): poisons", "sets": ["gen2"], "detail": "A random byte must be below 51. Rolled once per use."},
-    {"id": "20_poisons", "label": "20%: poisons", "sets": ["modern"], "detail": "Exactly 20 in 100. Rolled on each of the two strikes, so up to two chances per use."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
   {
    "id": "acc.reroll_effect_before_damage",
@@ -6693,9 +6376,7 @@
    "question": "How reliable is Struggle's accuracy?",
    "category": "Individual moves",
    "options": [
-    {"id": "normal_accuracy_check_misses_1_time", "label": "Normal accuracy check, misses 1 time in 256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Stored accuracy is 255 and must exceed a random byte. Accuracy and evasion stages apply."},
-    {"id": "normal_accuracy_check_misses_1_time_in_65536", "label": "Normal accuracy check, misses 1 time in 65536", "sets": ["stadium1"], "detail": "A roll of 255 is rolled again once. Accuracy and evasion stages apply."},
-    {"id": "hits_unless_accuracy_or_evasion_has", "label": "Hits unless accuracy or evasion has changed", "sets": ["gen2"], "detail": "Accuracy 255 skips the roll, but stages can lower it below 255."},
+    {"id": "rolls_accuracy", "label": "Like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
     {"id": "never_misses", "label": "Never misses", "sets": ["modern"], "detail": "The accuracy check is skipped and stages are ignored. It still fails against Protect."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
@@ -8582,6 +8263,19 @@
     {"id": "yes_after_an_attack", "label": "Yes, after an attack on an immune target", "sets": ["kep"], "detail": "The mark for zero damage stays set after an immunity until the next failed attack, by either side and even in a later battle. That failure then prints \"It didn't leave a scratch!\"."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
+  },
+  {
+   "id": "rng.chances_confusion",
+   "level": "edgecase",
+   "title": "Confusion's and Psybeam's 10%",
+   "question": "Is the 10% chance to confuse rounded down although the others are rounded up?",
+   "category": "Random numbers",
+   "options": [
+    {"id": "yes", "label": "Yes: 25/256", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The only side effect that is not rounded up there.", "works": true},
+    {"id": "no", "label": "No: 26/256, like the others", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "", "works": true}
+   ],
+   "depends_on": {"rng.chances": "x_of_256"},
+   "impl": "battle_engine_move_mechanics.c:BattleEffect_ConfuseChance"
   }
  ]
 }

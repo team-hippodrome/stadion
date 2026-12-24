@@ -37,6 +37,13 @@ int32_t PortRule_SwiftIgnoresStages(void);
 int32_t PortRule_AccuracyStartsFresh(struct BattleMonRuntime* user); // each turn of a move that goes on by itself
 int32_t PortRule_BideReleaseCanMiss(void);            // against Fly and Dig
 
+// chances.c. roll: a random byte
+int32_t PortRule_ChanceComesUp(int32_t roll, int32_t percent); // a side effect's
+int32_t PortRule_ConfusionChanceComesUp(int32_t roll);         // the same for Confusion's and Psybeam's 10%
+int32_t PortRule_FullyParalyzed(int32_t roll);
+int32_t PortRule_AccuracyRollsAgain(int32_t accuracy); // after a 255
+int32_t PortRule_AccuracyMisses(int32_t roll, int32_t accuracy);
+
 // hyper_beam.c
 int32_t PortRule_HyperBeamRechargesOnMiss(void);
 int32_t PortRule_HyperBeamRechargesOnKnockout(void);

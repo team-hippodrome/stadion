@@ -217,7 +217,7 @@ void BattleEffect_Poison(void) {
                     buffer = sBattleMessageQueues->buffer[11];
                 }
 
-                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 52) { // PORT: Showdown replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 20)) { // PORT: battle rules, replay
                     return;
                 }
                 break;
@@ -225,7 +225,7 @@ void BattleEffect_Poison(void) {
             case EFFECT_POISON_40_PERCENT:
                 sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_NORMAL;
                 buffer = sBattleMessageQueues->buffer[7];
-                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 103) { // PORT: Showdown replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 40)) { // PORT: battle rules, replay
                     return;
                 }
                 break;
@@ -323,10 +323,10 @@ void BattleEffect_SecondaryStatusChance(void) {
         (sBattleTarget->types[1] != (*sBattleUser).moveCache.type)) {
         if ((sBattleUser->moveCache.effect < 7) ||
             (PortRule_BlizzardFreezesRarely() && (sBattleUser->moveCache.moveId == BLIZZARD))) { // PORT: battle rules
-            if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 26) { // PORT: Showdown replay
+            if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 10)) { // PORT: battle rules, replay
                 return;
             }
-        } else if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 77) { // PORT: Showdown replay
+        } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 30)) { // PORT: battle rules, replay
             return;
         }
 
@@ -572,7 +572,7 @@ void BattleEffect_LowerStat(void) {
     amount = 1;
 
     if (move_effect_index >= EFFECT_ATTACK_DOWN_33_PERCENT) {
-        if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) < 85) { // PORT: Showdown replay
+        if (PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 33)) { // PORT: battle rules, replay
             move_effect_index -= EFFECT_ATTACK_DOWN_33_PERCENT;
             goto side_effect;
         }
@@ -749,19 +749,19 @@ void BattleEffect_Flinch(void) {
     if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE)) {
         if (!PortRule_FlinchMovesCancelRecharge()) { // PORT: battle rules
             if (sBattleUser->moveCache.effect == EFFECT_FLINCH_10_PERCENT) {
-                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 26) { // PORT: Showdown replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 10)) { // PORT: battle rules, replay
                     return;
                 }
-            } else if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 77) { // PORT: Showdown replay
+            } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 30)) { // PORT: battle rules, replay
                 return;
             }
         } else {
             sBattleTarget->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
             if (sBattleUser->moveCache.effect == EFFECT_FLINCH_10_PERCENT) {
-                if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 26) { // PORT: Showdown replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 10)) { // PORT: battle rules, replay
                     return;
                 }
-            } else if (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) >= 77) { // PORT: Showdown replay
+            } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 30)) { // PORT: battle rules, replay
                 return;
             }
         }
@@ -899,7 +899,8 @@ void BattleEffect_Recoil(void) {
 
 /* Roll secondary confusion and initialize its duration unless Substitute blocks it. */
 void BattleEffect_ConfuseChance(void) {
-    if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) && (PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()) < 26) &&
+    if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) &&
+        PortRule_ConfusionChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random())) && // PORT: battle rules, replay
         !(sBattleTarget->immobilizedReason & IMMOBILIZED_CONFUSED)) {
         sBattleScene.scene->hitReactionKind = BATTLE_HIT_REACTION_SECONDARY;
         sStatCanBeChangedFurther = 0;

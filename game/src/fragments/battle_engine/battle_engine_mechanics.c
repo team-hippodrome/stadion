@@ -727,11 +727,11 @@ void HandleMoveEffectFlags(void) {
             }
 
             D_843C4DA2 = Battle_RandomAccuracy();
-            if (D_843C4DA2 == 0xFF) {
+            if ((D_843C4DA2 == 0xFF) && PortRule_AccuracyRollsAgain(sBattleUser->moveCache.accuracy)) { // PORT: battle rules
                 D_843C4DA2 = Battle_RandomAccuracy();
             }
 
-            if (D_843C4DA2 >= sBattleUser->moveCache.accuracy) {
+            if (PortRule_AccuracyMisses(D_843C4DA2, sBattleUser->moveCache.accuracy)) { // PORT: battle rules
                 MarkAttackFailed();
             }
         }
@@ -1502,7 +1502,7 @@ s32 Battle_CheckMonCanAct(void) {
 
     if (sBattleUser->pendingStatusCondition & 0x40) {
         D_843C4DA2 = PortReplay_Roll(PORT_REPLAY_ROLL_PARALYSIS, Battle_Random()); // PORT: Showdown replay
-        if (D_843C4DA2 < 0x3F) {
+        if (PortRule_FullyParalyzed(D_843C4DA2)) { // PORT: battle rules
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 0x10, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_FULL_PARALYSIS;
