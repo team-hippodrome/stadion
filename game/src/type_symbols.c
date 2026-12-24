@@ -47,6 +47,9 @@ static s32 TypeSymbols_RomLanguage(void) {
 
 // The reverse of PokemonType_ToDisplayIndex()
 static s32 TypeSymbols_TypeOfIndex(s32 type_index) {
+    if (type_index >= PORT_TYPE_INDEX_STEEL) {
+        return (type_index == PORT_TYPE_INDEX_STEEL) ? STEEL : FAIRY;
+    }
     return (type_index >= 9) ? type_index + 0xB : type_index;
 }
 

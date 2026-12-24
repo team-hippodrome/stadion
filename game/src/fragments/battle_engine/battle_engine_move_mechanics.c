@@ -152,6 +152,8 @@ void BattleEffect_Sleep(void) {
     s32 was_recharging;
     s32 sleep_turns;
 
+    if (PortRule_PowderStopped()) { return; } // PORT: battle rules
+
     sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_TARGET_STATUS;
     was_recharging = sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_RECHARGE;
     sBattleTarget->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
@@ -205,7 +207,10 @@ block_9:
 void BattleEffect_Poison(void) {
     char* buffer = sBattleMessageQueues->buffer[1];
 
+    if (PortRule_PowderStopped()) { return; } // PORT: battle rules
+
     if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) &&
+        !PortRule_SteelStopsPoison(sBattleUser->moveCache.moveId, sBattleTarget) && // PORT: battle rules
         (sBattleTarget->pendingStatusCondition == 0) && (sBattleTarget->types[0] != POISON) &&
         (sBattleTarget->types[1] != POISON)) {
         switch (sBattleUser->moveCache.effect) {
@@ -320,8 +325,7 @@ void BattleEffect_SecondaryStatusChance(void) {
         return;
     }
 
-    if ((sBattleTarget->types[0] != (*sBattleUser).moveCache.type) &&
-        (sBattleTarget->types[1] != (*sBattleUser).moveCache.type)) {
+    if (!PortRule_TypeStopsSideStatus(sBattleUser->moveCache.effect, sBattleUser->moveCache.type, sBattleTarget)) { // PORT: battle rules
         if ((sBattleUser->moveCache.effect < 7) ||
             (PortRule_BlizzardFreezesRarely() && (sBattleUser->moveCache.moveId == BLIZZARD))) { // PORT: battle rules
             if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 10)) { // PORT: battle rules, replay
@@ -968,10 +972,13 @@ void BattleEffect_Confuse(void) {
 
 /* Apply paralysis and its Speed cut, with the Electric/Ground immunity check. */
 void BattleEffect_Paralyze(void) {
+    if (PortRule_PowderStopped()) { return; } // PORT: battle rules
+
     sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_TARGET_STATUS;
     if (sBattleTarget->pendingStatusCondition == 0) {
-        if ((sBattleUser->moveCache.type != ELECTRIC) ||
-            ((sBattleTarget->types[0] != GROUND) && (sBattleTarget->types[1] != GROUND))) {
+        if (((sBattleUser->moveCache.type != ELECTRIC) ||
+             ((sBattleTarget->types[0] != GROUND) && (sBattleTarget->types[1] != GROUND))) &&
+            !PortRule_GlareStopped(sBattleUser->moveCache.moveId, sBattleTarget)) { // PORT: battle rules
             HandleMoveEffectFlags();
             if (sBattleMoveFailed == 0) {
                 sBattleTarget->pendingStatusCondition |= STATUS_PARALYSIS;

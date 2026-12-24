@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 struct ActivePokemon;
+struct BattleMon;
 struct BattleMonRuntime;
 struct StatStageMultiplier;
 
@@ -24,9 +25,31 @@ extern "C" {
 // under a running battle. replay: a Showdown replay, which has its own (rules.json "replay_viewer").
 void Port_FreezeRules(int replay);
 int Port_RuleAnswer(int rule);
+int Port_RuleChosen(int rule); // the settings' answer, for the menus between battles
 
 // BattleScene_Init, before anything of the battle is set up
 void PortRule_BattleBegin(void);
+void PortRule_BattleEnd(void); // Battle_Main, as it leaves
+
+// types.c
+void Rules_ApplyTypeData(void); // the move tables and the type chart of this battle
+void Rules_UndoTypeData(void);
+uint8_t PortRule_SpeciesType(int32_t species, int32_t slot, uint8_t own);
+struct BattleMon* PortRule_ShownMon(struct BattleMon* mon); // for the menus' cards
+int32_t PortRule_ShownMoveType(int32_t move, int32_t own);  // the same, a move's type by display index
+uint8_t* PortRule_TypeChart(void);
+int32_t PortRule_MoveIsSpecial(int32_t move, int32_t type);
+int32_t PortRule_AttackIsSpecial(void);
+int32_t PortRule_MatchupStep(int32_t damage, int32_t tenths);
+int32_t PortRule_ZeroFails(int32_t tenths);
+void PortRule_ApplyTypeAndRandom(void);
+void PortRule_SayNoScratch(void);
+int32_t PortRule_ImmunityEndsMove(void);
+void PortRule_FixedDamageImmunity(uint8_t* effectiveness);
+int32_t PortRule_TypeStopsSideStatus(int32_t effect, int32_t move_type, struct BattleMonRuntime* target);
+int32_t PortRule_SteelStopsPoison(int32_t move, struct BattleMonRuntime* target);
+int32_t PortRule_GlareStopped(int32_t move, struct BattleMonRuntime* target);
+int32_t PortRule_PowderStopped(void);
 
 // critical_hits.c
 int32_t PortRule_CritChance(int32_t chance, int32_t base_speed, int32_t focus_energy, int32_t high_crit); // of 256

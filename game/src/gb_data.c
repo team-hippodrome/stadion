@@ -636,7 +636,7 @@ ColoredString sStatusDisplayInfo[8] = {
     { (char*)sStatusNames[6], { 0xFF, 0xFF, 0x00, 0xFF } }, // #FFFF00
 };
 
-ColoredString D_80071D88[17] = {
+ColoredString D_80071D88[19] = {
     { (char*)sTypeNames[0], { 0xF0, 0xF0, 0xF0, 0xFF } },  // #F0F0F0
     { (char*)sTypeNames[1], { 0xF0, 0x96, 0x32, 0xFF } },  // #F09632
     { (char*)sTypeNames[2], { 0x50, 0x96, 0xF0, 0xFF } },  // #5096F0
@@ -654,6 +654,8 @@ ColoredString D_80071D88[17] = {
     { (char*)sTypeNames[14], { 0xB4, 0xF0, 0xF0, 0xFF } }, // #B4F0F0
     { (char*)sTypeNames[15], { 0x64, 0xDC, 0xC8, 0xFF } }, // #64DCC8
     { NULL, { 0xC0, 0x9A, 0xB0, 0xFF } }, // #C09AB0 PORT: Dark (type_symbols.h); was empty
+    { NULL, { 0xB8, 0xB8, 0xD0, 0xFF } }, // #B8B8D0 PORT: Steel
+    { NULL, { 0xF0, 0xB0, 0xD8, 0xFF } }, // #F0B0D8 PORT: Fairy
 };
 
 char sMoveComments[165][8] = {
@@ -1116,7 +1118,7 @@ u8 D_80073130[0x100] = {
 // PORT: the decomp has the rest of the Japanese .data (EUC-JP move names, descriptions and character codes) as
 // assembly only (asm/jp/data/gb_data.data.s), so it is read from the ROM: Port_JpGbDataInit fills these tables.
 ColoredString sStatusDisplayInfo[8];
-ColoredString D_80071D88[17];
+ColoredString D_80071D88[19];
 unk_D_80072338 gMoveDisplayInfo[166];
 char* D_80072EE0[84];
 char* D_80076FD0_jp; // the trainer name "トレーナー" substituted for the Game Boy name code 0x5D
@@ -1152,6 +1154,10 @@ void Port_JpGbDataInit(void) {
     GbDataJp_ReadColoredStrings(D_80071D88, 17, 0x80072428);
     D_80071D88[PORT_TYPE_INDEX_DARK].type_name = "あく"; // the ROM's last entry is empty
     D_80071D88[PORT_TYPE_INDEX_DARK].color = (Color_RGBA8){ 0xC0, 0x9A, 0xB0, 0xFF };
+    D_80071D88[PORT_TYPE_INDEX_STEEL].type_name = "はがね";
+    D_80071D88[PORT_TYPE_INDEX_STEEL].color = (Color_RGBA8){ 0xB8, 0xB8, 0xD0, 0xFF };
+    D_80071D88[PORT_TYPE_INDEX_FAIRY].type_name = "フェアリー";
+    D_80071D88[PORT_TYPE_INDEX_FAIRY].color = (Color_RGBA8){ 0xF0, 0xB0, 0xD8, 0xFF };
     for (i = 0; i < 166; i++) {
         u32 at = 0x800762E4 + i * 12;
 

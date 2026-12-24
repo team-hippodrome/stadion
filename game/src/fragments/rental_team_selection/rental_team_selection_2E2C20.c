@@ -183,6 +183,26 @@ unk_D_842115F0 D_842115F0[] = {
         },
         NULL,
     },
+    {
+        // PORT: Steel, of species only
+        {
+            { 0x50, 0x50, 0x6E },
+            { 0x23, 0x23, 0x32 },
+            { 0xB8, 0xB8, 0xD0 },
+            { 0x00, 0x00, 0x00 },
+        },
+        NULL,
+    },
+    {
+        // PORT: Fairy, of species only
+        {
+            { 0x96, 0x50, 0x82 },
+            { 0x46, 0x23, 0x3C },
+            { 0xF0, 0xB0, 0xD8 },
+            { 0x00, 0x00, 0x00 },
+        },
+        NULL,
+    },
 };
 s16 D_842116F0[] = { 0x14A, 0x15E, 0xFC, 0xE4 };
 s16 D_842116F8[] = { 0x7C, 0x95, 0xAE, 0x95 };
@@ -276,7 +296,7 @@ void TeamSelection_Preview_DrawPokemonDetails(unk_D_8423D3A8* arg0, s32 arg1) {
 
     temp_s4 = arg0->unk_06;
     temp_s5 = arg0->unk_08;
-    temp_s6 = &arg0->unk_2C->unk_004;
+    temp_s6 = PortRule_ShownMon(&arg0->unk_2C->unk_004); // PORT: battle rules
 
     if (arg0->unk_00 != 0) {
         TeamSelection_DrawCornerFrame(temp_s4, temp_s5, arg0->unk_0A, arg0->unk_0C);
@@ -424,7 +444,7 @@ void TeamSelection_Preview_DrawPokemonDetails(unk_D_8423D3A8* arg0, s32 arg1) {
                         break;
                     }
 #endif
-                    color = &D_842115F0[gMoveDisplayInfo[temp_a0 - 1].type].unk_00[2];
+                    color = &D_842115F0[PortRule_ShownMoveType(temp_a0, gMoveDisplayInfo[temp_a0 - 1].type)].unk_00[2]; // PORT: battle rules
                     sp80 = TeamSelection_Preview_CenterMoveText(i, D_842116F0[i], MOVE_NAME(temp_a0));
                     Gfx_SetEnvColor(color->r, color->g, color->b, 0xFF);
                     Font_Printf(temp_s4 + sp80, D_842116F8[i] + temp_s5, MOVE_NAME(temp_s6->moves[i]));
@@ -441,15 +461,15 @@ void TeamSelection_Preview_DrawPokemonDetails(unk_D_8423D3A8* arg0, s32 arg1) {
 
                     sp80 = TeamSelection_Preview_CenterMoveText(i, D_842116F0[i], MOVE_NAME(temp_s6->moves[i]));
                     TypeSymbols_DrawTile((temp_s4 + sp80) - 0x18, D_842116F8[i] + temp_s5, // PORT: type_symbols.h
-                                         gMoveDisplayInfo[temp_s6->moves[i] - 1].type,
-                                         D_842115F0[gMoveDisplayInfo[temp_s6->moves[i] - 1].type].unk_0C);
+                                         PortRule_ShownMoveType(temp_s6->moves[i], gMoveDisplayInfo[temp_s6->moves[i] - 1].type), // PORT: battle rules
+                                         D_842115F0[PortRule_ShownMoveType(temp_s6->moves[i], gMoveDisplayInfo[temp_s6->moves[i] - 1].type)].unk_0C); // PORT: battle rules
                 }
             }
 
             gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 
             // PORT: the hue choice enhancement's bar over the model picture (nothing while it is off)
-            PortEnh_HuePickerDraw(temp_s4 + 4, temp_s5 + 0x20, 0x64, 0x54, temp_s6);
+            PortEnh_HuePickerDraw(temp_s4 + 4, temp_s5 + 0x20, 0x64, 0x54, &arg0->unk_2C->unk_004);
 
             arg0->unk_20 = 0;
         }

@@ -106,6 +106,8 @@ static PokemonTypeStyle sPokemonTypeStyles[] = {
     { { 0xB4, 0xF0, 0xF0 }, D_20180A0 }, // #B4F0F0
     { { 0x64, 0xDC, 0xC8 }, D_201A300 }, // #64DCC8
     { { 0xC0, 0x9A, 0xB0 }, NULL },      // #C09AB0 PORT: Dark (type_symbols.h draws its tile)
+    { { 0xB8, 0xB8, 0xD0 }, NULL },      // #B8B8D0 PORT: Steel
+    { { 0xF0, 0xB0, 0xD8 }, NULL },      // #F0B0D8 PORT: Fairy
 };
 static Color_RGB8 sHelpTextGradientStart = { 0x00, 0x0A, 0x41 }; // #000A41
 static Color_RGB8 sHelpTextGradientEnd = { 0x00, 0x00, 0xD2 };   // #0000D2
@@ -765,7 +767,7 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
     x = input_state->x;
     slot_to_summarize = input_state->summaryDisplaySlot;
     y = input_state->y;
-    pokemon_to_summarize = &input_state->pokemon[slot_to_summarize];
+    pokemon_to_summarize = PortRule_ShownMon(&input_state->pokemon[slot_to_summarize]); // PORT: battle rules
 
     BattleMenu_DrawPanelBorder(x, y, 471, 94, input_state->controllerPort);
 
@@ -815,7 +817,7 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
         if (pokemon_to_summarize->moves[i] == 0) {
             break;
         }
-        move_type_style = &sPokemonTypeStyles[gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type];
+        move_type_style = &sPokemonTypeStyles[PortRule_ShownMoveType(pokemon_to_summarize->moves[i], gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type)]; // PORT: battle rules
         Font_SetActive(4, -2);
         Gfx_SetEnvColor(move_type_style->color.r, move_type_style->color.g, move_type_style->color.b, 0xFF);
         Font_Printf(x + 332, (i * 20) + y + 7, gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].unk_04);
@@ -865,7 +867,7 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
         if (pokemon_to_summarize->moves[i] == 0) {
             break;
         }
-        move_type_style = &sPokemonTypeStyles[gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type];
+        move_type_style = &sPokemonTypeStyles[PortRule_ShownMoveType(pokemon_to_summarize->moves[i], gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type)]; // PORT: battle rules
         Font_SetActive(4, 0);
         Gfx_SetEnvColor(move_type_style->color.r, move_type_style->color.g, move_type_style->color.b, 0xFF);
         Font_Printf(x + 332, (i * 20) + y + 7,
@@ -885,8 +887,8 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
             break;
         }
         // PORT: type_symbols.h
-        TypeSymbols_DrawTile(x + 310, (i * 20) + y + 7, gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type,
-                             sPokemonTypeStyles[gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type].iconTexture);
+        TypeSymbols_DrawTile(x + 310, (i * 20) + y + 7, PortRule_ShownMoveType(pokemon_to_summarize->moves[i], gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type), // PORT: battle rules
+                             sPokemonTypeStyles[PortRule_ShownMoveType(pokemon_to_summarize->moves[i], gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type)].iconTexture); // PORT: battle rules
     }
 
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);

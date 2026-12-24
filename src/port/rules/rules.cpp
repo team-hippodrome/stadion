@@ -231,3 +231,7 @@ extern "C" void Port_FreezeRules(int replay) {
 extern "C" int Port_RuleAnswer(int rule) {
     return Port::sBattle[rule];
 }
+
+extern "C" int Port_RuleChosen(int rule) {
+    return Port::Current().answers[rule];
+}

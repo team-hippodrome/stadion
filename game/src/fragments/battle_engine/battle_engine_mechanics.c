@@ -488,7 +488,7 @@ void InitBattleParameters(void) {
     sBattleDamage = 0;
     D_843C4DC6 = sBattleUser->moveCache.power;
     if (D_843C4DC6) {
-        if (sBattleUser->moveCache.type < 0x14) {
+        if (!PortRule_AttackIsSpecial()) { // PORT: battle rules
             D_843C4DCA = sBattleTarget->modifiedDefense;
             if (sBattleTarget->uniqueStatusFlags & UNIQUE_STATUS_REFLECT) {
                 D_843C4DCA *= 2;
@@ -703,6 +703,8 @@ void HandleMoveEffectFlags(void) {
         }
     }
 
+    if (PortRule_ImmunityEndsMove()) { MarkAttackFailed(); return; } // PORT: battle rules
+
     if ((sBattleUser->moveCache.effect == 8) && !(sBattleTarget->pendingStatusCondition & 7)) {
         MarkAttackFailed();
         return;
@@ -806,8 +808,8 @@ void Battle_InitPokemonRuntimeState(ActivePokemon* arg0) {
     sp24->id = sp34->species.id;
     sp24->displayHp = sp34->hp;
     sp24->pendingStatusCondition = sp34->statusCondition;
-    sp24->types[0] = sp34->type1;
-    sp24->types[1] = sp34->type2;
+    sp24->types[0] = PortRule_SpeciesType(sp34->species.id, 0, sp34->type1); // PORT: battle rules
+    sp24->types[1] = PortRule_SpeciesType(sp34->species.id, 1, sp34->type2); // PORT: battle rules
     sp24->unk_1E = sp34->unk_08;
 
     sp24->moves[0] = sp34->moves[0];
@@ -1031,6 +1033,7 @@ void Battle_QueueMoveFailureAndApplyRecoil(void) {
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 0x1B, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
     }
 
+    PortRule_SayNoScratch(); // PORT: battle rules
     sBattleCritFlag = 0;
 
     if (sBattleUser->moveCache.effect == 0x2D) {
@@ -1241,7 +1244,7 @@ void Battle_ApplyTypeEffectAndSTAB(void) {
             D_843C4DB3 |= 0x80;
         }
 
-        var_a3 = &sTypeEffects[0];
+        var_a3 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
         while (var_a3->unk_00 != 0xFF) {
             if ((var_a3->unk_00 == temp_t1) && ((var_a3->unk_01 == var_v1) || (var_a3->unk_01 == temp_a0))) {
 #if defined(VERSION_JP)
@@ -1259,9 +1262,9 @@ void Battle_ApplyTypeEffectAndSTAB(void) {
 
                 port_last = var_a3->unk_02; // PORT: battle rules
                 port_immune |= port_last == 0;
-                sBattleDamage = (sBattleDamage * var_a3->unk_02) / 10;
+                sBattleDamage = PortRule_MatchupStep(sBattleDamage, var_a3->unk_02); // PORT: battle rules
 
-                if (sBattleDamage == 0) {
+                if (sBattleDamage == 0 && PortRule_ZeroFails(var_a3->unk_02)) { // PORT: battle rules
                     sBattleMoveFailed = 1;
                 }
             }
@@ -1698,12 +1701,12 @@ void ProcessBattleTurn(void) {
                         if (Battle_CalcDamage() == 0) {
                             goto block_29;
                         }
-                        Battle_ApplyTypeEffectAndSTAB();
-                        Battle_ApplyDamageRandomFactor();
+                        PortRule_ApplyTypeAndRandom(); // PORT: battle rules
                     } else {
                         goto block_24;
                     }
                 }
+                PortRule_FixedDamageImmunity(&D_843C4DB3); // PORT: battle rules
                 if (PortRule_AccuracyStartsFresh(sBattleUser)) { // PORT: battle rules
                     sBattleUser->moveCache.accuracy = gMoveData[sBattleUser->usedMove - 1].accuracy;
                 }

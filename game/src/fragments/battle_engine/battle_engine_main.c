@@ -886,6 +886,7 @@ s32 Battle_Main(s32 arg0, SessionContext* arg1) {
     StageLoader_RunFrames(2);
     StageContext_Deactivate();
     Gfx_FreeDisplayListBuffers();
+    PortRule_BattleEnd(); // PORT: battle rules
 
     main_pool_pop_state('BATL');
 
