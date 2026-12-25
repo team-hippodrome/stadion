@@ -70,8 +70,6 @@ void PortRule_CallsMove(struct BattleMonRuntime* user);
 int32_t PortRule_LastMoveRecorded(struct BattleMonRuntime* user, int32_t move);
 int32_t PortRule_CannotMirror(int32_t move);
 int32_t PortRule_LastMoveAfterLostTurn(int32_t last_move);
-void PortRule_DamageLands(const struct BattleMonRuntime* target);
-int32_t PortRule_BideWithoutDoll(int32_t damage, const struct BattleMonRuntime* bider);
 int32_t PortRule_CrashLeftForCounter(int32_t damage);
 int32_t PortRule_MovePower(int32_t move, int32_t power, const struct BattleMonRuntime* target);
 
@@ -98,7 +96,6 @@ int32_t PortRule_StagedAccuracy(int32_t accuracy, int32_t accuracy_stage, int32_
 
 // chances.c. roll: a random byte
 int32_t PortRule_ChanceComesUp(int32_t roll, int32_t percent); // a side effect's
-int32_t PortRule_ConfusionChanceComesUp(int32_t roll);         // the same for Confusion's and Psybeam's 10%
 int32_t PortRule_FullyParalyzed(int32_t roll);
 int32_t PortRule_AccuracyRollsAgain(int32_t accuracy); // after a 255
 int32_t PortRule_AccuracyMisses(int32_t roll, int32_t accuracy);
@@ -122,7 +119,6 @@ int32_t PortRule_CrashLandsElsewhere(struct BattleMonRuntime* hurt, struct Battl
 // sleep.c
 int32_t PortRule_SleepClause(void);
 int32_t PortRule_SleepClauseKeepsRecharge(void);
-int32_t PortRule_SleepRollMask(int32_t games_own);
 
 // status_effects.c
 int32_t PortRule_BlizzardFreezesRarely(void);
@@ -137,7 +133,6 @@ int32_t PortRule_RestUndoesStatCuts(void);
 int32_t PortRule_FlinchCancelsRecharge(void);
 int32_t PortRule_FreezeClause(void);
 int32_t PortRule_FreezingCancelsRecharge(struct BattleMonRuntime* frozen);
-int32_t PortRule_AfterFullParalysis(int32_t reason); // immobilizedReason
 int32_t PortRule_ToxicSteps(int32_t counter);
 
 // stat_changes.c. stat: an index of statChanges
@@ -260,6 +255,59 @@ int32_t PortRule_FailedMirrorMoveIsUnannounced(void);
 int32_t PortRule_SelfHitNamesMetronomesMove(void);
 int32_t PortRule_PartnerPikachuSpeaks(void);
 int32_t PortRule_RampageTellsOfConfusion(void);
+
+// status_turns.c: sleep, freeze, paralysis, poison, confusion, flinching
+struct ActivePokemonState;
+int32_t PortRule_SleepRoll(int32_t roll); // turns lost; 0: again
+int32_t PortRule_SleepCounter(struct BattleMonRuntime* target, int32_t lost);
+void PortRule_SleepLasts(struct BattleMonRuntime* sleeper);
+int32_t PortRule_WakerMoves(void);
+int32_t PortRule_StatusChoosesMove(struct BattleMonRuntime* mon);
+int32_t PortRule_StatusKeepsStoredMove(struct BattleMonRuntime* mon);
+int32_t PortRule_FightOffersNoMoves(void);
+int32_t PortRule_StatusKeepsSlot(struct BattleMonRuntime* mon);
+void PortRule_MoveOnWaking(struct ActivePokemonState* state);
+int32_t PortRule_SleepKeepsRecharge(void);
+int32_t PortRule_SleepAlwaysHitsRecharging(void);
+int32_t PortRule_SleepRollsHitFirst(void);
+int32_t PortRule_RechargeComesFirst(struct BattleMonRuntime* mon);
+int32_t PortRule_ThawsBeforeMoving(void);
+void PortRule_TurnStarts(void);
+void PortRule_SayThawed(void);
+int32_t PortRule_FireSpinThaws(struct BattleMonRuntime* target);
+int32_t PortRule_HazeThawedActs(struct BattleMonRuntime* target);
+int32_t PortRule_ParalysisImmune(struct BattleMonRuntime* target);
+int32_t PortRule_ParalysisSpeedShift(void);
+void PortRule_AfterFullParalysis(struct BattleMonRuntime* mon);
+int32_t PortRule_StatusDamage(struct BattleMonRuntime* mon);
+int32_t PortRule_SeedDamage(struct BattleMonRuntime* mon);
+int32_t PortRule_SelfHitComesUp(int32_t roll);
+int32_t PortRule_SelfHitVaries(void);
+int32_t PortRule_ConfusedSkipsDisable(struct BattleMonRuntime* mon);
+int32_t PortRule_ChoiceClearsFlinch(struct BattleMonRuntime* mon);
+int32_t PortRule_CannotBeMadeToFlinch(struct BattleMonRuntime* target);
+void PortRule_LostAsleepOrFrozen(struct BattleMonRuntime* mon);
+
+// status_substitute.c
+void PortRule_NoteDamage(struct BattleMonRuntime* hurt, int32_t damage);
+int32_t PortRule_SubstituteBreaks(int32_t doll_hp, int32_t damage);
+int32_t PortRule_CounterFindsNothing(void);
+int32_t PortRule_BideStoresNothing(const struct BattleMonRuntime* bider);
+int32_t PortRule_DrainedDamage(struct BattleMonRuntime* user, int32_t damage);
+int32_t PortRule_BreakCutsStrikes(struct BattleMonRuntime* user);
+void PortRule_CutStrikes(struct BattleMonRuntime* user);
+int32_t PortRule_EffectSurvivesBreak(struct BattleMonRuntime* user);
+int32_t PortRule_SoundPassesSubstitute(struct BattleMonRuntime* user);
+
+// side_effects.c
+int32_t PortRule_SideEffectPercent(struct BattleMonRuntime* user, int32_t percent);
+void PortRule_AddSideEffect(struct BattleMonRuntime* user);
+int32_t PortRule_ConfusionComesUp(struct BattleMonRuntime* user, int32_t roll);
+int32_t PortRule_DroppedStat(struct BattleMonRuntime* user, int32_t stat);
+int32_t PortRule_IsTriAttack(struct BattleMonRuntime* user);
+int32_t PortRule_RollTriAttack(void);
+int32_t PortRule_TriAttackThaws(struct BattleMonRuntime* user);
+int32_t PortRule_TriAttackFails(struct BattleMonRuntime* target, int32_t effect);
 
 #ifdef __cplusplus
 }

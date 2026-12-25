@@ -10,7 +10,6 @@ static u8 sMinimized[2];
 // Metronome or Mirror Move, while the move that it called is the user's last one
 static u8 sCalledBy[2];
 // Whose Substitute took the last damage
-static const BattleMonRuntime* sDollTook;
 
 static s32 Side(const BattleMonRuntime* mon) {
     return mon == &sActivePokemon[1]->state.runtime;
@@ -106,15 +105,6 @@ s32 PortRule_CannotMirror(s32 move) {
 // A turn asleep or frozen
 s32 PortRule_LastMoveAfterLostTurn(s32 last_move) {
     return RULE_IS(MOVE_BLOCKED_TURN_CLEARS_LAST_MOVE, ALWAYS_KEPT) ? last_move : 0;
-}
-
-void PortRule_DamageLands(const BattleMonRuntime* target) {
-    sDollTook = (target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) ? target : NULL;
-}
-
-// damage: what a storing Bide would add
-s32 PortRule_BideWithoutDoll(s32 damage, const BattleMonRuntime* bider) {
-    return (RULE_IS(MOVE_BIDE_OVERKILL, NO_ONLY_HITS_ON_THE_POKEMON) && sDollTook == bider) ? 0 : damage;
 }
 
 // After the crash of a missed kick: what Counter and Bide find of it

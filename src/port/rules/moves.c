@@ -29,7 +29,8 @@ s32 PortRule_TrappingHitCancelsRecharge(void) {
 }
 
 s32 PortRule_SubstituteStopsTrapping(BattleMonRuntime* target) {
-    return RULE_IS(SUB_TRAPPING, NEVER) && (target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE);
+    return (RULE_IS(SUB_TRAPPING, NEVER) || RULE_IS(SUB_TRAPPING, ONLY_IF_THE_HIT_BREAKS)) &&
+           (target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE);
 }
 
 // Whether a held Pokémon's switch always ends the turn. Otherwise it does so only if the Pokémon had already lost a
@@ -63,6 +64,10 @@ s32 PortRule_TakesHpForFull(s32 hp, s32 max_hp) {
 
 // whether Fly or Dig protects from Transform. Most games look at the wrong side.
 s32 PortRule_TransformCannotCopy(BattleMonRuntime* user, BattleMonRuntime* target) {
+    if ((target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) &&
+        RULE_IS(SUB_BLOCKS_MIMIC_TRANSFORM_DISABLE_TRANSFORM, NO_TRANSFORM_FAILS)) {
+        return TRUE;
+    }
     if (RULE_IS(SM_TRANSFORM_INVULNERABLE_BUG, NO_IT_FAILS)) {
         return target->immobilizedReason & IMMOBILIZED_SEMI_INVULNERABLE;
     }

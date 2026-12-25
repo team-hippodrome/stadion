@@ -14,6 +14,7 @@ from rule_battles_red_blue import BATTLES as RED_BLUE
 from rule_battles_damage import BATTLES as DAMAGE
 from rule_battles_stadium0 import BATTLES as STADIUM0
 from rule_battles_types import BATTLES as TYPES
+from rule_battles_status import BATTLES as STATUS
 
 # rule: (the battle, what to look at, {option: what it should be})
 BATTLES = {
@@ -114,9 +115,9 @@ BATTLES.update(RED_BLUE)
 BATTLES.update(TYPES)
 BATTLES.update(MOVE_DATA)
 BATTLES.update(DAMAGE)
+BATTLES.update(STATUS)
 
 NO_BATTLE = {
-    "psn.toxic_counter_overflow": "it takes 256 turns",
     "rng.generator": "a scripted battle forces every roll",
     "rng.crit_vs_accuracy_streams": "a scripted battle forces every roll",
     "ai.trainer_specific_picks": "a scripted battle's teams are fixed",
@@ -152,7 +153,11 @@ def main():
         rule, key = job
         battle, look, expected = BATTLES[rule]
         try:
-            got = look(play(out / rule.replace("/", "_") / key, binary, battle, f"{rule}={key}"))
+            where, setting = out / rule.replace("/", "_") / key, f"{rule}={key}"
+            if isinstance(battle, tuple):  # several battles, one result each
+                got = tuple(look(play(where / str(n), binary, one, setting)) for n, one in enumerate(battle))
+            else:
+                got = look(play(where, binary, battle, setting))
         except Exception as e:  # the game did not get that far
             got = f"{type(e).__name__}: {e}"
         return rule, key, got, expected[key]

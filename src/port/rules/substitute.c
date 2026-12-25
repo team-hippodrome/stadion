@@ -13,7 +13,7 @@ s32 PortRule_BrokenSubstituteSavesExploder(void) {
 s32 PortRule_SubstituteStops(s32 effect, s32 games_own) {
     switch (effect) {
         case EFFECT_SLEEP:
-            return !RULE_IS(SUB_BLOCKS_STATUS_SLEEP, WORKS);
+            return !RULE_IS(SUB_BLOCKS_STATUS_SLEEP, WORKS) && !PortRule_SoundPassesSubstitute(sBattleUser);
         case EFFECT_PARALYZE:
             return !RULE_IS(SUB_BLOCKS_STATUS_PARALYSIS, WORKS);
         case EFFECT_LEECH_SEED:
@@ -35,9 +35,9 @@ s32 PortRule_SubstituteCostsTooMuch(s32 cost, s32 hp) {
 // Absorb and its like, and Dream Eater. Once they hit, breaking the Substitute ends their effect like any other's.
 s32 PortRule_SubstituteStopsDrain(s32 effect) {
     if (effect == EFFECT_DREAM_EATER) {
-        return !RULE_IS(SUB_BLOCKS_DREAM_EATER, IT_HITS_AND_HEALS_UNLESS);
+        return RULE_IS(SUB_BLOCKS_DREAM_EATER, IT_ALWAYS_MISSES);
     }
-    return effect == EFFECT_DRAIN_HP && !RULE_IS(SUB_BLOCKS_DRAIN, HEAL_UNLESS_IT_BREAKS);
+    return effect == EFFECT_DRAIN_HP && RULE_IS(SUB_BLOCKS_DRAIN, ALWAYS_MISS);
 }
 
 #define MSG_TOOK_DAMAGE 0x2B // "The substitute took damage for ..."
@@ -50,7 +50,7 @@ static void HurtOthersSubstitute(BattleMonRuntime* hurt, BattleMonRuntime* other
 
     BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[side]));
     BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[7], MSG_TOOK_DAMAGE, Battle_GetActiveMonNickname(sActivePokemon[side]));
-    if (other->substituteHp >= sBattleDamage) {
+    if (!PortRule_SubstituteBreaks(other->substituteHp, sBattleDamage)) {
         other->substituteHp -= sBattleDamage;
         return;
     }

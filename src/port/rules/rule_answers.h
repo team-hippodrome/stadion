@@ -43,5 +43,8 @@ s32 Rules_ScreensDouble(void);
 void Rules_ScreensReset(void);
 s32 Rules_SpecialIsSplit(void);
 struct StatStageMultiplier* Rules_StatStages(void);
+void Rules_Frozen(struct BattleMonRuntime* mon);
+s32 Rules_ConfusionChanceComesUp(s32 roll);         // the same for Confusion's and Psybeam's 10%
+void Rules_StatusBattleBegin(void);
 
 #endif
