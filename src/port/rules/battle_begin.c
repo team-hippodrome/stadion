@@ -7,7 +7,24 @@ void PortRule_BattleBegin(void) {
     Rules_ScreensReset();
     Rules_StatusBattleBegin();
     Rules_Reset();
+    StatusMoves_Reset();
     Rules_ApplyTypeData();
+    Pp_FillParties();
+}
+
+// A turn begins, with moves or, if switched, with a switch. Whoever remembers something by turns learns it here.
+void PortRule_TurnBegins(s32 switched) {
+    Rules_ScreensTurn();
+    Rules_DamageTurn();
+    Rules_MemoryTurn();
+    StatusMoves_Turn(switched);
+}
+
+// one side's action begins
+void PortRule_ActionBegins(void) {
+    Rules_SayThawed();
+    Rules_MemoryAction();
+    StatusMoves_Action();
 }
 
 void PortRule_BattleEnd(void) {

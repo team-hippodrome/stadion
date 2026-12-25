@@ -138,7 +138,7 @@ s32 PortRule_ThawsBeforeMoving(void) {
 }
 
 // The orders of a turn are in: the last turn has ended, so its thawing is due
-void PortRule_TurnStarts(void) {
+void PortRule_OrdersAreIn(void) {
     s32 side;
 
     for (side = 0; side < 2; side++) {
@@ -162,7 +162,7 @@ void PortRule_TurnStarts(void) {
 }
 
 // the text of an action has been cleared
-void PortRule_SayThawed(void) {
+void Rules_SayThawed(void) {
     if (sThawedSide != 0) {
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sThawedSide - 1]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[13], MSG_ICE_MELTED,

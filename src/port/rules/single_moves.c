@@ -76,7 +76,7 @@ s32 PortRule_NeverMisses(BattleMonRuntime* user, BattleMonRuntime* target) {
 }
 
 // A new action, not the second turn of a charged move
-void PortRule_ActionStarts(BattleMonRuntime* user) {
+void Rules_MoveChosen(BattleMonRuntime* user) {
     if (!(user->immobilizedReason & IMMOBILIZED_CHARGING)) {
         sCalledBy[Side(user)] = 0;
     }
@@ -105,11 +105,6 @@ s32 PortRule_LastMoveRecorded(BattleMonRuntime* user, s32 move) {
 // Mirror Move cannot copy Metronome
 s32 PortRule_CannotMirror(s32 move) {
     return RULE_IS(MOVE_CALLED_MOVE_LEAVES_NO_LAST_MOVE, METRONOME_OR_MIRROR_MOVE_ITSELF) && move == METRONOME;
-}
-
-// A turn asleep or frozen
-s32 PortRule_LastMoveAfterLostTurn(s32 last_move) {
-    return RULE_IS(MOVE_BLOCKED_TURN_CLEARS_LAST_MOVE, ALWAYS_KEPT) ? last_move : 0;
 }
 
 // After the crash of a missed kick: what Counter and Bide find of it

@@ -67,15 +67,16 @@ s32 Rules_SubstituteLost(void) {
 }
 
 // a turn begins, with moves or with a switch
-void PortRule_TurnBegins(void) {
+void Rules_MemoryTurn(void) {
     sDamage.turn++;
     Rules_ResidualTurnBegins();
 }
 
 // one side's action begins
-void PortRule_ActionBegins(void) {
+void Rules_MemoryAction(void) {
     sSubstituteHp = sSubstituteLost = -1;
     Rules_RecoilNewAction();
+    Rules_ResidualShowBegins();
 }
 
 // a Pokémon comes in
@@ -86,6 +87,7 @@ void PortRule_Entered(s32 side) {
 
 // a move newly chosen is about to be used
 void PortRule_MoveBegins(BattleMonRuntime* user) {
+    Rules_MoveChosen(user);
     Rules_RageMoveBegins(user);
 }
 

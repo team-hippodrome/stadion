@@ -408,13 +408,11 @@ void Battle_StartTurn(void) {
     BattleMonRuntime* runtime;
 
     Port_XcheckBattleEvent("turn"); // PORT: battle cross-check against ares (src/port/xcheck.cpp)
-    PortRule_ScreensTurn(); // PORT: battle rules
-    PortRule_DamageTurn();  // PORT: battle rules
     state1 = &sActivePokemon[0]->state;
     state2 = &sActivePokemon[1]->state;
     BattleScene_SetCameraSubstate(1, 1);
-    PortRule_TurnBegins(); // PORT: battle rules
     PortEnh_MetronomeTurn(); // PORT: the Metronome Mode gag (src/port/enhancements/gags.c)
+    PortRule_TurnBegins(0);  // PORT: battle rules
 
     side = sBattleScene.scene->actingSide;
     sBattleScene.scene->actingSide = Battle_DetermineMoveOrder(sActivePokemon[0], sActivePokemon[1]);
@@ -457,12 +455,10 @@ void BattleScene_InitializeSwitchActions(void) {
     state1 = &sActivePokemon[0]->state;
     state2 = &sActivePokemon[1]->state;
     BattleScene_SetCameraSubstate(1, 1);
-    PortRule_TurnBegins(); // PORT: battle rules
 
-    PortRule_ScreensTurn(); // PORT: battle rules
-    PortRule_DamageTurn();  // PORT: battle rules
     side = sBattleScene.scene->actingSide;
     PortEnh_TurnOrder(-1); // PORT: a switch turn: the other side's move, no speed estimate (enhancements)
+    PortRule_TurnBegins(1); // PORT: battle rules
 
     if ((state1->replacementState == REPLACEMENT_VOLUNTARY_SWITCH) ||
         (state1->replacementState == REPLACEMENT_INVOLUNTARY_SWITCH)) {
@@ -519,6 +515,8 @@ s32 BattleScene_PrepareReplacementTransition(void) {
 void BattleScene_BeginBattlePhase(void) {
     ActivePokemonState* state1 = &sActivePokemon[0]->state;
     ActivePokemonState* state2 = &sActivePokemon[1]->state;
+
+    if (PortRule_TurnEnds()) { return; } // PORT: battle rules
 
     if ((BattleScene_IsBattleCountdownComplete() == 0) && (D_84390134 != 1)) {
         AudioFrameUpdate(1);

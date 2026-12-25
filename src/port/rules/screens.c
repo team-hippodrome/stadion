@@ -25,7 +25,7 @@ void PortRule_ScreenRaised(const BattleMonRuntime* user, s32 screen) {
 }
 
 // takes away what has stood long enough
-void PortRule_ScreensTurn(void) {
+void Rules_ScreensTurn(void) {
     s32 side, i;
 
     sTurn++;
