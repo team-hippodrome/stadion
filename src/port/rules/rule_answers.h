@@ -17,6 +17,10 @@
 // The same for what the menus between battles show (menu != 0): the answer chosen in the settings.
 #define RULE_IS_FOR(rule, option, menu) \
     (((menu) ? Port_RuleChosen(RULE_##rule) : Port_RuleAnswer(RULE_##rule)) == RULE_##rule##__##option)
+// the same for a rule and an option taken from a table
+static inline s32 RuleIs(s32 rule, s32 option) {
+    return Port_RuleAnswer(rule) == option;
+}
 
 // Some games treat the player and the computer differently. Between two players nobody is the computer.
 static inline s32 IsCom(const BattleMonRuntime* mon) {

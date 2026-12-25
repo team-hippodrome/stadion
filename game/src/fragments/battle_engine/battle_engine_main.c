@@ -724,7 +724,8 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
     DepthBuffer* thumbnail_depth;
     unk_D_86002F30* model;
 
-    PortRule_BattleBegin(); // PORT: battle rules
+    PortRule_BattleBegin();      // PORT: battle rules
+    PortRule_MovesApply(gMoveData); // PORT: battle rules
     Battle_SetStageTintColor(0xFF, 0xFF, 0xFF);
     Battle_SetStageScale(1.0f);
 
@@ -796,6 +797,7 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
     model = Model_LoadByArchiveIndex(0x9A);
     PortEnh_StatExpBattleTeams(); // PORT: Stat Exp difficulty (an enhancement, Vanilla by default) on the COM teams
     Battle_SelectComRoster();
+    PortRule_MovesSetTeamPp(sBattleSides); // PORT: battle rules
     BattleScene_InitializeParticipantPresentation(&sBattleSides[0], model);
     BattleScene_InitializeParticipantPresentation(&sBattleSides[1], model);
     PortEnh_BattleBegin(); // PORT: the enhancements (StadionPort.h), all on by default
@@ -886,6 +888,7 @@ s32 Battle_Main(s32 arg0, SessionContext* arg1) {
     StageLoader_RunFrames(2);
     StageContext_Deactivate();
     Gfx_FreeDisplayListBuffers();
+    PortRule_MovesRestore(); // PORT: battle rules
     PortRule_BattleEnd(); // PORT: battle rules
 
     main_pool_pop_state('BATL');
