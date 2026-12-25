@@ -1398,7 +1398,7 @@ s32 BattleAI_ScoreAllCandidateMoves(BattleAiMonState* arg0, BattleAiMonState* ar
         } else {
             spD6 = 0;
         }
-    } else if (temp_s2->volatileStatusFlags & 0x40) {
+    } else if (temp_s2->volatileStatusFlags & PortRule_LockedFlags() & 0x40) { // PORT: battle rules
         *arg2 = 0x63;
         spD6 = BattleAI_ScoreMove(temp_s2, &arg1->unk_12, 0x63);
     } else if (((arg0->unk_01 | (arg0->unk_01 >> 4)) ^ 0xF) != 0) {

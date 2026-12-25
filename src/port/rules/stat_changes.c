@@ -58,6 +58,10 @@ s32 PortRule_RaiseRepeatsParalysisCut(s32 speed_changed, s32 stat, s32 rage) {
 }
 
 s32 PortRule_RaiseRepeatsBurnCut(s32 attack_changed, s32 stat, s32 rage) {
+    // no side effects: a burn still halves the Attack that Rage has just worked out anew
+    if (rage && RULE_IS(RAGE_STAT_RAISE_SIDE_EFFECTS, NONE)) {
+        return attack_changed;
+    }
     if (rage && !RULE_IS(RAGE_STAT_RAISE_SIDE_EFFECTS, THE_RAGING_POKEMONS_OWN_CUTS)) {
         return FALSE;
     }

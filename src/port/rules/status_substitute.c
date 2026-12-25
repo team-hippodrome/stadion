@@ -21,11 +21,11 @@ s32 PortRule_SubstituteBreaks(s32 doll_hp, s32 damage) {
 }
 
 // Counter after a hit on a Substitute
-s32 PortRule_CounterFindsNothing(void) {
+s32 Rules_CounterFindsNothing(void) {
     return sDollTookHit && RULE_IS(SUB_COUNTER_INTERACTION_COUNTER, NO_COUNTER_FAILS);
 }
 
-s32 PortRule_BideStoresNothing(const BattleMonRuntime* bider) {
+s32 Rules_BideStoresNothing(const BattleMonRuntime* bider) {
     return sDollTookHit && sHurt == bider && RULE_IS(SUB_COUNTER_INTERACTION_BIDE, NO_NOTHING_IS_STORED);
 }
 
@@ -85,6 +85,12 @@ s32 PortRule_EffectSurvivesBreak(BattleMonRuntime* user) {
     }
     if (user->moveCache.moveId == ACID || user->moveCache.moveId == TRI_ATTACK) {
         return RULE_IS(SEC_SHEER_STATUS_ON_SUB_BREAK, NO_EXCEPT_FOR_ACID_AND_TRI);
+    }
+    if (effect == EFFECT_TWINEEDLE) {
+        return RULE_IS(MULTI_TWINEEDLE_SUB_BREAK, YES_WITH_THE_STRIKE_AFTER);
+    }
+    if (effect == EFFECT_RECOIL) {
+        return !RULE_IS(RECOIL_AFTER_SUB_UNCAPPED, FROM_THE_FULL_COMPUTED_DAMAGE_NONE);
     }
     return FALSE;
 }

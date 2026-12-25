@@ -245,6 +245,7 @@ void Battle_ResetTransientRuntimeState(s32 arg0, s32 arg1) {
     BattleMonRuntime* sp18 = &sActivePokemon[arg1]->state.runtime;
 
     ShowDamageMessage(arg0, arg1);
+    PortRule_Entered(arg0); // PORT: battle rules
     D_843C4DC2 = 0;
     D_843C4DB3 = 0;
     sp1C->moveCache.moveId = 0;
@@ -318,6 +319,14 @@ u16 Battle_DetermineMoveOrder(ActivePokemon* pokemon, ActivePokemon* other_pokem
 
     if (PortReplay_Active()) { // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
         return PortReplay_Order(runtime->modifiedSpeed < other_runtime->modifiedSpeed);
+    }
+
+    { // PORT: battle rules
+        s32 port_order = PortRule_MoveOrder(runtime, other_runtime); // PORT: battle rules
+
+        if (port_order >= 0) {
+            return port_order;
+        }
     }
 
     if (runtime->usedMove == QUICK_ATTACK) {
@@ -631,7 +640,6 @@ void Battle_ApplyDamage(void) {
     } else if (D_84390288 == 0 && PortCheat_ShieldDamage(sBattleTarget)) {
         // PORT: cheat Infinite HP (src/port/enhancements/cheats_battle.c): the hit lands, the HP stays
     } else if (D_84390288 == 0) {
-        PortRule_DamageTaken(sBattleTarget, sBattleDamage); // PORT: battle rules
         if (sBattleDamage < sBattleTarget->displayHp) {
             sBattleTarget->displayHp -= sBattleDamage;
         } else {
@@ -700,6 +708,7 @@ void ApplyAccuracyStageMultipliers(void) {
 
 /* Clear damage, mark failure and cancel the user's trapping continuation. */
 void MarkAttackFailed(void) {
+    PortRule_AttackFailed(sBattleDamage); // PORT: battle rules
     if (!PortRule_MissKeepsDamage(sBattleUser->moveCache.effect)) { // PORT: battle rules
         sBattleDamage = 0;
     }
@@ -770,7 +779,8 @@ void HandleMoveEffectFlags(void) {
             if (PortCheat_SureHit(sBattleUser)) { // PORT: cheat Your moves never miss (cheats_battle.c)
                 return;
             }
-            if (!PortRule_SwiftIgnoresStages() || (sBattleUser->moveCache.effect != 0x11)) { // PORT: battle rules
+            if (!PortRule_OhkoAccuracy(sBattleUser, sBattleTarget) && // PORT: battle rules
+                (!PortRule_SwiftIgnoresStages() || (sBattleUser->moveCache.effect != 0x11))) { // PORT: battle rules
                 ApplyAccuracyStageMultipliers();
             }
 
@@ -934,7 +944,9 @@ void Battle_LoadMoveCache(void) {
 void Battle_ApplyRageContinuation(void) {
     BattleMonRuntime* sp24;
 
-    if ((sBattleTarget->volatileStatusFlags & 0x40) && ((sBattleTarget->statChanges[0]) != 0xD)) {
+    s32 port_grows = PortRule_RageGrows(sBattleTarget, sBattleUser); // PORT: battle rules
+
+    if (port_grows != 0) {
         sp24 = sBattleUser;
 
         sBattleUser = sBattleTarget;
@@ -943,7 +955,11 @@ void Battle_ApplyRageContinuation(void) {
 
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[12], 0x1F, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
-        BattleEffect_ApplyStatBoost();
+        if (port_grows == 1) { // PORT: battle rules
+            BattleEffect_ApplyStatBoost();
+        } else {
+            sBattleScene.scene->rageFollowupPhase = BATTLE_PHASE_RAGE;
+        }
 
         sBattleUser->moveCache.moveId = RAGE;
         sBattleUser->moveCache.effect = 0;
@@ -1040,9 +1056,11 @@ void Battle_ResolveMoveDamage(void) {
     }
 
     PortReplay_Damage(PORT_REPLAY_DAMAGE_TARGET); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
+    PortRule_HitBegins(sBattleTarget); // PORT: battle rules
     if (sBattleDamage != 0) {
         Battle_ApplyDamage();
     }
+    PortRule_HitDone(sBattleUser, sBattleTarget, sBattleDamage); // PORT: battle rules
 }
 
 /* Queue move failure and apply Jump Kick crash damage by temporarily swapping user and target. */
@@ -1065,12 +1083,13 @@ void Battle_QueueMoveFailureAndApplyRecoil(void) {
     PortRule_SayNoScratch(); // PORT: battle rules
     sBattleCritFlag = 0;
 
-    if (sBattleUser->moveCache.effect == 0x2D) {
+    if (sBattleUser->moveCache.effect == 0x2D && PortRule_CrashHappens()) { // PORT: battle rules
         sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_JUMP_KICK_CRASH;
         sBattleDamage >>= 3;
         if (sBattleDamage == 0) {
             sBattleDamage++;
         }
+        sBattleDamage = PortRule_CrashDamage(sBattleUser, sBattleDamage); // PORT: battle rules
         PortReplay_Damage(PORT_REPLAY_DAMAGE_SELF); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
 
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
@@ -1165,9 +1184,9 @@ void Battle_ApplyLeechSeedDamage(void) {
         }
     }
 
-    var_a0 = PortRule_SeedDamage(sBattleUser); // PORT: battle rules
+    var_a0 = PortRule_SeedShare(sBattleUser->maxHp); // PORT: battle rules
 
-    if (sBattleUser->uniqueStatusFlags & 1) {
+    if ((sBattleUser->uniqueStatusFlags & 1) && PortRule_SeedUsesToxic()) { // PORT: battle rules
         sBattleUser->toxicCounter++;
         var_a0 *= PortRule_ToxicSteps(sBattleUser->toxicCounter); // PORT: battle rules
     }
@@ -1189,11 +1208,11 @@ void Battle_ApplyLeechSeedDamage(void) {
 
 /* Queue and stage poison/burn and Leech Seed effects after the action. */
 s32 Battle_ApplyResidualEffects(void) {
-    if (sBattleTarget->displayHp == 0) {
+    if (sBattleTarget->displayHp == 0 && !PortRule_InTurnEndStep()) { // PORT: battle rules
         return 0;
     }
 
-    if (sBattleUser->pendingStatusCondition & 0x18) {
+    if ((sBattleUser->pendingStatusCondition & 0x18) && PortRule_ResidualHas(2)) { // PORT: battle rules
         if (sBattleUser->pendingStatusCondition & 8) {
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[8], 0, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
@@ -1201,12 +1220,12 @@ s32 Battle_ApplyResidualEffects(void) {
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[8], 1, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
         }
-        Battle_ApplyPoisonOrBurnDamage();
         sBattleTarget->unk_0E = sBattleTarget->displayHp;
+        PortRule_PoisonDamage(); // PORT: battle rules
     }
 
-    if (sBattleUser->volatileStatusFlags & 0x80) {
-        Battle_ApplyLeechSeedDamage();
+    if ((sBattleUser->volatileStatusFlags & 0x80) && PortRule_ResidualHas(1)) { // PORT: battle rules
+        PortRule_SeedDamage(); // PORT: battle rules
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[9], 2, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
     }
@@ -1338,13 +1357,8 @@ s32 Battle_Effect_Counter(void) {
         return 0;
     }
 
-    if (sBattleTarget->moveCache.power == 0) {
-        return 0;
-    }
-
-    if ((sBattleTarget->moveCache.type == 0) || (sBattleTarget->moveCache.type == 1)) {
-        sBattleDamage = PortRule_CounterSees(sBattleUser, sBattleDamage); // PORT: battle rules
-        if ((sBattleDamage == 0) || PortRule_CounterFindsNothing()) { // PORT: battle rules
+    if (PortRule_CounterAccepts(sBattleUser, sBattleTarget)) { // PORT: battle rules
+        if (sBattleDamage == 0) {
             return 0;
         }
 
@@ -1359,7 +1373,7 @@ s32 Battle_Effect_Counter(void) {
         if (!PortRule_CounterKeepsCritText()) { // PORT: battle rules
             sBattleCritFlag = 0;
         }
-        HandleMoveEffectFlags();
+        PortRule_CounterHitTest(sBattleUser, sBattleTarget, &D_843C4DB3); // PORT: battle rules
         return 0;
     }
     return 0;
@@ -1451,20 +1465,21 @@ s32 Battle_CheckMonCanAct(void) {
             temp_v1->roster[temp_v0->rosterIndex + temp_v0->teamMemberIndex * 3]--;
         }
 
-        if (sBattleUser->pendingStatusCondition != 0) {
-            BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
-            BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 5, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
-            sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_UNABLE_TO_ACT;
-        } else if (PortRule_WakerMoves()) { // PORT: battle rules
+        if (sBattleUser->pendingStatusCondition == 0 &&
+            PortRule_ActsOnWaking(sBattleUser, temp_v0->rosterIndex + temp_v0->teamMemberIndex * 3)) { // PORT: battle rules
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[13], 6, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             PortRule_MoveOnWaking(temp_v0); // PORT: battle rules
             goto port_awake;
+        }
+        if (sBattleUser->pendingStatusCondition != 0) {
+            BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
+            BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 5, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
         } else {
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 6, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
-            sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_UNABLE_TO_ACT;
         }
+        sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_UNABLE_TO_ACT;
 
         PortRule_LostAsleepOrFrozen(sBattleUser); // PORT: battle rules
         sBattleUser->lastMove = PortRule_LastMoveAfterLostTurn(sBattleUser->lastMove); // PORT: battle rules
@@ -1564,6 +1579,7 @@ port_thawed:
                 sp2C = sBattleUser;
                 sBattleUser = sBattleTarget;
                 sBattleTarget = sp2C;
+                PortRule_SelfHit(sBattleTarget); // PORT: battle rules
                 PortReplay_Damage(PORT_REPLAY_DAMAGE_SELF); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
                 if (!PortRule_SelfHitLandsElsewhere(sBattleTarget, sBattleUser)) { // PORT: battle rules
                     Battle_ApplyDamage();
@@ -1617,9 +1633,7 @@ port_thawed:
 
     if (sBattleUser->immobilizedReason & 1) {
         sBattleUser->moveCache.moveId = 0;
-        if (!PortRule_BideStoresNothing(sBattleUser)) { // PORT: battle rules
-            sBattleUser->effectCounter += PortRule_BideSees(sBattleUser, PortRule_DamageForBide(sBattleDamage, sBattleTarget)); // PORT: battle rules
-        }
+        sBattleUser->effectCounter += PortRule_BideStores(sBattleUser, sBattleDamage, sBattleTarget); // PORT: battle rules
         sBattleUser->effectTurnsLeft -= 1;
         if (sBattleUser->effectTurnsLeft != 0) {
             sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_BIDE;
@@ -1641,6 +1655,7 @@ port_thawed:
 
         sBattleUser->effectCounter = 0;
         sBattleUser->moveCache.moveId = BIDE;
+        PortRule_BideReleaseHitTest(&D_843C4DB3); // PORT: battle rules
         return 5;
     }
 
@@ -1669,8 +1684,9 @@ port_thawed:
         return 6;
     }
 
-    if (sBattleUser->volatileStatusFlags & 0x40) {
+    if (sBattleUser->volatileStatusFlags & PortRule_LockedFlags() & 0x40) { // PORT: battle rules
         sBattleUser->moveCache.effect = 0;
+        PortRule_RageContinues(sBattleUser); // PORT: battle rules
         return 3;
     }
     return 2;
@@ -1680,11 +1696,7 @@ port_thawed:
 
 // PORT: battle rules: the damage of the next strike of a multi-hit move, worked out again
 static void Port_BattleStrikeAnew(void) {
-    if (PortRule_CritPerStrike()) { // PORT: battle rules
-        Battle_CheckCriticalHit();
-    } else {
-        sBattleCritFlag = sActivePokemon[!sBattleScene.scene->actingSide]->state.runtime.unk_5B;
-    }
+    Battle_CheckCriticalHit();
     D_843C4DB3 = 0xA;
     InitBattleParameters();
     Battle_CalcDamage();
@@ -1708,6 +1720,7 @@ void ProcessBattleTurn(void) {
         D_843C4DB3 = 0xA;
 
         port_can_act = Battle_CheckMonCanAct();
+        PortRule_ActionChecked(sBattleUser, port_can_act, sBattleScene.scene->moveEffectKind); // PORT: battle rules
         // PORT: the Metronome Mode gag, for the actions Battle_StartTurn did not see (src/port/enhancements/gags.c)
         if (port_can_act == 2) {
             PortEnh_MetronomeMove(sBattleUser);
@@ -1723,6 +1736,7 @@ void ProcessBattleTurn(void) {
         switch (port_can_act) {
             case 2:
                 PortRule_ActionStarts(sBattleUser); // PORT: battle rules
+                PortRule_MoveBegins(sBattleUser); // PORT: battle rules
                 Battle_LoadMoveCache();
                 if (sBattleUser->immobilizedReason & 0x10) {
                     sBattleUser->immobilizedReason &= ~(0x40 | 0x10);
@@ -1772,8 +1786,10 @@ void ProcessBattleTurn(void) {
                         if (Battle_CalcDamage() == 0) {
                             goto block_29;
                         }
+                        sBattleDamage = PortRule_RageDamage(sBattleUser, sBattleDamage); // PORT: battle rules
                         PortRule_ApplyTypeAndRandom(); // PORT: battle rules
                         sBattleDamage = PortRule_FinalDamage(sBattleDamage, sBattleUser, sBattleTarget, sBattleCritFlag); // PORT: battle rules
+                        PortRule_OhkoDamage(sBattleUser, &sBattleDamage, &D_843C4DB3); // PORT: battle rules
                     } else {
                         goto block_24;
                     }
@@ -1832,6 +1848,19 @@ void ProcessBattleTurn(void) {
                             BattleEffect_ExecuteMoveEffect();
                         }
                         if (sBattleTarget->displayHp == 0) {
+                            s32 port_hits = PortRule_HitsToAnnounce(sBattleUser); // PORT: battle rules
+
+                            if (port_hits != 0) { // PORT: battle rules: the count, although the move ends early
+                                sBattleUser->immobilizedReason &= ~4;
+#if !defined(VERSION_JP)
+                                Text_SetNumberToken(2, port_hits);
+#endif
+                                sprintf(sp2C, "%d", port_hits);
+                                BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[14], 4, sp2C);
+                                sBattleScene.scene->hitReactionKind = BATTLE_HIT_REACTION_MULTI_HIT;
+                                sMultihitCount = port_hits - 1;
+                                sBattleUser->effectCounter = 0;
+                            }
                             PortRule_HyperBeamKnockedOut(sBattleUser); // PORT: battle rules
                             if (!PortRule_HyperBeamRechargesOnKnockout()) { // PORT: battle rules
                                 return;
@@ -1846,6 +1875,9 @@ void ProcessBattleTurn(void) {
                         if (sBattleUser->immobilizedReason & 4) {
                             sBattleUser->effectTurnsLeft--;
                             if (sBattleUser->effectTurnsLeft != 0) {
+                                if (PortRule_PoisonsBetweenStrikes(sBattleUser)) { // PORT: battle rules
+                                    BattleEffect_ExecuteMoveEffect();
+                                }
                                 if (PortRule_StrikesAnew()) { // PORT: battle rules
                                     Port_BattleStrikeAnew();
                                 }
@@ -1892,7 +1924,9 @@ void Battle_HandleFaint(ActivePokemon* arg0) {
     temp_a01 = &sActivePokemon[!sp1C]->state.runtime;
 
     PortRule_ScreensLeave(arg0, 1); // PORT: battle rules
-    temp_a01->effectCounter = 0;
+    temp_a01->effectCounter = PortRule_BideTotalAfterFaint(temp_a01, temp_a01->effectCounter); // PORT: battle rules
+    PortRule_LowHpAlarmSpills(temp_a11, temp_a01, // PORT: battle rules
+                              sActivePokemon[sp1C]->teamRoster->pokemonPicked[temp_a10->rosterIndex].hp);
     temp_a01->lastMove = 0;
     temp_a01->immobilizedReason &= ~4;
 
@@ -2082,6 +2116,10 @@ s32 Battle_CheckFaintAfterMove(void) {
         Battle_CheckDefeatAtDisplayHp(sActivePokemon[sBattleScene.scene->actingSide]);
     }
 
+    if (PortRule_RecoilKnocksUserOut(sBattleUser)) { // PORT: battle rules
+        Battle_CheckDefeatAtCurrentHp(sActivePokemon[sBattleScene.scene->actingSide]);
+    }
+
     if ((sBattleUser->displayHp != 0) && (sBattleTarget->displayHp != 0) && (sBattleUser->currentHp == 0)) {
         Battle_CheckDefeatAtCurrentHp(sActivePokemon[sBattleScene.scene->actingSide]);
         return 0;
@@ -2159,12 +2197,18 @@ void Battle_ResolveMonAction(void) {
 
     sBattleUser = sp1C;
     sBattleTarget = sp18;
+    PortRule_ActionBegins(); // PORT: battle rules
+    PortRule_ResidualShowBegins(); // PORT: battle rules
     PortReplay_BeforeAction(); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
     ProcessBattleTurn();
     PortReplay_AfterMove(); // PORT: Showdown replay
     // PORT: in harder Vs. Mewtwo's Round 2, Mewtwo takes residual damage after its second action, not its first
     if (!PortEnh_MewtwoSkipResidual()) {
-        Battle_ApplyResidualEffects();
+        if (PortRule_ResidualsAtTurnEnd()) { // PORT: battle rules
+            PortRule_ResidualPutOff(); // PORT: battle rules
+        } else {
+            Battle_ApplyResidualEffects();
+        }
     }
     PortEnh_MewtwoActionResolved();
     PortReplay_AfterResidual(); // PORT: Showdown replay

@@ -573,6 +573,11 @@ void Port_BattleBootPhase(int phase) {
     }
 }
 
+// for the rule battles: what the battle's end has left, while the engine still has it
+void Port_XcheckBattleOver(void) {
+    if (g.out && getenv("PORT_XCHECK_OVER")) Port_XcheckBattleEvent("over");
+}
+
 // the battle engine returned (State_PortBattle): the run is over
 void Port_BattleBootFinished(void) {
     if (g.out) {

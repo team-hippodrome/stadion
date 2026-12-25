@@ -10,6 +10,7 @@ import concurrent.futures, json, os, pathlib, sys, tempfile
 
 from rule_battle_kit import *  # noqa: F403
 from rule_battles_movedata import BATTLES as MOVE_DATA, NO_BATTLE as MOVE_DATA_NONE
+from rule_battles_counter import BATTLES as COUNTER
 from rule_battles_red_blue import BATTLES as RED_BLUE
 from rule_battles_damage import BATTLES as DAMAGE
 from rule_battles_stadium0 import BATTLES as STADIUM0
@@ -116,6 +117,7 @@ BATTLES.update(TYPES)
 BATTLES.update(MOVE_DATA)
 BATTLES.update(DAMAGE)
 BATTLES.update(STATUS)
+BATTLES.update(COUNTER)
 
 NO_BATTLE = {
     "rng.generator": "a scripted battle forces every roll",

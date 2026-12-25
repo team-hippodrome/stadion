@@ -87,6 +87,11 @@ void PortRule_CallsMove(BattleMonRuntime* user) {
     sCalledBy[Side(user)] = user->moveCache.moveId;
 }
 
+// whether the last move of a side was called by another
+s32 Rules_CalledMove(s32 side) {
+    return sCalledBy[side] != 0;
+}
+
 // move: the one about to be recorded as the user's last
 s32 PortRule_LastMoveRecorded(BattleMonRuntime* user, s32 move) {
     s32 caller = sCalledBy[Side(user)];

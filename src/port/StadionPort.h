@@ -690,6 +690,7 @@ void Port_GuRandomSeed(unsigned int seed);
 void Port_JpGbDataInit(void);
 // Battle cross-check events and the case's parties (game/src/fragments/battle_engine/battle_engine_mechanics.c).
 void Port_XcheckBattleEvent(const char* name);
+void Port_XcheckBattleOver(void); // PORT_XCHECK_OVER: one more event, "over", when the battle has ended
 void Port_XcheckApplyCaseParties(void);
 // Display-list buffer debugging (game/src/gfx_buffer.c; weak references in the libultraship fork, interpreter.cpp).
 void Port_DlBufferWhere(uintptr_t p, int* which, long* off);

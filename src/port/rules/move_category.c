@@ -9,16 +9,20 @@ static const u8 sSpecialMoves[] = {
     SWIFT, DREAM_EATER, BUBBLE, PSYWAVE, TRI_ATTACK,
 };
 
-s32 PortRule_MoveIsSpecial(s32 move, s32 type) {
+s32 Rules_SpecialByMove(s32 move) {
     u32 i;
 
-    if (RULE_IS(TYPE_PHYSICAL_SPECIAL_SPLIT, BY_MOVE)) {
-        for (i = 0; i < ARRAY_COUNT(sSpecialMoves); i++) {
-            if (sSpecialMoves[i] == move) {
-                return TRUE;
-            }
+    for (i = 0; i < ARRAY_COUNT(sSpecialMoves); i++) {
+        if (sSpecialMoves[i] == move) {
+            return TRUE;
         }
-        return FALSE;
+    }
+    return FALSE;
+}
+
+s32 PortRule_MoveIsSpecial(s32 move, s32 type) {
+    if (RULE_IS(TYPE_PHYSICAL_SPECIAL_SPLIT, BY_MOVE)) {
+        return Rules_SpecialByMove(move);
     }
     if (type == DARK && (RULE_IS(TYPE_NEW_TYPE_CATEGORY, SPECIAL) || RULE_IS(TYPE_NEW_TYPE_CATEGORY, PHYSICAL))) {
         return RULE_IS(TYPE_NEW_TYPE_CATEGORY, SPECIAL);

@@ -29,12 +29,15 @@ static inline s32 IsCom(const BattleMonRuntime* mon) {
     return (sActivePokemon[side]->teamRoster->isHuman & 2) != 0;
 }
 
+static inline s32 SideOf(const BattleMonRuntime* mon) {
+    return mon == &sActivePokemon[1]->state.runtime;
+}
+
 // Shared between the files of this directory, not called by the game
 s32 Rules_MinimizeDamage(BattleMonRuntime* user, BattleMonRuntime* target, s32 damage);
 s32 Rules_BadgesBoost(struct ActivePokemon* pokemon);
 s32 Rules_BaseOf(s32 species, s32 special, s32 defending);
 s32 Rules_BurnCounts(struct BattleMonRuntime* user, struct BattleMonRuntime* target, s32 crit);
-void Rules_DamageReset(void);
 u8 Rules_DefendingStage(const struct BattleMonRuntime* mon, s32 special);
 u16 Rules_PartyStat(const struct BattleMon* mon, s32 special, s32 defending);
 s32 Rules_ScreenCounts(struct BattleMonRuntime* user, struct BattleMonRuntime* target, s32 special,
@@ -46,5 +49,38 @@ struct StatStageMultiplier* Rules_StatStages(void);
 void Rules_Frozen(struct BattleMonRuntime* mon);
 s32 Rules_ConfusionChanceComesUp(s32 roll);         // the same for Confusion's and Psybeam's 10%
 void Rules_StatusBattleBegin(void);
+s32 Rules_WakerMoves(void);
+s32 Rules_CounterFindsNothing(void);
+s32 Rules_BideStoresNothing(const struct BattleMonRuntime* bider);
+s32 Rules_SpecialByMove(s32 move);
+
+// memory.c: what has happened in this battle
+void Rules_Reset(void);
+s32 Rules_Turn(void);
+s32 Rules_HitThisTurn(s32 side);     // whether that side's attack did damage this turn
+s32 Rules_LostTurn(s32 side);        // whether something stopped that side this turn
+s32 Rules_CalledMove(s32 side);      // its last move came from Metronome or Mirror Move
+s32 Rules_DamageSide(void);          // whose attack or self-hit the last damage came from, 2: nobody's yet
+s32 Rules_DamageIsSelfHit(void);
+s32 Rules_DamageSerial(void);        // one up for each new damage
+s32 Rules_FullDamage(s32 damage);    // of a drain move, when the last damage is still its halved value
+s32 Rules_SubstituteLost(void);      // the HP the last hit took from a Substitute, -1: it hit no Substitute
+
+// bide.c
+void Rules_BideReset(s32 side);
+void Rules_BideReceived(BattleMonRuntime* target, s32 damage);
+void Rules_BideDrained(BattleMonRuntime* target, s32 not_counted);
+
+// rage.c
+void Rules_RageReset(s32 side);
+void Rules_RageMoveBegins(BattleMonRuntime* user);
+
+// residual.c, recoil.c
+void Rules_ResidualReset(void);
+void Rules_ResidualTurnBegins(void);
+void Rules_RecoilReset(void);
+void Rules_RecoilNewAction(void);
+void Rules_TypesChecked(s32 immune);
+s32 Rules_DamageForBide(s32 damage, BattleMonRuntime* foe); // damage.c
 
 #endif

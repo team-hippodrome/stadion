@@ -89,13 +89,9 @@ s32 PortRule_ExplosionUserFaintsFirst(void) {
     return RULE_IS(DMG_EXPLOSION_KO_ORDER, BEFORE_THE_DAMAGE);
 }
 
-s32 PortRule_CritPerStrike(void) {
-    return RULE_IS(CRIT_MULTI_HIT, FOR_EACH_STRIKE);
-}
-
 // whether the damage of a later strike is worked out again
 s32 PortRule_StrikesAnew(void) {
-    return PortRule_CritPerStrike() || RULE_IS(DMG_MULTIHIT_TARGET_STATE, EVERY_STRIKE_IS_CALCULATED_AGAIN);
+    return RULE_IS(MULTI_DAMAGE_SAME, NO_CRITICAL_HIT_AND_RANDOM_FACTOR);
 }
 
 // Thunder Wave looks for a Ground type before an existing status

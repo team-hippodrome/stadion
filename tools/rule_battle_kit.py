@@ -76,16 +76,18 @@ def action(s, words):
 
 
 def play(out, binary, battle, rule):
-    """the state after the last action, and after every action as ["all"]"""
+    """the state after the last action, after every action as ["all"], and at the battle's end as ["over"]"""
     out.mkdir(parents=True, exist_ok=True)
     case = out / "script.txt"  # (battle_boot copies it to case.txt)
     case.write_text("\n".join(battle.lines) + "\n")
     command = [sys.executable, str(ROOT / "tools/battle_boot.py"), "--bin", binary, "--out", str(out), "--case", str(case), "--trace"]
     if sys.platform.startswith("linux") and "DISPLAY" not in os.environ and shutil.which("xvfb-run"):
         command = ["xvfb-run", "-a", "-s", "-screen 0 640x480x24"] + command
-    env = dict(os.environ, PORT_RULES=f"stadium1 {battle.rules} {rule}", PORT_RENDER_EVERY="0", PORT_LOG_FILE=str(out / "port.log"))
+    env = dict(os.environ, PORT_RULES=f"stadium1 {battle.rules} {rule}", PORT_RENDER_EVERY="0", PORT_LOG_FILE=str(out / "port.log"),
+               PORT_XCHECK_OVER="1")
     with open(out / "boot.log", "w") as log:
         subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=120)
-    states = [bx.decode_event(r, "<") for r in bx.parse_trace(str(out / "trace.txt"))
-              if r["t"] == "E" and r["name"] == "resolved"]
-    return dict(states[-1], all=states)
+    events = [r for r in bx.parse_trace(str(out / "trace.txt")) if r["t"] == "E"]
+    states = [bx.decode_event(r, "<") for r in events if r["name"] == "resolved"]
+    over = [bx.decode_event(r, "<") for r in events if r["name"] == "over"]  # only of a battle that has ended
+    return dict(states[-1], all=states, over=over[-1] if over else None)

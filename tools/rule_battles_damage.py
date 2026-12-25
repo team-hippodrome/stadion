@@ -151,12 +151,6 @@ BATTLES = {
     # 61 damage, a same-type bonus, a roll of 217
     "dmg.random_position": (fight(target(TACKLE, atk=204), target(species=CHANSEY), "m0", "m0", **roll_random(217)), b_lost,
                             {"last_after_same_type_bonus": 77, "before_same_type_bonus_and_matchup": 76}),
-    # Turn 2: b is fully paralyzed and Counter meets the Tackle of turn 1. Turn 3: b hurts itself
-    "dmg.last_damage_shared": (
-        fight(mewtwo(SUPERSONIC, COUNTER, **{"def": 100, "spd": 10}), target(TACKLE, atk=100, status=PARALYZED, **FAST),
-              "m0 m1 m1", "m0 m0 m0", "dmg.last_damage_cleared_by_status_moves=few_moves",
-              Battle_Random_at_Battle_CheckMonCanAct="255,0,0,255", Battle_Random_at_BattleEffect_Confuse=3),
-        turn_losses(1), {"shared_kept": (0, 92, 105), "shared_cleared_each_turn": (0, 0, 105), "per_pokemon": (0, 0, 35)}),
     # Counter after a recharge turn (Hyper Beam 192), then after a turn lost to freezing (Ice Beam 81)
     "dmg.last_damage_cleared_by_status_moves": (
         fight(mewtwo(SPLASH, COUNTER, ICE_BEAM, **{"def": 100, "spc": 100, "spd": 10}),
@@ -176,11 +170,6 @@ BATTLES = {
     "dmg.explosion_ko_order": (fight(mewtwo(EXPLOSION, atk=200), target(SUBSTITUTE, maxhp=100, hp=100, **FAST), "m0", "m0",
                                      "explosion.on_miss=survives_breaking_substitute"), lambda s: s["0.rt.hp"] > 0,
                                {"after_the_damage": True, "before_the_damage": False}),
-    "crit.multi_hit": (fight(mewtwo(DOUBLE_KICK, atk=100), target(), "m0", "m0",
-                             Battle_Random_at_Battle_CheckCriticalHit="0,255"), b_lost,
-                       {"once_for_the_whole_move": 204, "for_each_strike": 156}),
-    "dmg.multihit_target_state": (fight(mewtwo(DOUBLE_KICK, atk=100), target(), "m0", "m0", **roll_random("255,217")), b_lost,
-                                  {"once_every_strike_repeats_the_same": 108, "every_strike_is_calculated_again": 99}),
     "stat.stage_table": (fight(mewtwo(SPLASH, atk=300), target(GROWL), "m0", "m0"), a("atk"),
                          {"percent_table_25_28_33_40": 198, "exact_fractions_2_8_to_2": 200}),
     "stat.cap_999": (fight(mewtwo(SWORDS_DANCE, atk=600), idle, "m0", "m0"), a("atk"), {"capped_at_999": 999, "no_cap": 1200}),

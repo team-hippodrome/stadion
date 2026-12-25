@@ -890,6 +890,7 @@ s32 Battle_Main(s32 arg0, SessionContext* arg1) {
     Gfx_FreeDisplayListBuffers();
     PortRule_MovesRestore(); // PORT: battle rules
     PortRule_BattleEnd(); // PORT: battle rules
+    Port_XcheckBattleOver(); // PORT: battle cross-check (src/port/xcheck.cpp)
 
     main_pool_pop_state('BATL');
 

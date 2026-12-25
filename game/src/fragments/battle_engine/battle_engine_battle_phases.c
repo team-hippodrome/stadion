@@ -413,6 +413,7 @@ void Battle_StartTurn(void) {
     state1 = &sActivePokemon[0]->state;
     state2 = &sActivePokemon[1]->state;
     BattleScene_SetCameraSubstate(1, 1);
+    PortRule_TurnBegins(); // PORT: battle rules
     PortEnh_MetronomeTurn(); // PORT: the Metronome Mode gag (src/port/enhancements/gags.c)
 
     side = sBattleScene.scene->actingSide;
@@ -456,6 +457,7 @@ void BattleScene_InitializeSwitchActions(void) {
     state1 = &sActivePokemon[0]->state;
     state2 = &sActivePokemon[1]->state;
     BattleScene_SetCameraSubstate(1, 1);
+    PortRule_TurnBegins(); // PORT: battle rules
 
     PortRule_ScreensTurn(); // PORT: battle rules
     PortRule_DamageTurn();  // PORT: battle rules
@@ -670,7 +672,7 @@ s32 BattleScene_HandleFaintStatusCompletion(void) {
     BattleMonRuntime* non_acting_pokemon_runtime = &sNonActingPokemon->state.runtime;
 
     if (((non_acting_pokemon_runtime->volatileStatusFlags & 0x80) ||
-         (non_acting_pokemon_runtime->pendingStatusCondition & 0x18)) &&
+         (non_acting_pokemon_runtime->pendingStatusCondition & 0x18)) && !PortRule_ResidualsAtTurnEnd() && // PORT: battle rules
         ((non_acting_pokemon_runtime->usedMove & 0xF0) == 0xF0)) {
         BattleAnim_ClearRockThrowingMoveFlag(sActivePokemon[sBattleScene.scene->actingSide]);
         Audio_FadeAndClearStoredSounds();
@@ -716,7 +718,8 @@ void BattleScene_ResolveDisplayedHpCompletion(CameraNode* camera) {
     if ((sSide1HpConsistent == 1) && (sSide2HpConsistent == 1)) {
         if (Battle_GetActiveMonHp(sActivePokemon[sBattleScene.scene->actingSide]) == 0) {
             BattleScene_SwitchActiveSideAndSetPhase(camera);
-        } else if (Battle_GetActiveMonHp(sActivePokemon[!sBattleScene.scene->actingSide]) == 0) {
+        } else if (Battle_GetActiveMonHp(sActivePokemon[!sBattleScene.scene->actingSide]) == 0 &&
+                   !PortRule_InTurnEndStep()) { // PORT: battle rules: that one has had its faint shown
             BattleScene_SetPhase(camera, BATTLE_PHASE_FAINT);
         } else {
             BattleScene_CompleteActionPhase();
@@ -734,14 +737,16 @@ void BattleScene_UpdateDisplayedHpAndTransition(CameraNode* camera) {
 
     if (Battle_GetActiveMonHp(sActivePokemon[sBattleScene.scene->actingSide]) == 0) {
         BattleScene_SwitchActiveSideAndSetPhase(camera);
-    } else if (Battle_GetActiveMonHp(sActivePokemon[!sBattleScene.scene->actingSide]) == 0) {
+    } else if (Battle_GetActiveMonHp(sActivePokemon[!sBattleScene.scene->actingSide]) == 0 &&
+               !PortRule_RecoilShownAfterKnockout(sBattleScene.scene->moveEffectKind)) { // PORT: battle rules
         BattleScene_ResolveDisplayedHpCompletion(camera);
     } else if (sBattleScene.scene->rageFollowupPhase == BATTLE_PHASE_RAGE) {
         BattleScene_TransitionToRage(BATTLE_PHASE_RAGE);
     } else if (sBattleScene.scene->moveEffectKind == MOVE_PRESENTATION_RECOIL) {
         BattleScene_TransitionAndClearMoveEffect(BATTLE_PHASE_RECOIL);
-    } else if ((acting_pokemon_runtime->pendingStatusCondition & 0x18) ||
-               (acting_pokemon_runtime->volatileStatusFlags & 0x80)) {
+    } else if (((acting_pokemon_runtime->pendingStatusCondition & 0x18) ||
+                (acting_pokemon_runtime->volatileStatusFlags & 0x80)) &&
+               !PortRule_ResidualsAtTurnEnd()) { // PORT: battle rules
         BattleScene_TransitionAndClearMoveEffect(BATTLE_PHASE_RESIDUAL_AFTER_MOVE);
     } else {
         BattleScene_ResolveDisplayedHpCompletion(camera);
@@ -831,7 +836,7 @@ s32 BattleScene_PrepareResidualStatusPresentation(void) {
     BattleMonRuntime* pokemon_runtime = &sActivePokemon[idx]->state.runtime;
 
     if (((pokemon_runtime->volatileStatusFlags & 0x80) || (pokemon_runtime->pendingStatusCondition & 0x18)) &&
-        ((pokemon_runtime->usedMove & 0xF0) == 0xF0)) {
+        ((pokemon_runtime->usedMove & 0xF0) == 0xF0) && !PortRule_ResidualsAtTurnEnd()) { // PORT: battle rules
         return BattleScene_TransitionAndClearMoveEffect(BATTLE_PHASE_RESIDUAL_WITHOUT_MOVE);
     }
     return 0;
@@ -3142,6 +3147,9 @@ void BattleScene_NoOp84326A70(void) {
 void BattleScene_PhaseEndTurn(UNUSED CameraNode* camera) {
     switch (sBattleScene.scene->phaseStep) {
         case 0:
+            if (PortRule_TurnEndStep()) { // PORT: battle rules: what waits for the turn's end
+                break;
+            }
             BattleScene_BeginBattlePhase();
 
         case 1:
@@ -3286,7 +3294,7 @@ void BattleScene_PhaseResidualDamageAfterMove(CameraNode* camera) {
                 BattleScene_SetCameraOwnerStandardShot(camera, sActivePokemon[sBattleScene.scene->actingSide]);
                 BattleScene_EnterStateRow(sActivePokemon[sBattleScene.scene->actingSide], 0xD);
 
-                if (acting_runtime->pendingStatusCondition & 0x18) {
+                if (PortRule_PoisonIsShown(acting_runtime)) { // PORT: battle rules
                     BattleBox_Open(4);
                     acting_runtime->displayHp = acting_runtime->unk_0E;
                     other_runtime->displayHp = other_runtime->unk_0E;
@@ -3322,7 +3330,7 @@ void BattleScene_PhaseResidualDamageAfterMove(CameraNode* camera) {
                     BattleScene_ResetPhaseSubstep();
                     BattleScene_SetPhase(camera, BATTLE_PHASE_FAINT);
                     sBattleScene.scene->actingSide = !sBattleScene.scene->actingSide;
-                } else if (acting_runtime->volatileStatusFlags & 0x80) {
+                } else if (PortRule_SeedFollowsPoison(acting_runtime)) { // PORT: battle rules
                     BattleScene_ResetCameraFrameCounter();
                     Audio_PlayCommand(0x22, 0, 0);
                     acting_runtime->displayHp = acting_runtime->unk_10;
@@ -3346,6 +3354,9 @@ void BattleScene_PhaseResidualDamageAfterMove(CameraNode* camera) {
                 (sSide2HpConsistent == 1)) {
                 sBattleScene.scene->phaseStep += 1;
                 BattleScene_ResetCameraFrameCounter();
+                if (PortRule_PoisonFollowsSeed(acting_runtime)) { // PORT: battle rules
+                    sBattleScene.scene->phaseStep = RESIDUAL_STEP_START_DAMAGE;
+                }
             }
             break;
 
@@ -3487,7 +3498,7 @@ void BattleScene_PhaseResidualDamageWithoutMove(CameraNode* camera) {
                 BattleScene_SetCameraOwnerStandardShot(camera, sActivePokemon[sBattleScene.scene->actingSide]);
                 BattleScene_EnterStateRow(sActivePokemon[sBattleScene.scene->actingSide], 0xD);
 
-                if (acting_runtime->pendingStatusCondition & 0x18) {
+                if (PortRule_PoisonIsShown(acting_runtime)) { // PORT: battle rules
                     BattleBox_Open(4);
                     acting_runtime->displayHp = acting_runtime->unk_0E;
                     other_runtime->displayHp = other_runtime->unk_0E;
@@ -3520,7 +3531,7 @@ void BattleScene_PhaseResidualDamageWithoutMove(CameraNode* camera) {
                     BattleScene_ResetPhaseSubstep();
                     BattleScene_SetPhase(camera, BATTLE_PHASE_FAINT);
                     sBattleScene.scene->actingSide = !sBattleScene.scene->actingSide;
-                } else if (acting_runtime->volatileStatusFlags & 0x80) {
+                } else if (PortRule_SeedFollowsPoison(acting_runtime)) { // PORT: battle rules
                     Audio_PlayCommand(0x22, 0, 0);
                     acting_runtime->displayHp = acting_runtime->unk_10;
                     other_runtime->displayHp = other_runtime->unk_10;
@@ -3542,6 +3553,9 @@ void BattleScene_PhaseResidualDamageWithoutMove(CameraNode* camera) {
                 (sSide2HpConsistent == 1)) {
                 sBattleScene.scene->phaseStep += 1;
                 BattleScene_ResetCameraFrameCounter();
+                if (PortRule_PoisonFollowsSeed(acting_runtime)) { // PORT: battle rules
+                    sBattleScene.scene->phaseStep = RESIDUAL_STEP_START_DAMAGE;
+                }
             }
             break;
 
