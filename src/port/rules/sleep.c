@@ -1,5 +1,9 @@
 // Sleep moves (BattleEffect_Sleep).
+#include <string.h>
+
 #include "rule_answers.h"
+#include "StadionPort.h"
+#include "src/text_system.h"
 
 s32 PortRule_SleepClause(void) {
     return !RULE_IS(SLP_CLAUSE, OFF);
@@ -29,5 +33,19 @@ void PortRule_SleepClauseSleepLanded(ActivePokemon* target) {
 
     if (RULE_IS(RULE_SLEEP_CLAUSE_REST, YES_ONLY_SLEEP_CAUSED) && slot >= 0 && slot < 6) {
         target->state.runtime.roster[slot] = 0;
+    }
+}
+
+// both clauses, in a tag battle
+s32 PortRule_ClausesCountPartner(void) {
+    return !RULE_IS(SLP_CLAUSE_COVERS_PARTNER, ONLY_THE_OWN_TEAM);
+}
+
+// after the text of a sleep move that did nothing is queued. blocked: Sleep Clause was the reason
+void PortRule_ClauseText(s32 blocked) {
+    if (blocked && RULE_IS(SLP_CLAUSE_BLOCKED_MESSAGE, THE_CLAUSE_IS_NAMED)) {
+        sBattleMessageQueues->buffer[1][0] = 0;
+        strncpy((char*)&sBattleMessageQueues->buffer[1][1], Port_TextPortString("PORT_RULE_SLEEP_CLAUSE"), 0x3E);
+        sBattleMessageQueues->buffer[1][0x3F] = 0;
     }
 }

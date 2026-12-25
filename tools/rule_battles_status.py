@@ -125,7 +125,7 @@ BATTLES = {
          "kept_for_both_sides_but_simply": (True, False)}),
     # b's status after turns 1, 2 and 3
     "frz.thaw_chance": (frozen(SPLASH, turns=3, acts_b="m0 m0 m0", Battle_Random_at_PortRule_ThawsBeforeMoving=0,
-                               Battle_Random_at_PortRule_TurnStarts=0),
+                               Battle_Random_at_PortRule_OrdersAreIn=0),
                         both(after(1, status), after(3, status), status),
                         {"never_freeze_lasts_until_a_fire": (FROZEN, FROZEN, FROZEN),
                          "25_256_9_8_at_the_end": (FROZEN, FROZEN, 0), "20_before_each_move_attempt": (0, 0, 0)}),

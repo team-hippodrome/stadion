@@ -21,6 +21,9 @@ def lax(*moves, **more):
     return mon(SNORLAX, *moves, **{**BIG, **more})
 
 
+AMNESIA = 133
+
+
 def two(*moves, **more):
     return mon(MEWTWO, *moves, **{**BIG, **more})
 
@@ -90,7 +93,11 @@ BATTLES = {
     "sm.string_shot": (versus(two(STRING_SHOT), chansey(SPLASH_), "m0", "m0"), b("stage_spd"),
                        {"1_stage": 6, "2_stages": 5}),
     "sm.growth_special": (versus(two(GROWTH), chansey(SPLASH_), "m0", "m0"), both(a("stage_atk"), a("stage_spc")),
-                          {"special_by_1_stage_for_attack": (7, 8), "attack_and_special_attack_by_1": (8, 8)}),
+                          {"special_by_1_stage_for_attack": (7, 8), "special_attack_by_1_stage": (7, 8),
+                           "attack_and_special_attack_by_1": (8, 8)}),
+    # the attacker's stage; Sp. Def's is the byte after the evasion stage
+    "sm.amnesia": (versus(two(AMNESIA), chansey(SPLASH_), "m0", "m0", rules="stat.special_split=sp_atk_sp_def"), a("stage_spc"),
+                   {"special_by_2_stages_for_attack": 9, "special_defense_by_2_stages_only": 7}),
     # b flies first; Whirlwind (late, or in Stadium 1 by Speed) comes after it, twice
     "sm.roar_whirlwind": (versus(two(WHIRLWIND, **QUICK), [lax(FLY, spd=950), chansey(SPLASH_)], "m0 m0 m0",
                                  "m0 m0 m0"),

@@ -228,10 +228,14 @@ s32 PortRule_CutLeavesOne(void) {
 
 // Sp. Def
 
-// The two Pokémon in battle, or the computer's copy of one of them (the same species, level and HP)
+// The two Pokémon in battle, or the computer's copy of one of them (the same species, level and HP). There are none yet
+// while the computer picks its team.
 static s32 SideInBattle(const BattleMonRuntime* mon) {
     s32 side;
 
+    if (sActivePokemon[0] == NULL || sActivePokemon[1] == NULL) {
+        return -1;
+    }
     for (side = 0; side < 2; side++) {
         if (mon == &sActivePokemon[side]->state.runtime) {
             return side;
@@ -292,10 +296,18 @@ void PortRule_SpDefCopied(ActivePokemon* user, ActivePokemon* target) {
 #define SP_ATK 1
 #define SP_DEF 2
 
-// This is where the rules about Amnesia, Growth and Psychic say which one. Without them a change moves both, as with one
-// Special.
 static s32 Specials(s32 move) {
-    return SP_ATK | SP_DEF;
+    if (move == AMNESIA && RULE_IS(SM_AMNESIA, SPECIAL_DEFENSE_BY_2_STAGES_ONLY)) {
+        return SP_DEF;
+    }
+    if (move == GROWTH && (RULE_IS(SM_GROWTH_SPECIAL, SPECIAL_ATTACK_BY_1_STAGE) ||
+                           RULE_IS(SM_GROWTH_SPECIAL, ATTACK_AND_SPECIAL_ATTACK_BY_1))) {
+        return SP_ATK;
+    }
+    if (move == PSYCHIC_M && RULE_IS(SEC_STAT_MOVES_PSYCHIC, CHANCE_10_PERCENT)) {
+        return SP_DEF;
+    }
+    return SP_ATK | SP_DEF; // as with one Special
 }
 
 // stat: an index of statChanges. A move that changes only Sp. Def, or both while Sp. Atk's stage is at its end, goes to

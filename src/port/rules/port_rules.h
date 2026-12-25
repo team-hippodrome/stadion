@@ -3,10 +3,10 @@
 // "PORT:", and where a rule has a value of the game's own, passes it in and gets it back while the rule is on this
 // game's answer.
 //
-// How to add one: mark the option as working in rules.json (tools/gen_rules.py says how that file works), run that tool, write the function here. A function
-// asks for the answer to its question (RULE_IS), never for a game: two games may agree on one question and not on the
-// next, and the player may mix them. Everything a function needs comes in as arguments, so that the computer
-// opponent's estimates call the same one. tools/check_rules.py holds all of this to it.
+// How to add one: write the rule or option into rules.json (tools/gen_rules.py says how that file works), run that
+// tool, write the function here. A function asks for the answer to its question (RULE_IS), never for a game: two games
+// may agree on one question and not on the next, and the player may mix them. Everything a function needs comes in as
+// arguments, so that the computer opponent's estimates call the same one. tools/check_rules.py holds all of this to it.
 #ifndef PORT_RULES_H
 #define PORT_RULES_H
 
@@ -349,6 +349,8 @@ void PortRule_TransformCopied(struct BattleMonRuntime* user, struct BattleMonRun
 struct ActivePokemon;
 int32_t PortRule_SleepClauseCounts(struct ActivePokemon* active, int32_t slot, int32_t game_slot);
 void PortRule_SleepClauseSleepLanded(struct ActivePokemon* target);
+int32_t PortRule_ClausesCountPartner(void);
+void PortRule_ClauseText(int32_t blocked);
 
 // com_by_priority.c, random.c. stream 2: the computer's
 uint32_t PortRule_TimerReading(uint32_t count, int32_t stream);

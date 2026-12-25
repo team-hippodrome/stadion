@@ -141,6 +141,7 @@ u16 BattleEffect_ApplyStatStageMultiplier(u16* stat_ptr, u16 base_stat, u8 stat_
 /* Apply a sleep duration, checking the sleep clause and the target's recharge state. */
 void BattleEffect_Sleep(void) {
     s32 was_recharging;
+    s32 port_clause; // PORT: battle rules
     s32 sleep_turns;
 
     if (PortRule_PowderStopped()) { return; } // PORT: battle rules
@@ -175,11 +176,13 @@ void BattleEffect_Sleep(void) {
             // clang-format on
         }
     port_failed:
+        port_clause = sBattleMoveFailed == 0 && sBattleTarget->pendingStatusCondition == 0; // PORT: battle rules
         sBattleDamage = 0;
         sBattleMoveFailed = 1;
         sConfused = 0;
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x7F, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
+        PortRule_ClauseText(port_clause); // PORT: battle rules
         return;
     }
 
@@ -189,6 +192,7 @@ block_9:
         sConfused = 0;
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x7F, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
+        PortRule_ClauseText(TRUE); // PORT: battle rules
         if ((was_recharging != 0) && PortRule_SleepClauseKeepsRecharge()) { // PORT: battle rules
             sBattleTarget->volatileStatusFlags |= VOLATILE_STATUS_RECHARGE;
         }

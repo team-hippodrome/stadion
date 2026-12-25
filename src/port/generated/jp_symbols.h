@@ -7129,6 +7129,8 @@
 #define PortRule_ChargeTurnPp PortRule_ChargeTurnPp_cp2j
 #define PortRule_ChargeWasBroken PortRule_ChargeWasBroken_cp2j
 #define PortRule_ChoiceClearsFlinch PortRule_ChoiceClearsFlinch_cp2j
+#define PortRule_ClauseText PortRule_ClauseText_cp2j
+#define PortRule_ClausesCountPartner PortRule_ClausesCountPartner_cp2j
 #define PortRule_ComAction PortRule_ComAction_cp2j
 #define PortRule_ComChooses PortRule_ComChooses_cp2j
 #define PortRule_ComChoosesNow PortRule_ComChoosesNow_cp2j
