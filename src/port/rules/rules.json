@@ -11323,7 +11323,7 @@
     },
     {
       "id": "explosion.on_miss",
-      "level": "uncommon",
+      "level": "top",
       "title": "User survives Explosion if it breaks a Substitute",
       "question": "Is there any case where the user of Explosion or Self-Destruct does not faint?",
       "category": "Individual moves",
