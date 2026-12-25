@@ -24,7 +24,7 @@ void Text_InitStringTables(void) {
     // the battle command menu
     sJpTextFile[0x1E][0x9E] = "たたかう";
     sJpTextFile[0x1E][0x9F] = "ポケモン";
-    for (i = 0; i <= PORT_TYPE_INDEX_DARK; i++) {
+    for (i = 0; i <= PORT_TYPE_INDEX_FAIRY; i++) {
         sJpTextFile[0x26][i] = D_80071D88[i].type_name;
     }
     for (i = 0; i < 165; i++) {
@@ -209,9 +209,12 @@ char* Text_GetString(char* text, s32 text_length, char** string_array, u32 file_
         Text_SubstituteTokens(text, text_length, (s8*)name);
         return text;
     }
-    if (string_array == sTextTables[0x26] && file_number == PORT_TYPE_INDEX_DARK) {
-        // PORT: the Dark type, which the ROM's type names lack (type_symbols.h)
-        const char* name = Port_TextPortString("PORT_TYPE_DARK");
+    if (string_array == sTextTables[0x26] && file_number >= PORT_TYPE_INDEX_DARK &&
+        file_number <= PORT_TYPE_INDEX_FAIRY) {
+        // PORT: the types the ROM's type names lack (type_symbols.h)
+        const char* name = Port_TextPortString(file_number == PORT_TYPE_INDEX_DARK    ? "PORT_TYPE_DARK"
+                                               : file_number == PORT_TYPE_INDEX_STEEL ? "PORT_TYPE_STEEL"
+                                                                                      : "PORT_TYPE_FAIRY");
         if (text == NULL) {
             return (char*)name;
         }

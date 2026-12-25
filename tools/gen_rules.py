@@ -2,6 +2,9 @@
 """Writes the tables of the battle rules from src/port/rules/rules.json:
   src/port/generated/rule_ids.h      the rules and their options, as enums (for the rule functions, C)
   src/port/generated/rule_table.inc  the same with their texts and rule sets (for rules.cpp)
+  translation/rules.csv              a row for every text, in the page's order, with its translations. They are found by
+                                     the English text, so a text changed in rules.json starts again with empty cells
+                                     (the launcher shows the English for these; git has the old ones).
 
 Usage: tools/gen_rules.py            write them
        tools/gen_rules.py --check    fail if they are not what rules.json gives
@@ -12,17 +15,18 @@ rules.json holds every rule the games disagree on, with the answer ("option") of
   "depends_on"  when the rule matters, {rule id: option id}: all of these have to be chosen, or the page hides the rule
                 and a rule set matches whatever it says. A list of option ids means any of them; a list of such objects
                 means any of those.
-  "options"     each with the rule sets that have it. "works": a rule function in src/port/rules acts on it, and the
-                launcher offers it. The others are still to be written; until then nobody can choose them.
+  "options"     each with the rule sets that have it. A rule function in src/port/rules acts on each of them.
 "not_applicable" is the answer of a rule set to which the rule means nothing; it is never offered.
-To make an option work, mark it, run this tool and write the function. Once an option works its id is in players'
-settings: don't change it any more."""
-import json, pathlib, re, sys
+To add an option, write it there, run this tool and write the function. Its id is in players' settings from then on:
+don't change it any more."""
+import csv, io, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/port/rules/rules.json"
 IDS = ROOT / "src/port/generated/rule_ids.h"
 TABLE = ROOT / "src/port/generated/rule_table.inc"
+TEXTS = ROOT / "translation/rules.csv"
+LANGUAGES = ["es", "jp", "pt", "de", "ko", "fr", "it"]
 LEVELS = ["top", "common", "uncommon", "edgecase"]
 OWN = "stadium1"  # this game: what every rule falls back to
 
@@ -59,19 +63,13 @@ def load():
         keys = [o["id"] for o in rule["options"]]
         if len(keys) != len(set(keys)) or any(not re.fullmatch(r"[a-z0-9_]+", k) for k in keys):
             errors.append(f"{name}: option ids are unique, in lower case")
-        works = [o for o in rule["options"] if o.get("works")]
-        own = next((o for o in rule["options"] if OWN in o["sets"]), {"id": "not_applicable"})
-        if works and not own.get("works") and own["id"] != "not_applicable":
-            errors.append(f"{name}: the {OWN} option has to work too")
-        if any(o["id"] == "not_applicable" for o in works):
-            errors.append(f"{name}: not_applicable is nothing to choose")
-        if len(works) == 1:
-            errors.append(f"{name}: one working option is no choice")
+        if len([k for k in keys if k != "not_applicable"]) < 2:
+            errors.append(f"{name}: one option is no choice")
     rules = {r["id"]: r for r in data["rules"]}
     ids = {name: [o["id"] for o in rule["options"]] for name, rule in rules.items()}
     for name, key in data["replay_viewer"].items():
-        if key not in [o["id"] for o in rules.get(name, {"options": []})["options"] if o.get("works")]:
-            errors.append(f"replay_viewer: {name} has no working option {key}")
+        if key not in [o["id"] for o in rules.get(name, {"options": []})["options"]]:
+            errors.append(f"replay_viewer: {name} has no option {key}")
     needs = {name: set() for name in rules}
     for name, rule in rules.items():
         for condition in conditions(rule):
@@ -99,11 +97,10 @@ def ids(data):
     out = ["// Written by tools/gen_rules.py from src/port/rules/rules.json. Do not edit.",
            "#ifndef PORT_RULE_IDS_H", "#define PORT_RULE_IDS_H", "", "enum {"]
     out += [f"    RULE_{constant(r['id'])}," for r in data["rules"]]
-    out += ["    RULE_COUNT", "};", "", "// the options that work"]
+    out += ["    RULE_COUNT", "};", ""]
     for rule in data["rules"]:
-        works = [f"RULE_{constant(rule['id'])}__{constant(o['id'])} = {i}" for i, o in enumerate(rule["options"]) if o.get("works")]
-        if works:
-            out.append("enum { " + ", ".join(works) + " };")
+        keys = [f"RULE_{constant(rule['id'])}__{constant(o['id'])} = {i}" for i, o in enumerate(rule["options"])]
+        out.append("enum { " + ", ".join(keys) + " };")
     return "\n".join(out + ["", "#endif", ""])
 
 
@@ -115,15 +112,14 @@ def table(data):
            f"constexpr int kOwnRuleSet = {sets.index(OWN)};", "const RuleSet kRuleSets[] = {"]
     out += [f"    {{ {string(s['id'])}, {string(s['name'])}, {string(s['short'])}, {str(s['preset']).lower()} }}," for s in data["rule_sets"]]
     out += ["};", "const char* const kRuleChapters[] = {"] + [f"    {string(c)}," for c in chapters] + ["};"]
-    out.append("const RuleOption kRuleOptions[] = { // id, works, rule sets (bits), label, detail")
+    out.append("const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail")
     first, firsts = 0, []
     for rule in data["rules"]:
         firsts.append(first)
         first += len(rule["options"])
         for o in rule["options"]:
             bits = sum(1 << sets.index(s) for s in o["sets"])
-            works = str(o.get("works", False)).lower()
-            out.append(f"    {{ {string(o['id'])}, {works}, 0x{bits:02X}, {string(o['label'])}, {string(o['detail'])} }},")
+            out.append(f"    {{ {string(o['id'])}, 0x{bits:02X}, {string(o['label'])}, {string(o['detail'])} }},")
     out += ["};", "const RuleCondition kRuleConditions[] = { // rule, options (bits), which of the alternatives"]
     first_condition, spans = 0, []
     for rule in data["rules"]:
@@ -148,18 +144,46 @@ def table(data):
     return "\n".join(out + ["};", ""])
 
 
+def texts(data):
+    """rules.csv: the texts the launcher shows, each once, with the translations the file has"""
+    where = {}  # text -> what it is, for the translator
+    for s in data["rule_sets"]:
+        where.setdefault(s["name"], "A rule set")
+    for s in data["rule_sets"]:
+        where.setdefault(s["short"], "A rule set, short (190 px hold several of them)")
+    for rule in data["rules"]:
+        where.setdefault(rule["category"], "Heading")
+    for rule in data["rules"]:
+        where.setdefault(rule["title"], f"Title of {rule['id']}")
+        where.setdefault(rule["question"], "Its question")
+        for option in rule["options"]:
+            if option["id"] != "not_applicable":
+                where.setdefault(option["label"], f"Option of {rule['id']} (a button)")
+                if option["detail"]:
+                    where.setdefault(option["detail"], "What that option means")
+    known = {}
+    if TEXTS.exists():
+        with open(TEXTS, encoding="utf-8", newline="") as f:
+            known = {row["en"]: row for row in csv.DictReader(f)}
+    out = io.StringIO()
+    rows = csv.writer(out, lineterminator="\n")
+    rows.writerow(["en", *LANGUAGES, "note"])
+    for text, note in where.items():
+        rows.writerow([text, *(known.get(text, {}).get(language, "") for language in LANGUAGES), note])
+    return out.getvalue()
+
+
 def main():
     data = load()
     stale = []
-    for path, text in ((IDS, ids(data)), (TABLE, table(data))):
+    for path, text in ((IDS, ids(data)), (TABLE, table(data)), (TEXTS, texts(data))):
         if "--check" not in sys.argv[1:]:
             path.write_text(text, encoding="utf-8")
         elif not path.exists() or path.read_text(encoding="utf-8") != text:
             stale.append(str(path.relative_to(ROOT)))
     if stale:
         sys.exit("out of date, run tools/gen_rules.py: " + ", ".join(stale))
-    working = sum(any("works" in o for o in r["options"]) for r in data["rules"])
-    print(f"OK: {len(data['rules'])} rules, {working} of them work")
+    print(f"OK: {len(data['rules'])} rules")
 
 
 if __name__ == "__main__":

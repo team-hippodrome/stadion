@@ -32,6 +32,12 @@ class Battle:
                   "Battle_Random@Battle_CheckMonCanAct": 255}
         forced.update({k.replace("_at_", "@"): v for k, v in rolls.items()})
         self.lines += [f"rule {name} {value}" for name, value in forced.items()]
+        self.extra = []
+
+    def also(self, *battles):
+        """more battles for the same option; their states are in ["also"]"""
+        self.extra = list(battles)
+        return self
 
 
 FAST = {"spd": 900}
@@ -76,16 +82,21 @@ def action(s, words):
 
 
 def play(out, binary, battle, rule):
-    """the state after the last action, and after every action as ["all"]"""
+    """the state after the last action, after every action as ["all"], and at the battle's end as ["over"]"""
     out.mkdir(parents=True, exist_ok=True)
     case = out / "script.txt"  # (battle_boot copies it to case.txt)
     case.write_text("\n".join(battle.lines) + "\n")
     command = [sys.executable, str(ROOT / "tools/battle_boot.py"), "--bin", binary, "--out", str(out), "--case", str(case), "--trace"]
     if sys.platform.startswith("linux") and "DISPLAY" not in os.environ and shutil.which("xvfb-run"):
         command = ["xvfb-run", "-a", "-s", "-screen 0 640x480x24"] + command
-    env = dict(os.environ, PORT_RULES=f"stadium1 {battle.rules} {rule}", PORT_RENDER_EVERY="0", PORT_LOG_FILE=str(out / "port.log"))
+    env = dict(os.environ, PORT_RULES=f"stadium1 {battle.rules} {rule}", PORT_RENDER_EVERY="0", PORT_LOG_FILE=str(out / "port.log"),
+               PORT_XCHECK_OVER="1")
     with open(out / "boot.log", "w") as log:
         subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=120)
-    states = [bx.decode_event(r, "<") for r in bx.parse_trace(str(out / "trace.txt"))
-              if r["t"] == "E" and r["name"] == "resolved"]
-    return dict(states[-1], all=states)
+    events = [bx.decode_event(r, "<") for r in bx.parse_trace(str(out / "trace.txt")) if r["t"] == "E"]
+    states = [e for e in events if e["event"] in ("resolved", "turnend")]  # turnend: the damage at a turn's end
+    over = [e for e in events if e["event"] == "over"]  # only of a battle that has ended
+    also = [play(out / f"also{n}", binary, other, rule) for n, other in enumerate(battle.extra)]
+    # turns: the state as each turn begins, the only one that has all of the turn before
+    return dict(states[-1], all=states, turns=[e for e in events if e["event"] == "turn"], also=also,
+                over=over[-1] if over else None, log=(out / "port.log").read_text(errors="replace"))

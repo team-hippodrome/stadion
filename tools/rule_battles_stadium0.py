@@ -5,7 +5,8 @@ ICE_BEAM, WRAP, METRONOME, MIRROR_MOVE, COUNTER, BIDE, DOUBLE_KICK, THRASH, HAZE
 NIDOKING = 34
 NORMAL, FLYING, POISON, GROUND, GHOST = 0, 2, 3, 4, 8  # types
 TRAPPING, CHARGING, SUBSTITUTE_UP, CONFUSED, FREEZE = 0x20, 0x10, 0x10, 0x80, 0x20
-SAME_DAMAGE = {"Battle_Random_at_Battle_ApplyDamageRandomFactor": 255}
+# (the compiler may put Battle_ApplyDamageRandomFactor into its caller)
+SAME_DAMAGE = {"Battle_Random_at_Battle_ApplyDamageRandomFactor": 255, "Battle_Random_at_ProcessBattleTurn": 255}
 BIG = {"maxhp": 900, "hp": 900}
 
 
@@ -118,12 +119,16 @@ BATTLES = {
                              **SAME_DAMAGE),
                       lambda s: lost(s, 1) / lost(s, 0),
                       {"twice_the_last_strike_only": 1, "twice_the_total_of_all_strikes": 2}),
-    # what b lost for what a took on the two storing turns
+    # what b lost for what a took on the two storing turns; then a slower b, which has chosen Splash by the time a stores
     "bide.damage_accounting/multi_hit": (Battle(mon(SNORLAX, BIDE, **BIG), mon(SNORLAX, DOUBLE_KICK, **BIG, **FAST),
                                                 "m0 m0 m0", "m0 m0 m0", turns=3, Battle_Random_at_BattleEffect_Bide=0,
-                                                **SAME_DAMAGE),
-                                         lambda s: lost(s, 1) / (s["all"][0]["0.rt.hp"] - s["0.rt.hp"]),
-                                         {"only_the_last_strike": 1, "all_strikes": 2}),
+                                                **SAME_DAMAGE).also(
+                                             Battle(mon(SNORLAX, BIDE, **BIG, **FAST), mon(SNORLAX, DOUBLE_KICK, SPLASH, **BIG),
+                                                    "m0 m0 m0", "m0 m1 m1", turns=3, Battle_Random_at_BattleEffect_Bide=0,
+                                                    rules="bide.damage_accounting/no_new_damage=nothing", **SAME_DAMAGE)),
+                                         lambda s: (lost(s, 1) / (s["all"][0]["0.rt.hp"] - s["0.rt.hp"]),
+                                                    lost(s["also"][0], 1) / lost(s["also"][0], 0)),
+                                         {"only_the_last_strike": (1, 1), "all_strikes": (2, 2)}),
     # the drain is 50, and b has 3 HP left
     "seed.drain_from_low_hp": (Battle(mon(MEWTWO, 73, SPLASH, maxhp=400, hp=100, **FAST),
                                       [mon(CHANSEY, SPLASH, maxhp=800, hp=3), idle], "m0 m1", "m0 s1", turns=2),

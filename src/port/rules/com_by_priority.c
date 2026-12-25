@@ -7,6 +7,7 @@
 // that the species can learn.
 //
 // The places where the original has a slip that decides something are marked "sic".
+#include "com.h"
 #include "rule_answers.h"
 #include "math.h"
 #include "pokemon.h"
@@ -473,6 +474,9 @@ void PortRule_ComPicksTeam(TeamRoster* player, TeamRoster* partner, TeamRoster* 
     f32 ratio, best_ratio = 0.0f;
 
     sCom.ready = FALSE;
+    if (Com_PicksByOthers(player, partner, com, order, count)) {
+        return;
+    }
     if (!RULE_IS(AI_TRAINER_SPECIFIC_PICKS, BY_MATCH_UP_WITH_SPECIAL_RULES)) {
         return;
     }
@@ -1056,7 +1060,8 @@ static void LookAround(void) {
 }
 
 // The computer's decision: a move slot, or 4 + a party slot. games_own: the engine's.
-s32 PortRule_ComChooses(s32 games_own) {
+s32 PortRule_ComChooses(s32 engines) {
+    s32 games_own = Com_ChooseByOthers(engines); // the other computer opponents
     s32 fainted = sActivePokemon[1]->state.runtime.displayHp == 0;
     s32 choice = games_own, wanted;
     s32 by_priority = RULE_IS(AI_MOVE_CHOICE, A_FIXED_LIST_OF_PRIORITIES);
@@ -1101,6 +1106,7 @@ void PortRule_ComSawMoves(s32 order) {
     const BattleMonRuntime *own, *foe;
     s32 i, pp;
 
+    Com_SawMoves();
     if (!sCom.ready || sCom.own == NULL) {
         return;
     }

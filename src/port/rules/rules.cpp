@@ -46,7 +46,7 @@ int OptionOf(int rule, int ruleSet) {
     const auto options = RuleOptions(rule);
     auto find = [&](int set) {
         for (int o = 0; o < (int)options.size(); o++) {
-            if (options[o].In(set) && strcmp(options[o].id, "not_applicable") != 0) return o;
+            if (options[o].In(set) && options[o].Offered()) return o;
         }
         return -1;
     };
@@ -57,13 +57,9 @@ int OptionOf(int rule, int ruleSet) {
     return std::max(option, 0);
 }
 
-// a rule set's answers; this game's where its own does not work yet
 Answers AnswersOf(int ruleSet) {
     Answers a;
-    for (int r = 0; r < RULE_COUNT; r++) {
-        const int o = OptionOf(r, ruleSet);
-        a[r] = (uint8_t)(RuleOptions(r)[o].works ? o : OptionOf(r, kOwnRuleSet));
-    }
+    for (int r = 0; r < RULE_COUNT; r++) a[r] = (uint8_t)OptionOf(r, ruleSet);
     return a;
 }
 
@@ -99,7 +95,7 @@ bool Parse(const std::string& text, Choice& out) {
         if (rule < 0) continue;
         const auto options = RuleOptions(rule);
         for (int o = 0; o < (int)options.size(); o++) {
-            if (options[o].works && word.compare(eq + 1, std::string::npos, options[o].id) == 0) {
+            if (options[o].Offered() && word.compare(eq + 1, std::string::npos, options[o].id) == 0) {
                 out.answers[rule] = (uint8_t)o;
             }
         }
@@ -155,8 +151,8 @@ std::span<const char* const> RuleChapters() {
     return kRuleChapters;
 }
 
-bool RuleWorks(int rule) {
-    return RuleOptions(rule)[OptionOf(rule, kOwnRuleSet)].works;
+bool RuleOption::Offered() const {
+    return strcmp(id, "not_applicable") != 0;
 }
 
 bool RuleActive(int rule) {
@@ -168,25 +164,12 @@ int RuleChoice(int rule) {
 }
 
 void ChooseRuleOption(int rule, int option) {
-    if (!RuleOptions(rule)[option].works) return;
+    if (!RuleOptions(rule)[option].Offered()) return;
     Current().answers[rule] = (uint8_t)option;
     Save();
 }
 
-RuleSetProgress RuleSetState(int ruleSet) {
-    Answers wanted;
-    for (int r = 0; r < RULE_COUNT; r++) wanted[r] = (uint8_t)OptionOf(r, ruleSet);
-    RuleSetProgress p = { 0, 0 };
-    for (int r = 0; r < RULE_COUNT; r++) {
-        if (wanted[r] == OptionOf(r, kOwnRuleSet) || !Active(r, wanted)) continue;
-        p.total++;
-        if (RuleOptions(r)[wanted[r]].works) p.working++;
-    }
-    return p;
-}
-
 void ChooseRuleSet(int ruleSet) {
-    if (!RuleSetState(ruleSet).Ready()) return;
     Current() = { ruleSet, AnswersOf(ruleSet) };
     Save();
 }
@@ -194,7 +177,7 @@ void ChooseRuleSet(int ruleSet) {
 int ChosenRuleSet() {
     const Answers& now = Current().answers;
     for (int s = 0; s < (int)std::size(kRuleSets); s++) {
-        if (!kRuleSets[s].preset || !RuleSetState(s).Ready()) continue;
+        if (!kRuleSets[s].preset) continue;
         const Answers set = AnswersOf(s);
         bool same = true;
         for (int r = 0; r < RULE_COUNT && same; r++) same = now[r] == set[r] || !Active(r, now);
@@ -230,4 +213,8 @@ extern "C" void Port_FreezeRules(int replay) {
 
 extern "C" int Port_RuleAnswer(int rule) {
     return Port::sBattle[rule];
+}
+
+extern "C" int Port_RuleChosen(int rule) {
+    return Port::Current().answers[rule];
 }

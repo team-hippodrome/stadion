@@ -95,12 +95,15 @@ __attribute__((noinline)) s32 BattleAI_RandomBelowInclusive(s32 arg0) { // PORT:
     if (arg0 <= 0) {
         return 0;
     }
+    if (PortRule_ComSharesRandom(arg0, &var_v1)) { // PORT: battle rules
+        return var_v1;
+    }
     if (Port_XcheckRandom(2, arg0, &var_v1,
                           __builtin_return_address(0))) { // PORT: battle cross-check against ares (src/port/xcheck.cpp)
         return var_v1;
     }
 
-    var_v1_1 = (osGetCount() & 0xFF0) >> 4;
+    var_v1_1 = (PortRule_TimerReading(osGetCount(), 2) & 0xFF0) >> 4; // PORT: battle rules
     var_v1_2 = var_v1_1;
     while (var_v1_2 > 0) {
         D_843C6150 = (D_843C6150 * 0x49967AD5) + 0x3039;
@@ -167,9 +170,10 @@ u8 BattleAI_EstimateCriticalHitChance(BattleMonRuntime* arg0, BattleMonRuntime* 
     if (var_v1 <= 0) {
         var_v1 = 1;
     }
-    return PortRule_CritChance(var_v1, gSpeciesData[arg0->id - 1].baseSpeed, // PORT: battle rules
-                               arg0->volatileStatusFlags & 4,
-                               (arg2 == 2) || (arg2 == 0x4B) || (arg2 == 0x98) || (arg2 == 0xA3));
+    return PortRule_CritChance(arg0, var_v1, // PORT: battle rules
+                               PortRule_BaseSpeed(arg0->id, gSpeciesData[arg0->id - 1].baseSpeed),
+                               // PORT: battle rules
+                               PortRule_IsHighCrit(arg2, (arg2 == 2) || (arg2 == 0x4B) || (arg2 == 0x98) || (arg2 == 0xA3)));
 }
 
 u16 BattleAI_ApplyMoveEffectDamageOverride(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
@@ -238,7 +242,7 @@ void BattleAI_ApplyTypeEffectAndStab(BattleMonRuntime* arg0, BattleMonRuntime* a
             D_843C613A += D_843C613A >> 1;
         }
 
-        var_v0 = sTypeEffects;
+        var_v0 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
         while (var_v0->unk_00 != 0xFF) {
             if ((var_v0->unk_00 == tmp3) && ((var_v0->unk_01 == tmp11) || (var_v0->unk_01 == tmp21))) {
                 D_843C613A = (D_843C613A * var_v0->unk_02) / 10;
@@ -261,9 +265,9 @@ void BattleAI_PrepareDamageCalcState(BattleMonRuntime* arg0, BattleMonRuntime* a
     D_843C613A = 0;
     D_843C613C = D_843C6148.unk_02;
     if (D_843C613C) {
-        if (D_843C6148.unk_03 < 0x14) {
+        if (!PortRule_MoveIsSpecial(D_843C6148.unk_00, D_843C6148.unk_03)) { // PORT: battle rules
             D_843C6140 = arg1->modifiedDefense;
-            if (arg1->uniqueStatusFlags & 4) {
+            if (PortRule_ScreenDoubles(arg0, arg1, 0)) { // PORT: battle rules
                 D_843C6140 *= 2;
             }
 
@@ -274,20 +278,21 @@ void BattleAI_PrepareDamageCalcState(BattleMonRuntime* arg0, BattleMonRuntime* a
                 D_843C613E = arg0->modifiedAttack;
             }
         } else {
-            D_843C6140 = arg1->modifiedSpecial;
-            if (arg1->uniqueStatusFlags & 2) {
+            D_843C6140 = PortRule_SpDef(arg1, arg1->modifiedSpecial); // PORT: battle rules
+            if (PortRule_ScreenDoubles(arg0, arg1, 1)) { // PORT: battle rules
                 D_843C6140 *= 2;
             }
 
             if (D_843C6144 != 0) {
-                D_843C6140 = arg1->unmodifiedSpecial;
+                D_843C6140 = PortRule_SpDefUnstaged(arg1, arg1->unmodifiedSpecial); // PORT: battle rules
                 D_843C613E = arg0->unmodifiedSpecial;
             } else {
                 D_843C613E = arg0->modifiedSpecial;
             }
         }
 
-        if (D_843C613E & 0xFF00) {
+        if (PortRule_ScalesStats(&D_843C613E, &D_843C6140)) { // PORT: battle rules
+        } else if (D_843C613E & 0xFF00) {
             if (D_843C6140 & 0xFF00) {
                 D_843C613E >>= 2;
                 D_843C6140 >>= 2;
@@ -298,7 +303,7 @@ void BattleAI_PrepareDamageCalcState(BattleMonRuntime* arg0, BattleMonRuntime* a
         }
 
         D_843C6142 = arg0->unk_26;
-        if (D_843C6144 != 0) {
+        if (D_843C6144 != 0 && PortRule_CritDoublesLevel()) { // PORT: battle rules
             D_843C6142 *= 2;
         }
     }
@@ -306,8 +311,9 @@ void BattleAI_PrepareDamageCalcState(BattleMonRuntime* arg0, BattleMonRuntime* a
 
 void BattleAI_CalcDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
     u8 tmp = D_843C6148.unk_01;
+    s32 port_damage;
 
-    if (tmp == 7) {
+    if (tmp == 7 && PortRule_ExplosionHalvesDefense()) { // PORT: battle rules
         D_843C6140 >>= 1;
         if (D_843C6140 == 0) {
             D_843C6140 = 1;
@@ -318,7 +324,9 @@ void BattleAI_CalcDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
         D_843C6140 = 1;
     }
 
-    D_843C613A += (((((D_843C6142 * 2) / 5) + 2) * D_843C613C * D_843C613E) / D_843C6140) / 50;
+    port_damage = D_843C613A + (((((D_843C6142 * 2) / 5) + 2) * D_843C613C * D_843C613E) / D_843C6140) / 50; // PORT: battle rules
+    port_damage = PortRule_CritRaw(port_damage, D_843C6144); // PORT: battle rules
+    D_843C613A = port_damage;
 
     if (D_843C613A >= 0x3E5) {
         D_843C613A = 0x3E4;
@@ -326,6 +334,8 @@ void BattleAI_CalcDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
 
     if (D_843C613C != 0) {
         D_843C613A += 2;
+        D_843C613A = PortRule_BaseDamage(D_843C613A, port_damage); // PORT: battle rules
+        D_843C613A = PortRule_CritDamage(D_843C613A, D_843C6144);  // PORT: battle rules
     }
 }
 
@@ -341,6 +351,7 @@ u16 BattleAI_PredictDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1, u8 ar
 
     if (arg3 != 0) {
         BattleAI_ApplyTypeEffectAndStab(arg0, arg1);
+        D_843C613A = PortRule_ComFinalDamage(D_843C613A, arg0, arg1, PortRule_MoveIsSpecial(D_843C6148.unk_00, D_843C6148.unk_03), D_843C6144); // PORT: battle rules
     }
 
     BattleAI_ClampDamageRatio();
@@ -358,6 +369,7 @@ s32 BattleAI_PredictPlainDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1, 
         D_843C613A = 2;
     }
     BattleAI_ApplyTypeEffectAndStab(arg0, arg1);
+    D_843C613A = PortRule_ComFinalDamage(D_843C613A, arg0, arg1, PortRule_MoveIsSpecial(D_843C6148.unk_00, D_843C6148.unk_03), 0); // PORT: battle rules
     return BattleAI_ApplyMoveEffectDamageOverride(arg0, arg1);
 }
 
@@ -518,7 +530,7 @@ u16 BattleAI_ScaleStatLow(BattleMonRuntime* arg0) {
 }
 
 f32 Battle_GetTypeEffectiveness(u8 arg0, BattleMonRuntime* arg1) {
-    TypeEffectivenessEntry* var_v0 = &sTypeEffects[0];
+    TypeEffectivenessEntry* var_v0 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
     u8 temp_v1 = arg1->types[0];
     u8 temp_a2 = arg1->types[1];
     f32 var_fv1 = 1.0f;
@@ -1250,14 +1262,14 @@ void BattleAI_PickBestMove(BattleMonRuntime* arg0, BattleMonRuntime* arg1, u16* 
         if (((var_a1 != 0x26) && (gMoveData[arg4 - 1].effect != 7)) || (arg5 == 0)) {
             switch (arg5) {
                 case 1:
-                    if ((gMoveData[arg4 - 1].type < 0xA) && (temp_v0 >= *arg2)) {
+                    if ((!PortRule_MoveIsSpecial(arg4, gMoveData[arg4 - 1].type)) && (temp_v0 >= *arg2)) { // PORT: battle rules
                         *arg3 = arg4;
                         *arg2 = temp_v0;
                     }
                     break;
 
                 case 2:
-                    if ((gMoveData[arg4 - 1].type >= 0xB) && (temp_v0 >= *arg2)) {
+                    if ((PortRule_MoveIsSpecial(arg4, gMoveData[arg4 - 1].type)) && (temp_v0 >= *arg2)) { // PORT: battle rules
                         *arg3 = arg4;
                         *arg2 = temp_v0;
                     }
@@ -1388,7 +1400,7 @@ s32 BattleAI_ScoreAllCandidateMoves(BattleAiMonState* arg0, BattleAiMonState* ar
         } else {
             spD6 = 0;
         }
-    } else if (temp_s2->volatileStatusFlags & 0x40) {
+    } else if (temp_s2->volatileStatusFlags & PortRule_LockedFlags() & 0x40) { // PORT: battle rules
         *arg2 = 0x63;
         spD6 = BattleAI_ScoreMove(temp_s2, &arg1->unk_12, 0x63);
     } else if (((arg0->unk_01 | (arg0->unk_01 >> 4)) ^ 0xF) != 0) {
@@ -1489,12 +1501,15 @@ u8 BattleAI_CalcStagedMovePower(BattleMonRuntime* arg0, BattleMonRuntime* arg1, 
         var_a3 = 0xFF;
     }
 
-    var_t0 = (var_a3 * var_a0[tmp1 - 1].multiplier) / var_a0[tmp1 - 1].divisor;
-    if (var_t0 == 0) {
-        var_t0 = 1;
-    }
+    var_t0 = PortRule_StagedAccuracy(var_a3, tmp1, arg1->statChanges[5], var_a0, gMoveData[arg2 - 1].effect); // PORT: battle rules
+    if (var_t0 < 0) { // PORT: battle rules
+        var_t0 = (var_a3 * var_a0[tmp1 - 1].multiplier) / var_a0[tmp1 - 1].divisor;
+        if (var_t0 == 0) {
+            var_t0 = 1;
+        }
 
-    var_t0 = (var_t0 * var_a0[tmp2 - 1].multiplier) / var_a0[tmp2 - 1].divisor;
+        var_t0 = (var_t0 * var_a0[tmp2 - 1].multiplier) / var_a0[tmp2 - 1].divisor;
+    }
     if (PortRule_SwiftIgnoresStages() && (arg2 == 0x81)) { // PORT: battle rules
         var_t0 = 0xFF;
     }
@@ -1637,7 +1652,8 @@ void BattleAI_BuildMoveCandidateScores(BattleAiMonState* arg0, BattleAiMonState*
             (var_s2->unk_03 != 0x27) && (var_s2->unk_03 != 0x2B)) {
 #else
         if ((var_s3->immobilizedReason & 0x40) && (var_s0->modifiedSpeed >= var_s3->modifiedSpeed) &&
-            (var_s2->unk_03 != 0x27) && (var_s2->unk_03 != 0x2B) && (var_s2->unk_03 != 0x11)) {
+            (var_s2->unk_03 != 0x27) && (var_s2->unk_03 != 0x2B) &&
+            (!PortRule_SwiftHitsFlyAndDig() || (var_s2->unk_03 != 0x11))) { // PORT: battle rules
 #endif
             var_s1 = 0;
         }
@@ -2541,7 +2557,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         }
                         var_s1 *= (0xD - temp_s6->statChanges[0]) / 12.0f;
                         for (j = 0; j < arg2; j++) {
-                            if ((gMoveData[arg3[j].unk_00 - 1].type < 0xA) && (arg3[j].unk_0A != 0)) {
+                            if ((!PortRule_MoveIsSpecial(arg3[j].unk_00, gMoveData[arg3[j].unk_00 - 1].type)) && (arg3[j].unk_0A != 0)) { // PORT: battle rules
                                 var_s0 = 0;
                             }
                         }
@@ -2563,7 +2579,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                     var_s0 = 1;
                     var_s1 += spB7 * 4;
                     for (j = 0; j < arg2; j++) {
-                        if ((gMoveData[arg3[j].unk_00 - 1].type < 0xA) && (arg3[j].unk_0A != 0)) {
+                        if ((!PortRule_MoveIsSpecial(arg3[j].unk_00, gMoveData[arg3[j].unk_00 - 1].type)) && (arg3[j].unk_0A != 0)) { // PORT: battle rules
                             var_s0 = 0;
                         }
                     }
@@ -2586,7 +2602,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         var_s1 += spB6 * 6;
                         if (temp_s7->unk_14 >= 0x9A) {
                             var_s1 -= temp_t0 * 6;
-                        } else if (gMoveData[temp_s7->unk_05 - 1].type < 0xA) {
+                        } else if (!PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                             var_s1 += spB6 * 6;
                         }
                         if (temp_s7->unk_14 == 0xFF) {
@@ -2605,7 +2621,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         spF8 = 1;
                     }
                 } else {
-                    if (gMoveData[temp_s7->unk_05 - 1].type < 0xA) {
+                    if (!PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                         var_s1 += spB6 * 4;
                     }
                     var_s1 += spB6 * 4;
@@ -2668,7 +2684,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         var_s1 += spB7 * 7;
                         if (temp_s7->unk_14 >= 0x9A) {
                             var_s1 -= temp_t0 * 7;
-                        } else if (gMoveData[temp_s7->unk_05 - 1].type >= 0xB) {
+                        } else if (PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                             var_s1 += spB6 * 7;
                         }
                         if (temp_s7->unk_14 == 0xFF) {
@@ -2683,7 +2699,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         spF8 = 1;
                     }
                 } else {
-                    if (gMoveData[temp_s7->unk_05 - 1].type >= 0xB) {
+                    if (PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                         var_s1 += spB6 * 2;
                     }
                     var_s1 += spB7 * 2;
@@ -2854,7 +2870,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         var_s1 += spB6 * 7;
                         if (BattleAI_IsCandidateScoreBelowPeers(arg3, i, arg2, 0x99) != 0) {
                             var_s1 -= temp_t0 * 7;
-                        } else if (gMoveData[temp_s7->unk_05 - 1].type >= 0xB) {
+                        } else if (PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                             var_s1 += spB6 * 7;
                         }
                         if (BattleAI_HasScoredMoveAtValue(arg3, arg2, 0xFF) != 0) {
@@ -3239,7 +3255,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                 if (arg4) {
                     if (!(temp_s6->uniqueStatusFlags & 2)) {
                         var_s1 += spB6 * 7;
-                        if (gMoveData[temp_s7->unk_05 - 1].type >= 0xB) {
+                        if (PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                             var_s1 += spB6 * 7;
                         }
                         if (temp_s7->unk_14 >= 0x9A) {
@@ -3260,7 +3276,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         spF8 = 1;
                     }
                 } else {
-                    if (gMoveData[temp_s7->unk_05 - 1].type >= 0xB) {
+                    if (PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                         var_s1 += spB6 * 3;
                     }
                     var_s1 += spB6 * 3;
@@ -3271,7 +3287,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                 if (arg4) {
                     if (!(temp_s6->uniqueStatusFlags & 4)) {
                         var_s1 += spB6 * 6;
-                        if (gMoveData[temp_s7->unk_05 - 1].type < 0xA) {
+                        if (!PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                             var_s1 += spB6 * 6;
                         }
                         if (temp_s7->unk_14 >= 0x9A) {
@@ -3292,7 +3308,7 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
                         spF8 = 1;
                     }
                 } else {
-                    if (gMoveData[temp_s7->unk_05 - 1].type < 0xA) {
+                    if (!PortRule_MoveIsSpecial(temp_s7->unk_05, gMoveData[temp_s7->unk_05 - 1].type)) { // PORT: battle rules
                         var_s1 += spB6 * 3;
                     }
                     var_s1 += spB6 * 3;
@@ -3633,8 +3649,8 @@ void BattleAI_InitTeamContext(TeamRoster* arg0, TeamRoster* arg1, BattleAiTeamSt
             arg2->unk_14[j + var_v1].unk_00 = j;
             arg2->unk_14[j + var_v1].unk_04 = 0;
             arg2->unk_14[j + var_v1].unk_12.id = temp_s7[j].species.id;
-            arg2->unk_14[j + var_v1].unk_12.types[0] = temp_s7[j].type1;
-            arg2->unk_14[j + var_v1].unk_12.types[1] = temp_s7[j].type2;
+            arg2->unk_14[j + var_v1].unk_12.types[0] = PortRule_SpeciesType(temp_s7[j].species.id, 0, temp_s7[j].type1); // PORT: battle rules
+            arg2->unk_14[j + var_v1].unk_12.types[1] = PortRule_SpeciesType(temp_s7[j].species.id, 1, temp_s7[j].type2); // PORT: battle rules
             arg2->unk_14[j + var_v1].unk_12.unk_26 = temp_s7[j].level;
 
             _bcopy(temp_s7[j].moves, &arg2->unk_14[j + var_v1].unk_12.moves[0], 4);
@@ -3693,6 +3709,7 @@ void BattleAI_InitTeamContext(TeamRoster* arg0, TeamRoster* arg1, BattleAiTeamSt
                 arg2->unk_14[j + var_v1].unk_12.modifiedSpecial = temp_s7[j].special;
             }
 
+            PortRule_ComStats(&arg2->unk_14[j + var_v1].unk_12); // PORT: battle rules
             arg2->unk_14[j + var_v1].unk_12.displayHp = arg2->unk_14[j + var_v1].unk_12.maxHp;
             arg2->unk_14[j + var_v1].unk_12.unmodifiedAttack = arg2->unk_14[j + var_v1].unk_12.modifiedAttack;
             arg2->unk_14[j + var_v1].unk_12.unmodifiedDefense = arg2->unk_14[j + var_v1].unk_12.modifiedDefense;
@@ -3889,7 +3906,7 @@ s32 BattleAI_GroupSharesTypeWeakness(BattleAiTeamState* arg0, u8* arg1, u8 arg2)
         for (j = 0; j < arg2; j++) {
             var_fv0 = 1.0f;
 
-            var_a3 = &sTypeEffects[0];
+            var_a3 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
             while (var_a3->unk_00 != 0xFF) {
                 if ((var_a3->unk_00 == i) &&
                     ((var_a3->unk_01 == sp28[j].unk_00) || (var_a3->unk_01 == sp28[j].unk_01))) {
@@ -3918,7 +3935,7 @@ s32 BattleAI_GroupSharesTypeWeakness(BattleAiTeamState* arg0, u8* arg1, u8 arg2)
         for (j = 0; j < arg2; j++) {
             var_fv0 = 1.0f;
 
-            var_a3 = &sTypeEffects[0];
+            var_a3 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
             while (var_a3->unk_00 != 0xFF) {
                 if ((var_a3->unk_00 == i) &&
                     ((var_a3->unk_01 == sp28[j].unk_00) || (var_a3->unk_01 == sp28[j].unk_01))) {
@@ -4851,7 +4868,8 @@ u8 BattleAI_ScoreAttackVsSwitch(BattleAiMonState* arg0, BattleAiMonState* arg1, 
         return 0;
     }
 
-    if ((sp40->immobilizedReason & 0x52) || (sp40->volatileStatusFlags & 0x28)) {
+    if (((sp40->immobilizedReason & 0x52) || (sp40->volatileStatusFlags & 0x28)) &&
+        !(arg2 == D_843C60A4 && PortRule_ComMayLeaveLock(sp40))) { // PORT: battle rules
         *arg4 = 0;
         return 0;
     }
@@ -4976,15 +4994,8 @@ u8 BattleAI_ScoreAttackVsSwitch(BattleAiMonState* arg0, BattleAiMonState* arg1, 
 }
 
 u16 BattleAI_ApplyStatStageModifier(u16* arg0, u16 arg1, u8 arg2) {
-    *arg0 = (arg1 * sStatStageMultipliers[arg2 - 1].multiplier) / sStatStageMultipliers[arg2 - 1].divisor;
+    *arg0 = PortRule_Staged(arg1, arg2); // PORT: battle rules (the stage table and the limit)
 
-    if (*arg0 == 0) {
-        *arg0 = 1;
-    }
-
-    if (*arg0 >= 0x3E8) {
-        *arg0 = 0x3E7;
-    }
     return *arg0;
 }
 
@@ -4992,7 +5003,7 @@ void BattleAI_SimulateStatBoostGuess(BattleMonRuntime* arg0, BattleMonRuntime* a
     u16 tmp;
 
     if (gMoveData[arg2 - 1].power != 0) {
-        if (gMoveData[arg2 - 1].type < 0xA) {
+        if (!PortRule_MoveIsSpecial(arg2, gMoveData[arg2 - 1].type)) { // PORT: battle rules
             if (arg3) {
                 tmp = arg1->unmodifiedAttack - BattleAI_RandomBelowInclusive(6);
                 tmp += 3;
@@ -5841,7 +5852,7 @@ label1:
     block_44:
         sp44 = BattleAI_SelectRandomUsableMoveSlot(D_843C60B4);
     }
-    return PortRule_ComChooses(sp44); // PORT: battle rules
+    return PortRule_ComUnbanned(PortRule_ComChooses(sp44)); // PORT: battle rules
 }
 
 void BattleAI_InitTrainerRecords(void) {

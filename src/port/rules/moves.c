@@ -29,13 +29,8 @@ s32 PortRule_TrappingHitCancelsRecharge(void) {
 }
 
 s32 PortRule_SubstituteStopsTrapping(BattleMonRuntime* target) {
-    return RULE_IS(SUB_TRAPPING, NEVER) && (target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE);
-}
-
-// Whether a held Pokémon's switch always ends the turn. Otherwise it does so only if the Pokémon had already lost a
-// turn to the hold, or the player opened its menu; the trapping move then starts anew on the newcomer.
-s32 PortRule_SwitchAlwaysEndsHoldersTurn(void) {
-    return !RULE_IS(TRAP_ON_TARGET_SWITCH, IT_LOSES_ITS_ACTION_REPEATS_IF);
+    return (RULE_IS(SUB_TRAPPING, NEVER) || RULE_IS(SUB_TRAPPING, ONLY_IF_THE_HIT_BREAKS)) &&
+           (target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE);
 }
 
 s32 PortRule_ChargeTurnIsLastMove(void) {
@@ -49,4 +44,66 @@ s32 PortRule_CounterKeepsCritText(void) {
 
 s32 PortRule_TransformBlocksDitto(void) {
     return !RULE_IS(SM_TRANSFORM_DITTO_BLOCK, ALLOWED);
+}
+
+// whether Bide also erases the effect of the move that the target has loaded
+s32 PortRule_BideErasesTargetsEffect(void) {
+    return RULE_IS(BIDE_ZEROES_BOTH_EFFECTS, YES_THE_EFFECT_OF_BOTH_SIDES);
+}
+
+// Recover, Softboiled and Rest compare the two bytes of the missing HP wrongly
+s32 PortRule_TakesHpForFull(s32 hp, s32 max_hp) {
+    return RULE_IS(HEAL_RECOVER_BUG, YES_THEY_FAIL_AT_255_511) && ((max_hp - hp) & 0xFF) == 0xFF;
+}
+
+// whether Fly or Dig protects from Transform. Most games look at the wrong side.
+s32 PortRule_TransformCannotCopy(BattleMonRuntime* user, BattleMonRuntime* target) {
+    if ((target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) &&
+        RULE_IS(SUB_BLOCKS_MIMIC_TRANSFORM_DISABLE_TRANSFORM, NO_TRANSFORM_FAILS)) {
+        return TRUE;
+    }
+    if (RULE_IS(SM_TRANSFORM_INVULNERABLE_BUG, NO_IT_FAILS)) {
+        return target->immobilizedReason & IMMOBILIZED_SEMI_INVULNERABLE;
+    }
+    if (RULE_IS(SM_TRANSFORM_INVULNERABLE_BUG, YES_THE_PLAYERS_OWN_FLY) && IsCom(user)) {
+        return FALSE;
+    }
+    return user->immobilizedReason & IMMOBILIZED_SEMI_INVULNERABLE;
+}
+
+void PortRule_Transformed(ActivePokemon* user) {
+    if (RULE_IS(SM_TRANSFORM_SLOT_RESET, THE_FIRST_SLOT) && !IsCom(&user->state.runtime)) {
+        user->state.moveIndex = 0;
+        user->state.selectedMoveIndex = 0;
+    }
+}
+
+// the user of Self-Destruct or Explosion is down before its target is hit
+s32 PortRule_ExplosionUserFaintsFirst(void) {
+    return RULE_IS(DMG_EXPLOSION_KO_ORDER, BEFORE_THE_DAMAGE);
+}
+
+// whether the damage of a later strike is worked out again
+s32 PortRule_StrikesAnew(void) {
+    return RULE_IS(MULTI_DAMAGE_SAME, NO_CRITICAL_HIT_AND_RANDOM_FACTOR);
+}
+
+// Thunder Wave looks for a Ground type before an existing status
+s32 PortRule_GroundBeforeStatus(const BattleMonRuntime* user, const BattleMonRuntime* target) {
+    return (RULE_IS(ACC_THUNDER_WAVE_IMMUNE_BEFORE_ROLL, ACCURACY_IS_ROLLED_FIRST_BUT_GROUND) ||
+            RULE_IS(ACC_THUNDER_WAVE_IMMUNE_BEFORE_ROLL, GROUND_TYPE_THEN_ACCURACY_THEN_EXISTING)) &&
+           user->moveCache.type == ELECTRIC && (target->types[0] == GROUND || target->types[1] == GROUND);
+}
+
+// Leech Seed tells a Grass type that it is immune
+s32 PortRule_SeedShowsImmunity(const BattleMonRuntime* target) {
+    return (RULE_IS(ACC_LEECH_SEED_ORDER, ACCURACY_IS_ROLLED_FIRST) ||
+            RULE_IS(ACC_LEECH_SEED_ORDER, GRASS_TYPE_THEN_ACCURACY_THEN_ALREADY)) &&
+           (target->types[0] == GRASS || target->types[1] == GRASS);
+}
+
+// a move that the clauses keep from being chosen
+s32 PortRule_MoveBanned(s32 move) {
+    return RULE_IS(RULE_OHKO_EVASION_CLAUSE, BANNED_IN_SMOGON_FORMATS_ALLOWED) &&
+           (move == FISSURE || move == GUILLOTINE || move == HORN_DRILL || move == DOUBLE_TEAM || move == MINIMIZE);
 }

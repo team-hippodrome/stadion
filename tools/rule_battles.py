@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plays a short scripted battle for each battle rule that works, once per option, and checks that the option does what
+"""Plays a short scripted battle for each battle rule, once per option, and checks that the option does what
 it says (src/port/rules/rules.json). Every rule not under test is on this game's own answer.
 
 Usage: tools/rule_battles.py [rule ...] [--out DIR] [--jobs N]
@@ -9,7 +9,16 @@ seconds. A working option without a battle here is reported."""
 import concurrent.futures, json, os, pathlib, sys, tempfile
 
 from rule_battle_kit import *  # noqa: F403
+from rule_battles_movedata import BATTLES as MOVE_DATA, NO_BATTLE as MOVE_DATA_NONE
+from rule_battles_counter import BATTLES as COUNTER
+from rule_battles_flow import BATTLES as FLOW
+from rule_battles_red_blue import BATTLES as RED_BLUE
+from rule_battles_damage import BATTLES as DAMAGE
+from rule_battles_smoves import BATTLES as STATUS_MOVES
 from rule_battles_stadium0 import BATTLES as STADIUM0
+from rule_battles_types import BATTLES as TYPES
+from rule_battles_status import BATTLES as STATUS
+from rule_battles_com import BATTLES as COM, NO_BATTLE as NO_BATTLE_COM
 
 # rule: (the battle, what to look at, {option: what it should be})
 BATTLES = {
@@ -53,10 +62,14 @@ BATTLES = {
     "bide.vs_fly_dig_sub": (Battle(mon(SNORLAX, 117), mon(CHANSEY, 33, 19, **FAST), "m0 m0 m0", "m0 m0 m1", turns=3,
                                    Battle_Random_at_BattleEffect_Bide=0),
                             b_hurt, {"hits": True, "fails": False}),
-    # 191 of 255 on the first turn, 143 on the second
+    # 191 of 255 on the first turn, 143 on the second; then the last of three turns, 107 of 255
     "rampage.accuracy/thrash": (Battle(mon(SNORLAX, 37, atk=100), mon(CHANSEY, DOUBLE_TEAM, 156, **FAST), "m0 m0", "m0 m1",
-                                       turns=2, Battle_RandomAccuracy=150),
-                                b_hurt, {"compounds": False, "fresh": True}),
+                                       turns=2, Battle_RandomAccuracy=150).also(
+                                    Battle(mon(SNORLAX, 37, atk=20), mon(CHANSEY, DOUBLE_TEAM, SPLASH, maxhp=900, hp=900, **FAST),
+                                           "m0 m0 m0", "m0 m1 m1", turns=3, Battle_RandomAccuracy="0,0,150",
+                                           Battle_Random_at_BattleEffect_Thrash=0)),
+                                lambda s: (b_hurt(s), s["also"][0]["1.rt.hp"] < s["also"][0]["all"][-2]["1.rt.hp"]),
+                                {"compounds": (False, False), "fresh": (True, True)}),
     "rampage.accuracy/rage": (Battle(mon(SNORLAX, 99, atk=100), mon(CHANSEY, DOUBLE_TEAM, 156, **FAST), "m0 m0", "m0 m1",
                                      turns=2, Battle_RandomAccuracy=150),
                               b_hurt, {"compounds": False, "fresh": True}),
@@ -106,6 +119,14 @@ BATTLES = {
                                  flag(a("unk_4E"), TRANSFORMED), {"allowed": True, "blocked": False}),
 }
 BATTLES.update(STADIUM0)
+BATTLES.update(RED_BLUE)
+BATTLES.update(TYPES)
+BATTLES.update(MOVE_DATA)
+BATTLES.update(DAMAGE)
+BATTLES.update(STATUS)
+BATTLES.update(COUNTER)
+BATTLES.update(STATUS_MOVES)
+BATTLES.update(FLOW)
 
 NO_BATTLE = {
     "rng.generator": "a scripted battle forces every roll",
@@ -113,7 +134,11 @@ NO_BATTLE = {
     "ai.trainer_specific_picks": "a scripted battle's teams are fixed",
     "ai.wrong_move_accuracy_index": "a scripted battle's teams are fixed",
     "ui.starter_pikachu": "it can only be heard",
+    **MOVE_DATA_NONE,
+    "pp.struggle_counts_ppup_bits": "it is in the player's move menu, which a scripted battle skips",
 }
+BATTLES.update(COM)
+NO_BATTLE.update(NO_BATTLE_COM)
 
 
 def main():
@@ -126,7 +151,7 @@ def main():
 
     failed, jobs = 0, []
     for rule in json.loads((ROOT / "src/port/rules/rules.json").read_text(encoding="utf-8"))["rules"]:
-        keys = [o["id"] for o in rule["options"] if o.get("works")]
+        keys = [o["id"] for o in rule["options"] if o["id"] != "not_applicable"]
         if wanted and rule["id"] not in wanted:
             continue
         expected = BATTLES[rule["id"]][2] if rule["id"] in BATTLES else {}
@@ -142,7 +167,11 @@ def main():
         rule, key = job
         battle, look, expected = BATTLES[rule]
         try:
-            got = look(play(out / rule.replace("/", "_") / key, binary, battle, f"{rule}={key}"))
+            where, setting = out / rule.replace("/", "_") / key, f"{rule}={key}"
+            if isinstance(battle, tuple):  # several battles, one result each
+                got = tuple(look(play(where / str(n), binary, one, setting)) for n, one in enumerate(battle))
+            else:
+                got = look(play(where, binary, battle, setting))
         except Exception as e:  # the game did not get that far
             got = f"{type(e).__name__}: {e}"
         return rule, key, got, expected[key]

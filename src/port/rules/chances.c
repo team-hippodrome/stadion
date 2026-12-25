@@ -25,7 +25,7 @@ s32 PortRule_ChanceComesUp(s32 roll, s32 percent) {
     return roll < (percent * 256 + 99) / 100;
 }
 
-s32 PortRule_ConfusionChanceComesUp(s32 roll) {
+s32 Rules_ConfusionChanceComesUp(s32 roll) {
     if (RULE_IS(RNG_CHANCES, X_OF_256) && RULE_IS(RNG_CHANCES_CONFUSION, YES)) {
         return roll < 25;
     }
