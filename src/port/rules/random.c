@@ -29,6 +29,8 @@ u32 PortRule_TimerReading(u32 count, s32 stream) {
 // A battle starts: the timer gives the seed.
 void Random_Begin(void) {
     u32 seed = osGetCount();
+    // Red, Blue and Yellow draw anew what could be taken for the start of their link's transfer, 0xFD and up
+    s32 below = RULE_IS(RNG_GENERATOR, GAME_BOY_TIMER_MIX) ? 0xFD : 255;
     s32 s, i;
 
     for (s = 0; s < STREAMS; s++) {
@@ -42,7 +44,7 @@ void Random_Begin(void) {
         stream->used = 0;
         for (i = 0; i < LIST; i++) {
             seed = seed * 0x41C64E6D + 0x3039;
-            stream->list[i] = (seed >> 16) % 255;
+            stream->list[i] = (seed >> 16) % below;
         }
     }
 }

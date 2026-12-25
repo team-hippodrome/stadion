@@ -692,7 +692,7 @@ void BattleEffect_LowerStat(void) {
                 }
 
                 if (!PortRule_StatStuck(*modified_stat_value, 1)) { // PORT: battle rules
-                    *modified_stat_value = PortRule_Staged(*unmodified_stat_value, sBattleTarget->statChanges[move_effect_index]); // PORT: battle rules
+                    *modified_stat_value = PortRule_LoweredStat(*unmodified_stat_value, sBattleTarget->statChanges[move_effect_index]); // PORT: battle rules
                     if (*modified_stat_value == 0) {
                         *modified_stat_value = 1;
                     }
@@ -1076,6 +1076,7 @@ void BattleEffect_Substitute(void) {
     sBattleUser->substituteHp = substitute_health;
     sBattleUser->displayHp -= substitute_health;
     sBattleUser->volatileStatusFlags |= VOLATILE_STATUS_SUBSTITUTE;
+    PortRule_SubstituteMade(sBattleUser); // PORT: battle rules
     BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
     BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], BATTLE_MSG_SUBSTITUTE_CREATED, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
 }

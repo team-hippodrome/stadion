@@ -113,8 +113,12 @@ s32 PortRule_TriAttackThaws(BattleMonRuntime* user) {
 s32 PortRule_TriAttackFails(BattleMonRuntime* target, s32 effect) {
     s32 type = effect == EFFECT_BURN_30_PERCENT ? FIRE : ICE;
 
-    if (effect != EFFECT_PARALYZE_30_PERCENT) {
-        return target->types[0] == type || target->types[1] == type;
+    if (effect == EFFECT_PARALYZE_30_PERCENT) {
+        return PortRule_ParalysisImmune(target);
     }
-    return effect == EFFECT_PARALYZE_30_PERCENT && PortRule_ParalysisImmune(target);
+    if (RULE_IS(SEC_TRI_ATTACK_TYPE, NO_TYPE_IS_PROTECTED)) {
+        return FALSE;
+    }
+    return RULE_IS(SEC_TRI_ATTACK_TYPE, EACH_TYPE_RESISTS_ITS_OWN) &&
+           (target->types[0] == type || target->types[1] == type);
 }

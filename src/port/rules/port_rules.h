@@ -74,7 +74,7 @@ int32_t PortRule_MovePower(int32_t move, int32_t power, const struct BattleMonRu
 
 
 // critical_hits.c
-int32_t PortRule_CritChance(int32_t chance, int32_t base_speed, int32_t focus_energy, int32_t high_crit); // of 256
+int32_t PortRule_CritChance(const struct BattleMonRuntime* user, int32_t chance, int32_t base_speed, int32_t high_move); // of 256
 int32_t PortRule_CritHits(int32_t roll, int32_t chance);
 int32_t PortRule_IsHighCrit(int32_t move, int32_t games_own);
 int32_t PortRule_FocusEnergyHelps(void);
@@ -162,6 +162,7 @@ int32_t PortRule_BaseSpeed(int32_t species, int32_t games_own);
 struct BattleMon* PortRule_EnteringMon(struct ActivePokemon* pokemon, struct BattleMon* mon);
 void PortRule_ComStats(struct BattleMonRuntime* copy);
 uint16_t PortRule_Staged(uint16_t stat, int32_t stage);
+uint16_t PortRule_LoweredStat(uint16_t stat, int32_t stage);
 int32_t PortRule_StatLimit(void);
 int32_t PortRule_StatStuck(int32_t value, int32_t end);
 int32_t PortRule_CutLeavesOne(void);
@@ -208,7 +209,7 @@ int32_t PortRule_SeedShowsImmunity(const struct BattleMonRuntime* target);
 int32_t PortRule_StruggleHasNoType(void);
 int32_t PortRule_LastDamageResetsOften(void);
 int32_t PortRule_DamageOfStrikes(int32_t total, int32_t last); // a multi-hit move ended: what is remembered
-int32_t PortRule_DamageToCounter(int32_t damage, struct BattleMonRuntime* foe);
+int32_t PortRule_DamageToCounter(int32_t damage);
 int32_t PortRule_LastSeedDrain(int32_t drain, int32_t hp_left); // what the seeder gets
 int32_t PortRule_ScalesStats(uint16_t* attack, uint16_t* defense);
 int32_t PortRule_BaseDamage(int32_t games_own, int32_t raw);
@@ -251,6 +252,8 @@ int32_t PortRule_TrapStarts(struct BattleMonRuntime* user, struct BattleMonRunti
 int32_t PortRule_HeldSkipsMenu(struct BattleMonRuntime* mon);
 int32_t PortRule_HeldMove(struct BattleMonRuntime* mon);
 int32_t PortRule_CannotMove(struct BattleMonRuntime* mon);
+int32_t PortRule_HoldsEndAfterAction(void);
+void PortRule_SubstituteMade(struct BattleMonRuntime* user);
 void PortRule_HoldAfterLostTurn(struct BattleMonRuntime* user, int32_t reason);
 int32_t PortRule_HeldGoesSecond(struct BattleMonRuntime* mon);
 int32_t PortRule_MayNotSwitch(struct BattleMonRuntime* mon);
@@ -277,6 +280,7 @@ void PortRule_DisabledChargeEnds(struct BattleMonRuntime* user);
 void PortRule_TurnLost(struct BattleMonRuntime* user, int32_t reason, int32_t slept);
 void PortRule_MoveFailed(struct BattleMonRuntime* user);
 int32_t PortRule_RampageTurns(int32_t games_own);
+int32_t PortRule_RampageConfusion(const struct BattleMonRuntime* user, int32_t roll);
 int32_t PortRule_RampageMove(struct BattleMonRuntime* user);
 int32_t PortRule_ReachesHidden(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
 int32_t PortRule_AlwaysHits(struct BattleMonRuntime* user);
@@ -459,7 +463,7 @@ void PortRule_CounterHitTest(struct BattleMonRuntime* user, struct BattleMonRunt
 // bide.c
 int32_t PortRule_BideTurns(int32_t games_own);
 void PortRule_BideStarts(struct BattleMonRuntime* user);
-int32_t PortRule_BideStores(struct BattleMonRuntime* user, int32_t damage, struct BattleMonRuntime* foe);
+int32_t PortRule_BideStores(struct BattleMonRuntime* user, int32_t damage);
 void PortRule_BideReleaseHitTest(uint8_t* effectiveness);
 int32_t PortRule_BideTotalAfterFaint(struct BattleMonRuntime* survivor, int32_t total);
 void PortRule_LowHpAlarmSpills(struct BattleMonRuntime* fainted, struct BattleMonRuntime* survivor, int32_t hp_before);
@@ -468,7 +472,6 @@ int32_t PortRule_LockedReasons(void); // immobilizedReason bits without a menu
 // rage.c
 int32_t PortRule_LockedFlags(void); // volatileStatusFlags bits without a menu
 int32_t PortRule_RageGrows(struct BattleMonRuntime* target, struct BattleMonRuntime* user);
-int32_t PortRule_RageDamage(struct BattleMonRuntime* user, int32_t damage);
 void PortRule_RageContinues(struct BattleMonRuntime* user);
 
 // residual.c. kind: 1 Leech Seed, 2 poison or burn

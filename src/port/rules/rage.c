@@ -7,13 +7,27 @@ void Rules_RageReset(s32 side) {
     sHits[side] = 0;
 }
 
-// another move ends the count, and the state itself where Rage is a move like any other
-void Rules_RageMoveBegins(BattleMonRuntime* user) {
-    if (user->usedMove == RAGE) {
-        return;
+// The moves of a turn are chosen, or the switches. Another move than Rage ends the count, and the state itself where Rage
+// is a move like any other, whether or not that move is ever used. (0xFF: no move)
+void Rules_RageTurn(void) {
+    s32 side;
+
+    for (side = 0; side < 2; side++) {
+        BattleMonRuntime* mon = &sActivePokemon[side]->state.runtime;
+
+        if (mon->usedMove == RAGE || mon->usedMove == 0xFF) {
+            continue;
+        }
+        Rules_RageReset(side);
+        if (RULE_IS(RAGE_LOCK, FREE) && RULE_IS(RAGE_ENDS, WHEN_ANOTHER_MOVE_IS_CHOSEN)) {
+            mon->volatileStatusFlags &= ~VOLATILE_STATUS_RAGE;
+        }
     }
-    Rules_RageReset(SideOf(user));
-    if (RULE_IS(RAGE_LOCK, FREE)) {
+}
+
+// the user's action begins, whatever comes of it
+void Rules_RageActionBegins(BattleMonRuntime* user) {
+    if (RULE_IS(RAGE_LOCK, FREE) && RULE_IS(RAGE_ENDS, AT_ITS_NEXT_TURN)) {
         user->volatileStatusFlags &= ~VOLATILE_STATUS_RAGE;
     }
 }
@@ -46,7 +60,8 @@ s32 PortRule_RageGrows(BattleMonRuntime* target, BattleMonRuntime* user) {
     return 2;
 }
 
-s32 PortRule_RageDamage(BattleMonRuntime* user, s32 damage) {
+// after the bonus and the matchup, before the random factor
+s32 Rules_RageDamage(BattleMonRuntime* user, s32 damage) {
     if (user->moveCache.moveId != RAGE || !RULE_IS(RAGE_ATTACK_BOOST_CONDITION, RAGES_DAMAGE_IS_MULTIPLIED_BY_1)) {
         return damage;
     }

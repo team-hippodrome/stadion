@@ -43,7 +43,7 @@ void PortRule_BideStarts(BattleMonRuntime* user) {
 }
 
 // What a storing turn adds. damage: the last damage
-s32 PortRule_BideStores(BattleMonRuntime* user, s32 damage, BattleMonRuntime* foe) {
+s32 PortRule_BideStores(BattleMonRuntime* user, s32 damage) {
     s32 side = SideOf(user);
     s32 new_damage = sBide[side].seen != Rules_DamageSerial();
     s32 again = !RULE_IS(BIDE_DAMAGE_ACCOUNTING_NO_NEW_DAMAGE, NOTHING);
@@ -51,7 +51,7 @@ s32 PortRule_BideStores(BattleMonRuntime* user, s32 damage, BattleMonRuntime* fo
 
     sBide[side].seen = Rules_DamageSerial();
     if (!RULE_IS(BIDE_DAMAGE_ACCOUNTING_SOURCE, ONLY_DAMAGE_FROM_ATTACKS_IT_RECEIVED)) {
-        return ((new_damage || again) && !Rules_BideStoresNothing(user)) ? Rules_DamageForBide(damage, foe) : 0;
+        return ((new_damage || again) && !Rules_BideStoresNothing(user)) ? Rules_DamageForBide(damage) : 0;
     }
     adds = RULE_IS(BIDE_DAMAGE_ACCOUNTING_MULTI_HIT, ONLY_THE_LAST_STRIKE) ? sBide[side].last : sBide[side].sum;
     if (adds == 0 && again) {

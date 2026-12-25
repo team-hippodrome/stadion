@@ -10,6 +10,7 @@ void PortRule_BattleBegin(void) {
     Rules_ScreensReset();
     Rules_StatusBattleBegin();
     Rules_Reset();
+    Rules_BadPoisonReset();
     StatusMoves_Reset();
     RuleTurn_Reset();
     RuleTrap_Reset();
@@ -22,6 +23,7 @@ void PortRule_BattleBegin(void) {
 void PortRule_TurnBegins(s32 switched) {
     Rules_ScreensTurn();
     Rules_DamageTurn();
+    Rules_RageTurn();
     Rules_MemoryTurn();
     StatusMoves_Turn(switched);
 }
@@ -32,6 +34,7 @@ void PortRule_ActionBegins(void) {
     Rules_MemoryAction();
     StatusMoves_Action();
     RuleTurn_ActionBegins();
+    Rules_RageActionBegins(sBattleUser);
 }
 
 void PortRule_BattleEnd(void) {

@@ -11,35 +11,18 @@ s32 PortRule_LastDamageResetsOften(void) {
            !RULE_IS(DMG_LAST_DAMAGE_CLEARED_BY_STATUS_MOVES, START_OF_EACH_TURN_AND_EVERY);
 }
 
-// After a multi-hit move the game remembers the total. Counter and Bide may see the last strike instead.
-static s32 sStrikesTotal;
-static s32 sLastStrike;
-
-s32 PortRule_DamageOfStrikes(s32 total, s32 last) {
-    sStrikesTotal = total;
-    sLastStrike = last;
-    return total;
-}
-
-static s32 LastStrike(s32 damage, BattleMonRuntime* foe) {
-    s32 effect = (foe->usedMove >= POUND && foe->usedMove <= STRUGGLE) ? gMoveData[foe->usedMove - 1].effect : 0;
-    s32 multi_hit = effect == EFFECT_TWO_TO_FIVE_ATTACKS || effect == EFFECT_ATTACK_TWICE || effect == EFFECT_TWINEEDLE;
-
-    return (multi_hit && damage == sStrikesTotal) ? sLastStrike : damage;
-}
-
-s32 PortRule_DamageToCounter(s32 damage, BattleMonRuntime* foe) {
+s32 PortRule_DamageToCounter(s32 damage) {
     if (RULE_IS(COUNTER_RETURNS_DRAIN_HALVED, THE_FULL_HP_LOST_DOUBLED)) {
         damage = Rules_FullDamage(damage);
     }
-    return RULE_IS(MULTI_COUNTER, TWICE_THE_LAST_STRIKE_ONLY) ? LastStrike(damage, foe) : damage;
+    return RULE_IS(MULTI_COUNTER, TWICE_THE_LAST_STRIKE_ONLY) ? Rules_LastStrike(damage) : damage;
 }
 
-s32 Rules_DamageForBide(s32 damage, BattleMonRuntime* foe) {
+s32 Rules_DamageForBide(s32 damage) {
     if (RULE_IS(BIDE_COUNTS_OPPONENT_DRAIN_HALVED, ALL_OF_IT)) {
         damage = Rules_FullDamage(damage);
     }
-    return RULE_IS(BIDE_DAMAGE_ACCOUNTING_MULTI_HIT, ONLY_THE_LAST_STRIKE) ? LastStrike(damage, foe) : damage;
+    return RULE_IS(BIDE_DAMAGE_ACCOUNTING_MULTI_HIT, ONLY_THE_LAST_STRIKE) ? Rules_LastStrike(damage) : damage;
 }
 
 // The seeded Pokémon has fewer HP left than Leech Seed takes: what the seeder gets

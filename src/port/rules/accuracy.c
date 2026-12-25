@@ -48,9 +48,13 @@ s32 PortRule_SwiftIgnoresStages(void) {
 }
 
 // Thrash, Petal Dance and Rage roll every turn. Without a fresh start the stages count again on last turn's result.
-// (The move cache has no effect while they go on, so the user's state tells them.)
+// (The move cache has no effect while they go on, so the user's state tells them. The last turn of Thrash has already
+// let go of the user, but its cache still has no effect.)
 s32 PortRule_AccuracyStartsFresh(BattleMonRuntime* user) {
-    if (user->immobilizedReason & IMMOBILIZED_THRASHING) {
+    s32 last_turn = user->moveCache.effect == 0 && user->usedMove >= POUND && user->usedMove <= STRUGGLE &&
+                    gMoveData[user->usedMove - 1].effect == EFFECT_THRASH_PETAL_DANCE;
+
+    if ((user->immobilizedReason & IMMOBILIZED_THRASHING) || last_turn) {
         return !RULE_IS(RAMPAGE_ACCURACY_THRASH, COMPOUNDS);
     }
     if (user->volatileStatusFlags & VOLATILE_STATUS_RAGE) {

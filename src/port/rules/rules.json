@@ -84,6 +84,18 @@
    "note": "Types are copied into the team record, so a change must reach that record as well as the species data."
   },
   {
+   "id": "charge.toxic_hits_dig_fly/earthquake",
+   "level": "top",
+   "title": "Earthquake against Dig",
+   "question": "Can Earthquake hit a Pokémon underground?",
+   "category": "Two-turn moves",
+   "options": [
+    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Earthquake has no special case."},
+    {"id": "yes_with_double_damage", "label": "Yes, with double damage", "sets": ["gen2", "modern"], "detail": "Earthquake hits a target on Dig and does twice the damage."}
+   ],
+   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
+  },
+  {
    "id": "stat.special_split",
    "level": "top",
    "title": "One Special stat or Sp. Atk and Sp. Def",
@@ -668,7 +680,8 @@
    "question": "Are battle stats limited to 999?",
    "category": "Stats",
    "options": [
-    {"id": "capped_at_999", "label": "Capped at 999", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."},
+    {"id": "capped_unless_lowered", "label": "Capped at 999, unless it is lowered", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The limit applies when a stat is calculated or raised, and to badge boosts. A stat that the opponent lowers is worked out anew without a limit: a Special of 308 is 999 at +6, and 1078 once it is lowered to +5."},
+    {"id": "capped_at_999", "label": "Capped at 999", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."},
     {"id": "no_cap", "label": "No cap", "sets": ["modern"], "detail": "Stages are the only limit (+6 is x4). Only effective Speed is limited, to 10000."}
    ],
    "impl": "gb_data.c:CalculateStatValue; battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost"
@@ -1315,7 +1328,8 @@
    "question": "How are the matchups against a Pokémon with two types combined?",
    "category": "Damage",
    "options": [
-    {"id": "one_after_the_other_in_chart", "label": "One after the other in chart order, rounded down each time", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Every chart row that fits the move and one of the two types multiplies the damage by 20, 5 or 0 and divides by 10. Row order, not type order, decides, so double and half together can lose 1 HP. A type that is listed twice counts once."},
+    {"id": "one_after_the_other_in_chart", "label": "One after the other in chart order, rounded down each time", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Every chart row that fits the move and one of the two types multiplies the damage by 20, 5 or 0 and divides by 10. Row order, not type order, decides, so double and half together can lose 1 HP. A type that is listed twice counts once."},
+    {"id": "one_after_the_other_in_gen2", "label": "One after the other in the Gen 2 chart's order, rounded down each time", "sets": ["gen2"], "detail": "The same with the rows of the Generation 2 chart, which stand in another order. Fire on Water and Ice, or Fighting on Ice and Psychic, can then differ by 1 HP."},
     {"id": "net_effect_first_then_doubled", "label": "Net effect first, then doubled or halved", "sets": ["modern"], "detail": "Weakness and resistance cancel exactly, without rounding. What remains doubles the damage, or halves it rounded down, once per step."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB"
@@ -1411,6 +1425,18 @@
     {"id": "ignored_unless_the_attackers_stage_beats", "label": "Ignored unless the attacker's stage beats the target's", "sets": ["gen2"], "detail": "If the attacker's stage is higher than the target's defending stage, the critical hit uses modified stats and the screen counts."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
+  },
+  {
+   "id": "crit.chansey_farfetchd",
+   "level": "edgecase",
+   "title": "Critical hits of Chansey and Farfetch'd",
+   "question": "Do Focus Energy and high critical moves work for Chansey and Farfetch'd?",
+   "category": "Critical hits",
+   "options": [
+    {"id": "like_for_any_other", "label": "Yes, as for any other Pokémon", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "modern"], "detail": "There is no special case."},
+    {"id": "never_raised", "label": "No, their critical hit rate never rises", "sets": ["gen2"], "detail": "The game only looks for the held items made for these two Pokémon and skips everything else that raises the rate."}
+   ],
+   "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit"
   },
   {
    "id": "crit.base_speed_source",
@@ -1945,6 +1971,18 @@
    "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage"
   },
   {
+   "id": "psn.toxic_on_switch",
+   "level": "common",
+   "title": "Bad poison after switching out",
+   "question": "What happens to bad poison when the Pokémon switches out?",
+   "category": "Poison",
+   "options": [
+    {"id": "it_becomes_regular_poison", "label": "It becomes regular poison", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": "Only the poison itself is remembered, not that it was bad."},
+    {"id": "it_stays_bad_poison_and_restarts", "label": "It stays bad poison and restarts at 1/16", "sets": ["modern"], "detail": "The damage starts from the beginning when the Pokémon returns."}
+   ],
+   "impl": "battle_engine_mechanics.c:Battle_InitPokemonRuntimeState"
+  },
+  {
    "id": "psn.toxic_rest",
    "level": "uncommon",
    "title": "Bad poison after Rest",
@@ -1983,7 +2021,7 @@
     {"id": "90", "label": "90%", "sets": ["modern"], "detail": "Whether a Poison-type user can miss is a rule of its own."}
    ],
    "impl": "gb_data.c:gMoveData",
-   "note": "The bonus for Poison types is also its own toggle, psn.toxic_user_type_bonus."
+   "note": "What Poison types gain is a rule of its own, charge.toxic_hits_dig_fly/toxic."
   },
   {
    "id": "psn.min_residual_zero",
@@ -2461,6 +2499,20 @@
    "note": "Japanese Red/Green Rev 1, Japanese Blue and Japanese Yellow behave like the international games."
   },
   {
+   "id": "trap.ends",
+   "level": "edgecase",
+   "depends_on": {"trap.immobilizes": "cannot_move", "trap.damage": "the_first_hits_damage_every_turn"},
+   "title": "Moment at which a hold ends",
+   "question": "When does a trapping move let go of its target after the last hit?",
+   "category": "Trapping moves",
+   "options": [
+    {"id": "at_the_end_of_that_turn", "label": "At the end of that turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium1", "kep"], "detail": "The target cannot act in the turn of the last hit, whether it is faster or slower."},
+    {"id": "right_after_its_last_hit", "label": "Right after the last hit", "sets": ["stadium0"], "detail": "A slower target that is locked into Thrash, Bide or a charging move acts in that turn already. Any other target still loses the turn."},
+    {"id": "not_applicable", "label": "Not applicable: the target always acts", "sets": ["gen2", "modern"], "detail": "Trapping does not stop moves."}
+   ],
+   "impl": "battle_engine_mechanics.c:Battle_ResolveMonAction; battle_engine_battle_phases.c:Battle_ClearExpiredTrappingFlags"
+  },
+  {
    "id": "trap.recharge_clear_needs_hit",
    "level": "uncommon",
    "title": "Trapping move against a recharging target",
@@ -2690,6 +2742,18 @@
    "impl": "battle_engine_move_mechanics.c:BattleEffect_TwoTurnMove"
   },
   {
+   "id": "charge.toxic_hits_dig_fly/gust",
+   "level": "uncommon",
+   "title": "Gust against Fly",
+   "question": "Can Gust hit a Pokémon in the air?",
+   "category": "Two-turn moves",
+   "options": [
+    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gust has no special case."},
+    {"id": "yes_with_double_damage", "label": "Yes, with double damage", "sets": ["gen2", "modern"], "detail": "Gust hits a target on Fly and does twice the damage. It misses a target underground."}
+   ],
+   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
+  },
+  {
    "id": "charge.toxic_hits_dig_fly/thunder",
    "level": "uncommon",
    "title": "Thunder against Fly",
@@ -2776,6 +2840,30 @@
    "note": "The COM difference between Red/Blue and Yellow belongs to the COM behaviour entries."
   },
   {
+   "id": "rampage.confusion/length",
+   "level": "common",
+   "title": "Length of the confusion after a rampage",
+   "question": "How long is the user confused after Thrash or Petal Dance?",
+   "category": "Rampage and Rage",
+   "options": [
+    {"id": "counter_2_5", "label": "1 to 4 turns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "The counter starts at 2 to 5, equally likely, and is lowered before each move. The confusion ends at 0."},
+    {"id": "counter_2_3", "label": "1 or 2 turns", "sets": ["gen2"], "detail": "The counter starts at 2 or 3."}
+   ],
+   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
+  },
+  {
+   "id": "rampage.confused_overwrites",
+   "level": "edgecase",
+   "title": "Rampage ends while the user is already confused",
+   "question": "Is an existing confusion replaced when a rampage ends?",
+   "category": "Rampage and Rage",
+   "options": [
+    {"id": "yes_the_confusion_counter_is_rolled", "label": "Yes, its length is rolled again", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": "The new counter is written without looking whether the user is confused already."},
+    {"id": "no_the_old_confusion_keeps", "label": "No, the old confusion goes on", "sets": ["modern"], "detail": "A confused Pokémon cannot be confused again."}
+   ],
+   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
+  },
+  {
    "id": "rampage.interrupt/lost_turn",
    "level": "common",
    "title": "Rampage interrupted by a lost turn",
@@ -2799,6 +2887,20 @@
     {"id": "yes", "label": "Yes", "sets": ["modern"], "detail": "A miss, immunity or Protect ends it, with confusion only if it was the final turn. A miss on the first turn does not start the rampage."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
+  },
+  {
+   "id": "rage.ends",
+   "level": "uncommon",
+   "depends_on": {"rage.lock": "free"},
+   "title": "What ends Rage",
+   "question": "When does the raging state end?",
+   "category": "Rampage and Rage",
+   "options": [
+    {"id": "when_another_move_is_chosen", "label": "When another move is chosen", "sets": ["gen2"], "detail": "The state lasts as long as Rage is selected every turn, even if the Pokémon loses a turn."},
+    {"id": "at_its_next_turn", "label": "As soon as its next turn to act begins", "sets": ["modern"], "detail": "It ends even if the Pokémon is asleep, frozen or cannot move for another reason. Rage starts it again if it hits."},
+    {"id": "not_applicable", "label": "Not applicable: Rage locks its user in", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The state lasts until the Pokémon faints or the battle ends."}
+   ],
+   "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
   {
    "id": "rage.attack_boost_condition",
@@ -3723,7 +3825,7 @@
    "category": "Status and stat moves",
    "options": [
     {"id": "no_for_sleep_freeze_trapping_flinching", "label": "No for sleep, freeze, trapping, flinching and recharging", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Those checks end the action before the timer ticks. Turns lost to confusion or full paralysis do count. Gen 2 trapping moves do not cost a turn, so that case does not arise there."},
-    {"id": "yes_it_ticks_at_the_end", "label": "Yes, it ticks on every turn", "sets": ["modern"], "detail": "The timer does not depend on what the target does: it ticks as the target's turn starts."}
+    {"id": "yes_it_ticks_at_the_end", "label": "Yes, it ticks on every turn", "sets": ["modern"], "detail": "The timer does not depend on what the target does: it ticks at the end of the turn."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -4292,6 +4394,20 @@
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat",
    "note": "For all six stat-lowering attacks, a Game Boy opponent controlled by the game fails an extra 25% of the time, except in the Kanto Expansion Pak."
+  },
+  {
+   "id": "sec.tri_attack/type",
+   "level": "edgecase",
+   "depends_on": {"sec.tri_attack/status": "chance_20_percent"},
+   "title": "Tri Attack: protection by type",
+   "question": "Can Tri Attack burn Fire types and freeze Ice types?",
+   "category": "Secondary effects",
+   "options": [
+    {"id": "no_type_is_protected", "label": "Yes, no type is protected", "sets": ["gen2"], "detail": "The type test compares the target with the type of the move and is skipped for Normal moves."},
+    {"id": "each_type_resists_its_own", "label": "No, each type resists its own status", "sets": ["modern"], "detail": "Fire types cannot be burned and Ice types cannot be frozen, whatever move is used."},
+    {"id": "not_applicable", "label": "Not applicable: no side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Tri Attack has no side effect in these rule sets."}
+   ],
+   "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
   {
    "id": "sec.tri_attack/thaw",
@@ -5296,6 +5412,19 @@
    "options": [
     {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The user keeps its own state."},
     {"id": "yes", "label": "Yes", "sets": ["modern"], "detail": "The user takes over the target's state, present or absent."}
+   ],
+   "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
+  },
+  {
+   "id": "sm.transform/disable",
+   "level": "edgecase",
+   "title": "Transform while a move is disabled",
+   "question": "What happens to the user's disabled move when it transforms?",
+   "category": "Individual moves",
+   "options": [
+    {"id": "its_slot_stays_blocked", "label": "Its slot stays blocked", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The menu now blocks whatever move was copied into that slot, and the disabled move itself still fails."},
+    {"id": "disable_ends", "label": "Disable ends", "sets": ["gen2"], "detail": "All copied moves can be used."},
+    {"id": "only_the_same_move", "label": "Only the same move stays blocked", "sets": ["modern"], "detail": "If the target knows the disabled move, it is blocked wherever it stands. The other copied moves can be used."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },

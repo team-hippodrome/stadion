@@ -1380,7 +1380,7 @@ s32 Battle_Effect_Counter(void) {
             return 0;
         }
 
-        sBattleDamage = PortRule_DamageToCounter(sBattleDamage, sBattleTarget); // PORT: battle rules
+        sBattleDamage = PortRule_DamageToCounter(sBattleDamage); // PORT: battle rules
         if (sBattleDamage >= 0x8000) {
             sBattleDamage = 0xFFFF;
         } else {
@@ -1456,7 +1456,7 @@ s32 Battle_CheckCriticalHit(void) {
 
     port_speed = PortRule_BaseSpeed(PortRule_CritSpecies(sBattleUser), gBaseStats[PortRule_CritSpecies(sBattleUser)].baseDefense); // PORT: battle rules
     port_high = PortRule_IsHighCrit(sBattleUser->moveCache.moveId, IsByteInArray(sBattleUser->moveCache.moveId, sHighCritMoves, 4)); // PORT: battle rules
-    sp18 = PortRule_CritChance(sp18, port_speed, sBattleUser->volatileStatusFlags & 4, port_high); // PORT: battle rules
+    sp18 = PortRule_CritChance(sBattleUser, sp18, port_speed, port_high); // PORT: battle rules
     D_843C4DA2 = PortReplay_Roll(PORT_REPLAY_ROLL_CRIT, Battle_Random()); // PORT: Showdown replay
     if (!PortRule_CritHits(D_843C4DA2, sp18)) { // PORT: battle rules
         return 0;
@@ -1669,7 +1669,7 @@ port_thawed:
 
     if (sBattleUser->immobilizedReason & 1) {
         sBattleUser->moveCache.moveId = 0;
-        sBattleUser->effectCounter += PortRule_BideStores(sBattleUser, sBattleDamage, sBattleTarget); // PORT: battle rules
+        sBattleUser->effectCounter += PortRule_BideStores(sBattleUser, sBattleDamage); // PORT: battle rules
         sBattleUser->effectTurnsLeft -= 1;
         if (sBattleUser->effectTurnsLeft != 0) {
             sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_BIDE;
@@ -1708,8 +1708,8 @@ port_thawed:
             BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[5], -0x45);
         }
         sBattleUser->immobilizedReason &= 0xFFFD;
+        sBattleUser->confusionTurnsLeft = PortRule_RampageConfusion(sBattleUser, Battle_Random()); // PORT: battle rules
         sBattleUser->immobilizedReason |= 0x80;
-        sBattleUser->confusionTurnsLeft = (Battle_Random() & 3) + 2;
         return 4;
     }
 
@@ -1840,7 +1840,6 @@ void ProcessBattleTurn(void) {
                         if (Battle_CalcDamage() == 0) {
                             goto block_29;
                         }
-                        sBattleDamage = PortRule_RageDamage(sBattleUser, sBattleDamage); // PORT: battle rules
                         PortRule_ApplyTypeAndRandom(); // PORT: battle rules
                         sBattleDamage = PortRule_FinalDamage(sBattleDamage, sBattleUser, sBattleTarget, sBattleCritFlag); // PORT: battle rules
                         PortRule_OhkoDamage(sBattleUser, &sBattleDamage, &D_843C4DB3); // PORT: battle rules
@@ -2262,6 +2261,7 @@ void Battle_ResolveMonAction(void) {
     if (!PortEnh_MewtwoSkipResidual()) {
         Battle_ApplyResidualEffects();
     }
+    if (PortRule_HoldsEndAfterAction()) { Battle_ClearExpiredTrappingFlags(); } // PORT: battle rules
     PortEnh_MewtwoActionResolved();
     PortReplay_AfterResidual(); // PORT: Showdown replay
 

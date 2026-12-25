@@ -156,6 +156,12 @@ BATTLES = {
     "psn.damage": (residual(POISONED, maxhp=400, hp=400), lambda s: lost(s, 0), {"1_16_of_max_hp": 25, "1_8_of_max_hp": 50}),
     "psn.min_residual_zero": (residual(POISONED, maxhp=7, hp=7), lambda s: s["0.rt.hp"], {"at_least_1_damage": 6, "can_be_0": 7}),
     # one HP a step: 1 + 2 + ... + 17, or the last two at 15. (The wrap takes 256 turns.)
+    # b leaves after two steps and comes back: whether it is badly poisoned, and the steps, three of them since
+    "psn.toxic_on_switch": (
+        Battle(mon(MEWTWO, TOXIC_MOVE, SPLASH, **FAST), [mon(CHANSEY, SPLASH, **BIG), mon(SNORLAX, SPLASH, **BIG)],
+               "m0 m1 m1 m1 m1", "m0 m0 s1 s0 m0", turns=5),
+        both(flag(b("unk_4E"), TOXIC), lambda s: s["1.rt.unk_51"]),
+        {"it_becomes_regular_poison": (False, 2), "it_stays_bad_poison_and_restarts": (True, 3)}),
     "psn.toxic_counter_overflow": (
         Battle(mon(SNORLAX, SPLASH, maxhp=15, hp=2000, spd=900), mon(CHANSEY, TOXIC_MOVE, SPLASH, spd=5),
                " ".join(["m0"] * 18), " ".join(["m0"] + ["m1"] * 17), turns=18),
@@ -265,6 +271,11 @@ BATTLES = {
     # the chance comes up, the pick is freeze
     "sec.tri_attack/status": (side_effect(TRI_ATTACK, "0,1", "PortRule_RollTriAttack"), status,
                               {"none": 0, "chance_20_percent": FROZEN}),
+    # freeze on an Ice type
+    "sec.tri_attack/type": (
+        Battle(mon(MEWTWO, TRI_ATTACK, atk=60), mon(SNORLAX, SPLASH, type1=25, type2=25, **BIG), "m0", "m0",
+               rules="sec.tri_attack/status=chance_20_percent", Battle_Random_at_PortRule_RollTriAttack="0,1"),
+        status, {"no_type_is_protected": FROZEN, "each_type_resists_its_own": 0}),
     # no chance, the pick is burn
     "sec.tri_attack/thaw": (Battle(mon(MEWTWO, TRI_ATTACK), mon(SNORLAX, SPLASH, status=FROZEN, **BIG), "m0", "m0",
                                    rules="sec.tri_attack/status=chance_20_percent",

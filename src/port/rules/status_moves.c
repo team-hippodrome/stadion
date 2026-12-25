@@ -15,6 +15,7 @@ typedef struct {
     u8 mist_turns; // of a Mist that covers the side
     u8 mimic_pick; // the move the player ordered Mimic to copy
     u8 picking;    // the player's move menu shows the other side's moves
+    u8 disable_over; // Disable ended with the last turn, and nobody has been told yet
     u8 leaving;    // FORCED or LEAVES: it is to be switched at the end of the turn
 } SideMemory;
 
@@ -57,8 +58,9 @@ void PortRule_MonEntered(ActivePokemon* pokemon) {
     BattleMonRuntime* mon = &pokemon->state.runtime;
     SideMemory* side = &sSide[SideOf(mon)];
 
-    side->own_move = side->called = side->own_pp = side->mimic_pick = side->picking = 0;
+    side->own_move = side->called = side->own_pp = side->mimic_pick = side->picking = side->disable_over = 0;
     side->leaving = STAYS;
+    Rules_PoisonedMonEnters(pokemon);
     if (side->mist_turns != 0) {
         mon->volatileStatusFlags |= VOLATILE_STATUS_MIST;
     }
@@ -450,8 +452,7 @@ s32 PortRule_DisableRefusesEmpty(BattleMonRuntime* target, s32 slot) {
     return RULE_IS(SM_DISABLE_PP_CHECK_SIDE, NO_IT_FAILS_IF_THE_LAST) && (target->pp[slot] & 0x3F) == 0;
 }
 
-// The count ticks before the disabled move is tested, so it blocks one action less than it starts at
-s32 PortRule_DisableCount(s32 roll) {
+static s32 DisableCount(s32 roll) {
     if (RULE_IS(SM_DISABLE_DURATION, 1_TO_7_OF_THE_TARGETS)) {
         while ((roll & 7) == 0) {
             roll = Battle_Random();
@@ -464,18 +465,52 @@ s32 PortRule_DisableCount(s32 roll) {
     return (roll & 7) + 1;
 }
 
-// Before anything can end the action. TRUE: the count has ticked for this turn
+static s32 DisableTicksEveryTurn(void) {
+    return RULE_IS(SM_DISABLE_COUNTS_BLOCKED_TURNS, YES_IT_TICKS_AT_THE_END);
+}
+
+// The count ticks before the disabled move is tested, so it blocks one action less than it starts at. Where it ticks at
+// the end of the turn instead, that is the count, and one more if the target has already acted in this turn.
+s32 PortRule_DisableCount(s32 roll) {
+    s32 count = DisableCount(roll);
+
+    return DisableTicksEveryTurn() && sActions < 2 ? count - 1 : count;
+}
+
+static void SayDisableOver(s32 side) {
+    BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[side]));
+    BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[13], 0xB, Battle_GetActiveMonNickname(sActivePokemon[side]));
+}
+
+// Before anything can end the action. TRUE: the count has nothing to do with the action
 s32 PortRule_DisableTicksFirst(BattleMonRuntime* user) {
-    if (!RULE_IS(SM_DISABLE_COUNTS_BLOCKED_TURNS, YES_IT_TICKS_AT_THE_END)) {
+    s32 side = SideOf(user);
+
+    if (!DisableTicksEveryTurn()) {
         return FALSE;
     }
-    if (user->disabledMoveState != 0 && !(--user->disabledMoveState & 0xF)) {
-        user->disabledMoveState = 0;
-        user->disabledMove = 0;
-        BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
-        BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[13], 0xB, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
+    if (user->disabledMove != 0 && !(user->disabledMoveState & 0xF)) { // it was to block nothing
+        user->disabledMoveState = user->disabledMove = 0;
+    }
+    if (sSide[side].disable_over) {
+        sSide[side].disable_over = FALSE;
+        SayDisableOver(side);
     }
     return TRUE;
+}
+
+// the turn is over
+void Rules_DisableTurnEnds(void) {
+    s32 side;
+
+    for (side = 0; side < 2 && DisableTicksEveryTurn(); side++) {
+        BattleMonRuntime* mon = &sActivePokemon[side]->state.runtime;
+
+        if ((mon->disabledMoveState & 0xF) && !(--mon->disabledMoveState & 0xF)) {
+            mon->disabledMoveState = mon->disabledMove = 0;
+            sSide[side].disable_over = TRUE;
+        }
+    }
 }
 
 // the disabled move was refused: what becomes of a Bide, rampage, Rage or charge
@@ -663,11 +698,29 @@ s32 PortRule_TransformCopiesDvs(void) {
     return !RULE_IS(SM_TRANSFORM_DVS, NO);
 }
 
+// The disabled move of a user that has new moves now. Its state holds the slot, for the menu, and the turns left.
+static void CarryDisableOver(BattleMonRuntime* user) {
+    s32 ends = RULE_IS(SM_TRANSFORM_DISABLE, DISABLE_ENDS);
+    s32 slot;
+
+    if (user->disabledMove == 0 || !(ends || RULE_IS(SM_TRANSFORM_DISABLE, ONLY_THE_SAME_MOVE))) {
+        return;
+    }
+    for (slot = 0; slot < 4 && !ends; slot++) {
+        if (user->moves[slot] == user->disabledMove) {
+            user->disabledMoveState = (slot << 4) | (user->disabledMoveState & 0xF);
+            return;
+        }
+    }
+    user->disabledMoveState = user->disabledMove = 0;
+}
+
 // everything is copied
 void PortRule_TransformCopied(BattleMonRuntime* user, BattleMonRuntime* target) {
     ActivePokemon* pokemon = sActivePokemon[SideOf(user)];
 
     sSide[SideOf(user)].own_pp = 0;
+    CarryDisableOver(user);
     if (RULE_IS(SM_TRANSFORM_FOCUS_ENERGY, YES)) {
         user->volatileStatusFlags &= ~VOLATILE_STATUS_FOCUS_ENERGY;
         user->volatileStatusFlags |= target->volatileStatusFlags & VOLATILE_STATUS_FOCUS_ENERGY;

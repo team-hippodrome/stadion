@@ -1,5 +1,6 @@
 // Critical hits: how often (Battle_CheckCriticalHit, BattleAI_EstimateCriticalHitChance).
 #include "rule_answers.h"
+#include "pokemon.h"
 #include "src/gb_data.h"
 
 // The highest chance the games know is 255 in 256; an exact one is certain.
@@ -15,8 +16,20 @@ static s32 Of256(const s32* table, s32 stage) {
     return table == sStages24 ? (table[stage] * 256 + 12) / 24 : table[stage];
 }
 
+static s32 SpeciesInBattle(const BattleMonRuntime* mon);
+
+// whether nothing raises this Pokémon's rate
+static s32 NeverRaised(const BattleMonRuntime* user) {
+    s32 species = SpeciesInBattle(user);
+
+    return (species == CHANSEY || species == FARFETCH_D) && RULE_IS(CRIT_CHANSEY_FARFETCHD, NEVER_RAISED);
+}
+
 // base_speed: the species' Speed. chance: the game's own result for the same attacker and move
-s32 PortRule_CritChance(s32 chance, s32 base_speed, s32 focus_energy, s32 high_crit) {
+s32 PortRule_CritChance(const BattleMonRuntime* user, s32 chance, s32 base_speed, s32 high_move) {
+    s32 raised = !NeverRaised(user);
+    s32 focus_energy = raised && (user->volatileStatusFlags & VOLATILE_STATUS_FOCUS_ENERGY);
+    s32 high_crit = raised && high_move;
     const s32* fixed = RULE_IS(CRIT_RATE_FORMULA, FIXED_STAGES_FROM_17_OUT)     ? sStages17
                        : RULE_IS(CRIT_RATE_FORMULA, FIXED_STAGES_FROM_1_IN_24) ? sStages24
                                                                                : NULL;
