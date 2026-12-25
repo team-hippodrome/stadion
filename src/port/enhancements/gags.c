@@ -133,7 +133,7 @@ const char* PortEnh_MissingnoName(int species) {
 struct RentalRoster* PortEnh_MissingnoRentals(struct RentalRoster* roster) {
     static RentalRoster* sRoster;
     static const u8 moves[4] = { WATER_GUN, SKY_ATTACK, PAY_DAY, BIND };
-    const size_t header = offsetof(RentalRoster, unk_04);
+    const size_t header = offsetof(RentalRoster, pokemon);
     RentalRoster* grown;
     BattleMon* mon;
     u32 n;
@@ -143,7 +143,7 @@ struct RentalRoster* PortEnh_MissingnoRentals(struct RentalRoster* roster) {
     if (roster == NULL || !PortEnh_IsMissingno(MISSINGNO)) {
         return roster;
     }
-    n = roster->unk_00;
+    n = roster->count;
     if (n == 0 || n >= 256) { // (the place in the list is kept in a byte)
         return roster;
     }
@@ -156,31 +156,31 @@ struct RentalRoster* PortEnh_MissingnoRentals(struct RentalRoster* roster) {
 
     // the level, trainer, DVs and stat experience of the best trained rental of the list (it needs them)
     for (i = 1; i < n; i++) {
-        if (roster->unk_04[i].unk_14 > roster->unk_04[best].unk_14) {
+        if (roster->pokemon[i].hpStatExp > roster->pokemon[best].hpStatExp) {
             best = i;
         }
     }
-    mon = &sRoster->unk_04[n];
-    *mon = roster->unk_04[best];
+    mon = &sRoster->pokemon[n];
+    *mon = roster->pokemon[best];
     mon->species.id = MISSINGNO;
     mon->species.unk_01 = MISSINGNO_GB_INDEX;
     mon->statusCondition = 0;
     mon->type1 = gSpeciesData[MISSINGNO - 1].type1;
     mon->type2 = gSpeciesData[MISSINGNO - 1].type2;
-    mon->unk_10 = Pokemon_ExpForLevel(MISSINGNO, mon->level);
+    mon->exp = Pokemon_ExpForLevel(MISSINGNO, mon->level);
     for (i = 0; i < 4; i++) {
         mon->moves[i] = moves[i];
         mon->pp[i] = gMoveData[moves[i] - 1].pp;
     }
-    mon->maxHp = CalculateStatValue(1, MISSINGNO, mon->unk_14, mon->level, mon->unk_1E);
-    mon->attack = CalculateStatValue(2, MISSINGNO, mon->unk_16, mon->level, mon->unk_1E);
-    mon->defense = CalculateStatValue(3, MISSINGNO, mon->unk_18, mon->level, mon->unk_1E);
-    mon->speed = CalculateStatValue(4, MISSINGNO, mon->unk_1A, mon->level, mon->unk_1E);
-    mon->special = CalculateStatValue(5, MISSINGNO, mon->unk_1C, mon->level, mon->unk_1E);
+    mon->maxHp = CalculateStatValue(1, MISSINGNO, mon->hpStatExp, mon->level, mon->dvs);
+    mon->attack = CalculateStatValue(2, MISSINGNO, mon->attackStatExp, mon->level, mon->dvs);
+    mon->defense = CalculateStatValue(3, MISSINGNO, mon->defenseStatExp, mon->level, mon->dvs);
+    mon->speed = CalculateStatValue(4, MISSINGNO, mon->speedStatExp, mon->level, mon->dvs);
+    mon->special = CalculateStatValue(5, MISSINGNO, mon->specialStatExp, mon->level, mon->dvs);
     mon->hp = mon->maxHp;
     memset(mon->nickname, 0, sizeof mon->nickname);
     strcpy((char*)mon->nickname, MISSINGNO_NAME);
-    sRoster->unk_00 = n + 1;
+    sRoster->count = n + 1;
     if (Port_Enh_Log()) {
         fprintf(stderr, "[gags] missingno: rental %u, L%d HP %d Atk %d Def %d Spd %d Spc %d\n", (unsigned)n, mon->level,
                 mon->maxHp, mon->attack, mon->defense, mon->speed, mon->special);
@@ -205,8 +205,8 @@ void PortEnh_MissingnoPresentation(ActivePokemon* active, s32 side) {
     memset(sPlayerTagTeam[side], 0, sizeof *sPlayerTagTeam[side]);
     memset(&active->redBlueLearnsets[0], 0, sizeof active->redBlueLearnsets[0]);
     memset(&active->yellowLearnsets[0], 0, sizeof active->yellowLearnsets[0]);
-    cues->faintCue.animationDuration = cues->unk_B10.animationDuration = FAINT_DURATION;
-    cues->faintCue.frameCounter = cues->unk_B10.frameCounter = FAINT_END;
+    cues->faintCue.animationDuration = cues->alternateFaintCue.animationDuration = FAINT_DURATION;
+    cues->faintCue.frameCounter = cues->alternateFaintCue.frameCounter = FAINT_END;
 }
 
 s32 PortEnh_FaintFrame(ActivePokemon* active) {

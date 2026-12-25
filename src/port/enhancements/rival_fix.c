@@ -50,8 +50,8 @@ static u64 PortEnh_RivalKey(unk_D_84229EB0_00024* team) {
         for (j = 0; j < 4; j++) {
             RIVAL_MIX(mon->moves[j]);
         }
-        RIVAL_MIX(mon->unk_1E >> 8); // the DVs
-        RIVAL_MIX(mon->unk_1E & 0xFF);
+        RIVAL_MIX(mon->dvs >> 8); // the DVs
+        RIVAL_MIX(mon->dvs & 0xFF);
     }
 #undef RIVAL_MIX
     return any ? h : 0;
