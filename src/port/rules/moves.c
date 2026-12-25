@@ -50,3 +50,31 @@ s32 PortRule_CounterKeepsCritText(void) {
 s32 PortRule_TransformBlocksDitto(void) {
     return !RULE_IS(SM_TRANSFORM_DITTO_BLOCK, ALLOWED);
 }
+
+// whether Bide also erases the effect of the move that the target has loaded
+s32 PortRule_BideErasesTargetsEffect(void) {
+    return RULE_IS(BIDE_ZEROES_BOTH_EFFECTS, YES_THE_EFFECT_OF_BOTH_SIDES);
+}
+
+// Recover, Softboiled and Rest compare the two bytes of the missing HP wrongly
+s32 PortRule_TakesHpForFull(s32 hp, s32 max_hp) {
+    return RULE_IS(HEAL_RECOVER_BUG, YES_THEY_FAIL_AT_255_511) && ((max_hp - hp) & 0xFF) == 0xFF;
+}
+
+// whether Fly or Dig protects from Transform. Most games look at the wrong side.
+s32 PortRule_TransformCannotCopy(BattleMonRuntime* user, BattleMonRuntime* target) {
+    if (RULE_IS(SM_TRANSFORM_INVULNERABLE_BUG, NO_IT_FAILS)) {
+        return target->immobilizedReason & IMMOBILIZED_SEMI_INVULNERABLE;
+    }
+    if (RULE_IS(SM_TRANSFORM_INVULNERABLE_BUG, YES_THE_PLAYERS_OWN_FLY) && IsCom(user)) {
+        return FALSE;
+    }
+    return user->immobilizedReason & IMMOBILIZED_SEMI_INVULNERABLE;
+}
+
+void PortRule_Transformed(ActivePokemon* user) {
+    if (RULE_IS(SM_TRANSFORM_SLOT_RESET, THE_FIRST_SLOT) && !IsCom(&user->state.runtime)) {
+        user->state.moveIndex = 0;
+        user->state.selectedMoveIndex = 0;
+    }
+}

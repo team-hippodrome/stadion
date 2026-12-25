@@ -9,6 +9,7 @@ seconds. A working option without a battle here is reported."""
 import concurrent.futures, json, os, pathlib, sys, tempfile
 
 from rule_battle_kit import *  # noqa: F403
+from rule_battles_red_blue import BATTLES as RED_BLUE
 from rule_battles_stadium0 import BATTLES as STADIUM0
 
 # rule: (the battle, what to look at, {option: what it should be})
@@ -106,8 +107,10 @@ BATTLES = {
                                  flag(a("unk_4E"), TRANSFORMED), {"allowed": True, "blocked": False}),
 }
 BATTLES.update(STADIUM0)
+BATTLES.update(RED_BLUE)
 
 NO_BATTLE = {
+    "psn.toxic_counter_overflow": "it takes 256 turns",
     "rng.generator": "a scripted battle forces every roll",
     "rng.crit_vs_accuracy_streams": "a scripted battle forces every roll",
     "ai.trainer_specific_picks": "a scripted battle's teams are fixed",

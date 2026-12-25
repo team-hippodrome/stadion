@@ -1,38 +1,48 @@
 // Status conditions and stat stages (battle_engine_move_mechanics.c).
 #include "rule_answers.h"
 
-#define STAT_ACCURACY 4 // BattleMonRuntime.statChanges: Attack, Defense, Speed, Special, accuracy, evasion
-
-// After a stat stage changed: whether the Speed cut of paralysis is made (again). A Speed that changed was just worked
-// out anew, without the cut.
-s32 PortRule_RepeatsParalysisCut(s32 speed_changed, s32 stat) {
-    if (speed_changed) {
-        return TRUE;
-    }
-    if (stat >= STAT_ACCURACY) {
-        return RULE_IS(STAT_ACCURACY_DROP_RECUTS_STATUS, CHANGED_POKEMON);
-    }
-    return RULE_IS(STAT_STAGE_RECALC_REAPPLIES_STATUS_PARALYSIS, ANY_CHANGE_REPEATS);
-}
-
-// the same for the Attack cut of a burn
-s32 PortRule_RepeatsBurnCut(s32 attack_changed, s32 stat) {
-    if (attack_changed) {
-        return TRUE;
-    }
-    if (stat >= STAT_ACCURACY) {
-        return RULE_IS(STAT_ACCURACY_DROP_RECUTS_STATUS, CHANGED_POKEMON);
-    }
-    return RULE_IS(STAT_STAGE_RECALC_REAPPLIES_STATUS_BURN, ANY_CHANGE_REPEATS);
-}
-
 // Blizzard's data say 77 in 256; the code makes it 26
 s32 PortRule_BlizzardFreezesRarely(void) {
     return !RULE_IS(SEC_BLIZZARD, CHANCE_30_PERCENT);
 }
 
 s32 PortRule_FlinchMovesCancelRecharge(void) {
+    if (RULE_IS(FLN_CLEARS_RECHARGE, IN_LINK_BATTLES_EVERY_HIT_OTHERWISE)) {
+        return !IsCom(sBattleUser) && !IsCom(sBattleTarget);
+    }
     return RULE_IS(FLN_CLEARS_RECHARGE, EVERY_HIT);
+}
+
+// the target flinched
+s32 PortRule_FlinchCancelsRecharge(void) {
+    return RULE_IS(FLN_CLEARS_RECHARGE, IN_LINK_BATTLES_EVERY_HIT_OTHERWISE) ||
+           RULE_IS(FLN_CLEARS_RECHARGE, ONLY_A_SUCCESSFUL_FLINCH_CANCELS_IT);
+}
+
+s32 PortRule_FreezeClause(void) {
+    return !RULE_IS(FRZ_CLAUSE, OFF);
+}
+
+// A frozen Pokémon never gets to pay a recharge that it keeps
+s32 PortRule_FreezingCancelsRecharge(BattleMonRuntime* frozen) {
+    return !RULE_IS(FRZ_PLAYER_ENEMY_RECHARGE_ASYMMETRY, CANCELLED_FOR_THE_COM_KEPT) || IsCom(frozen);
+}
+
+// reason: immobilizedReason. What a fully paralyzed Pokémon goes on with
+s32 PortRule_AfterFullParalysis(s32 reason) {
+    s32 ends = 0xFF & ~(IMMOBILIZED_MULTI_HIT | IMMOBILIZED_FLINCHED | IMMOBILIZED_CONFUSED);
+
+    if (RULE_IS(PAR_FULL_PARA_INTERRUPTS, BIDE_THRASH_CHARGING_TRAPPING_FLY)) {
+        ends &= ~IMMOBILIZED_SEMI_INVULNERABLE; // out of reach until it completes a two-turn move or hurts itself
+    } else if (RULE_IS(PAR_FULL_PARA_INTERRUPTS, BIDE_THRASH_AND_CHARGING_THE_FOE)) {
+        ends &= ~IMMOBILIZED_TRAPPING;
+    }
+    return reason & ~ends;
+}
+
+// the Toxic counter is one byte
+s32 PortRule_ToxicSteps(s32 counter) {
+    return (counter == 0 && RULE_IS(PSN_TOXIC_COUNTER_OVERFLOW, WRAPS_TO_0_WHICH_THEN_COUNTS)) ? 256 : counter;
 }
 
 s32 PortRule_HazeCuresUser(void) {

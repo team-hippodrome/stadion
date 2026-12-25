@@ -14,4 +14,11 @@
 // RULE_IS(HB_RECHARGE_ON_KO, NO): whether the option "no" of the rule hb.recharge_on_ko is on
 #define RULE_IS(rule, option) (Port_RuleAnswer(RULE_##rule) == RULE_##rule##__##option)
 
+// Some games treat the player and the computer differently. Between two players nobody is the computer.
+static inline s32 IsCom(const BattleMonRuntime* mon) {
+    s32 side = mon == &sActivePokemon[1]->state.runtime;
+
+    return (sActivePokemon[side]->teamRoster->isHuman & 2) != 0;
+}
+
 #endif

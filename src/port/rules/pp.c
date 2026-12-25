@@ -31,3 +31,24 @@ s32 PortRule_SlotHasPp(s32 move) {
 s32 PortRule_TransformedRefundsPartyPp(void) {
     return RULE_IS(SM_TRANSFORM_RESTORES_PP, YES_1_PP_PER_CALLED_MOVE);
 }
+
+// Disable passes over a player's move without PP. It looks at the byte with the PP Ups, but gives up only when all PP
+// are gone.
+static s32 DisableLooksAtPp(BattleMonRuntime* target) {
+    return RULE_IS(SM_DISABLE_PP_CHECK_SIDE, YES_ON_A_COM_POKEMON) && !IsCom(target);
+}
+
+s32 PortRule_DisableSkips(BattleMonRuntime* target, s32 slot) {
+    return DisableLooksAtPp(target) && target->pp[slot] == 0;
+}
+
+s32 PortRule_DisableFindsNoPp(BattleMonRuntime* target) {
+    s32 slot;
+
+    for (slot = 0; slot < 4; slot++) {
+        if (target->moves[slot] != 0 && (target->pp[slot] & 0x3F) != 0) {
+            return FALSE;
+        }
+    }
+    return DisableLooksAtPp(target);
+}
