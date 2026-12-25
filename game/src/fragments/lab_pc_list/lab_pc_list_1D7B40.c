@@ -152,7 +152,7 @@ void BattleMoveListWidget_DrawMove(s32 arg0, s32 arg1, unk_func_88309160_arg2* a
 #if defined(VERSION_JP)
             sp28 = "？？？？？？？";
         } else {
-            sp28 = ((unk_D_80072338*)sp34)->unk_04;
+            sp28 = ((unk_D_80072338*)sp34)->name;
         }
 #else
             sp28 = "???????";
@@ -3074,7 +3074,7 @@ void BattleInfoWidget_DrawTypeEntry(s32 arg0, s32 arg1, unk_func_88309C38_arg2* 
     sp84 = (((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp70->unk_00[1]))->unk_04;
     Gfx_SetEnvColor(sp84.r, sp84.g, sp84.b, sp84.a);
     Font_SetActive(8, 0);
-    Font_Printf(arg0 + 0x37, arg1 + 4, ((unk_D_80072338*)sp70)->unk_04);
+    Font_Printf(arg0 + 0x37, arg1 + 4, ((unk_D_80072338*)sp70)->name);
     Font_EndTexturedTextRendering();
 #else
     sprintf(sp74, "%d", arg3 + 1);
@@ -3399,7 +3399,7 @@ void BattleInfoWidget_SetMoveSlots(unk_func_8830867C_040* arg0, unk_func_8830867
     for (i = 0; i < 4; i++) {
         if (i < arg1->unk_04) {
             arg0->unk_30[i].unk_04 = D_88317360[arg1->unk_00[i] - 1];
-            arg0->unk_30[i].unk_00->unk_40 = gMoveDisplayInfo[D_88315634_jp[arg0->unk_30[i].unk_04]].unk_04;
+            arg0->unk_30[i].unk_00->unk_40 = gMoveDisplayInfo[D_88315634_jp[arg0->unk_30[i].unk_04]].name;
             arg0->unk_30[i].unk_00->unk_30 = (((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(
                                                   Move_GetDisplayInfo(arg1->unk_00[i])->unk_00[1]))
                                                  ->unk_04;
@@ -3596,7 +3596,7 @@ s32 func_88310854(unk_func_8830867C_040_05C* arg0, Controller* arg1) {
                     arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_04 = arg0->unk_24->unk_64->unk_00.unk_38;
 
                     info = Move_GetDisplayInfo(D_88315634_jp[arg0->unk_24->unk_64->unk_00.unk_38] + 1);
-                    arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_00->unk_40 = ((unk_D_80072338*)info)->unk_04;
+                    arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_00->unk_40 = ((unk_D_80072338*)info)->name;
                     arg0->unk_24->unk_30[arg0->unk_24->unk_60->unk_24].unk_00->unk_30 =
                         ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(info->unk_00[1])->unk_04;
 #else
@@ -4177,31 +4177,31 @@ s32 LabPCList_CheckVitaminIneligibility(s32 arg0, BattleMon* arg1) {
 
     switch (arg0) {
         case 35:
-            if (arg1->unk_14 >= 0x6400) {
+            if (arg1->hpStatExp >= 0x6400) {
                 var_v1 = 1;
             }
             break;
 
         case 36:
-            if (arg1->unk_16 >= 0x6400) {
+            if (arg1->attackStatExp >= 0x6400) {
                 var_v1 = 1;
             }
             break;
 
         case 37:
-            if (arg1->unk_18 >= 0x6400) {
+            if (arg1->defenseStatExp >= 0x6400) {
                 var_v1 = 1;
             }
             break;
 
         case 38:
-            if (arg1->unk_1A >= 0x6400) {
+            if (arg1->speedStatExp >= 0x6400) {
                 var_v1 = 1;
             }
             break;
 
         case 39:
-            if (arg1->unk_1C >= 0x6400) {
+            if (arg1->specialStatExp >= 0x6400) {
                 var_v1 = 1;
             }
             break;
@@ -5404,7 +5404,7 @@ s32 LabPCList_DrawTextFadeWidget(unk_func_882173EC* arg0, s32 arg1, s32 arg2) {
             sp44 = Move_GetDisplayInfo(*(s32*)&arg0->unk_30);
             sp68 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp44->unk_00[1])->unk_04;
 #if defined(VERSION_JP)
-            sp6C = ((unk_D_80072338*)sp44)->unk_04;
+            sp6C = ((unk_D_80072338*)sp44)->name;
 #else
             sp6C = Text_GetString(NULL, 0, sPcListMoveNames, *(s32*)&arg0->unk_30 - 1);
 #endif
@@ -5417,7 +5417,7 @@ s32 LabPCList_DrawTextFadeWidget(unk_func_882173EC* arg0, s32 arg1, s32 arg2) {
         sp38 = Move_GetDisplayInfo(*(s32*)&arg0->unk_30);
         sp68 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp38->unk_00[1])->unk_04;
 #if defined(VERSION_JP)
-        sp6C = ((unk_D_80072338*)sp38)->unk_04;
+        sp6C = ((unk_D_80072338*)sp38)->name;
 #else
         sp6C = Text_GetString(NULL, 0, sPcListMoveNames, *(s32*)&arg0->unk_30 - 1);
 #endif
@@ -5428,7 +5428,7 @@ s32 LabPCList_DrawTextFadeWidget(unk_func_882173EC* arg0, s32 arg1, s32 arg2) {
         sp2C = Move_GetDisplayInfo(*(s32*)&arg0->unk_34);
         sp68 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp2C->unk_00[1])->unk_04;
 #if defined(VERSION_JP)
-        sp6C = ((unk_D_80072338*)sp2C)->unk_04;
+        sp6C = ((unk_D_80072338*)sp2C)->name;
 #else
         sp6C = Text_GetString(NULL, 0, sPcListMoveNames, *(s32*)&arg0->unk_34 - 1);
 #endif
@@ -5557,7 +5557,7 @@ s32 LabPCList_DrawPpUpAnimWidget(unk_func_8830867C_02C_0C0* arg0, s32 arg1, s32 
     Font_BeginTranslucentTextRendering();
     Font_SetActive(4, sp98);
     Gfx_SetEnvColor(sp8C.r, sp8C.g, sp8C.b, sp8C.a);
-    Font_Printf(arg1 + 1, arg2 + 2, ((unk_D_80072338*)info)->unk_04);
+    Font_Printf(arg1 + 1, arg2 + 2, ((unk_D_80072338*)info)->name);
     Font_SetActive(4, 0);
     Gfx_SetEnvColor(D_8831769C.r, D_8831769C.g, D_8831769C.b, D_8831769C.a);
     Font_Printf(sp78, sp94, "%2d", *(s32*)&arg0->unk_00.unk_34);

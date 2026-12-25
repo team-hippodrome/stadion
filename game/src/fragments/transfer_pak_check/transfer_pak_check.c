@@ -71,7 +71,7 @@ static GraphNode* D_82D0AC0C;
 #define PAKUI_ALL_MODES_CLEARED 0x1F8
 #endif
 
-static s16 D_82D06FA0 = 7;
+static s16 D_82D06FA0 = 7; // Menu cursor: an entry of D_82D09F1C, or 7 after B (TransferPak_MenuHandleInput).
 
 // PORT: the Replays button, below Battle Now (its screen: src/port/enhancements/showdown_menu.c). Its icon is display
 // object 7, which the menu leaves free; as cursor position 7 means Back, the cursor's is 8.
@@ -2462,14 +2462,14 @@ static unk_D_82D09F1C* PakUi_MenuEntry(s32 cursor) {
 
         sEntry = replays;
         if (PAK_MENU_WITHOUT_GALLERY) {
-            sEntry.unk_0B = 0x02;
+            sEntry.right = 0x02;
         }
     } else {
         sEntry = D_82D09F1C[cursor];
         if (cursor == 4) {
-            sEntry.unk_09 = PAKUI_REPLAYS_CURSOR;
+            sEntry.down = PAKUI_REPLAYS_CURSOR;
         } else if (cursor == (PAK_MENU_WITHOUT_GALLERY ? 2 : 3)) {
-            sEntry.unk_0A = PAKUI_REPLAYS_CURSOR;
+            sEntry.left = PAKUI_REPLAYS_CURSOR;
         }
     }
     return &sEntry;
@@ -2765,7 +2765,7 @@ void PakUi_UpdateMenuDisplayFrame(s32 arg0, s32 arg1) {
 
     if (arg1 != 0) {
         unk_D_82D09F1C* ptr = PakUi_MenuEntry(D_82D06FA0);
-        PakUi_DrawRotatingCorners(ptr->unk_00, ptr->unk_02, ptr->unk_04, ptr->unk_06, 0xFF, 0xF0, 0x64, 0xFF);
+        PakUi_DrawRotatingCorners(ptr->x, ptr->y, ptr->width, ptr->height, 0xFF, 0xF0, 0x64, 0xFF);
     }
 
     PakUi_DrawStatusPopup(&D_82D0ABD0);
@@ -3110,13 +3110,13 @@ s32 TransferPak_MenuHandleInput(void) {
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_B)) {
         var_a3 = 7;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DUP)) {
-        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_08;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->up;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DDOWN)) {
-        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_09;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->down;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DLEFT)) {
-        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_0A;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->left;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_DRIGHT)) {
-        sp24 = PakUi_MenuEntry(D_82D06FA0)->unk_0B;
+        sp24 = PakUi_MenuEntry(D_82D06FA0)->right;
     } else if (BTN_IS_PRESSED(gPlayer1Controller, BTN_CRIGHT) && (MODE_SETTINGS_CLEARED_MODES(&D_82D0AB90) == PAKUI_ALL_MODES_CLEARED)) {
         Audio_PlaySoundEffectById(SFX_MENU_CONFIRM);
         var_a3 = -1;
