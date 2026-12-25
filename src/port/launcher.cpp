@@ -97,6 +97,7 @@ namespace {
 namespace fs = std::filesystem;
 using Port::Tr;
 using Port::TrMessage;
+using Port::TrRule;
 
 // ---- choices, stored as CVars (gLauncher.*) -------------------------------------------------------------------------
 
@@ -2986,7 +2987,7 @@ class LauncherWindow : public Ship::GuiWindow {
             const bool custom = i == (int)presets.size(); // (a label, not a choice: it lights up by itself)
             const bool on = custom ? chosen < 0 : chosen == presets[i];
             ImGui::BeginDisabled(custom && !on);
-            if (ColorButton(custom ? Tr("CUSTOM") : Port::RuleSets()[presets[i]].name, bx, by, bw, 26,
+            if (ColorButton(custom ? Tr("CUSTOM") : TrRule(Port::RuleSets()[presets[i]].name), bx, by, bw, 26,
                             on ? 0x23406B : Theme::button, on ? 0x23406B : Theme::buttonHover) && !custom) {
                 Port::ChooseRuleSet(presets[i]);
             }
@@ -3035,7 +3036,7 @@ class LauncherWindow : public Ship::GuiWindow {
                 const Port::Rule& r = Port::Rules()[rule];
                 if (r.level != level || r.chapter != chapter || !Port::RuleActive(rule)) continue;
                 if (!headed) {
-                    Text(x + 14, ry, Port::RuleChapters()[chapter], gFonts.body, Theme::dim);
+                    Text(x + 14, ry, TrRule(Port::RuleChapters()[chapter]), gFonts.body, Theme::dim);
                     ry += 26;
                     headed = true;
                 }
@@ -3056,8 +3057,8 @@ class LauncherWindow : public Ship::GuiWindow {
         if (!Port::RuleActive(rule)) return y;
         const Port::Rule& r = Port::Rules()[rule];
         const float lx = x + 14, cx = x + 250, ox = x + w - 24 - 190; // (ox: the rule sets' names)
-        const float titleH = Paragraph(lx, y + 4, cx - lx - 14, r.title, gFonts.body);
-        const float leftH = 4 + titleH + 3 + Hint(lx, y + 4 + titleH + 3, cx - lx - 14, r.question);
+        const float titleH = Paragraph(lx, y + 4, cx - lx - 14, TrRule(r.title), gFonts.body);
+        const float leftH = 4 + titleH + 3 + Hint(lx, y + 4 + titleH + 3, cx - lx - 14, TrRule(r.question));
         const int chosen = Port::RuleChoice(rule);
         const auto options = Port::RuleOptions(rule);
         float ry = y;
@@ -3065,20 +3066,20 @@ class LauncherWindow : public Ship::GuiWindow {
         for (int o = 0; o < (int)options.size(); o++) {
             if (!options[o].Offered()) continue;
             const bool on = o == chosen;
-            if (ColorButton(options[o].label, cx, ry, ox - cx - 10, 26, on ? 0x23406B : Theme::button,
+            if (ColorButton(TrRule(options[o].label), cx, ry, ox - cx - 10, 26, on ? 0x23406B : Theme::button,
                             on ? 0x23406B : Theme::buttonHover)) {
                 Port::ChooseRuleOption(rule, o);
             }
-            Tip(options[o].detail);
+            Tip(TrRule(options[o].detail));
             std::string sets;
             for (int s = 0; s < (int)Port::RuleSets().size(); s++) {
-                if (options[o].In(s)) sets += (sets.empty() ? "" : ", ") + std::string(Port::RuleSets()[s].shortName);
+                if (options[o].In(s)) sets += (sets.empty() ? "" : ", ") + TrRule(Port::RuleSets()[s].shortName);
             }
             Hint(ox, ry + 1, 190, sets, 26);
             ry += 30;
         }
         ImGui::PopID();
-        ry += Hint(cx, ry, x + w - 24 - cx, options[chosen].detail);
+        ry += Hint(cx, ry, x + w - 24 - cx, TrRule(options[chosen].detail));
         return std::max(ry, y + leftH) + 16;
     }
 

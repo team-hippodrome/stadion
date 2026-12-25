@@ -2,6 +2,9 @@
 """Writes the tables of the battle rules from src/port/rules/rules.json:
   src/port/generated/rule_ids.h      the rules and their options, as enums (for the rule functions, C)
   src/port/generated/rule_table.inc  the same with their texts and rule sets (for rules.cpp)
+  translation/rules.csv              a row for every text, in the page's order, with its translations. They are found by
+                                     the English text, so a text changed in rules.json starts again with empty cells
+                                     (the launcher shows the English for these; git has the old ones).
 
 Usage: tools/gen_rules.py            write them
        tools/gen_rules.py --check    fail if they are not what rules.json gives
@@ -16,12 +19,14 @@ rules.json holds every rule the games disagree on, with the answer ("option") of
 "not_applicable" is the answer of a rule set to which the rule means nothing; it is never offered.
 To add an option, write it there, run this tool and write the function. Its id is in players' settings from then on:
 don't change it any more."""
-import json, pathlib, re, sys
+import csv, io, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/port/rules/rules.json"
 IDS = ROOT / "src/port/generated/rule_ids.h"
 TABLE = ROOT / "src/port/generated/rule_table.inc"
+TEXTS = ROOT / "translation/rules.csv"
+LANGUAGES = ["es", "jp", "pt", "de", "ko", "fr", "it"]
 LEVELS = ["top", "common", "uncommon", "edgecase"]
 OWN = "stadium1"  # this game: what every rule falls back to
 
@@ -139,10 +144,39 @@ def table(data):
     return "\n".join(out + ["};", ""])
 
 
+def texts(data):
+    """rules.csv: the texts the launcher shows, each once, with the translations the file has"""
+    where = {}  # text -> what it is, for the translator
+    for s in data["rule_sets"]:
+        where.setdefault(s["name"], "A rule set")
+    for s in data["rule_sets"]:
+        where.setdefault(s["short"], "A rule set, short (190 px hold several of them)")
+    for rule in data["rules"]:
+        where.setdefault(rule["category"], "Heading")
+    for rule in data["rules"]:
+        where.setdefault(rule["title"], f"Title of {rule['id']}")
+        where.setdefault(rule["question"], "Its question")
+        for option in rule["options"]:
+            if option["id"] != "not_applicable":
+                where.setdefault(option["label"], f"Option of {rule['id']} (a button)")
+                if option["detail"]:
+                    where.setdefault(option["detail"], "What that option means")
+    known = {}
+    if TEXTS.exists():
+        with open(TEXTS, encoding="utf-8", newline="") as f:
+            known = {row["en"]: row for row in csv.DictReader(f)}
+    out = io.StringIO()
+    rows = csv.writer(out, lineterminator="\n")
+    rows.writerow(["en", *LANGUAGES, "note"])
+    for text, note in where.items():
+        rows.writerow([text, *(known.get(text, {}).get(language, "") for language in LANGUAGES), note])
+    return out.getvalue()
+
+
 def main():
     data = load()
     stale = []
-    for path, text in ((IDS, ids(data)), (TABLE, table(data))):
+    for path, text in ((IDS, ids(data)), (TABLE, table(data)), (TEXTS, texts(data))):
         if "--check" not in sys.argv[1:]:
             path.write_text(text, encoding="utf-8")
         elif not path.exists() or path.read_text(encoding="utf-8") != text:

@@ -25,6 +25,10 @@ std::string Tr(const char* id, std::initializer_list<std::string> args = {});
 // message unchanged when no row matches.
 std::string TrMessage(const std::string& english);
 
+// A text of the battle rules (rules/rules.json) in the language in use: translation/rules.csv has a row for each,
+// found by its English text. The English when there is none.
+std::string TrRule(const char* english);
+
 // Every character the launcher needs beyond Latin-1 for `code`, as UTF-8 (the fonts' glyphs)
 std::string LauncherTextCharacters(const std::string& code);
 
