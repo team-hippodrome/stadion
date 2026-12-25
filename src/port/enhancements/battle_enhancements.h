@@ -20,6 +20,8 @@ hu_tm_key PortEnh_TmKey(s32 mode, s32 division, s32 round2, s32 slot);
 s32 PortEnh_TmKeyForSession(hu_tm_key* key);
 // Team_LoadOpponentPreset loaded that trainer: records its name and team (StadionPort.h).
 void PortEnh_TmTrainerLoaded(void);
+// The name to show for a trainer of the memory, in the game's encoding
+const char* PortEnh_TmName(const hu_tm_trainer* trainer);
 // The trainers the team select screen lists for the session's mode, division and round (at most `max`).
 s32 PortEnh_TmScreenKeys(hu_tm_key* keys, s32 max);
 // The VS screen portraits of the trainers of `keys` whose `want` is set, made ready for the memory screen

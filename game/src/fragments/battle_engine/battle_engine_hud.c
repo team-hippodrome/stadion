@@ -8,6 +8,7 @@
 #include "src/graphics_textures.h"
 #include "src/ui_graphics.h"
 #include "src/status_icons.h"
+#include "src/type_symbols.h" // PORT
 #include "src/game_state.h"
 #include "src/text_system.h"
 #include "src/3D140.h"
@@ -53,12 +54,13 @@
 #if defined(VERSION_JP)
 #define ROSTER_BUTTON_X 8
 #define ROSTER_NAME_X 24
-#define ROSTER_DRAW_STATUS_ICON(x, y, icon) Gfx_DrawTextureRgba16((x) + 73, (y) + 2, 24, 11, sStatusIcons[icon], 24, 0)
+#define ROSTER_DRAW_STATUS_ICON(x, y, icon) /* PORT: type_symbols.h */ \
+    TypeSymbols_DrawStatus((x) + 73, (y) + 2, 24, 11, icon, sStatusIcons[icon])
 #else
 #define ROSTER_BUTTON_X 2
 #define ROSTER_NAME_X 0x1D
-#define ROSTER_DRAW_STATUS_ICON(x, y, icon) \
-    Gfx_DrawTextureRgba16((x) + 0x11, (y) + 0x14, 0x14, 9, sStatusIcons[(icon) - 1], 0x14, 0)
+#define ROSTER_DRAW_STATUS_ICON(x, y, icon) /* PORT: type_symbols.h */ \
+    TypeSymbols_DrawStatus((x) + 0x11, (y) + 0x14, 0x14, 9, icon, sStatusIcons[(icon) - 1])
 #endif
 
 // X offset of the trainer names in the roster panels. PORT: the Spanish, Italian and European Rev 1 releases move
@@ -94,9 +96,7 @@ static u8* sTypeLabels[] = {
     gTypeLabelNormal,  gTypeLabelNormal,   gTypeLabelNormal, gTypeLabelNormal,
     gTypeLabelFire,    gTypeLabelWater,    gTypeLabelGrass,  gTypeLabelElectric,
     gTypeLabelPsychic, gTypeLabelIce,      gTypeLabelDragon,
-#if !defined(VERSION_JP)
-    NULL,
-#endif
+    NULL, // DARK. PORT: TypeSymbols_DrawLabel has its label (and the Japanese ROM this entry, too)
 };
 static u8* sStatusIcons[] = {
 #if defined(VERSION_JP)
@@ -1250,39 +1250,43 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
 
     if (runtime->uniqueStatusFlags & 8) {
         if ((runtime->moves[0] != 0) && (runtime->moves[0] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[0] - 25, y + 14, 32, 9, sTypeLabels[gMoveData[runtime->moves[0] - 1].type],
-                                  32, 0);
+            TypeSymbols_DrawLabel(move_pp[0] - 25, y + 14, gMoveData[runtime->moves[0] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[0] - 1].type]); // PORT: type_symbols.h
         }
 
         if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[1], y + 27, 32, 9, sTypeLabels[gMoveData[runtime->moves[1] - 1].type], 32, 0);
+            TypeSymbols_DrawLabel(move_pp[1], y + 27, gMoveData[runtime->moves[1] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[1] - 1].type]); // PORT: type_symbols.h
         }
 
         if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[2], y + 47, 32, 9, sTypeLabels[gMoveData[runtime->moves[2] - 1].type], 32, 0);
+            TypeSymbols_DrawLabel(move_pp[2], y + 47, gMoveData[runtime->moves[2] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[2] - 1].type]); // PORT: type_symbols.h
         }
 
         if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[3] - 24, y + 34, 32, 9, sTypeLabels[gMoveData[runtime->moves[3] - 1].type],
-                                  32, 0);
+            TypeSymbols_DrawLabel(move_pp[3] - 24, y + 34, gMoveData[runtime->moves[3] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[3] - 1].type]); // PORT: type_symbols.h
         }
     } else {
         if ((runtime->moves[0] != 0) && (runtime->moves[0] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[0] - 25, y + 14, 32, 9, sTypeLabels[gMoveData[runtime->moves[0] - 1].type],
-                                  32, 0);
+            TypeSymbols_DrawLabel(move_pp[0] - 25, y + 14, gMoveData[runtime->moves[0] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[0] - 1].type]); // PORT: type_symbols.h
         }
 
         if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[1], y + 27, 32, 9, sTypeLabels[gMoveData[runtime->moves[1] - 1].type], 32, 0);
+            TypeSymbols_DrawLabel(move_pp[1], y + 27, gMoveData[runtime->moves[1] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[1] - 1].type]); // PORT: type_symbols.h
         }
 
         if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[2], y + 47, 32, 9, sTypeLabels[gMoveData[runtime->moves[2] - 1].type], 32, 0);
+            TypeSymbols_DrawLabel(move_pp[2], y + 47, gMoveData[runtime->moves[2] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[2] - 1].type]); // PORT: type_symbols.h
         }
 
         if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME)) {
-            Gfx_DrawTextureRgba16(move_pp[3] - 24, y + 34, 32, 9, sTypeLabels[gMoveData[runtime->moves[3] - 1].type],
-                                  32, 0);
+            TypeSymbols_DrawLabel(move_pp[3] - 24, y + 34, gMoveData[runtime->moves[3] - 1].type,
+                                  sTypeLabels[gMoveData[runtime->moves[3] - 1].type]); // PORT: type_symbols.h
         }
     }
 

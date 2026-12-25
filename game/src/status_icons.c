@@ -17,6 +17,7 @@
  */
 #include "status_icons.h"
 #include "types.h"
+#include "type_symbols.h" // PORT
 
 #if defined(VERSION_JP)
 // Species names and categories ("たね" for Bulbasaur, the Seed Pokemon) in record order;
@@ -5250,7 +5251,9 @@ u32 Status_ToDisplayIconIndex(s32 arg0) {
 }
 
 u32 PokemonType_ToDisplayIndex(s32 type) {
-    if (type >= DARK) {
+    if (type == DARK) { // PORT: a battle rule can make Pokemon and moves Dark (type_symbols.h); was 0, as below
+        type = PORT_TYPE_INDEX_DARK;
+    } else if (type >= DARK) {
         type = 0;
     } else if (type >= FIRE) {
         type -= 0xB;

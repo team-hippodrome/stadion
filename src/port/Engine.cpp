@@ -1,5 +1,6 @@
 #include "pad_assign.h"
 #include "Engine.h"
+#include "launcher.h"
 #include "launcher_reliability.h"
 #include "touch_controls.h"
 #include "enhancements/summary_bars.h"
@@ -863,6 +864,9 @@ bool RunFrameWith(void* gfxCommands, const void* mtxReplacements, bool subFrame,
             Port_GfxFrameDone();
             return true;
         }
+    }
+    if (!sWindow->PictureOpen()) {
+        UpdateGameFonts(); // (the options screen may have changed the text language)
     }
     sWindow->StartFrame();
     // libultraship's frame limiter sleeps after a present until 1/60 s after the previous one; when retraces follow the

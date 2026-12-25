@@ -29,6 +29,8 @@
 #define GLC_RIVAL 9
 // trainerName[4] and the 12 bytes after it hold the name (Team_LoadPresetTrainer copies it with HAL_Strcpy)
 #define TRAINER_NAME_BYTES 16
+// Nintendo Cup '99 runs as the Poké Cup's mode (restored content), but its trainers are others: a cup number of its own
+#define MEMORY_CUP_NC99 0x13
 #define RIVAL_SLOTS 7 // Team_LoadOpponentPreset: the rival's team depends on the player's starter (slots 0-6)
 
 static s32 HasDivisions(s32 mode) {
@@ -40,7 +42,7 @@ static s32 HasDivisions(s32 mode) {
 hu_tm_key PortEnh_TmKey(s32 mode, s32 division, s32 round2, s32 slot) {
     hu_tm_key k;
     k.game = HU_GAME_STADIUM_1;
-    k.cup = (u8)mode;
+    k.cup = (mode == SESSION_MODE_NINTENDO_CUP_99 && Port_NcIs99()) ? MEMORY_CUP_NC99 : (u8)mode;
     k.division = HasDivisions(mode) ? (u8)division : 0;
     k.round = round2 ? 1 : 0;
     k.trainer = (u8)slot;
@@ -159,6 +161,7 @@ static s32 TrainerFile(hu_tm_key k) {
     switch (k.cup) {
         case SESSION_MODE_NINTENDO_CUP_97: f = 6; break;
         case SESSION_MODE_NINTENDO_CUP_98: f = 7; break;
+        case MEMORY_CUP_NC99:
         case SESSION_MODE_NINTENDO_CUP_99: f = k.division + 8; break;
         case SESSION_MODE_PETIT_CUP: f = 0; break;
         case SESSION_MODE_PIKA_CUP: f = 1; break;
@@ -168,6 +171,13 @@ static s32 TrainerFile(hu_tm_key k) {
         default: return -1;
     }
     return f + (k.round ? TRAINER_FILE_ROUND2 : 0);
+}
+
+// The Nintendo Cups' names are made for the chosen text language, with character codes that only hold for this run of the
+// game, so theirs are looked up again rather than read from the memory. The others are the ROM's own bytes.
+const char* PortEnh_TmName(const hu_tm_trainer* trainer) {
+    const char* name = Port_NcTrainerName(TrainerFile(trainer->key), trainer->key.trainer);
+    return (name != NULL) ? name : (const char*)trainer->name;
 }
 
 void PortEnh_TmLoadPortraits(const hu_tm_key* keys, const u8* want, s32 n, s32* out) {
