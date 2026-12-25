@@ -287,7 +287,8 @@ void BattleAI_PrepareDamageCalcState(BattleMonRuntime* arg0, BattleMonRuntime* a
             }
         }
 
-        if (D_843C613E & 0xFF00) {
+        if (PortRule_ScalesStats(&D_843C613E, &D_843C6140)) { // PORT: battle rules
+        } else if (D_843C613E & 0xFF00) {
             if (D_843C6140 & 0xFF00) {
                 D_843C613E >>= 2;
                 D_843C6140 >>= 2;
@@ -306,6 +307,7 @@ void BattleAI_PrepareDamageCalcState(BattleMonRuntime* arg0, BattleMonRuntime* a
 
 void BattleAI_CalcDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
     u8 tmp = D_843C6148.unk_01;
+    s32 port_damage;
 
     if (tmp == 7) {
         D_843C6140 >>= 1;
@@ -318,7 +320,8 @@ void BattleAI_CalcDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
         D_843C6140 = 1;
     }
 
-    D_843C613A += (((((D_843C6142 * 2) / 5) + 2) * D_843C613C * D_843C613E) / D_843C6140) / 50;
+    port_damage = D_843C613A + (((((D_843C6142 * 2) / 5) + 2) * D_843C613C * D_843C613E) / D_843C6140) / 50; // PORT
+    D_843C613A = port_damage;
 
     if (D_843C613A >= 0x3E5) {
         D_843C613A = 0x3E4;
@@ -326,6 +329,7 @@ void BattleAI_CalcDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
 
     if (D_843C613C != 0) {
         D_843C613A += 2;
+        D_843C613A = PortRule_BaseDamage(D_843C613A, port_damage); // PORT: battle rules
     }
 }
 

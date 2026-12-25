@@ -5,7 +5,8 @@ ICE_BEAM, WRAP, METRONOME, MIRROR_MOVE, COUNTER, BIDE, DOUBLE_KICK, THRASH, HAZE
 NIDOKING = 34
 NORMAL, FLYING, POISON, GROUND, GHOST = 0, 2, 3, 4, 8  # types
 TRAPPING, CHARGING, SUBSTITUTE_UP, CONFUSED, FREEZE = 0x20, 0x10, 0x10, 0x80, 0x20
-SAME_DAMAGE = {"Battle_Random_at_Battle_ApplyDamageRandomFactor": 255}
+# (the compiler may put Battle_ApplyDamageRandomFactor into its caller)
+SAME_DAMAGE = {"Battle_Random_at_Battle_ApplyDamageRandomFactor": 255, "Battle_Random_at_ProcessBattleTurn": 255}
 BIG = {"maxhp": 900, "hp": 900}
 
 

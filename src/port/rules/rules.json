@@ -375,8 +375,8 @@
    "question": "Do gym badges raise the player's stats in battle?",
    "category": "Stats",
    "options": [
-    {"id": "yes_1_8_per_badge", "label": "Yes, 1/8 per badge, and the boosts pile up", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Boulder raises Attack, Thunder Defense, Soul Speed and Volcano Special by floor(stat/8), capped at 999, for the player only. They apply on entry and again to all four stats after each stat raise by the player and each drop caused by the opponent. A stat that is being recalculated starts fresh."},
-    {"id": "no_badge_boosts", "label": "No badge boosts", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "No badge ever changes a stat. Stadium 0 still contains a +1/8 routine for side 1, but nothing in its code calls it."}
+    {"id": "yes_1_8_per_badge", "label": "Yes, 1/8 per badge, and the boosts pile up", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Boulder raises Attack, Thunder Defense, Soul Speed and Volcano Special by floor(stat/8), capped at 999, for the player only. They apply on entry and again to all four stats after each stat raise by the player and each drop caused by the opponent. A stat that is being recalculated starts fresh.", "works": true},
+    {"id": "no_badge_boosts", "label": "No badge boosts", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "No badge ever changes a stat. Stadium 0 still contains a +1/8 routine for side 1, but nothing in its code calls it.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_InitPokemonRuntimeState; battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat",
    "note": "Boost piling means that a harmless Defense drop can raise the other three stats of the player."
@@ -446,19 +446,6 @@
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
-  },
-  {
-   "id": "stat.trainer_dvs",
-   "level": "uncommon",
-   "title": "DVs of COM trainer Pokémon",
-   "question": "Which DVs do the Pokémon of COM trainers have?",
-   "category": "Stats",
-   "options": [
-    {"id": "always_9_attack_8", "label": "Always 9 Attack, 8 in the rest", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Attack 9, Defense 8, Speed 8, Special 8, HP 8, for every trainer."},
-    {"id": "always_0_attack_and_speed_15", "label": "Always 0 Attack and Speed, 15 Defense and Special", "sets": ["kep"], "detail": "Attack 0, Defense 15, Speed 0, Special 15, HP 5. The documentation promises perfect DVs, so this looks like a mistake."},
-    {"id": "set_for_each_pokemon", "label": "Set for each Pokémon in the trainer data", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Stadium 0: 3 to 11, individual for the finalists. Stadium 1: mostly 4/4/3/3 in round 1 and 6/7/7/7 in round 2, up to 15. Stadium 2: mostly 4 to 8, then 7 to 13, with 15 for the rival in round 2."},
-    {"id": "not_applicable", "label": "Not applicable", "sets": ["modern"], "detail": "The simulator has no COM trainers."}
-   ]
   },
   {
    "id": "stat.base_stat_revisions/dodrio",
@@ -614,24 +601,11 @@
    "question": "Does a paralyzed or burned Pokémon sent out by a COM trainer have its Speed or Attack cut?",
    "category": "Stats",
    "options": [
-    {"id": "com_pokemon_enter_at_full_speed", "label": "COM Pokémon enter at full Speed and Attack", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Stats are recalculated and the status is copied, but the cut is skipped for a COM trainer. It appears once a later stat move by the other side triggers it. Player and link Pokémon are cut on entry."},
-    {"id": "both_sides_are_cut_on_entry", "label": "Both sides are cut on entry", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The same entry routine serves both sides and applies the cut once. In modern games the Speed cut and the burn penalty are simply evaluated when used."}
+    {"id": "com_pokemon_enter_at_full_speed", "label": "COM Pokémon enter at full Speed and Attack", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Stats are recalculated and the status is copied, but the cut is skipped for a COM trainer. It appears once a later stat move by the other side triggers it. Player and link Pokémon are cut on entry.", "works": true},
+    {"id": "both_sides_are_cut_on_entry", "label": "Both sides are cut on entry", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The same entry routine serves both sides and applies the cut once. In modern games the Speed cut and the burn penalty are simply evaluated when used.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_InitPokemonRuntimeState",
    "note": "The Stadium 0 answer was missing and was read from its shared switch-in routine."
-  },
-  {
-   "id": "stat.trainer_stats_link_vs_ai",
-   "level": "uncommon",
-   "title": "Training of COM trainer Pokémon",
-   "question": "Do the Pokémon of COM trainers have stat experience?",
-   "category": "Stats",
-   "options": [
-    {"id": "none", "label": "None", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "COM Pokémon are built from species and level with fixed DVs and no stat experience. Only link opponents bring real training values."},
-    {"id": "yes_stored_with_each_pokemon", "label": "Yes, stored with each Pokémon", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Every trainer Pokémon has five stat experience values and uses the normal formula. In Stadium 1 they range from 0 to 65535 by cup and round, in Stadium 2 roughly from 5000 to 51200."},
-    {"id": "not_applicable", "label": "Not applicable", "sets": ["modern"], "detail": "The simulator has no COM trainers."}
-   ],
-   "impl": "gb_data.c:CalculateStatValue"
   },
   {
    "id": "stat.base_stat_revisions/victreebel",
@@ -696,7 +670,7 @@
    "question": "Do Sand-Attack, Double Team and similar moves apply the paralysis and burn stat cuts again?",
    "category": "Stats",
    "options": [
-    {"id": "yes_to_the_pokemon_whose_turn", "label": "Yes, to the Pokémon whose turn it is not", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Every successful stage change, including accuracy and evasion, quarters the current Speed (paralysis) and halves the current Attack (burn) of the Pokémon that is not acting. The minimum is 1."},
+    {"id": "yes_to_the_pokemon_whose_turn", "label": "Yes, to the Pokémon whose turn it is not", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Every successful stage change, including accuracy and evasion, quarters the current Speed (paralysis) and halves the current Attack (burn) of the Pokémon that is not acting. The minimum is 1.", "works": true},
     {"id": "changed_pokemon", "works": true, "label": "Yes, to the Pokémon whose stage changed", "sets": ["stadium0"], "detail": "After Double Team the user is cut again, after Sand-Attack the target is. Both cuts are applied to the current values, so they stack."},
     {"id": "no", "works": true, "label": "No", "sets": ["stadium1", "gen2", "modern"], "detail": "Accuracy and evasion stages never touch Speed or Attack. In modern games no stat is stored with a cut at all."}
    ],
@@ -1326,9 +1300,9 @@
    "question": "When are Attack and Defense divided by 4 for the damage formula?",
    "category": "Damage",
    "options": [
-    {"id": "when_either_stat_is_above_255", "label": "When either stat is above 255", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "Both become floor(stat / 4). An attacking stat of 0 is raised to 1. Defense 0 is raised to 1 only in Stadium 2; the Game Boy games and the Expansion Pak leave it at 0."},
-    {"id": "only_when_both_stats_are_above", "label": "Only when both stats are above 255", "sets": ["stadium0", "stadium1"], "detail": "If only one of them is above 255, both are used in full, so less precision is lost and Defense cannot become 0."},
-    {"id": "never_divided", "label": "Never divided", "sets": ["modern"], "detail": "Stats are used at full precision."}
+    {"id": "when_either_stat_is_above_255", "label": "When either stat is above 255", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "Both become floor(stat / 4). An attacking stat of 0 is raised to 1. Defense 0 is raised to 1 only in Stadium 2; the Game Boy games and the Expansion Pak leave it at 0. Where Red and Blue would then divide by 0 and freeze, Defense counts as 1 here.", "works": true},
+    {"id": "only_when_both_stats_are_above", "label": "Only when both stats are above 255", "sets": ["stadium0", "stadium1"], "detail": "If only one of them is above 255, both are used in full, so less precision is lost and Defense cannot become 0.", "works": true},
+    {"id": "never_divided", "label": "Never divided", "sets": ["modern"], "detail": "Stats are used at full precision.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -1351,10 +1325,10 @@
    "question": "What is the highest base damage before same-type bonus, matchup and random factor?",
    "category": "Damage",
    "options": [
-    {"id": "cap_999", "label": "Capped at 999", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The quotient is limited to 997, then 2 is added. Same-type bonus and a 4x matchup can still raise it to about 5992; after that only the remaining HP limits the damage."},
-    {"id": "cap_998", "label": "Capped at 998", "sets": ["stadium0", "stadium1"], "detail": "The quotient is limited to 996, then 2 is added. Same-type bonus and a 4x matchup can still raise it to about 5988."},
-    {"id": "cap_1000", "label": "Up to 1000, but anything stronger drops back to 998", "sets": ["gen2"], "detail": "If the value before the +2 is 999 or more it is set to 996. So raw 996 gives 998, 997 gives 999, 998 gives 1000, and 999 or more gives 998. The test comes after the item bonus and critical hit doubling."},
-    {"id": "no_cap", "label": "No cap", "sets": ["modern"], "detail": "Only the final result is cut to 16 bits, which ordinary stats cannot reach."}
+    {"id": "cap_999", "label": "Capped at 999", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The quotient is limited to 997, then 2 is added. Same-type bonus and a 4x matchup can still raise it to about 5992; after that only the remaining HP limits the damage.", "works": true},
+    {"id": "cap_998", "label": "Capped at 998", "sets": ["stadium0", "stadium1"], "detail": "The quotient is limited to 996, then 2 is added. Same-type bonus and a 4x matchup can still raise it to about 5988.", "works": true},
+    {"id": "cap_1000", "label": "Up to 1000, but anything stronger drops back to 998", "sets": ["gen2"], "detail": "If the value before the +2 is 999 or more it is set to 996. So raw 996 gives 998, 997 gives 999, 998 gives 1000, and 999 or more gives 998. The test comes after the item bonus and critical hit doubling.", "works": true},
+    {"id": "no_cap", "label": "No cap", "sets": ["modern"], "detail": "Only the final result is cut to 16 bits, which ordinary stats cannot reach.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CalcDamage",
    "note": "The Game Boy Crystal limits the raw value to 997 (999 after the +2); the odd drop exists only in Stadium 2."
@@ -1395,24 +1369,11 @@
    "question": "Can an extremely high base damage wrap around to a small number before it is capped?",
    "category": "Damage",
    "options": [
-    {"id": "yes_it_wraps_at_65536", "label": "Yes, it wraps at 65536 and is capped afterwards", "sets": ["stadium0", "stadium1"], "detail": "The quotient is stored in 16 bits before the 996 test. It needs an extreme ratio, such as a very strong attack against a Defense of 1 to 4."},
-    {"id": "no_the_full_value_is_tested", "label": "No, the full value is tested", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "The quotient keeps its full width until the cap has been applied."},
+    {"id": "yes_it_wraps_at_65536", "label": "Yes, it wraps at 65536 and is capped afterwards", "sets": ["stadium0", "stadium1"], "detail": "The quotient is stored in 16 bits before the 996 test. It needs an extreme ratio, such as a very strong attack against a Defense of 1 to 4.", "works": true},
+    {"id": "no_the_full_value_is_tested", "label": "No, the full value is tested", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "The quotient keeps its full width until the cap has been applied.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: there is no cap", "sets": ["modern"], "detail": "Only the final damage is cut to 16 bits."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CalcDamage"
-  },
-  {
-   "id": "dmg.division_by_zero",
-   "level": "edgecase",
-   "title": "Game freeze when Defense becomes 0",
-   "question": "What happens when Defense is scaled down to 0 in the damage formula?",
-   "category": "Damage",
-   "options": [
-    {"id": "the_game_freezes", "label": "The game freezes", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The division never ends. It happens when the target's Defense or Special is 1 to 3 while the attacking stat is above 255, or when a stat of 512 or 513 is doubled by Reflect or Light Screen and wraps to 0. Explosion and Self-Destruct are safe because their halving is held at 1 or more."},
-    {"id": "cannot_happen_defense_never_reaches_0", "label": "Cannot happen, Defense never reaches 0", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The two Stadium games divide by 4 only when both stats exceed 255, so Defense stays at 64 or more after scaling. Stadium 2 raises a scaled Defense of 0 to 1. Gen 9 does no scaling."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters",
-   "note": "A port would show this as a lost battle or an error message, or treat 0 as 1, instead of really hanging."
   },
   {
    "id": "dmg.overkill_trimmed",
@@ -1448,8 +1409,8 @@
    "question": "What happens when a screen doubles a defensive stat past 1023?",
    "category": "Damage",
    "options": [
-    {"id": "it_wraps_around_to_a_very", "label": "It wraps around to a very low value", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "After the division by 4 only the low 8 bits are kept. A stat of 512 to 999 behind a screen therefore acts as a value between 0 and 243, and 512 or 513 gives 0."},
-    {"id": "no_overflow", "label": "No overflow", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Values keep their full size, so a stat of 999 doubles correctly to 1998 and becomes 499 after one division by 4."},
+    {"id": "it_wraps_around_to_a_very", "label": "It wraps around to a very low value", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "After the division by 4 only the low 8 bits are kept. A stat of 512 to 999 behind a screen therefore acts as a value between 0 and 243, and 512 or 513 gives 0. Where Red and Blue would then divide by 0 and freeze, Defense counts as 1 here.", "works": true},
+    {"id": "no_overflow", "label": "No overflow", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Values keep their full size, so a stat of 999 doubles correctly to 1998 and becomes 499 after one division by 4.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: screens do not touch the stat", "sets": ["modern"], "detail": "Screens reduce the damage and no stat is divided."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters",
@@ -1592,8 +1553,8 @@
    "question": "Whose base Speed decides the critical hit rate of a transformed Pokémon?",
    "category": "Critical hits",
    "options": [
-    {"id": "the_species_it_copied", "label": "The species it copied", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The rate is based on the current battle species, which Transform overwrites."},
-    {"id": "its_original_species", "label": "Its original species", "sets": ["stadium0", "stadium1"], "detail": "Transform does not change the species that the critical hit check reads, so a transformed Ditto keeps the base Speed of Ditto."},
+    {"id": "the_species_it_copied", "label": "The species it copied", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The rate is based on the current battle species, which Transform overwrites.", "works": true},
+    {"id": "its_original_species", "label": "Its original species", "sets": ["stadium0", "stadium1"], "detail": "Transform does not change the species that the critical hit check reads, so a transformed Ditto keeps the base Speed of Ditto.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: Speed does not matter", "sets": ["gen2", "modern"], "detail": "The rate depends on stages only. In Stadium 2 the item check for Chansey and Farfetch'd reads the species copied by Transform."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit; battle_engine_move_mechanics.c:BattleEffect_Transform"
@@ -1605,24 +1566,10 @@
    "question": "Which stats does a critical hit use for a computer-controlled Pokémon?",
    "category": "Critical hits",
    "options": [
-    {"id": "recalculated_without_stat_experience", "label": "Recalculated without stat experience", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Outside link battles the opponent's stats are recalculated from its current species, level and DVs, ignoring stat experience. A transformed opponent uses the base stats of the species it copied. Link opponents use their real party stats."},
-    {"id": "its_real_unmodified_stats_the_same", "label": "Its real unmodified stats, the same as for the player", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both sides are treated alike and training counts."}
+    {"id": "recalculated_without_stat_experience", "label": "Recalculated without stat experience", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Outside link battles the opponent's stats are recalculated from its current species, level and DVs, ignoring stat experience. A transformed opponent uses the base stats of the species it copied. Link opponents use their real party stats.", "works": true},
+    {"id": "its_real_unmodified_stats_the_same", "label": "Its real unmodified stats, the same as for the player", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both sides are treated alike and training counts.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_InitPokemonRuntimeState; battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
-   "id": "crit.level_cap_overflow",
-   "level": "edgecase",
-   "depends_on": {"crit.damage_multiplier": "level_doubled"},
-   "title": "Critical hits above level 127",
-   "question": "Does doubling the level overflow for levels of 128 and more?",
-   "category": "Critical hits",
-   "options": [
-    {"id": "yes_the_doubled_level_wraps", "label": "Yes, the doubled level wraps at 256", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The level is one byte: level 128 counts as 0 on a critical hit. Levels up to 100 are not affected."},
-    {"id": "no_overflow", "label": "No overflow", "sets": ["stadium0", "stadium1"], "detail": "The doubled level is held in 16 bits."},
-    {"id": "not_applicable", "label": "Not applicable: the level is not doubled", "sets": ["gen2", "modern"], "detail": "The damage is multiplied instead."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "crit.transformed_stats",
@@ -1631,8 +1578,8 @@
    "question": "Which stats does a critical hit by or against a transformed Pokémon use?",
    "category": "Critical hits",
    "options": [
-    {"id": "its_own_original_stats", "label": "Its own original stats", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "A transformed player or link Pokémon attacks and defends critical hits with its stats from before Transform. A computer opponent uses stats recalculated from the species it copied."},
-    {"id": "the_copied_stats", "label": "The copied stats", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Transform also copies the target's unmodified stats, and critical hits read those."}
+    {"id": "its_own_original_stats", "label": "Its own original stats", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "A transformed player or link Pokémon attacks and defends critical hits with its stats from before Transform. A computer opponent uses stats recalculated from the species it copied.", "works": true},
+    {"id": "the_copied_stats", "label": "The copied stats", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Transform also copies the target's unmodified stats, and critical hits read those.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform; battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -1682,7 +1629,7 @@
    "question": "Does Swift really never miss?",
    "category": "Accuracy and evasion",
    "options": [
-    {"id": "it_never_misses", "label": "It never misses", "sets": ["intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "The accuracy roll is skipped. Type immunity still applies."},
+    {"id": "it_never_misses", "label": "It never misses", "sets": ["intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "The accuracy roll is skipped. Type immunity still applies.", "works": true},
     {"id": "normal_roll", "works": true, "label": "Only certain against a Substitute, otherwise a normal roll", "sets": ["jp_rg", "stadium0"], "detail": "Without a Substitute on the target, Swift is like any 100% accurate move: accuracy and evasion count."},
     {"id": "ignores_stages", "works": true, "label": "Ignores accuracy and evasion", "sets": ["stadium1"], "detail": "It still misses as rarely as any other sure move. Against a Substitute it always hits."}
    ],
@@ -2010,8 +1957,8 @@
    "question": "Can a second Pokémon of the same team be frozen?",
    "category": "Freeze",
    "options": [
-    {"id": "off", "label": "No clause; any number of Pokémon can be frozen", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "Official modern rules have none. Smogon has an optional Freeze Clause Mod, which is not part of its Generation 9 standard rules."},
-    {"id": "on", "label": "Always on: one frozen Pokémon per side", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The freeze is dropped if a teammate is already frozen; the damage stays. It cannot be switched off. Stadium 0 and 1 also suspend it while the active target has a leftover Rest counter."}
+    {"id": "off", "label": "No clause; any number of Pokémon can be frozen", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "Official modern rules have none. Smogon has an optional Freeze Clause Mod, which is not part of its Generation 9 standard rules.", "works": true},
+    {"id": "on", "label": "Always on: one frozen Pokémon per side", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The freeze is dropped if a teammate is already frozen; the damage stays. It cannot be switched off. Stadium 0 and 1 also suspend it while the active target has a leftover Rest counter.", "works": true}
    ],
    "impl": "battle_engine_helper.c:Battle_FreezeClauseInEffect"
   },
@@ -2022,8 +1969,8 @@
    "question": "If a Pokémon that must recharge is frozen, is the recharge cancelled?",
    "category": "Freeze",
    "options": [
-    {"id": "cancelled_for_the_com_kept", "label": "Cancelled for the COM, kept for the player, who is then stuck", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "If the opponent freezes a recharging player Pokémon the recharge stays owed. Freeze is checked first, so it is never paid, and the battle menu is skipped: no switch, no item, until it is thawed or knocked out."},
-    {"id": "cancelled_for_both_sides", "label": "Cancelled for both sides", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The recharge flag is cleared with every successful freeze."},
+    {"id": "cancelled_for_the_com_kept", "label": "Cancelled for the COM, kept for the player, who is then stuck", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "If the opponent freezes a recharging player Pokémon the recharge stays owed. Freeze is checked first, so it is never paid, and the battle menu is skipped: no switch, no item, until it is thawed or knocked out.", "works": true},
+    {"id": "cancelled_for_both_sides", "label": "Cancelled for both sides", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The recharge flag is cleared with every successful freeze.", "works": true},
     {"id": "kept_for_both_sides_but_simply", "label": "Kept for both sides, but simply paid on the next turn", "sets": ["modern"], "detail": "The recharge check comes before the freeze check and always clears itself."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
@@ -2156,10 +2103,10 @@
    "question": "What happens to the Speed cut of a paralyzed Pokémon when a stat stage changes?",
    "category": "Paralysis",
    "options": [
-    {"id": "agility_removes_it_stat_moves", "label": "Agility removes it, stat moves by the opponent stack it", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recalculating Speed starts from the uncut value. Then, whatever stat was changed, the Pokémon whose turn it is not has its current Speed quartered again if it is paralyzed. So the user's own Agility removes its cut, and every stat move by the opponent repeats it. If the opponent's move lowers Speed itself, exactly one cut is left."},
+    {"id": "agility_removes_it_stat_moves", "label": "Agility removes it, stat moves by the opponent stack it", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recalculating Speed starts from the uncut value. Then, whatever stat was changed, the Pokémon whose turn it is not has its current Speed quartered again if it is paralyzed. So the user's own Agility removes its cut, and every stat move by the opponent repeats it. If the opponent's move lowers Speed itself, exactly one cut is left.", "works": true},
     {"id": "any_change_repeats", "works": true, "label": "Any stat change of that Pokémon repeats it", "sets": ["stadium0"], "detail": "Every stage change of the paralyzed Pokémon, whichever stat it is, leads to Speed being quartered again. If Speed itself changed it is first rebuilt from the uncut value, so it ends up cut once."},
     {"id": "one_cut", "works": true, "label": "Always exactly one cut", "sets": ["stadium1"], "detail": "When Speed changes it is rebuilt from the uncut value and then quartered once. Changes of other stats do nothing."},
-    {"id": "any_change_of_speed_removes_it", "label": "Any change of Speed removes it", "sets": ["gen2"], "detail": "Speed is rebuilt from the uncut value and stays uncut, after raises and after drops such as String Shot. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching."},
+    {"id": "any_change_of_speed_removes_it", "label": "Any change of Speed removes it", "sets": ["gen2"], "detail": "Speed is rebuilt from the uncut value and stays uncut, after raises and after drops such as String Shot. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching.", "works": true},
     {"id": "never_stacked_or_lost", "label": "Never stacked or lost", "sets": ["modern"], "detail": "Paralysis halves the Speed value each time it is read, so Agility gives x2 on top of the x0.5."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost; battle_engine_mechanics.c:ApplyParalysisSpeedCut",
@@ -2198,9 +2145,9 @@
    "question": "Which multi-turn moves end when a Pokémon is fully paralysed?",
    "category": "Paralysis",
    "options": [
-    {"id": "bide_thrash_charging_trapping_fly", "label": "Bide, Thrash, charging, trapping; Fly and Dig stay untouchable", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The attack is cancelled but not the invulnerability. The Pokémon stays untouchable until it completes another charge move, hurts itself in confusion or switches. Rage stays."},
-    {"id": "bide_thrash_charging_and_trapping_fly", "label": "Bide, Thrash, charging and trapping, Fly and Dig included", "sets": ["stadium0", "stadium1"], "detail": "The invulnerability ends too. Rage stays."},
-    {"id": "bide_thrash_and_charging_the_foe", "label": "Bide, Thrash and charging; the foe stays trapped", "sets": ["gen2"], "detail": "Fly and Dig lose their invulnerability, and Thrash ends without confusion. A trapping effect on the foe continues. Rage stays."},
+    {"id": "bide_thrash_charging_trapping_fly", "label": "Bide, Thrash, charging, trapping; Fly and Dig stay untouchable", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The attack is cancelled but not the invulnerability. The Pokémon stays untouchable until it completes another charge move, hurts itself in confusion or switches. Rage stays.", "works": true},
+    {"id": "bide_thrash_charging_and_trapping_fly", "label": "Bide, Thrash, charging and trapping, Fly and Dig included", "sets": ["stadium0", "stadium1"], "detail": "The invulnerability ends too. Rage stays.", "works": true},
+    {"id": "bide_thrash_and_charging_the_foe", "label": "Bide, Thrash and charging; the foe stays trapped", "sets": ["gen2"], "detail": "Fly and Dig lose their invulnerability, and Thrash ends without confusion. A trapping effect on the foe continues. Rage stays.", "works": true},
     {"id": "bide_thrash_and_charging_thrash_can", "label": "Bide, Thrash and charging; Thrash can still end in confusion", "sets": ["modern"], "detail": "Charging, Fly and Dig, and Bide end; a trapped foe stays trapped. Thrash stops, and confuses the user only if the lost turn would have been its last. Rage ends."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
@@ -2276,10 +2223,10 @@
    "question": "What happens to the Attack cut of a burned Pokémon when a stat stage changes?",
    "category": "Burn",
    "options": [
-    {"id": "swords_dance_removes_it_stat_moves", "label": "Swords Dance removes it, stat moves by the opponent stack it", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recalculating Attack starts from the uncut value. Then, whatever stat was changed, the Pokémon whose turn it is not has its current Attack halved again if it is burned. So the user's own Swords Dance removes its cut, and every stat move by the opponent repeats it. If the opponent's move lowers Attack itself, exactly one cut is left."},
+    {"id": "swords_dance_removes_it_stat_moves", "label": "Swords Dance removes it, stat moves by the opponent stack it", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recalculating Attack starts from the uncut value. Then, whatever stat was changed, the Pokémon whose turn it is not has its current Attack halved again if it is burned. So the user's own Swords Dance removes its cut, and every stat move by the opponent repeats it. If the opponent's move lowers Attack itself, exactly one cut is left.", "works": true},
     {"id": "any_change_repeats", "works": true, "label": "Any stat change of that Pokémon repeats it", "sets": ["stadium0"], "detail": "Every stage change of the burned Pokémon, whichever stat it is, leads to Attack being halved again. If Attack itself changed it is first rebuilt from the uncut value, so it ends up cut once."},
     {"id": "one_cut", "works": true, "label": "Always exactly one cut", "sets": ["stadium1"], "detail": "When Attack changes it is rebuilt from the uncut value and then halved once. Changes of other stats do nothing."},
-    {"id": "any_change_of_attack_removes_it", "label": "Any change of Attack removes it", "sets": ["gen2"], "detail": "Attack is rebuilt from the uncut value and stays uncut, after raises and after drops such as Growl. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching."},
+    {"id": "any_change_of_attack_removes_it", "label": "Any change of Attack removes it", "sets": ["gen2"], "detail": "Attack is rebuilt from the uncut value and stays uncut, after raises and after drops such as Growl. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching.", "works": true},
     {"id": "never_stacked_or_lost", "label": "Never stacked or lost", "sets": ["modern"], "detail": "Burn halves physical damage at the end of the formula and never touches Attack."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost; battle_engine_mechanics.c:ApplyBurnAttackCut",
@@ -2419,8 +2366,8 @@
    "question": "What happens if the Toxic counter runs past 255?",
    "category": "Poison",
    "options": [
-    {"id": "wraps_to_0_which_then_counts", "label": "Wraps to 0, which then counts as 256 steps", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The damage loop runs the counter down, so 0 means 256 rounds."},
-    {"id": "wraps_to_0_which_gives_one", "label": "Wraps to 0, which gives one tick without damage", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The counter is one byte and is multiplied with the base damage."},
+    {"id": "wraps_to_0_which_then_counts", "label": "Wraps to 0, which then counts as 256 steps", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The damage loop runs the counter down, so 0 means 256 rounds.", "works": true},
+    {"id": "wraps_to_0_which_gives_one", "label": "Wraps to 0, which gives one tick without damage", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The counter is one byte and is multiplied with the base damage.", "works": true},
     {"id": "cannot_happen_the_counter_stops", "label": "Cannot happen: the counter stops at 15", "sets": ["modern"], "detail": "Damage never exceeds 15/16 of max HP per turn."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage",
@@ -2549,8 +2496,8 @@
    "category": "Flinch",
    "options": [
     {"id": "every_hit", "works": true, "label": "Every hit cancels it, even without a flinch", "sets": ["jp_rg", "stadium0"], "detail": "The recharge flag is cleared before the chance roll. A Substitute protects the target."},
-    {"id": "in_link_battles_every_hit_otherwise", "label": "In link battles every hit; otherwise only a successful flinch", "sets": ["yellow"], "detail": "The link test comes before the chance roll and after the Substitute test. Against the COM the flag is cleared only together with a flinch."},
-    {"id": "only_a_successful_flinch_cancels_it", "label": "Only a successful flinch cancels it", "sets": ["intl_rb", "kep"], "detail": "Also when a slower Pokémon causes the flinch after Hyper Beam was used: the target may then act freely next turn."},
+    {"id": "in_link_battles_every_hit_otherwise", "label": "In link battles every hit; otherwise only a successful flinch", "sets": ["yellow"], "detail": "The link test comes before the chance roll and after the Substitute test. Against the COM the flag is cleared only together with a flinch.", "works": true},
+    {"id": "only_a_successful_flinch_cancels_it", "label": "Only a successful flinch cancels it", "sets": ["intl_rb", "kep"], "detail": "Also when a slower Pokémon causes the flinch after Hyper Beam was used: the target may then act freely next turn.", "works": true},
     {"id": "never", "works": true, "label": "A flinch never saves the target its lost turn", "sets": ["stadium1", "gen2", "modern"], "detail": "If the target flinches on its recharge turn, both are used up together. A flinch dealt after the target has already moved does not cancel the recharge."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch; battle_engine_mechanics.c:Battle_CheckMonCanAct",
@@ -2662,8 +2609,8 @@
    "question": "What do Absorb, Mega Drain and Leech Life do to a target behind a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "always_miss", "label": "They always miss", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails: no damage to the Substitute and no healing."},
-    {"id": "heal_unless_it_breaks", "label": "They hit and heal, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "The Substitute takes the damage and the user heals half of the full calculated damage (minimum 1), even above the Substitute's HP. If the hit breaks the Substitute the effect is cancelled and nothing is healed."},
+    {"id": "always_miss", "label": "They always miss", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails: no damage to the Substitute and no healing.", "works": true},
+    {"id": "heal_unless_it_breaks", "label": "They hit and heal, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "The Substitute takes the damage and the user heals half of the full calculated damage (minimum 1), even above the Substitute's HP. If the hit breaks the Substitute the effect is cancelled and nothing is healed.", "works": true},
     {"id": "always_heal", "label": "They hit and always heal", "sets": ["modern"], "detail": "The user heals half (rounded up) of the damage the Substitute took, capped at its remaining HP, also when it breaks."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
@@ -2761,9 +2708,9 @@
    "question": "What takes the damage if the confused Pokémon has a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "opponents_substitute", "label": "The opponent's Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The game tests the Substitute of the confused Pokémon but subtracts from the Substitute HP of the foe and breaks it at 0, even if the foe has none and the byte is old. The confused Pokémon takes nothing."},
-    {"id": "own_substitute", "label": "The Pokémon's own Substitute", "sets": ["stadium0", "stadium1"], "detail": "The self-hit is subtracted from the own Substitute, which can break. Without one the damage goes to HP."},
-    {"id": "pokemon_itself", "label": "The Pokémon itself, behind its Substitute", "sets": ["gen2", "modern"], "detail": "HP is reduced directly."}
+    {"id": "opponents_substitute", "label": "The opponent's Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The game tests the Substitute of the confused Pokémon but subtracts from the Substitute HP of the foe and breaks it at 0, even if the foe has none and the byte is old. The confused Pokémon takes nothing.", "works": true},
+    {"id": "own_substitute", "label": "The Pokémon's own Substitute", "sets": ["stadium0", "stadium1"], "detail": "The self-hit is subtracted from the own Substitute, which can break. Without one the damage goes to HP.", "works": true},
+    {"id": "pokemon_itself", "label": "The Pokémon itself, behind its Substitute", "sets": ["gen2", "modern"], "detail": "HP is reduced directly.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage; battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2786,8 +2733,8 @@
    "question": "Does Dream Eater work on a sleeping target behind a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "it_always_misses", "label": "It always misses", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails, even if the target is asleep."},
-    {"id": "it_hits_and_heals_unless", "label": "It hits and heals, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "Needs a sleeping target. The Substitute takes the damage and the user heals half of the full calculated damage; nothing is healed if the Substitute breaks."},
+    {"id": "it_always_misses", "label": "It always misses", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails, even if the target is asleep.", "works": true},
+    {"id": "it_hits_and_heals_unless", "label": "It hits and heals, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "Needs a sleeping target. The Substitute takes the damage and the user heals half of the full calculated damage; nothing is healed if the Substitute breaks.", "works": true},
     {"id": "it_hits_and_always_heals", "label": "It hits and always heals", "sets": ["modern"], "detail": "Needs a sleeping target. Heals half (rounded up) of the damage the Substitute took, also when it breaks."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
@@ -2859,26 +2806,12 @@
    "question": "What takes the damage when a user with a Substitute misses Jump Kick or Hi Jump Kick?",
    "category": "Substitute",
    "options": [
-    {"id": "opponents_substitute", "label": "The opponent's Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The game checks the user's Substitute but then subtracts the damage from the opponent's Substitute. The user loses nothing. Without a Substitute of its own the user is hurt normally."},
-    {"id": "own_substitute", "label": "The user's own Substitute", "sets": ["stadium0", "stadium1"], "detail": "User and target are swapped for the damage step, so the user's Substitute absorbs it."},
-    {"id": "real_hp", "label": "The user's real HP", "sets": ["gen2", "modern"], "detail": "Self-inflicted damage never touches a Substitute."}
+    {"id": "opponents_substitute", "label": "The opponent's Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The game checks the user's Substitute but then subtracts the damage from the opponent's Substitute. The user loses nothing. Without a Substitute of its own the user is hurt normally.", "works": true},
+    {"id": "own_substitute", "label": "The user's own Substitute", "sets": ["stadium0", "stadium1"], "detail": "User and target are swapped for the damage step, so the user's Substitute absorbs it.", "works": true},
+    {"id": "real_hp", "label": "The user's real HP", "sets": ["gen2", "modern"], "detail": "Self-inflicted damage never touches a Substitute.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil; battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "Damage from hitting itself in confusion is redirected in the same way in every rule set and has its own entry under Confusion; recoil always hits the user."
-  },
-  {
-   "id": "sub.drain_rounding",
-   "level": "edgecase",
-   "depends_on": {"sub.blocks_drain": ["heal_unless_it_breaks", "always_heal"]},
-   "title": "Healing from a Substitute: base and rounding",
-   "question": "How is the healing calculated when a draining move hits a Substitute?",
-   "category": "Substitute",
-   "options": [
-    {"id": "not_applicable", "label": "Not applicable: draining moves miss a Substitute", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "There is no healing from a Substitute. Against a Pokémon the healing is floor(damage / 2), minimum 1."},
-    {"id": "half_of_the_full_damage_rounded", "label": "Half of the full damage, rounded down, minimum 1", "sets": ["intl_rb", "yellow", "kep"], "detail": "The base is the calculated damage, even above the Substitute's HP. Nothing if the hit breaks it."},
-    {"id": "half_of_the_damage_it_took", "label": "Half of the damage it took, rounded up", "sets": ["modern"], "detail": "The base is capped at the Substitute's remaining HP."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
   {
    "id": "sub.break_nullifies_side_effects/rage_start",
@@ -2893,19 +2826,6 @@
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
   },
   {
-   "id": "sub.no_text_on_self_hit_ghost_sub",
-   "level": "edgecase",
-   "depends_on": {"sub.crash_and_confusion_damage": "opponents_substitute"},
-   "title": "Redirected self-damage without a foe Substitute",
-   "question": "What happens if self-damage is sent to an opponent's Substitute that does not exist?",
-   "category": "Substitute",
-   "options": [
-    {"id": "an_old_substitute_value_is_reduced", "label": "An old Substitute value is reduced, nobody loses HP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "A user with a Substitute hurts itself: the opponent's leftover Substitute HP drops although no Substitute is up. The \"Substitute broke\" text can appear, and a break also cancels the effect of the mover's loaded move."},
-    {"id": "cannot_happen_self_damage_stays", "label": "Cannot happen: self-damage stays with its owner", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Stadium 0 and 1 use the Pokémon's own Substitute, or its HP if it has none. Gen 2 and Modern always use its HP."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
    "id": "cnf.self_hit_sub_break_multihit",
    "level": "edgecase",
    "depends_on": {"cnf.self_hit_vs_substitute": ["opponents_substitute", "own_substitute"]},
@@ -2913,8 +2833,8 @@
    "question": "If a self-hit breaks a Substitute, whose loaded move effect is changed?",
    "category": "Substitute",
    "options": [
-    {"id": "the_confused_pokemons_own_effect", "label": "The confused Pokémon's own effect is erased", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The damage goes to the Substitute HP of the foe; a break clears that Substitute and the loaded effect of the confused Pokémon. The multi-hit move of the foe is not altered."},
-    {"id": "the_opponents_effect_is_erased", "label": "The opponent's effect is erased", "sets": ["stadium0", "stadium1"], "detail": "The own Substitute breaks, and the opponent counts as the attacker, so its loaded move effect is erased. If breaking a Substitute ends multi-hit moves, a loaded multi-hit effect first runs once more."},
+    {"id": "the_confused_pokemons_own_effect", "label": "The confused Pokémon's own effect is erased", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The damage goes to the Substitute HP of the foe; a break clears that Substitute and the loaded effect of the confused Pokémon. The multi-hit move of the foe is not altered.", "works": true},
+    {"id": "the_opponents_effect_is_erased", "label": "The opponent's effect is erased", "sets": ["stadium0", "stadium1"], "detail": "The own Substitute breaks, and the opponent counts as the attacker, so its loaded move effect is erased. If breaking a Substitute ends multi-hit moves, a loaded multi-hit effect first runs once more.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: self-hits never touch a Substitute", "sets": ["gen2", "modern"], "detail": "The damage always goes to HP."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
@@ -3192,18 +3112,6 @@
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "The Japanese version of Stadium 1 behaves like Stadium 0 here: Swift misses unless the target has a Substitute."
-  },
-  {
-   "id": "charge.invulnerability_glitch",
-   "level": "common",
-   "title": "Untouchable after full paralysis on Fly or Dig",
-   "question": "Does a Pokémon fully paralyzed during Fly or Dig stay out of reach?",
-   "category": "Two-turn moves",
-   "options": [
-    {"id": "yes_it_stays_untouchable", "label": "Yes, it stays untouchable", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The charge is cancelled but the invulnerability is not. It lasts until the Pokémon completes a two-turn move, hurts itself in confusion or leaves battle."},
-    {"id": "no_it_is_back_in_reach", "label": "No, it is back in reach", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Full paralysis clears both."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
   {
    "id": "charge.razor_wind/accuracy",
@@ -3558,8 +3466,8 @@
    "question": "Does Rage's Attack gain trigger the side effects of a stat-raising move?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "badge_boosts_and_the_attackers_status", "label": "Badge boosts and the attacker's status cuts", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Badge boosts are applied again if the raging Pokémon is the player's. The burn or paralysis cut of the opponent that hit it is applied again."},
-    {"id": "the_raging_pokemons_own_cuts", "label": "The raging Pokémon's own burn and paralysis cuts", "sets": ["stadium0", "stadium1"], "detail": "Its Attack is worked out anew and cut again if burned. Whether its Speed is cut again as well is the rule on repeated status cuts."},
+    {"id": "badge_boosts_and_the_attackers_status", "label": "Badge boosts and the attacker's status cuts", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Badge boosts are applied again if the raging Pokémon is the player's. The burn or paralysis cut of the opponent that hit it is applied again.", "works": true},
+    {"id": "the_raging_pokemons_own_cuts", "label": "The raging Pokémon's own burn and paralysis cuts", "sets": ["stadium0", "stadium1"], "detail": "Its Attack is worked out anew and cut again if burned. Whether its Speed is cut again as well is the rule on repeated status cuts.", "works": true},
     {"id": "none", "label": "None", "sets": ["gen2", "modern"], "detail": "Gen 2 does not change a stat; Modern applies status effects separately."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost"
@@ -3782,8 +3690,8 @@
    "question": "Does using Bide change the opponent's loaded move?",
    "category": "Bide",
    "options": [
-    {"id": "yes_the_effect_of_both_sides", "label": "Yes, the effect of both sides' loaded moves is cleared", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "It shows only if the opponent's move is not reloaded before its next use, for example the release of the opponent's two-turn move or a running rampage."},
-    {"id": "no_only_the_users_own_move", "label": "No, only the user's own move is affected", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The opponent's move is untouched."}
+    {"id": "yes_the_effect_of_both_sides", "label": "Yes, the effect of both sides' loaded moves is cleared", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "It shows only if the opponent's move is not reloaded before its next use, for example the release of the opponent's two-turn move or a running rampage.", "works": true},
+    {"id": "no_only_the_users_own_move", "label": "No, only the user's own move is affected", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The opponent's move is untouched.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Bide"
   },
@@ -4029,10 +3937,10 @@
    "question": "What range is Psywave damage drawn from?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "player_1_com_0_up", "label": "Player 1, COM 0, up to 1.5 x level minus 1", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Uniform draw below floor(1.5 x level), redrawn when out of range. Only the player's side rejects 0, so the COM's Psywave can do nothing. In link battles the two consoles use different loops for the same Pokémon."},
-    {"id": "1_up_to_1_5_x_level", "label": "1 up to 1.5 x level minus 1 for both sides", "sets": ["stadium0", "stadium1"], "detail": "Uniform draw of 1 to floor(1.5 x level) - 1; 0 is redrawn for both sides."},
-    {"id": "1_up_to_1_5_x_level_for_both_sides", "label": "1 up to 1.5 x level for both sides", "sets": ["gen2"], "detail": "Uniform draw of 1 to level + floor(level / 2), upper end included."},
-    {"id": "50_to_150_of_the_users", "label": "50% to 150% of the user's level", "sets": ["modern"], "detail": "floor(level x r / 100) with r drawn uniformly from 50 to 150, minimum 1."}
+    {"id": "player_1_com_0_up", "label": "Player 1, COM 0, up to 1.5 x level minus 1", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Uniform draw below floor(1.5 x level), redrawn when out of range. Only the player's side rejects 0, so the COM's Psywave can do nothing. In link battles the two consoles use different loops for the same Pokémon.", "works": true},
+    {"id": "1_up_to_1_5_x_level", "label": "1 up to 1.5 x level minus 1 for both sides", "sets": ["stadium0", "stadium1"], "detail": "Uniform draw of 1 to floor(1.5 x level) - 1; 0 is redrawn for both sides.", "works": true},
+    {"id": "1_up_to_1_5_x_level_for_both_sides", "label": "1 up to 1.5 x level for both sides", "sets": ["gen2"], "detail": "Uniform draw of 1 to level + floor(level / 2), upper end included.", "works": true},
+    {"id": "50_to_150_of_the_users", "label": "50% to 150% of the user's level", "sets": ["modern"], "detail": "floor(level x r / 100) with r drawn uniformly from 50 to 150, minimum 1.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ResolveMoveDamage"
   },
@@ -4113,32 +4021,6 @@
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "In the Expansion Pak chart Dark only resists Psychic, so there is no immunity to ignore."
-  },
-  {
-   "id": "fixed.psywave_level1_hang",
-   "level": "edgecase",
-   "title": "Psywave at level 1",
-   "question": "What happens when a level 1 Pokémon uses Psywave?",
-   "category": "Fixed damage and one-hit KO",
-   "options": [
-    {"id": "the_game_hangs_for_the_player", "label": "The game hangs for the player; the COM does 0", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The upper limit is 1 and excluded. The player's loop also rejects 0, so it never ends; the COM's loop accepts only 0."},
-    {"id": "the_game_hangs_for_either_side", "label": "The game hangs for either side", "sets": ["stadium0", "stadium1"], "detail": "The loop rejects 0 and every value from 1 up, so no value is ever accepted."},
-    {"id": "psywave_does_1_damage", "label": "Psywave does 1 damage", "sets": ["gen2", "modern"], "detail": "Gen 2 includes the upper limit. Gen 9 raises the result to a minimum of 1."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ResolveMoveDamage",
-   "note": "A port should replace the hang with a fixed result such as 1 damage."
-  },
-  {
-   "id": "dmg.fixed_damage_minimum/psywave",
-   "level": "edgecase",
-   "title": "Psywave dealing 0 damage",
-   "question": "Can Psywave roll 0 damage?",
-   "category": "Fixed damage and one-hit KO",
-   "options": [
-    {"id": "the_opponents_psywave_can_roll_0", "label": "The opponent's Psywave can roll 0, the player's cannot", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The player's roll is 1 to b-1 and the opponent's is 0 to b-1, with b = floor(1.5 x level). On a 0 no HP is lost and no text appears. In link battles the two machines then use the shared random list differently and can drift apart."},
-    {"id": "never_0_for_either_side", "label": "Never 0, for either side", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both sides follow the same rule. The Stadium games roll again on 0; Gen 9 raises any result below 1 to 1."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ResolveMoveDamage"
   },
   {
    "id": "recoil.fraction_take_down_etc/double_edge",
@@ -4274,8 +4156,8 @@
    "question": "Do Recover, Softboiled and Rest fail when the user lacks exactly 255, 511 or 767 HP?",
    "category": "Healing",
    "options": [
-    {"id": "yes_they_fail_at_255_511", "label": "Yes, they fail at 255, 511 and 767 missing HP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "A faulty two-byte comparison takes any difference whose low byte is 255 for full HP."},
-    {"id": "no_they_fail_only_at_full", "label": "No, they fail only at full HP", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "HP and maximum HP are compared as whole numbers."}
+    {"id": "yes_they_fail_at_255_511", "label": "Yes, they fail at 255, 511 and 767 missing HP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "A faulty two-byte comparison takes any difference whose low byte is 255 for full HP.", "works": true},
+    {"id": "no_they_fail_only_at_full", "label": "No, they fail only at full HP", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "HP and maximum HP are compared as whole numbers.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Heal"
   },
@@ -4337,8 +4219,8 @@
    "question": "Do stat-lowering effects of the opponent fail an extra 25% of the time?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_for_the_com_and_wild", "label": "Yes, for the COM and wild Pokémon", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "On the opponent's turn outside link battles 64 of 256 attempts fail. It is rolled before every other check and covers both stat-lowering moves and side effects, so a 33.2% side effect happens 24.9% of the time."},
-    {"id": "no_both_sides_follow_the_same", "label": "No, both sides follow the same rules", "sets": ["stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "The Kanto Expansion Pak removed the roll. Stadium 2 also lacks it, although Pokémon Crystal has it for enemy trainers."}
+    {"id": "yes_for_the_com_and_wild", "label": "Yes, for the COM and wild Pokémon", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "On the opponent's turn outside link battles 64 of 256 attempts fail. It is rolled before every other check and covers both stat-lowering moves and side effects, so a 33.2% side effect happens 24.9% of the time.", "works": true},
+    {"id": "no_both_sides_follow_the_same", "label": "No, both sides follow the same rules", "sets": ["stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "The Kanto Expansion Pak removed the roll. Stadium 2 also lacks it, although Pokémon Crystal has it for enemy trainers.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4724,8 +4606,8 @@
    "question": "Can Disable hit a move that has no PP left?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_on_a_com_pokemon", "label": "Yes on a COM Pokémon, no on the player's or in link", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The picked slot is redrawn if its PP byte is 0, but only when the target belongs to the player or in link battles. PP Up bits are not masked, so an empty move with PP Ups can be picked."},
-    {"id": "yes_pp_is_never_checked", "label": "Yes, PP is never checked", "sets": ["stadium0", "stadium1"], "detail": "Any slot that holds a move can be picked, for either side."},
+    {"id": "yes_on_a_com_pokemon", "label": "Yes on a COM Pokémon, no on the player's or in link", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The picked slot is redrawn if its PP byte is 0, but only when the target belongs to the player or in link battles. PP Up bits are not masked, so an empty move with PP Ups can be picked.", "works": true},
+    {"id": "yes_pp_is_never_checked", "label": "Yes, PP is never checked", "sets": ["stadium0", "stadium1"], "detail": "Any slot that holds a move can be picked, for either side.", "works": true},
     {"id": "no_it_fails_if_the_last", "label": "No, it fails if the last used move has no PP", "sets": ["gen2", "modern"], "detail": "The PP of the move to be disabled is tested, for either side."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Disable"
@@ -4831,9 +4713,9 @@
    "question": "What happens when a stat stage or the stat itself is already at its limit?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "refused_at_999_or_1", "label": "Refused at 999 or 1, but two-stage moves still gain one", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "At +6 or -6 nothing changes. If the current stat is exactly 999 (raise) or 1 (drop), the stage change is taken back by one step and \"Nothing happened!\" appears, so a two-stage move still moves the stage by one. Status cuts are not applied again."},
-    {"id": "the_message_says_nothing_happened", "label": "The message says nothing happened, but the stage moves", "sets": ["stadium0", "stadium1"], "detail": "At +6 or -6 nothing changes. If the current stat is exactly 999 or 1, the stage still changes in full although the message denies it; the stat is not recalculated. Later changes start from that hidden stage."},
-    {"id": "refused_before_anything_changes", "label": "Refused before anything changes", "sets": ["gen2"], "detail": "A raise is refused at +6 or if the current stat is 999, a drop at -6 or if it is below 2. The test uses the current stat, including burn and paralysis cuts."},
+    {"id": "refused_at_999_or_1", "label": "Refused at 999 or 1, but two-stage moves still gain one", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "At +6 or -6 nothing changes. If the current stat is exactly 999 (raise) or 1 (drop), the stage change is taken back by one step and \"Nothing happened!\" appears, so a two-stage move still moves the stage by one. Status cuts are not applied again.", "works": true},
+    {"id": "the_message_says_nothing_happened", "label": "The message says nothing happened, but the stage moves", "sets": ["stadium0", "stadium1"], "detail": "At +6 or -6 nothing changes. If the current stat is exactly 999 or 1, the stage still changes in full although the message denies it; the stat is not recalculated. Later changes start from that hidden stage.", "works": true},
+    {"id": "refused_before_anything_changes", "label": "Refused before anything changes", "sets": ["gen2"], "detail": "A raise is refused at +6 or if the current stat is 999, a drop at -6 or if it is below 2. The test uses the current stat, including burn and paralysis cuts.", "works": true},
     {"id": "only_the_stage_limit_counts", "label": "Only the stage limit counts", "sets": ["modern"], "detail": "A change is refused only at +6 or -6. There is no test of the stat value."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost",
@@ -4985,19 +4867,6 @@
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ConfuseChance",
    "note": "Power is 70 in every rule set."
-  },
-  {
-   "id": "sec.freeze_and_recharge",
-   "level": "uncommon",
-   "title": "Freeze during a recharge turn",
-   "question": "What happens to the pending recharge turn when the Pokémon that owes it is frozen?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "freezing_cancels_the_recharge", "label": "Freezing cancels the recharge", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The recharge flag is cleared as the freeze is applied, for either side. Burn and paralysis do not clear it."},
-    {"id": "cancelled_only_when_the_player_freezes", "label": "Cancelled only when the player freezes the opponent", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "If the opponent freezes the player's recharging Pokémon, the flag stays: the battle menu does not open, so the player can neither switch nor use items until something thaws the Pokémon."},
-    {"id": "recharge_is_still_served_then", "label": "Recharge is still served, then it ends", "sets": ["modern"], "detail": "The recharge check comes before the freeze check and removes the flag, so one turn is lost to recharging and nothing stays locked. That turn has no thaw roll."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
   {
    "id": "sec.flinch_moves/low_kick",
@@ -6423,9 +6292,9 @@
    "question": "Can Transform copy a target that is in the air or underground?",
    "category": "Individual moves",
    "options": [
-    {"id": "yes_the_players_own_fly", "label": "Yes; the player's own Fly or Dig state is tested instead", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The player's Transform fails only if its user is itself still flagged as flying or digging, which takes the paralysis glitch. On the COM's turn the test reads an unrelated value and never fails."},
-    {"id": "yes_the_users_own_fly", "label": "Yes; the user's own Fly or Dig state is tested instead", "sets": ["stadium0", "stadium1"], "detail": "The same wrong test for both sides: it fails only if the user itself is flagged as flying or digging."},
-    {"id": "no_it_fails", "label": "No, it fails", "sets": ["gen2", "modern"], "detail": "The target's state is tested."}
+    {"id": "yes_the_players_own_fly", "label": "Yes; the player's own Fly or Dig state is tested instead", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The player's Transform fails only if its user is itself still flagged as flying or digging, which takes the paralysis glitch. On the COM's turn the test reads an unrelated value and never fails.", "works": true},
+    {"id": "yes_the_users_own_fly", "label": "Yes; the user's own Fly or Dig state is tested instead", "sets": ["stadium0", "stadium1"], "detail": "The same wrong test for both sides: it fails only if the user itself is flagged as flying or digging.", "works": true},
+    {"id": "no_it_fails", "label": "No, it fails", "sets": ["gen2", "modern"], "detail": "The target's state is tested.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },
@@ -6473,8 +6342,8 @@
    "question": "Which move slot does the game remember after the player's Transform?",
    "category": "Individual moves",
    "options": [
-    {"id": "the_first_slot", "label": "The first slot", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Only on the player's side; the opponent's slot is not changed."},
-    {"id": "the_slot_that_was_used", "label": "The slot that was used", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Transform does not touch the remembered slot."}
+    {"id": "the_first_slot", "label": "The first slot", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Only on the player's side; the opponent's slot is not changed.", "works": true},
+    {"id": "the_slot_that_was_used", "label": "The slot that was used", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Transform does not touch the remembered slot.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },
@@ -6562,20 +6431,6 @@
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_HandleNoUsableMoveSelection",
    "note": "Japanese Yellow fixes this case. The case with a disabled move is a separate toggle."
-  },
-  {
-   "id": "pp.struggle_softlock_ppup",
-   "level": "uncommon",
-   "title": "Struggle when the only usable move is disabled",
-   "question": "Does a Pokémon use Struggle when its only move with PP is disabled?",
-   "category": "PP and Struggle",
-   "options": [
-    {"id": "yes_unless_an_empty_move_has", "label": "Yes, unless an empty move has PP Ups", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "PP Ups on the empty moves make them look usable. The menu opens but refuses every move, so the player can only switch, use an item or run."},
-    {"id": "yes_always", "label": "Yes, always", "sets": ["yellow", "stadium0", "stadium1", "modern"], "detail": "The disabled move is skipped and only actual PP counts."},
-    {"id": "only_if_the_first_move", "label": "Only if the first move is empty", "sets": ["gen2"], "detail": "The menu always picks the first slot. If that is the disabled move and it still has PP, the turn is lost to \"is disabled\". If the first slot has 0 PP, Struggle is used."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_HandleNoUsableMoveSelection",
-   "note": "Japanese Yellow still has the lockout. In Stadium 0, leftover PP in empty slots after Transform can also prevent Struggle."
   },
   {
    "id": "type.typeless_damage/struggle",
@@ -6845,19 +6700,6 @@
    "note": "Matters for the random number sequence and, in Gen 1, for whether an immune target is held by a trapping move."
   },
   {
-   "id": "rng.mimic_uses_animation_stream",
-   "level": "edgecase",
-   "title": "How the move for Mimic is chosen",
-   "question": "Where does the choice of the copied move come from?",
-   "category": "Random numbers",
-   "options": [
-    {"id": "battle_random_numbers_or_a_menu", "label": "Battle random numbers, or a menu for the player", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The computer, and both sides in link battles, draw a slot from 0 to 3 and repeat on an empty one. In single player the player picks from a menu without a roll."},
-    {"id": "a_random_slot_from_the_animation", "label": "A random slot from the animation generator", "sets": ["stadium0", "stadium1"], "detail": "A slot is drawn and redrawn while empty. The battle random numbers are not advanced."},
-    {"id": "no_random_choice_the_last_used", "label": "No random choice, the last used move is copied", "sets": ["gen2", "modern"], "detail": "Mimic copies the move the target used last."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Mimic"
-  },
-  {
    "id": "acc.random_order_within_move",
    "level": "edgecase",
    "title": "Order of random rolls in a move",
@@ -6982,63 +6824,6 @@
    "note": "For Stadium 2 the status wipe is certain, but not every mode was checked for the refill of HP and PP."
   },
   {
-   "id": "rule.species_item_clause",
-   "level": "uncommon",
-   "title": "Duplicate species",
-   "question": "May a team contain the same species twice?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "duplicates_allowed", "label": "Duplicates allowed", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "Link battles have no entry check."},
-    {"id": "no_duplicate_species_in_the_cups", "label": "No duplicate species in the cups", "sets": ["yellow", "stadium0", "stadium1"], "detail": "Yellow checks its three cups but not the normal Colosseum. Stadium 0 checks the 50-55 and 1-30 rules but not the free rules. Stadium 1 checks every cup when a team is entered."},
-    {"id": "no_duplicate_species", "label": "No duplicate species", "sets": ["gen2", "modern"], "detail": "Stadium 2 applies it except in its \"anything goes\" preset. Official flat rules and most Showdown formats apply it."}
-   ],
-   "impl": "event_battle.c:EventBattle_CheckPartyEligibility"
-  },
-  {
-   "id": "rule.run_forfeit",
-   "level": "uncommon",
-   "title": "Giving up a versus battle",
-   "question": "What happens when a player chooses to run from a versus battle?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "running_loses_if_both_run", "label": "Running loses; if both run on the same turn it is a draw", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "RUN is a normal choice of the turn and is sent to the other Game Boy."},
-    {"id": "a_confirmation_prompt_giving_up", "label": "A confirmation prompt; giving up is an immediate loss", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The side that confirms first loses at once, during the choice phase, so both sides can never give up together. In Stadium 1 the prompt cannot be opened while the opponent has it open."},
-    {"id": "forfeit_at_any_time_counts_as", "label": "Forfeit at any time; counts as a loss", "sets": ["modern"], "detail": "A forfeit is separate from the turn choices and needs no particular moment."},
-    {"id": "run_uses_the_wild_escape_formula", "label": "RUN uses the wild escape formula and may fail", "sets": ["kep"], "detail": "A bug makes link battles start as wild battles, so the Speed-based escape roll decides. A failed try puts the two machines out of step."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_ForfeitPrompt",
-   "uncertain": ["kep"],
-   "note": "The Kanto Expansion Pak finding comes from reading the code; it was not tried in a link battle."
-  },
-  {
-   "id": "rule.link_status_carry",
-   "level": "uncommon",
-   "title": "HP, status and PP at the start of a battle",
-   "question": "Do Pokémon enter a versus battle healed, or as they were left?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "as_they_are_current_hp_status", "label": "As they are: current HP, status and PP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The party data are exchanged as they are. The party is healed only after the battle."},
-    {"id": "fully_healed_full_hp_and_pp", "label": "Fully healed: full HP and PP, no status", "sets": ["stadium0", "stadium1", "modern"], "detail": "Both Stadium games refill HP and PP, clear status and recalculate the stats before the battle. Showdown builds every Pokémon fresh."},
-    {"id": "status_is_wiped_at_the_start", "label": "Status is wiped at the start", "sets": ["gen2"], "detail": "The battle setup clears the status of every Pokémon. No refill of HP or PP was found at that point."}
-   ],
-   "impl": "pokemon_stats.c:Pokemon_PrepareBattleMon",
-   "uncertain": ["gen2"]
-  },
-  {
-   "id": "rule.yellow_cup_sleep",
-   "level": "uncommon",
-   "title": "Shorter sleep only in tournaments",
-   "question": "Does the length of sleep depend on tournament rules?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "yes_1_3_turns_in_cups", "label": "Yes: 1-3 turns in cups, 1-7 elsewhere", "sets": ["yellow"], "detail": "All three Colosseum 2 cups set the same flag. Rest is not affected."},
-    {"id": "no_always_the_long_sleep", "label": "No, always the long sleep of 1-7 turns", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "The counter is a random number from 1 to 7 in every battle."},
-    {"id": "no_always_the_short_sleep", "label": "No, always the short sleep of 1-3 turns", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both Stadium games draw 1, 2 or 3 in every mode. Stadium 2 gives 1, 2 or 3 lost turns with chances of 1/19, 9/19 and 9/19. Showdown draws 1-3 lost turns with equal chances."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep",
-   "note": "Stadium 1 still contains the code for sleep of 1-7 turns behind an unused rule switch; Japanese Yellow has the cup rule too."
-  },
-  {
    "id": "slp.clause_covers_partner",
    "level": "edgecase",
    "depends_on": [{"slp.clause": "on"}, {"frz.clause": "on"}],
@@ -7051,76 +6836,6 @@
     {"id": "not_applicable", "label": "Not applicable: no clause and no tag battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Battles are always one against one."}
    ],
    "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect; battle_engine_helper.c:Battle_FreezeClauseInEffect"
-  },
-  {
-   "id": "rule.move_legality_mark",
-   "level": "edgecase",
-   "title": "Marking of illegal moves",
-   "question": "Does the game check whether a Pokémon can know its moves?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "no_check_at_all", "label": "No check at all", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The received data are used as they are."},
-    {"id": "checked_and_shown_on_screen", "label": "Checked and shown on screen, but playable", "sets": ["stadium0", "stadium1", "gen2"], "detail": "An illegal moveset changes only a text colour (the trainer name turns violet in Stadium 1). Stadium 1 accepts starting moves, Red/Blue and Yellow level-up moves up to the current level, machine moves, and the moves of up to two earlier evolution stages."},
-    {"id": "refused_before_the_battle", "label": "Refused before the battle", "sets": ["modern"], "detail": "The team checker rejects the team; nothing is tested during the battle."}
-   ],
-   "impl": "battle_engine_move_animation.c:Battle_MarkIllegalMoves"
-  },
-  {
-   "id": "rule.unusable_move_ids",
-   "level": "edgecase",
-   "title": "Move numbers that do not exist",
-   "question": "What happens to a Pokémon that carries a move number outside the move list?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "no_check_data_beyond_the_move", "label": "No check: data beyond the move table are used", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The number is used to index the move table without a limit, so a glitch move results. The Kanto Expansion Pak has 187 moves, so its limit is higher."},
-    {"id": "the_move_gets_0_pp", "label": "The move gets 0 PP and later slots are cleared after a gap", "sets": ["stadium0", "stadium1"], "detail": "Numbers 0 and 166 or higher get 0 PP. All slots after the first empty one are wiped; Stadium 1 also wipes them in the party record."},
-    {"id": "it_counts_as_a_move", "label": "It counts as a move with no effect and 0 PP", "sets": ["gen2"], "detail": "Numbers 1-251 are valid; anything else reads as zero for every property. Slots are not rewritten."},
-    {"id": "not_applicable", "label": "Not applicable: teams are checked first", "sets": ["modern"], "detail": "Unknown moves cannot enter a battle."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_InitPokemonRuntimeState"
-  },
-  {
-   "id": "rule.cup_flag_persists",
-   "level": "edgecase",
-   "title": "Tournament rules stay on after the cup",
-   "question": "Do battle rules that belong to a tournament end when the tournament ends?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "no_they_stay_on_until", "label": "No, they stay on until the cup menu is opened again", "sets": ["yellow"], "detail": "Choosing a Colosseum 2 cup sets a flag that shortens sleep to 1-3 turns. Nothing clears it after the battle and it is part of the save file, so all later battles, also single-player ones, keep short sleep until the Colosseum 2 menu is opened again or a new game is started."},
-    {"id": "yes_rules_belong_to_one_battle", "label": "Yes, rules belong to one battle or format", "sets": ["gen2", "modern"], "detail": "Stadium 2 loads a rule record when a mode is set up, so a cup-only rule such as failing SonicBoom and Dragon Rage in the Little Cup ends with that mode. Showdown reads the rules from the format of each battle."},
-    {"id": "not_applicable", "label": "Not applicable: no cups", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "There are no tournaments in these games."},
-    {"id": "not_applicable_cups_do_not_change_the_mechanics", "label": "Not applicable: cups do not change the mechanics", "sets": ["stadium0", "stadium1"], "detail": "Cups restrict the entry and the levels only; the battle code follows the same rules in every mode."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep",
-   "note": "Japanese Yellow has the same leftover flag."
-  },
-  {
-   "id": "ai.damage_knowledge",
-   "level": "common",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM judges moves by type or by real damage",
-   "question": "Does the COM calculate how much damage a move would do?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_only_by_the_type", "label": "No, only by the type of the move", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Damage, HP, stats and accuracy are never considered. The Kanto Expansion Pak also separates damaging from status moves and prefers draining moves below half HP."},
-    {"id": "yes_with_the_real_damage_formula", "label": "Yes, with the real damage formula", "sets": ["stadium0", "stadium1", "gen2"], "detail": "All three calculate damage with stats, stages, types and same-type bonus; they differ in what they know about the player and in the random factor they assume."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_PredictDamage"
-  },
-  {
-   "id": "ai.status_moves_by_type",
-   "level": "common",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM likes status moves because of their type",
-   "question": "Does the COM prefer moves such as Agility just because their type is super effective?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "The type rule has no test for power, so Agility is favoured against Poison and Fighting types. Only trainer classes that use the type rule do this."},
-    {"id": "no_type_counts_only_for_damage", "label": "No, type counts only for damage and immunities", "sets": ["stadium0", "stadium1", "gen2", "kep"], "detail": "The Kanto Expansion Pak skips moves without power in its type rule. The Stadium COMs check types of status moves only for immunity, such as Thunder Wave against Ground types."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
   },
   {
    "id": "ai.reaction_to_player_switch",
@@ -7185,67 +6900,6 @@
    "note": "Yellow forbids the switch while the Pokémon is charging, rampaging, in Bide or in Rage."
   },
   {
-   "id": "ai.jp_ignores_pp",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM checks whether a move has PP left",
-   "question": "Does the COM look at PP before it chooses a move?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_can_use_a_move", "label": "No, it can use a move without PP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Only empty slots and the disabled move are left out. The COM's PP never go down either."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Moves with 0 PP are skipped as long as another move has PP."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseAction",
-   "note": "The Japanese Stadium 1 lacks the final check: the COM can pick an empty move, whose PP then wrap round to 63."
-  },
-  {
-   "id": "ai.last_mon_boom_guard_bug",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM explodes with its last Pokémon",
-   "question": "Does the COM avoid Self-Destruct and Explosion when it has only one Pokémon left?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "it_does_not_care", "label": "It does not care", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The moves are scored like any other damaging move."},
-    {"id": "it_avoids_them", "label": "It avoids them", "sets": ["stadium0"], "detail": "The rule that picks these moves needs at least two living Pokémon. In the random-move mode the protection is weaker."},
-    {"id": "it_avoids_them_but_a_second", "label": "It avoids them, but a second-best roll can still choose one", "sets": ["stadium1"], "detail": "The moves are marked useless with one Pokémon left. Some trainers may take the runner-up move on purpose, which can still be the explosion if nothing else scores higher."},
-    {"id": "the_test_is_broken", "label": "The test is broken, but the moves are rated as harmless", "sets": ["gen2"], "detail": "The filter is given the slot number instead of the move, so it never excludes them. A second rule counts their damage as 0 for the last Pokémon, so they are rarely chosen."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance; battle_engine_com_decision_logic.c:BattleAI_SelectBestScoredMove"
-  },
-  {
-   "id": "ai.redundant_moves/heal_full_hp",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM heals at full HP",
-   "question": "Does the COM avoid Recover, Softboiled and Rest at full HP?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium0", "stadium1", "gen2", "kep"], "detail": "The move gets no value, or 5 penalty points in the Kanto Expansion Pak, when current HP equals maximum HP."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.action_while_locked",
-   "level": "uncommon",
-   "title": "COM switches while locked in a move",
-   "question": "May the COM switch while it is recharging, charging, trapping or rampaging?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "yes_in_every_state", "label": "Yes, in every state", "sets": ["jp_rg", "intl_rb"], "detail": "The trainer routine never looks at the state of the active Pokémon, so a switch can also replace a recharge turn or a charging turn."},
-    {"id": "not_while_charging_rampaging_in_bide", "label": "Not while charging, rampaging, in Bide or in Rage", "sets": ["yellow"], "detail": "Still allowed while recharging (the recharge stays owed), while its own trapping move runs, and while asleep, frozen or trapped."},
-    {"id": "not_while_recharging_charging_rampaging", "label": "Not while recharging, charging, rampaging or trapping", "sets": ["kep"], "detail": "Also refused during Fly and Dig. Still allowed during Bide and Rage."},
-    {"id": "not_while_recharging_charging_rampaging_or_in_rage", "label": "Not while recharging, charging, rampaging or in Rage", "sets": ["stadium0", "stadium1"], "detail": "Fly and Dig count as charging. The COM may switch while it holds the player in a trapping move, stores energy with Bide, sleeps or is frozen."},
-    {"id": "not_while_recharging_charging_or_rampaging", "label": "Not while recharging, charging or rampaging", "sets": ["gen2"], "detail": "Rollout also locks it. A Pokémon held by the player's trapping move cannot be switched out by choice either. Bide and Rage are not among the locking states."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CollectCpuAction"
-  },
-  {
    "id": "ai.remembers_speed_order",
    "level": "uncommon",
    "depends_on": {"ai.move_choice": ["a_fixed_list_of_priorities", "score_from_an_exchange_of_damage"]},
@@ -7275,67 +6929,6 @@
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseAction"
   },
   {
-   "id": "ai.mod1_scope",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM status moves on a target with a status",
-   "question": "Does the COM avoid status moves if the player already has a status condition?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "avoids_pure_sleep_poison_and_paralysis", "label": "Avoids pure sleep, poison and paralysis moves", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "If the player has any status, damage-free moves with these effects get 5 penalty points. Only trainer classes with the first scoring layer do this, which leaves out a few classes and all wild Pokémon."},
-    {"id": "same_and_also_when_the_targets", "label": "Same, and also when the target's type is immune", "sets": ["kep"], "detail": "5 penalty points when the player has a status, for poison moves against Poison types and for Electric paralysis moves against Ground types. Every trainer class has this layer. Fire Blast is on the list too, but moves with power are skipped first, so it is never penalised."},
-    {"id": "does_not_use_them_side_effect", "label": "Does not use them; side-effect moves are avoided too", "sets": ["stadium0"], "detail": "The rules for Toxic, paralysis and sleep moves return nothing. The last-resort filter also skips damaging moves with burn, freeze or paralysis side effects."},
-    {"id": "marks_them_as_useless_also_immune", "label": "Marks them as useless; also immune or Substitute targets", "sets": ["stadium1"], "detail": "Sleep, poison and paralysis moves also count as useless if the target is immune, has a Substitute, or (sleep and freeze) if a teammate already has that status."},
-    {"id": "gives_them_no_bonus_also_immune", "label": "Gives them no bonus; also immune or protected targets", "sets": ["gen2"], "detail": "No value is given if the target has a status, a Substitute, Safeguard, a matching berry or a type immunity, or if a clause forbids the status. It is a missing bonus, not a penalty."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/dream_eater",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses Dream Eater on an awake target",
-   "question": "Does the COM avoid Dream Eater while the target is awake?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Dream Eater is scored like any other Psychic attack."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium1", "kep"], "detail": "The target must be asleep. Stadium 1 tests nothing else at this point."},
-    {"id": "yes_and_on_targets", "label": "Yes, and on targets with a Substitute", "sets": ["stadium0", "gen2"], "detail": "The target must be asleep and may not have a Substitute."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/ohko_slower",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses one-hit KO moves that must fail",
-   "question": "Does the COM avoid Fissure, Guillotine and Horn Drill when they cannot work?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "They are treated like any other move with power."},
-    {"id": "avoids_them_when_it_is_slower", "label": "Avoids them when it is slower", "sets": ["stadium0", "stadium1", "kep"], "detail": "On a Speed tie Stadium 1 and the Kanto Expansion Pak use the move, while Stadium 0 assumes that it moves second and skips it in its last-resort filter."},
-    {"id": "avoids_them_against_a_higher_level", "label": "Avoids them against a higher level or an immune type", "sets": ["gen2"], "detail": "The accuracy is raised by twice the level difference and is 0 against a higher level, following the Gen 2 rule."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.mod3_first_type_only",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM view of dual types",
-   "question": "How does the COM judge a move against a Pokémon with two types?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "only_by_the_first_matching_row", "label": "Only by the first matching row of the type table", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The second type is ignored, even if it cancels, doubles or blocks the damage."},
-    {"id": "by_both_types_like_real_damage", "label": "By both types, like real damage", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The multipliers of both types are combined."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:Battle_GetTypeEffectiveness"
-  },
-  {
    "id": "ai.trainer_specific_picks",
    "level": "uncommon",
    "title": "How the COM picks its team for a battle",
@@ -7349,22 +6942,6 @@
     {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
    ],
    "impl": "battle_engine_com_decision_logic.c:func_843831A0; battle_engine_main.c:Battle_SelectComRoster"
-  },
-  {
-   "id": "ai.mod2_timing",
-   "level": "uncommon",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "When the COM likes to set up",
-   "question": "On which turn does the COM prefer stat moves and other set-up moves?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "only_on_its_second_move", "label": "Only on its second move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "A counter must be exactly 1. It counts every attempt to move, blocked turns included, wraps after 256, and is reset at the start of the battle and when a fainted Pokémon is replaced, not after a voluntary switch. Stat moves and a few others then get 1 bonus point. Only some trainer classes do this."},
-    {"id": "only_on_its_first_move", "label": "Only on its first move", "sets": ["kep"], "detail": "The counter must be 0; it is reset at the same moments. The list also contains Leech Seed, Focus Energy and Substitute."},
-    {"id": "when_it_moves_first_against_fly", "label": "When it moves first against Fly or Dig, or lacks a strong attack", "sets": ["stadium0"], "detail": "Against a target in the air or underground it raises stats below +2, or uses Counter, Bide, Mirror Move or Substitute. Otherwise it raises a stat below +6 if no move does more than half of the opponent's HP and the HP conditions fit."},
-    {"id": "any_turn_by_score", "label": "Any turn, by score", "sets": ["stadium1", "gen2"], "detail": "There is no turn rule. The value of a set-up move depends on the stages, the trainer weights and, in Stadium 1, on the expected exchange of damage; it falls as the stage rises."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
   },
   {
    "id": "ai.yellow_changes",
@@ -7383,50 +6960,6 @@
    "note": "Japanese Yellow uses the Yellow table."
   },
   {
-   "id": "ai.switch_refills",
-   "level": "edgecase",
-   "title": "COM Pokémon renewed when sent out again",
-   "question": "What is restored when a COM Pokémon returns to battle?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "moves_pp_and_stats_are_rebuilt", "label": "Moves, PP and stats are rebuilt; HP and status stay", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Trainer Pokémon are always built with the fixed DVs 9/8/8/8 and full PP."},
-    {"id": "the_same_with_other_fixed_dvs", "label": "The same, with other fixed DVs", "sets": ["kep"], "detail": "The bytes give Attack 0, Defense 15, Speed 0 and Special 15."},
-    {"id": "nothing_hp_status_and_pp_carry", "label": "Nothing: HP, status and PP carry over", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Both sides use the same party record, just like the player's Pokémon."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_InitPokemonRuntimeState",
-   "note": "Corrected: the Kanto Expansion Pak does not give its trainers perfect DVs."
-  },
-  {
-   "id": "ai.redundant_moves/confusion",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM confuses a confused target",
-   "question": "Does the COM avoid pure confusion moves on a target that is already confused?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes", "label": "Yes", "sets": ["kep"], "detail": "5 penalty points while the player is confused. A Substitute is not considered."},
-    {"id": "yes_and_on_targets", "label": "Yes, and on targets with a Substitute", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Stadium 0 also skips a target in the air or underground when the COM moves first. Stadium 2 also checks Safeguard and the Bitter Berry."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.pp_tracking",
-   "level": "edgecase",
-   "title": "COM counts the player's PP",
-   "question": "Does the COM keep track of how many PP the player has left?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "PP of the player are never read, and nothing is remembered."},
-    {"id": "yes_by_counting_the_moves", "label": "Yes, by counting the moves it has seen", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Stadium 0 and 1 assume maximum PP with 3 PP Ups for a move they have seen, minus one for each use. Stadium 2 also records the moves used."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_RecordUsedMove; battle_engine_com_decision_logic.c:BattleAI_GetPpWeight",
-   "uncertain": ["gen2"]
-  },
-  {
    "id": "ai.super_fang_estimate",
    "level": "edgecase",
    "depends_on": {"ai.move_choice": ["a_fixed_list_of_priorities", "score_from_an_exchange_of_damage", "score_for_every_move_of_every"]},
@@ -7439,53 +6972,6 @@
     {"id": "not_applicable", "label": "Not applicable: no damage estimate", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The Game Boy COM does not estimate damage; it only counts Super Fang as a better choice than a resisted move."}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyMoveEffectDamageOverride"
-  },
-  {
-   "id": "type.ai_neutral_value",
-   "level": "edgecase",
-   "title": "COM idea of a neutral matchup",
-   "question": "Does the COM recognize a move as neither strong nor weak?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "uses_16_instead_of_10_without", "label": "Uses 16 instead of 10, without consequences", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "The COM starts from a value of 16 and compares with 16, so moves without a chart row are left alone. It looks only at the first matching row."},
-    {"id": "treats_neutral_moves_as_super_effective", "label": "Treats neutral moves as super effective", "sets": ["kep"], "detail": "The COM still starts from 16 but now compares with 10, so every move without a chart row gets the bonus of a super effective move."},
-    {"id": "neutral_is_recognized_correctly", "label": "Neutral is recognized correctly", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The COM multiplies all matching rows, starting from the true neutral value of its scale."},
-    {"id": "not_applicable", "label": "Not applicable", "sets": ["modern"], "detail": "The simulator has no COM trainers."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:Battle_GetTypeEffectiveness"
-  },
-  {
-   "id": "trap.com_chooses_while_trapped",
-   "level": "edgecase",
-   "depends_on": {"trap.immobilizes": "cannot_move"},
-   "title": "COM move choice while its Pokémon is held",
-   "question": "Does the COM run its move choice on turns when its Pokémon is held?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "yes_and_the_chosen_move_can", "label": "Yes, and the chosen move can really be used", "sets": ["jp_rg"], "detail": "Rev 0: the game tests the wrong side's status, so a held COM picks a new move every turn. This consumes random numbers, the move's priority affects the turn order, and the move is used if the hold ends in time."},
-    {"id": "no_it_gets_no_move", "label": "No, it gets no move and draws no random number", "sets": ["intl_rb", "yellow", "kep"], "detail": "The \"cannot move\" value is stored before the choice starts."},
-    {"id": "it_decides_on_switching", "label": "It decides on switching, but a chosen move is discarded", "sets": ["stadium0", "stadium1"], "detail": "The full choice runs with the COM's own random generator. A switch is carried out, a move is not."},
-    {"id": "not_applicable", "label": "Not applicable: a trapped Pokémon can use its moves", "sets": ["gen2", "modern"], "detail": "The choice runs as on any other turn; Gen 2 only excludes switches. Modern has no COM side."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CollectCpuAction; battle_engine_action_selection.c:BattleScene_CompleteCpuMoveAction",
-   "note": "Fixed in Japanese Red/Green Rev 1, Japanese Blue and Japanese Yellow, which behave like the international games."
-  },
-  {
-   "id": "ai.ppup_empty_move",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM picks an empty move that has PP Ups",
-   "question": "Can the COM choose a move with 0 PP because PP Ups were used on it?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "yes_it_never_looks_at_pp", "label": "Yes, it never looks at PP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "PP Ups make no difference."},
-    {"id": "no_the_pp_up_bits_are", "label": "No, the PP Up bits are left out of the test", "sets": ["stadium0", "stadium1"], "detail": "Only the real PP count."},
-    {"id": "yes_and_the_battle_then_waits", "label": "Yes, and the battle then waits for the clock (bug)", "sets": ["gen2"], "detail": "The test reads the raw byte including the PP Up bits, so the move passes, but the menu refuses it. The COM does not try again, so the game waits until the choice clock runs out, or forever without a clock."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_SyncTeamStateFromRuntime",
-   "uncertain": ["gen2"],
-   "note": "The Stadium 2 case is read from the code and was not seen in play; do not copy the endless wait."
   },
   {
    "id": "ai.rev2_random_switch_fix",
@@ -7530,126 +7016,6 @@
     {"id": "not_applicable", "label": "Not applicable: accuracy is never considered", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The Game Boy COM does not read accuracy and does not pick a team; Showdown has no COM."}
    ],
    "impl": "battle_engine_com_decision_logic.c:func_843831A0"
-  },
-  {
-   "id": "ai.redundant_moves/screens_mist_focus",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM repeats screens, Mist or Focus Energy",
-   "question": "Does the COM avoid Reflect, Light Screen, Mist and Focus Energy while they are already active?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium0", "stadium1", "gen2", "kep"], "detail": "Each effect is tested on the COM's own side."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/stat_limits",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM stops at the stat stage limit",
-   "question": "Does the COM avoid stat moves that can no longer change the stat?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes_but_its_fallback_check_reads", "label": "Yes, but its fallback check reads the wrong Pokémon", "sets": ["stadium0"], "detail": "The normal rule raises a stat only below +6. The last-resort filter for stat-raising moves tests the player's stages instead of its own."},
-    {"id": "yes_also_when_the_stat_itself", "label": "Yes, also when the stat itself is at 999 or 1", "sets": ["stadium1", "gen2"], "detail": "Raising is useless at stage +6 or a stat of 999, lowering at stage -6 or a stat of 1. Mist and a Substitute on the target also rule out lowering."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/disable",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses Disable twice",
-   "question": "Does the COM avoid Disable while a move of the player is already disabled?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium0", "stadium1", "kep"], "detail": "Only an existing Disable is tested."},
-    {"id": "yes_and_if_the_target_has", "label": "Yes, and if the target has not used a move yet", "sets": ["gen2"], "detail": "It also avoids Disable if the last move was Struggle."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/haze",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses Haze when nothing would change",
-   "question": "Does the COM avoid Haze if there is nothing to reset?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "The Game Boy COM has no test; Stadium 2 gives Haze no extra points then, but still counts it as useful."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium0", "stadium1"], "detail": "Stadium 1 looks at stages and status of both sides. Stadium 0 also looks at Disable and other active effects."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/leech_seed",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses Leech Seed on a bad target",
-   "question": "Does the COM avoid Leech Seed on Grass types and on targets that already have it?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium0", "kep"], "detail": "Grass types and seeded targets are avoided. The normal rule of Stadium 0 also wants a badly placed target: no Substitute and already poisoned."},
-    {"id": "yes_and_on_targets", "label": "Yes, and on targets with a Substitute", "sets": ["stadium1", "gen2"], "detail": "Grass types, seeded targets and targets behind a Substitute get no value."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/mirror_move",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses Mirror Move too early",
-   "question": "Does the COM avoid Mirror Move before the player has used a move?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes_when_it_would_move_first", "label": "Yes, when it would move first and nothing was used yet", "sets": ["stadium1"], "detail": "It needs equal or higher Speed and no last move of the target."},
-    {"id": "yes_until_the_player_has_chosen", "label": "Yes, until the player has chosen a move", "sets": ["kep"], "detail": "Speed is not considered."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
-  },
-  {
-   "id": "ai.redundant_moves/phazing",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses Roar, Whirlwind or Teleport",
-   "question": "Does the COM know that Roar, Whirlwind and Teleport do nothing in trainer battles?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "yes_it_uses_them_only_if", "label": "Yes, it uses them only if nothing else is left", "sets": ["stadium0"], "detail": "The last-resort filter rejects them; a further pass ignores the filter."},
-    {"id": "they_get_no_special_value", "label": "They get no special value", "sets": ["stadium1"], "detail": "They have no rule of their own and do no damage, so they score low, but they are not marked as useless."},
-    {"id": "it_uses_roar_and_whirlwind_against", "label": "It uses Roar and Whirlwind against raised stats", "sets": ["gen2"], "detail": "These moves work in Gen 2. They are useful if the opponent has at least two Pokémon, more so if its Attack or Special Attack is raised by two stages or more."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance",
-   "uncertain": ["stadium1"]
-  },
-  {
-   "id": "ai.redundant_moves/substitute",
-   "level": "edgecase",
-   "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
-   "title": "COM uses Substitute without enough HP",
-   "question": "Does the COM avoid Substitute when HP are too low or one is already up?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "no_it_wastes_the_move", "label": "No, it wastes the move", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "No rule tests this, so the move is chosen as often as any other."},
-    {"id": "avoids_it_below_1_4_hp", "label": "Avoids it below 1/4 HP or if the target has a Substitute", "sets": ["stadium0"], "detail": "The filter looks at the target's Substitute, not at its own."},
-    {"id": "avoids_it_at_1_4_hp", "label": "Avoids it at 1/4 HP or less, or if one is already up", "sets": ["stadium1", "gen2"], "detail": "HP must be above a quarter of the maximum (rounded down)."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance"
   },
   {
    "id": "crit.received_crit_ai",
