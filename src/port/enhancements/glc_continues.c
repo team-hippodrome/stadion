@@ -263,8 +263,8 @@ static void GlcCupBuildOak(u8* record) {
             mon.moves[j] = def[1 + j];
             mon.pp[j] = 0;
         }
-        mon.unk_14 = mon.unk_16 = mon.unk_18 = mon.unk_1A = mon.unk_1C = 0xFFFF; // Stat Exp.
-        mon.unk_1E = 0xFFFF;                                                      // DVs
+        mon.hpStatExp = mon.attackStatExp = mon.defenseStatExp = mon.speedStatExp = mon.specialStatExp = 0xFFFF; // Stat Exp.
+        mon.dvs = 0xFFFF;                                                      // DVs
         Pokemon_PrepareBattleMon(&mon);
         Port_BattleMonFromBE(&be, &mon); // a swap: host order to the ROM's big-endian
         memcpy(record + GLC_MONS + i * GLC_MON, &be, GLC_MON);

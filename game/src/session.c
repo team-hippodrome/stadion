@@ -146,14 +146,14 @@ void Team_AddTrainer(s32 arg0, TeamRoster* arg1) {
 void Port_BattleMonFromBE(BattleMon* dst, const BattleMon* src) {
     *dst = *src;
     dst->hp = Port_Swap16(src->hp);
-    dst->unk_0E = Port_Swap16(src->unk_0E);
-    dst->unk_10 = Port_Swap32(src->unk_10);
-    dst->unk_14 = Port_Swap16(src->unk_14);
-    dst->unk_16 = Port_Swap16(src->unk_16);
-    dst->unk_18 = Port_Swap16(src->unk_18);
-    dst->unk_1A = Port_Swap16(src->unk_1A);
-    dst->unk_1C = Port_Swap16(src->unk_1C);
-    dst->unk_1E = Port_Swap16(src->unk_1E);
+    dst->otId = Port_Swap16(src->otId);
+    dst->exp = Port_Swap32(src->exp);
+    dst->hpStatExp = Port_Swap16(src->hpStatExp);
+    dst->attackStatExp = Port_Swap16(src->attackStatExp);
+    dst->defenseStatExp = Port_Swap16(src->defenseStatExp);
+    dst->speedStatExp = Port_Swap16(src->speedStatExp);
+    dst->specialStatExp = Port_Swap16(src->specialStatExp);
+    dst->dvs = Port_Swap16(src->dvs);
     dst->maxHp = Port_Swap16(src->maxHp);
     dst->attack = Port_Swap16(src->attack);
     dst->defense = Port_Swap16(src->defense);
@@ -188,11 +188,11 @@ BattleMon* Pokemon_CreateDefault(BattleMon* arg0, u8 arg1, s16 arg2) {
     arg0->type1 = gSpeciesData[arg1 - 1].type1;
     arg0->type2 = gSpeciesData[arg1 - 1].type2;
 
-    arg0->unk_14 = 0x6400;
-    arg0->unk_16 = 0x6400;
-    arg0->unk_18 = 0x6400;
-    arg0->unk_1A = 0x6400;
-    arg0->unk_1C = 0x6400;
+    arg0->hpStatExp = 0x6400;
+    arg0->attackStatExp = 0x6400;
+    arg0->defenseStatExp = 0x6400;
+    arg0->speedStatExp = 0x6400;
+    arg0->specialStatExp = 0x6400;
 
     arg0->unk_08 = 0;
 
@@ -201,8 +201,8 @@ BattleMon* Pokemon_CreateDefault(BattleMon* arg0, u8 arg1, s16 arg2) {
     arg0->moves[2] = 0;
     arg0->moves[3] = 0;
 
-    arg0->unk_0E = 0x7CF;
-    arg0->unk_1E = 0xFFFF;
+    arg0->otId = 0x7CF;
+    arg0->dvs = 0xFFFF;
 
     arg0->pp[0] = 5;
     arg0->pp[1] = 5;
@@ -211,7 +211,7 @@ BattleMon* Pokemon_CreateDefault(BattleMon* arg0, u8 arg1, s16 arg2) {
 
     arg0->rentalInfo = 0;
     arg0->rentalSlot = 0;
-    arg0->unk_10 = Pokemon_ExpForLevel(arg1, arg2);
+    arg0->exp = Pokemon_ExpForLevel(arg1, arg2);
 
     Pokemon_RecalcStats(arg0);
 
@@ -407,7 +407,7 @@ void Team_ScaleOpponentToLevel(s16 arg0) {
 
     for (i = 0; i < gSessionContext.battleSides[1].tagTeamMember[0]->numberOfPokemonBrought; i++, var_s1++, var_s0++) {
         var_s0->level = arg0;
-        var_s0->unk_10 = Pokemon_ExpForLevel(var_s0->species.id, arg0);
+        var_s0->exp = Pokemon_ExpForLevel(var_s0->species.id, arg0);
         Pokemon_RecalcStats(var_s0);
         var_s0->hp = var_s0->maxHp;
 
