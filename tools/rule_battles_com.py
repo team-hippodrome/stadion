@@ -129,9 +129,13 @@ BATTLES = {
                                           rules="type.zero_damage_after_resist=counts_as_a_miss_but_says",
                                           Battle_RandomAccuracy="0,254"),
                                    last_said("scratch", "missed"), {"no": "missed", "yes_after_an_attack": "scratch"}),
+    "slp.clause_blocked_message": (Battle(mon(MEWTWO, SPORE), [idle, mon(SNORLAX, SPLASH)], "m0 m0", "m0 s1", turns=2),
+                                   last_said("sleep clause", "failed"),
+                                   {"only_the_ordinary_failure_text": "failed", "the_clause_is_named": "sleep clause"}),
 }
 
 NO_BATTLE = {
+    "slp.clause_covers_partner": "scripted battles have no tag teams",
     "rng.timer_stepped": "a scripted battle forces every roll",
     "msg.disabled_move_menu": "only what the move menu shows",
     "ui.hp_display": "only what is drawn",

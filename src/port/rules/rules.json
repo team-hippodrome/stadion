@@ -1809,9 +1809,8 @@
    "options": [
     {"id": "agility_removes_it_stat_moves", "label": "Agility removes it, stat moves by the opponent stack it", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recalculating Speed starts from the uncut value. Then, whatever stat was changed, the Pokémon whose turn it is not has its current Speed quartered again if it is paralyzed. So the user's own Agility removes its cut, and every stat move by the opponent repeats it. If the opponent's move lowers Speed itself, exactly one cut is left.", "works": true},
     {"id": "any_change_repeats", "works": true, "label": "Any stat change of that Pokémon repeats it", "sets": ["stadium0"], "detail": "Every stage change of the paralyzed Pokémon, whichever stat it is, leads to Speed being quartered again. If Speed itself changed it is first rebuilt from the uncut value, so it ends up cut once."},
-    {"id": "one_cut", "works": true, "label": "Always exactly one cut", "sets": ["stadium1"], "detail": "When Speed changes it is rebuilt from the uncut value and then quartered once. Changes of other stats do nothing."},
-    {"id": "any_change_of_speed_removes_it", "label": "Any change of Speed removes it", "sets": ["gen2"], "detail": "Speed is rebuilt from the uncut value and stays uncut, after raises and after drops such as String Shot. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching.", "works": true},
-    {"id": "never_stacked_or_lost", "label": "Never stacked or lost", "sets": ["modern"], "detail": "Paralysis halves the Speed value each time it is read, so Agility gives x2 on top of the x0.5."}
+    {"id": "one_cut", "works": true, "label": "Always exactly one cut", "sets": ["stadium1", "modern"], "detail": "When Speed changes it is rebuilt from the uncut value and then quartered once. Changes of other stats do nothing."},
+    {"id": "any_change_of_speed_removes_it", "label": "Any change of Speed removes it", "sets": ["gen2"], "detail": "Speed is rebuilt from the uncut value and stays uncut, after raises and after drops such as String Shot. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost; battle_engine_mechanics.c:ApplyParalysisSpeedCut",
    "note": "Stadium 1's unused built-in mechanics setting restores the Stadium 0 behaviour. Stadium 2 differs from Crystal, which applies the cut again."
@@ -1915,9 +1914,8 @@
    "options": [
     {"id": "swords_dance_removes_it_stat_moves", "label": "Swords Dance removes it, stat moves by the opponent stack it", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recalculating Attack starts from the uncut value. Then, whatever stat was changed, the Pokémon whose turn it is not has its current Attack halved again if it is burned. So the user's own Swords Dance removes its cut, and every stat move by the opponent repeats it. If the opponent's move lowers Attack itself, exactly one cut is left.", "works": true},
     {"id": "any_change_repeats", "works": true, "label": "Any stat change of that Pokémon repeats it", "sets": ["stadium0"], "detail": "Every stage change of the burned Pokémon, whichever stat it is, leads to Attack being halved again. If Attack itself changed it is first rebuilt from the uncut value, so it ends up cut once."},
-    {"id": "one_cut", "works": true, "label": "Always exactly one cut", "sets": ["stadium1"], "detail": "When Attack changes it is rebuilt from the uncut value and then halved once. Changes of other stats do nothing."},
-    {"id": "any_change_of_attack_removes_it", "label": "Any change of Attack removes it", "sets": ["gen2"], "detail": "Attack is rebuilt from the uncut value and stays uncut, after raises and after drops such as Growl. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching.", "works": true},
-    {"id": "never_stacked_or_lost", "label": "Never stacked or lost", "sets": ["modern"], "detail": "Burn halves physical damage at the end of the formula and never touches Attack."}
+    {"id": "one_cut", "works": true, "label": "Always exactly one cut", "sets": ["stadium1", "modern"], "detail": "When Attack changes it is rebuilt from the uncut value and then halved once. Changes of other stats do nothing."},
+    {"id": "any_change_of_attack_removes_it", "label": "Any change of Attack removes it", "sets": ["gen2"], "detail": "Attack is rebuilt from the uncut value and stays uncut, after raises and after drops such as Growl. Nothing stacks. The cut returns when all stats are rebuilt, for example by Haze or by switching.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost; battle_engine_mechanics.c:ApplyBurnAttackCut",
    "note": "Stadium 1's unused built-in mechanics setting restores the Stadium 0 behaviour. Stadium 2 differs from Crystal, which applies the cut again."
@@ -2841,33 +2839,6 @@
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
   {
-   "id": "rage.full_para_keeps",
-   "level": "uncommon",
-   "depends_on": {"rage.lock": "locked"},
-   "title": "What ends Rage",
-   "question": "When does the raging state end?",
-   "category": "Rampage and Rage",
-   "options": [
-    {"id": "only_by_fainting_or_the_end", "label": "Only by fainting or the end of the battle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Full paralysis, confusion and Haze do not end it, and the lock on the user stays."},
-    {"id": "when_another_move_is_chosen", "label": "When another move is chosen, or by switching", "sets": ["gen2"], "detail": "The state and its counter are kept as long as Rage is selected every turn."},
-    {"id": "at_the_users_next_move_attempt", "label": "At the user's next move attempt", "sets": ["modern"], "detail": "It ends before that move is even checked for paralysis and the like, and starts again if Rage is used. Haze does not end it."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_move_mechanics.c:BattleEffect_Haze"
-  },
-  {
-   "id": "rage.disable_pp/disabled",
-   "level": "edgecase",
-   "depends_on": {"rage.lock": "locked"},
-   "title": "Disable on a Pokémon locked into Rage",
-   "question": "What happens if Rage is disabled while it is active?",
-   "category": "Rampage and Rage",
-   "options": [
-    {"id": "the_user_stays_locked", "label": "The user stays locked in and loses its turns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "It can neither attack nor choose something else until Disable ends, then Rage goes on."},
-    {"id": "the_user_simply_picks_another_move", "label": "The user simply picks another move", "sets": ["gen2", "modern"], "detail": "There is no lock."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_DecrementPP; battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
    "id": "rampage.name_shown",
    "level": "edgecase",
    "title": "Petal Dance continues as Thrash",
@@ -3575,11 +3546,11 @@
    "question": "Which stat does Amnesia raise?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "special_by_2_stages_for_attack", "label": "Special by 2 stages, for attack and defence", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
-    {"id": "special_defense_by_2_stages_only", "label": "Special Defense by 2 stages only", "sets": ["gen2", "modern"], "detail": "Special Attack is unchanged."}
+    {"id": "special_by_2_stages_for_attack", "label": "Special by 2 stages, for attack and defence", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles.", "works": true},
+    {"id": "special_defense_by_2_stages_only", "label": "Special Defense by 2 stages only", "sets": ["gen2", "modern"], "detail": "Special Attack is unchanged.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat",
-   "note": "Depends on whether Special is split (stat.special_split)."
+   "depends_on": {"stat.special_split": "sp_atk_sp_def"}
   },
   {
    "id": "sm.conversion",
@@ -3614,7 +3585,7 @@
    "category": "Status and stat moves",
    "options": [
     {"id": "special_by_1_stage_for_attack", "works": true, "label": "Special by 1 stage, for attack and defence", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
-    {"id": "special_attack_by_1_stage", "label": "Special Attack by 1 stage", "sets": ["gen2"], "detail": "Special Defense is unchanged."},
+    {"id": "special_attack_by_1_stage", "label": "Special Attack by 1 stage", "sets": ["gen2"], "detail": "Special Defense is unchanged.", "works": true},
     {"id": "attack_and_special_attack_by_1", "works": true, "label": "Attack and Special Attack by 1 stage each", "sets": ["modern"], "detail": "With one Special stat, that stat is raised."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat",
@@ -5682,20 +5653,6 @@
    "impl": "event_battle.c:EventBattle_CheckPartyEligibility"
   },
   {
-   "id": "stat.party_status_reset_at_start",
-   "level": "uncommon",
-   "title": "Condition of the team at the start of a battle",
-   "question": "Do HP, PP and status from outside the battle carry over into it?",
-   "category": "Rules and clauses",
-   "options": [
-    {"id": "hp_pp_and_status_carry_over", "label": "HP, PP and status carry over", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Party data are copied unchanged, also in link battles. A badly poisoned Pokémon starts with ordinary poison."},
-    {"id": "everyone_starts_healthy", "label": "Everyone starts healthy", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Status is cleared, and HP and PP are full. In Stadium 2 the battle setup itself clears only the status; HP and PP are refilled earlier, in team entry."}
-   ],
-   "impl": "pokemon_stats.c:Pokemon_PrepareBattleMon",
-   "uncertain": ["gen2"],
-   "note": "For Stadium 2 the status wipe is certain, but not every mode was checked for the refill of HP and PP."
-  },
-  {
    "id": "slp.clause_covers_partner",
    "level": "edgecase",
    "depends_on": [{"slp.clause": "on"}, {"frz.clause": "on"}],
@@ -5703,8 +5660,8 @@
    "question": "Do Sleep and Freeze Clause also count the Pokémon of the tag partner?",
    "category": "Rules and clauses",
    "options": [
-    {"id": "the_teams_of_both_partners_count", "label": "The teams of both partners count together", "sets": ["stadium0", "stadium1", "gen2"], "detail": "All Pokémon of both tag partners are searched."},
-    {"id": "only_the_own_team", "label": "Only the own team of the target counts", "sets": ["modern"], "detail": "The optional rule searches the party of the side that owns the target."},
+    {"id": "the_teams_of_both_partners_count", "label": "The teams of both partners count together", "sets": ["stadium0", "stadium1", "gen2"], "detail": "All Pokémon of both tag partners are searched.", "works": true},
+    {"id": "only_the_own_team", "label": "Only the own team of the target counts", "sets": ["modern"], "detail": "The optional rule searches the party of the side that owns the target.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no clause and no tag battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Battles are always one against one."}
    ],
    "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect; battle_engine_helper.c:Battle_FreezeClauseInEffect"
@@ -5838,21 +5795,6 @@
     {"id": "not_applicable", "label": "Not applicable: no damage estimate", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The Game Boy COM does not estimate damage; it only counts Super Fang as a better choice than a resisted move."}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyMoveEffectDamageOverride"
-  },
-  {
-   "id": "ai.rev2_random_switch_fix",
-   "level": "edgecase",
-   "depends_on": {"rule.trainer_sendout_order": "best_match_up_or_a_random"},
-   "title": "COM random replacement in tag battles",
-   "question": "How does the COM turn a random choice into a team slot when two trainers play together?",
-   "category": "COM behaviour",
-   "options": [
-    {"id": "random_slot_with_a_wrong_offset", "label": "Random slot, with a wrong offset for the partner's team", "sets": ["stadium1"], "detail": "US 1.0 and Rev 1, the first European version and the German version draw one number for both teams and shift it, which can point to the wrong slot. US Rev 2, European Rev 1 and the French, Spanish and Italian versions draw a new number within the partner's own team. Fainted and active Pokémon are always drawn again."},
-    {"id": "no_random_choice_the_scored_slot", "label": "No random choice; the scored slot is used", "sets": ["stadium0", "gen2"], "detail": "The decision names the exact team slot."},
-    {"id": "not_applicable", "label": "Not applicable: never a random replacement", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The next living Pokémon in party order is sent, or there is no COM."}
-   ],
-   "impl": "battle_engine_com_decision_logic.c:BattleAI_SelectRandomUsableCandidate",
-   "note": "Offer the original and the corrected Stadium 1 version as two settings."
   },
   {
    "id": "ai.better_move_scan_overrun",
@@ -6038,8 +5980,8 @@
    "question": "Does the game say that a clause stopped the move?",
    "category": "Messages",
    "options": [
-    {"id": "only_the_ordinary_failure_text", "label": "Only the ordinary failure text", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Stadium 1 shows \"But, it failed!\" for a clause and for a miss. Stadium 2 shows its normal \"no effect\" text."},
-    {"id": "the_clause_is_named", "label": "The clause is named", "sets": ["modern"], "detail": "Showdown prints \"Sleep Clause Mod activated.\" when that optional rule blocks a move."},
+    {"id": "only_the_ordinary_failure_text", "label": "Only the ordinary failure text", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Stadium 1 shows \"But, it failed!\" for a clause and for a miss. Stadium 2 shows its normal \"no effect\" text.", "works": true},
+    {"id": "the_clause_is_named", "label": "The clause is named", "sets": ["modern"], "detail": "Showdown prints \"Sleep Clause Mod activated.\" when that optional rule blocks a move.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no clause", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Sleep and freeze moves look only at the active target."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep"
@@ -6076,9 +6018,7 @@
    "category": "Messages",
    "options": [
     {"id": "no_special_treatment", "label": "No special treatment", "sets": ["jp_rg", "intl_rb", "stadium0", "modern", "kep"], "detail": "Pikachu is treated like any other Pokémon.", "works": true},
-    {"id": "own_entrance_and_voice_clips", "label": "Own entrance and voice clips", "sets": ["yellow"], "detail": "A Pikachu with the player's name and number enters without a ball, slides off when recalled and speaks when it enters or faints. Friendship changes, but battles never read it. Japanese Yellow does the same."},
-    {"id": "voice_clips", "label": "Voice clips", "sets": ["stadium1"], "detail": "A Pikachu from the player's Yellow cartridge speaks instead of its usual cry. The battle rules are unchanged.", "works": true},
-    {"id": "own_model_and_voice_clips", "label": "Own model and voice clips", "sets": ["gen2"], "detail": "A Pikachu loaded from Yellow uses a separate model and cry. The battle rules are unchanged."}
+    {"id": "voice_clips", "label": "Voice clips", "sets": ["yellow", "stadium1", "gen2"], "detail": "A Pikachu from the player's Yellow cartridge speaks instead of its usual cry. Yellow also lets it enter without a ball, and Stadium 2 has a model for it; neither is done here.", "works": true}
    ],
    "impl": "cry.c:Cry_Play",
    "uncertain": ["stadium0", "stadium1"],

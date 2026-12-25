@@ -349,6 +349,8 @@ void PortRule_TransformCopied(struct BattleMonRuntime* user, struct BattleMonRun
 struct ActivePokemon;
 int32_t PortRule_SleepClauseCounts(struct ActivePokemon* active, int32_t slot, int32_t game_slot);
 void PortRule_SleepClauseSleepLanded(struct ActivePokemon* target);
+int32_t PortRule_ClausesCountPartner(void);
+void PortRule_ClauseText(int32_t blocked);
 
 // com_by_priority.c, random.c. stream 2: the computer's
 uint32_t PortRule_TimerReading(uint32_t count, int32_t stream);

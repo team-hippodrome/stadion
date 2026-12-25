@@ -435,7 +435,7 @@ s32 Battle_FreezeClauseInEffect(ActivePokemon* active_pokemon) {
         }
     }
 
-    if (active_pokemon->sessionTeams->tagTeamSize == 2) {
+    if (active_pokemon->sessionTeams->tagTeamSize == 2 && PortRule_ClausesCountPartner()) { // PORT: battle rules
         for (i = 0; i < BattleScene_GetPartnerTeamSize(active_pokemon); i++) {
             pokemon = &active_pokemon->sessionTeams->tagTeamMember[state->teamMemberIndex == 0]->pokemonPicked[i];
             if ((pokemon->statusCondition & STATUS_FREEZE) &&
@@ -465,7 +465,7 @@ s32 Battle_SleepClauseInEffect(ActivePokemon* active_pokemon) {
         }
     }
 
-    if (active_pokemon->sessionTeams->tagTeamSize == 2) {
+    if (active_pokemon->sessionTeams->tagTeamSize == 2 && PortRule_ClausesCountPartner()) { // PORT: battle rules
         for (i = 0; i < BattleScene_GetPartnerTeamSize(active_pokemon); i++) {
             pokemon = &active_pokemon->sessionTeams->tagTeamMember[state->teamMemberIndex == 0]->pokemonPicked[i];
             if ((pokemon->statusCondition & STATUS_SLEEP_MASK) &&
