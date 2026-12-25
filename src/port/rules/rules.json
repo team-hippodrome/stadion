@@ -1500,7 +1500,7 @@
     },
     {
       "id": "type.ice_vs_fire",
-      "level": "common",
+      "level": "top",
       "title": "Ice moves against Fire",
       "question": "How much damage do Ice moves deal to Fire types?",
       "category": "Types and matchups",
@@ -7616,6 +7616,7 @@
       "title": "Growth",
       "question": "Which stats does Growth raise?",
       "category": "Status and stat moves",
+      "depends_on": { "stat.special_split": "sp_atk_sp_def" },
       "options": [
         {
           "id": "special_by_1_stage_for_attack",
@@ -8725,6 +8726,7 @@
       "title": "Psychic: stat drop chance",
       "question": "How often does Psychic lower one of the target's stats, and which one?",
       "category": "Secondary effects",
+      "depends_on": {"stat.special_split": "sp_atk_sp_def"},
       "options": [
         {
           "id": "chance_33_percent",
@@ -11033,7 +11035,7 @@
     },
     {
       "id": "explosion.on_miss",
-      "level": "uncommon",
+      "level": "top",
       "title": "User survives Explosion if it breaks a Substitute",
       "question": "Is there any case where the user of Explosion or Self-Destruct does not faint?",
       "category": "Individual moves",
