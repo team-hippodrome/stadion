@@ -184,8 +184,11 @@ BATTLES = {
     # Counter's accuracy roll is 255, again and again
     "counter.priority_accuracy/accuracy": (counter(TACKLE, Battle_RandomAccuracy="0,255,255,255"), b_hurt,
                                            {"rolls_accuracy": False, "never_rolls_ignores_accuracy_evasion": True}),
-    "counter.priority_accuracy/priority": (counter(TELEPORT), lambda s: any("counter" in t for t in texts(s["all"][0])),
-                                           {"priority_1": False, "priority_5": True}),
+    # Roar has priority -1 here, so the faster Counter comes before it or falls behind
+    "counter.priority_accuracy/priority": (battle(fast(SNORLAX, COUNTER), slow(CHANSEY, ROAR),
+                                                  rules="sm.roar_whirlwind=force_a_random_switch_but_only"),
+                                           lambda s: any("counter" in t for t in texts(s["all"][0])),
+                                           {"priority_1": True, "priority_5": False}),
     "counter.counters_self_hit": (
         battle(fast(SNORLAX, SUPERSONIC, COUNTER), slow(SNORLAX, SPLASH), "m0 m1", "m0 m0", turns=2,
                Battle_Random_at_Battle_CheckMonCanAct="0,255", Battle_Random_at_BattleEffect_Confuse=3),

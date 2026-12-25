@@ -17,10 +17,10 @@ struct RuleSet {
 
 struct RuleOption {
     const char* id;
-    bool works;        // false: still to be written, cannot be chosen
     uint32_t ruleSets; // the rule sets that have it, a bit each
     const char* label;
     const char* detail;
+    bool Offered() const; // not the answer of a rule set to which the rule means nothing
     bool In(int ruleSet) const { return (ruleSets >> ruleSet & 1) != 0; }
 };
 
@@ -48,18 +48,11 @@ std::span<const RuleSet> RuleSets();
 std::span<const Rule> Rules();
 std::span<const RuleOption> RuleOptions(int rule);
 std::span<const char* const> RuleChapters();
-bool RuleWorks(int rule);  // it has options to choose from
 bool RuleActive(int rule); // it matters with what is chosen for the others (rules.json "depends_on")
 
 int RuleChoice(int rule); // the option the player has chosen
 void ChooseRuleOption(int rule, int option);
 
-// A rule set can be chosen once all its options work: how many of those that differ from this game's (and matter) do
-struct RuleSetProgress {
-    int working, total;
-    bool Ready() const { return working == total; }
-};
-RuleSetProgress RuleSetState(int ruleSet);
 void ChooseRuleSet(int ruleSet);
 int ChosenRuleSet(); // the preset that all rules that matter match, or -1: a mix of the player's own
 

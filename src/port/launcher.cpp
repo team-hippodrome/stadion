@@ -2967,12 +2967,12 @@ class LauncherWindow : public Ship::GuiWindow {
 
     // Enhancements > Rules: the battle rules (rules/rules.h). A rule set as a whole, then the rules most players look
     // for, then all others by level and chapter, folded away behind a warning (rules.json sets the levels and the order).
-    // Only what works is offered, and a rule that the chosen ones make useless is left out.
+    // A rule that the chosen ones make useless is left out.
     float RulesRows(float x, float y, float w) {
         const float lx = x + 14, cx = x + 190;
         float ry = y + Hint(lx, y + 1, w - 40, Tr("RULES_HINT")) + 16;
 
-        // the rule sets, those not finished yet greyed out
+        // the rule sets
         const int chosen = Port::ChosenRuleSet();
         Text(lx, ry + 5, Tr("RULES_SET"), gFonts.body, Theme::text, cx - lx - 8);
         std::vector<int> presets;
@@ -2985,19 +2985,14 @@ class LauncherWindow : public Ship::GuiWindow {
             const float bx = cx + (i % columns) * (bw + gap), by = ry + (i / columns) * 30;
             const bool custom = i == (int)presets.size(); // (a label, not a choice: it lights up by itself)
             const bool on = custom ? chosen < 0 : chosen == presets[i];
-            const Port::RuleSetProgress state = custom ? Port::RuleSetProgress{ 0, 0 } : Port::RuleSetState(presets[i]);
-            ImGui::BeginDisabled(custom ? !on : !state.Ready());
+            ImGui::BeginDisabled(custom && !on);
             if (ColorButton(custom ? Tr("CUSTOM") : Port::RuleSets()[presets[i]].name, bx, by, bw, 26,
                             on ? 0x23406B : Theme::button, on ? 0x23406B : Theme::buttonHover) && !custom) {
                 Port::ChooseRuleSet(presets[i]);
             }
             ImGui::EndDisabled();
-            if (!state.Ready() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-                ImGui::SetTooltip("%s", Tr("RULES_NOT_READY", { std::to_string(state.working), std::to_string(state.total) }).c_str());
-            }
         }
-        ry += 30 * ((int)presets.size() / columns + 1) + 4;
-        ry += Hint(cx, ry, x + w - 24 - cx, Tr("RULES_NOT_READY_HINT")) + 10;
+        ry += 30 * ((int)presets.size() / columns + 1) + 10;
 
         // the choice as text, to share it
         Text(lx, ry + 5, Tr("RULES_SHARE"), gFonts.body, Theme::text, cx - lx - 8);
@@ -3038,7 +3033,7 @@ class LauncherWindow : public Ship::GuiWindow {
             bool headed = false;
             for (int rule = 0; rule < (int)Port::Rules().size(); rule++) {
                 const Port::Rule& r = Port::Rules()[rule];
-                if (r.level != level || r.chapter != chapter || !Port::RuleWorks(rule) || !Port::RuleActive(rule)) continue;
+                if (r.level != level || r.chapter != chapter || !Port::RuleActive(rule)) continue;
                 if (!headed) {
                     Text(x + 14, ry, Port::RuleChapters()[chapter], gFonts.body, Theme::dim);
                     ry += 26;
@@ -3058,7 +3053,7 @@ class LauncherWindow : public Ship::GuiWindow {
 
     // one rule: its title and question, and beside them its options, each with the rule sets that have it
     float RuleRow(float x, float y, float w, int rule) {
-        if (!Port::RuleWorks(rule) || !Port::RuleActive(rule)) return y;
+        if (!Port::RuleActive(rule)) return y;
         const Port::Rule& r = Port::Rules()[rule];
         const float lx = x + 14, cx = x + 250, ox = x + w - 24 - 190; // (ox: the rule sets' names)
         const float titleH = Paragraph(lx, y + 4, cx - lx - 14, r.title, gFonts.body);
@@ -3068,7 +3063,7 @@ class LauncherWindow : public Ship::GuiWindow {
         float ry = y;
         ImGui::PushID(rule);
         for (int o = 0; o < (int)options.size(); o++) {
-            if (!options[o].works) continue;
+            if (!options[o].Offered()) continue;
             const bool on = o == chosen;
             if (ColorButton(options[o].label, cx, ry, ox - cx - 10, 26, on ? 0x23406B : Theme::button,
                             on ? 0x23406B : Theme::buttonHover)) {
