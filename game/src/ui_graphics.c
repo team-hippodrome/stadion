@@ -1,6 +1,8 @@
 #include "ui_graphics.h"
 #include "src/graphics_textures.h"
 #include "src/text_system.h"
+#include "src/gb_data.h"
+#include "StadionPort.h" // PORT
 #include "src/gfx_buffer.h"
 #include "src/gfx_rect.h"
 #include "src/hal_libc.h"
@@ -548,12 +550,27 @@ void BattleHud_DrawHpBar16x5(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 // Text_InitStringTables, Text_LoadPlayerLabels or Text_LoadNameTable.
 //@src/fragments/n64_logo/n64_logo.c
 #if !defined(VERSION_JP)
+// PORT: the species' names as the ROM has them; D_8006FF00's are in the chosen text language
+static char sRomSpeciesNames[151][12];
+
+// PORT: a species' name for a Pokémon's record: nicknames are compared with it (a different one changes the colour), and
+// saves hold it, so it must not depend on the text language
+char* Text_CopyRomSpeciesName(char* out, s32 species) {
+    if ((species <= 0) || (species > 151) || (PortEnh_MissingnoName(species) != NULL) ||
+        (sRomSpeciesNames[species - 1][0] == '\0')) {
+        return Text_CopySpeciesName(out, species);
+    }
+    HAL_Strcpy(out, sRomSpeciesNames[species - 1]);
+    return out;
+}
+
 void Text_LoadNameTable(void) {
     char** temp_s2 = Text_GetStringTable(0x24);
     s32 i;
 
     for (i = 0; i < 151; i++) {
         HAL_Strcpy(D_8006FF00[i].name, Text_GetString(NULL, 0, temp_s2, i));
+        snprintf(sRomSpeciesNames[i], sizeof sRomSpeciesNames[i], "%s", Text_GetRomString(temp_s2, i)); // PORT
     }
 }
 #endif
