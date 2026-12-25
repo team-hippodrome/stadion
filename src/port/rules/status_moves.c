@@ -138,32 +138,6 @@ s32 PortRule_Replacement(ActivePokemon* pokemon, s32 chosen) {
 
 // ---- Roar, Whirlwind, Teleport ----
 
-static s32 ActsLate(const BattleMonRuntime* mon) {
-    if (mon->usedMove == ROAR || mon->usedMove == WHIRLWIND) {
-        if (RULE_IS(SM_ROAR_WHIRLWIND, FORCE_A_RANDOM_SWITCH_BUT_ONLY)) {
-            return 1;
-        }
-        if (RULE_IS(SM_ROAR_WHIRLWIND, FORCE_A_RANDOM_SWITCH_AND_NEVER)) {
-            return 2;
-        }
-    }
-    if (mon->usedMove == TELEPORT && RULE_IS(SM_TELEPORT, SWITCHES_THE_USER_OUT)) {
-        return 2;
-    }
-    return mon->usedMove == COUNTER;
-}
-
-// -1: the game's own order. Else who goes first, 0 or 1
-s32 PortRule_OrderByPriority(BattleMonRuntime* first, BattleMonRuntime* second) {
-    s32 a = ActsLate(first);
-    s32 b = ActsLate(second);
-
-    if (a == b || first->usedMove == QUICK_ATTACK || second->usedMove == QUICK_ATTACK) {
-        return -1;
-    }
-    return a > b;
-}
-
 // TRUE: the move switches a Pokémon here, or tried to
 s32 PortRule_SwitchingMove(void) {
     s32 move = sBattleUser->moveCache.moveId;

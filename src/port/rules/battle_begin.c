@@ -1,6 +1,7 @@
 // A battle starts: its rules are fixed from here on, and the game's tables hold them until it ends.
 #include "rule_answers.h"
 #include "StadionPort.h"
+#include "flow.h"
 
 void PortRule_BattleBegin(void) {
     Port_FreezeRules(PortReplay_Active());
@@ -8,6 +9,8 @@ void PortRule_BattleBegin(void) {
     Rules_StatusBattleBegin();
     Rules_Reset();
     StatusMoves_Reset();
+    RuleTurn_Reset();
+    RuleTrap_Reset();
     Rules_ApplyTypeData();
     Pp_FillParties();
 }
@@ -25,6 +28,7 @@ void PortRule_ActionBegins(void) {
     Rules_SayThawed();
     Rules_MemoryAction();
     StatusMoves_Action();
+    RuleTurn_ActionBegins();
 }
 
 void PortRule_BattleEnd(void) {

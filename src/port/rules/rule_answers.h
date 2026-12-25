@@ -86,12 +86,17 @@ void Rules_RageReset(s32 side);
 void Rules_RageMoveBegins(BattleMonRuntime* user);
 
 // residual.c, recoil.c
-void Rules_ResidualReset(void);
 void Rules_ResidualShowBegins(void);
-void Rules_ResidualTurnBegins(void);
+s32 Rules_SeedFirst(const BattleMonRuntime* mon);
 void Rules_RecoilReset(void);
 void Rules_RecoilNewAction(void);
 void Rules_TypesChecked(s32 immune);
 s32 Rules_DamageForBide(s32 damage, BattleMonRuntime* foe); // damage.c
+
+// Whether a held Pokémon's switch always ends the turn. Otherwise it does so only if the Pokémon had already lost a
+// turn to the hold, or the player opened its menu; the trapping move then starts anew on the newcomer.
+static inline s32 SwitchAlwaysEndsHoldersTurn(void) {
+    return !RULE_IS(TRAP_ON_TARGET_SWITCH, IT_LOSES_ITS_ACTION_REPEATS_IF);
+}
 
 #endif

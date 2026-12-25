@@ -72,7 +72,7 @@ s32 PortRule_HazeLostTurn(BattleMonRuntime* target, s32 games_own) {
 s32 PortRule_AfterLostTurn(BattleMonRuntime* mon, BattleMonRuntime* other) {
     if (mon->usedMove == NO_ACTION &&
         ((RULE_IS(SM_HAZE_LOCKED_SOFTLOCK, IT_NEVER_ACTS_AGAIN_UNTIL) && IsLocked(mon)) ||
-         (!PortRule_SwitchAlwaysEndsHoldersTurn() && (other->immobilizedReason & IMMOBILIZED_TRAPPING)))) {
+         (!SwitchAlwaysEndsHoldersTurn() && (other->immobilizedReason & IMMOBILIZED_TRAPPING)))) {
         return NO_ACTION;
     }
     if ((mon->immobilizedReason & IMMOBILIZED_CHARGING) && mon->moveCache.moveId != 0) {

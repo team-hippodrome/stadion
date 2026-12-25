@@ -220,7 +220,6 @@ int32_t PortRule_TrappingNeedsVulnerableTarget(void);
 int32_t PortRule_TrappingStartsBeforeHit(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
 int32_t PortRule_TrappingHitCancelsRecharge(void);
 int32_t PortRule_SubstituteStopsTrapping(struct BattleMonRuntime* target);
-int32_t PortRule_SwitchAlwaysEndsHoldersTurn(void);
 int32_t PortRule_AfterLostTurn(struct BattleMonRuntime* mon, struct BattleMonRuntime* other); // its next usedMove
 int32_t PortRule_TransformBlocksDitto(void);
 int32_t PortRule_ChargeTurnIsLastMove(void);
@@ -229,6 +228,62 @@ int32_t PortRule_BideErasesTargetsEffect(void);
 int32_t PortRule_TakesHpForFull(int32_t hp, int32_t max_hp);
 int32_t PortRule_TransformCannotCopy(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
 void PortRule_Transformed(struct ActivePokemon* user);
+
+// turn_end.c
+void PortRule_TurnOrdered(int32_t first);
+void PortRule_EntersBattle(struct ActivePokemon* pokemon);
+int32_t PortRule_ResidualDeferred(void);
+void PortRule_LeechAtZeroHp(void);
+int32_t PortRule_SeedStillToShow(struct BattleMonRuntime* mon);
+int32_t PortRule_ShowsStatusDamage(struct BattleMonRuntime* mon);
+int32_t PortRule_ShowsSeedDamage(struct BattleMonRuntime* mon);
+int32_t PortRule_StepHasNoAnimation(void);
+int32_t PortRule_EndOfTurnStep(void);
+int32_t PortRule_SwitchInDamage(void);
+int32_t PortRule_NoMoreDamageFor(struct ActivePokemon* other);
+int32_t PortRule_StillItsTurn(struct BattleMonRuntime* acting, struct BattleMonRuntime* other);
+int32_t PortRule_AlreadyDown(struct ActivePokemon* pokemon);
+int32_t PortRule_SurvivorStillActs(void);
+int32_t PortRule_NoTarget(void);
+int32_t PortRule_Winner(int32_t winner);
+
+// trapping.c
+int32_t PortRule_TrapStarts(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+int32_t PortRule_HeldSkipsMenu(struct BattleMonRuntime* mon);
+int32_t PortRule_HeldMove(struct BattleMonRuntime* mon);
+int32_t PortRule_CannotMove(struct BattleMonRuntime* mon);
+void PortRule_HoldAfterLostTurn(struct BattleMonRuntime* user, int32_t reason);
+int32_t PortRule_HeldGoesSecond(struct BattleMonRuntime* mon);
+int32_t PortRule_MayNotSwitch(struct BattleMonRuntime* mon);
+int32_t PortRule_SwitchRefused(struct ActivePokemon* pokemon);
+int32_t PortRule_SwitchCancelsAction(struct BattleMonRuntime* mon, struct BattleMonRuntime* holder);
+
+// switching.c
+int32_t PortRule_SwitchesGoFirst(int32_t switching);
+int32_t PortRule_FirstToAct(int32_t first);
+int32_t PortRule_FirstSwitcher(void);
+void PortRule_FaintCancelsSwitch(struct ActivePokemon* pokemon);
+int32_t PortRule_OrderMove(struct ActivePokemon* pokemon);
+int32_t PortRule_MoveOrder(int32_t first_move, int32_t second_move, struct BattleMonRuntime* first,
+                           struct BattleMonRuntime* second);
+int32_t PortRule_ComMayLeaveLock(struct BattleMonRuntime* mon);
+int32_t PortRule_ComAction(int32_t action, struct ActivePokemon* opponent);
+int32_t PortRule_UsableMoves(struct ActivePokemon* pokemon, int32_t pp);
+int32_t PortRule_StruggleSlot(struct BattleMonRuntime* mon);
+
+// two_turn.c
+void PortRule_TwoTurnPower(struct BattleMonRuntime* user);
+void PortRule_ChargeTurn(struct BattleMonRuntime* user);
+void PortRule_DisabledChargeEnds(struct BattleMonRuntime* user);
+void PortRule_TurnLost(struct BattleMonRuntime* user, int32_t reason, int32_t slept);
+void PortRule_MoveFailed(struct BattleMonRuntime* user);
+int32_t PortRule_RampageTurns(int32_t games_own);
+int32_t PortRule_RampageMove(struct BattleMonRuntime* user);
+int32_t PortRule_ReachesHidden(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+int32_t PortRule_AlwaysHits(struct BattleMonRuntime* user);
+int32_t PortRule_ChargeWasBroken(struct ActivePokemon* pokemon);
+int32_t PortRule_RechargeChecksFirst(void);
+int32_t PortRule_DisableChecksBeforeConfusion(void);
 
 // pp.c
 int32_t PortRule_PpSlot(struct BattleMonRuntime* user, int32_t selected); // -1: none pays
@@ -252,7 +307,6 @@ int32_t PortRule_PpBitsCounted(void);
 void PortRule_MonEntered(struct ActivePokemon* pokemon);
 int32_t PortRule_TurnEnds(void);
 int32_t PortRule_Replacement(struct ActivePokemon* pokemon, int32_t chosen);
-int32_t PortRule_OrderByPriority(struct BattleMonRuntime* first, struct BattleMonRuntime* second); // -1: the game's own
 int32_t PortRule_SwitchingMove(void);                                   // Roar, Whirlwind, Teleport
 void PortRule_MoveRecorded(struct BattleMonRuntime* user);
 int32_t PortRule_LastMoveAfterSleep(int32_t last);
@@ -363,7 +417,6 @@ void PortRule_ActionChecked(struct BattleMonRuntime* user, int32_t result, int32
 // counter.c
 int32_t PortRule_CounterAccepts(struct BattleMonRuntime* user, struct BattleMonRuntime* foe);
 void PortRule_CounterHitTest(struct BattleMonRuntime* user, struct BattleMonRuntime* foe, uint8_t* effectiveness);
-int32_t PortRule_MoveOrder(struct BattleMonRuntime* first, struct BattleMonRuntime* second); // -1: as the game
 
 // bide.c
 int32_t PortRule_BideTurns(int32_t games_own);
@@ -381,18 +434,13 @@ int32_t PortRule_RageDamage(struct BattleMonRuntime* user, int32_t damage);
 void PortRule_RageContinues(struct BattleMonRuntime* user);
 
 // residual.c. kind: 1 Leech Seed, 2 poison or burn
-int32_t PortRule_ResidualsAtTurnEnd(void);
 int32_t PortRule_SeedShare(int32_t max_hp);
 int32_t PortRule_SeedUsesToxic(void);
-int32_t PortRule_ResidualHas(int32_t kind);
-int32_t PortRule_InTurnEndStep(void);
 void PortRule_PoisonDamage(void);
 void PortRule_SeedDamage(void);
 int32_t PortRule_PoisonIsShown(struct BattleMonRuntime* mon);
 int32_t PortRule_SeedFollowsPoison(struct BattleMonRuntime* mon);
 int32_t PortRule_PoisonFollowsSeed(struct BattleMonRuntime* mon);
-void PortRule_ResidualPutOff(void);
-int32_t PortRule_TurnEndStep(void);
 
 // recoil.c
 int32_t PortRule_RecoilDamage(struct BattleMonRuntime* user, int32_t damage);

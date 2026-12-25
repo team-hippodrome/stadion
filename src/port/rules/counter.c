@@ -88,34 +88,3 @@ void PortRule_CounterHitTest(BattleMonRuntime* user, BattleMonRuntime* foe, u8* 
     }
     foe->immobilizedReason |= hidden;
 }
-
-static s32 Priority(s32 move) {
-    if (move == QUICK_ATTACK || (move == BIDE && RULE_IS(BIDE_PRIORITY, YES_PRIORITY_1))) {
-        return 1;
-    }
-    if (move == COUNTER) {
-        return RULE_IS(COUNTER_PRIORITY_ACCURACY_PRIORITY, PRIORITY_5) ? -5 : -1;
-    }
-    if ((move == ROAR || move == WHIRLWIND || move == TELEPORT) &&
-        RULE_IS(COUNTER_PRIORITY_ACCURACY_PRIORITY, PRIORITY_5)) {
-        return -6;
-    }
-    return 0;
-}
-
-// Which of the two moves first: 0 or 1. -1: as the game decides it
-s32 PortRule_MoveOrder(BattleMonRuntime* first, BattleMonRuntime* second) {
-    s32 a = Priority(first->usedMove);
-    s32 b = Priority(second->usedMove);
-
-    if (!RULE_IS(BIDE_PRIORITY, YES_PRIORITY_1) && !RULE_IS(COUNTER_PRIORITY_ACCURACY_PRIORITY, PRIORITY_5)) {
-        return -1;
-    }
-    if (a != b) {
-        return b > a;
-    }
-    if (first->modifiedSpeed != second->modifiedSpeed) {
-        return second->modifiedSpeed > first->modifiedSpeed;
-    }
-    return Battle_Random() >= 0x80;
-}

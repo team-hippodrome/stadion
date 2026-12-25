@@ -33,12 +33,6 @@ s32 PortRule_SubstituteStopsTrapping(BattleMonRuntime* target) {
            (target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE);
 }
 
-// Whether a held Pokémon's switch always ends the turn. Otherwise it does so only if the Pokémon had already lost a
-// turn to the hold, or the player opened its menu; the trapping move then starts anew on the newcomer.
-s32 PortRule_SwitchAlwaysEndsHoldersTurn(void) {
-    return !RULE_IS(TRAP_ON_TARGET_SWITCH, IT_LOSES_ITS_ACTION_REPEATS_IF);
-}
-
 s32 PortRule_ChargeTurnIsLastMove(void) {
     return !RULE_IS(CHARGE_SETS_LAST_MOVE, NO_ONLY_THE_RELEASE_TURN_COUNTS);
 }

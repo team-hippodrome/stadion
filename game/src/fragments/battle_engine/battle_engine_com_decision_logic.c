@@ -4866,7 +4866,8 @@ u8 BattleAI_ScoreAttackVsSwitch(BattleAiMonState* arg0, BattleAiMonState* arg1, 
         return 0;
     }
 
-    if ((sp40->immobilizedReason & 0x52) || (sp40->volatileStatusFlags & 0x28)) {
+    if (((sp40->immobilizedReason & 0x52) || (sp40->volatileStatusFlags & 0x28)) &&
+        !(arg2 == D_843C60A4 && PortRule_ComMayLeaveLock(sp40))) { // PORT: battle rules
         *arg4 = 0;
         return 0;
     }

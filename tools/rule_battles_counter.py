@@ -229,10 +229,6 @@ BATTLES = {
     "seed.cleared_by": (battle(fast(MEWTWO, LEECH_SEED, HAZE), slow(SNORLAX, SPLASH), "m0 m1", "m0 m0", turns=2),
                         flag(b("unk_4D"), SEEDED),
                         {"haze_removes_leech_seed_from_both": False, "haze_leaves_leech_seed_in_place": True}),
-    # the seeder's poison would faint it before the seeded Pokémon has moved
-    "seed.order_vs_own_status": (
-        battle(fast(MEWTWO, LEECH_SEED, maxhp=160, hp=5, status=POISONED), slow(SNORLAX, SPLASH, maxhp=400, hp=400)),
-        a("unk_0E"), {"right_after_the_seeded_pokemons_own": 0, "at_the_end_of_the_turn": 20}),
     # the seeder gets the drain of the third Toxic step, or of the second
     "seed.rounding_and_order": (seed_toxic(), on_next(2, 0), {"poison_or_burn_first_then_leech": 175, "leech_seed_first_then_poison": 150}),
     # the second strike is a critical hit
