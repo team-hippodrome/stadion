@@ -1,68 +1,24 @@
 #!/usr/bin/env python3
-"""Plays a short scripted battle for each battle rule that works, once per option, and checks that the option does what
+"""Plays a short scripted battle for each battle rule, once per option, and checks that the option does what
 it says (src/port/rules/rules.json). Every rule not under test is on this game's own answer.
 
 Usage: tools/rule_battles.py [rule ...] [--out DIR] [--jobs N]
 Needs the built port (--bin, default build/stadion; on Linux linked with -DCMAKE_EXE_LINKER_FLAGS=-rdynamic, so that a
 roll can be forced for one function) and the ROM ($ROM), and on Linux without a screen xvfb-run. A battle takes a few
 seconds. A working option without a battle here is reported."""
-import concurrent.futures, json, os, pathlib, shutil, subprocess, sys, tempfile
+import concurrent.futures, json, os, pathlib, sys, tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-import battle_xcheck as bx  # noqa: E402
-
-SLASH, SPLASH, SUBSTITUTE, DOUBLE_TEAM, HYPER_BEAM, SPORE = 163, 150, 164, 104, 63, 147
-MEWTWO, CHANSEY, GENGAR, DITTO, SNORLAX, CATERPIE = 150, 113, 94, 132, 143, 10
-RECHARGE, TOXIC, TRANSFORMED = 0x20, 0x01, 0x08  # game/include/status.h
-
-
-def mon(species, *moves, level=100, **fields):
-    text = f"species={species} level={level}" + "".join(f" m{i + 1}={m}" for i, m in enumerate(moves))
-    return text + "".join(f" {k}={v}" for k, v in fields.items())
-
-
-class Battle:
-    """a: the side whose move is under test, b: the other. Moves always hit and are never critical unless `rolls` says
-    otherwise (a random function, "@" its caller, and the values it gives in turn)."""
-
-    def __init__(self, a, b, acts_a, acts_b, turns=1, **rolls):
-        self.lines = [f"seed 1\nintro 0\nthink 1\nnomusic\nstop {turns}"]
-        for side, (mons, acts) in enumerate(((a, acts_a), (b, acts_b))):
-            for slot, text in enumerate(mons if isinstance(mons, list) else [mons]):
-                self.lines.append(f"mon {side} {slot} {text}")
-            self.lines.append(f"act {side} {acts}")
-        forced = {"Battle_RandomAccuracy": 0, "Battle_Random@Battle_CheckCriticalHit": 255,
-                  "Battle_Random@Battle_CheckMonCanAct": 255}
-        forced.update({k.replace("_at_", "@"): v for k, v in rolls.items()})
-        self.lines += [f"rule {name} {value}" for name, value in forced.items()]
-
-
-FAST = {"spd": 900}
-idle = mon(CHANSEY, SPLASH)
-behind_doll = mon(CHANSEY, SUBSTITUTE, **FAST)
-evasive = mon(CHANSEY, DOUBLE_TEAM, SPLASH, **FAST)
-
-
-# what a battle is judged by: the state after its last action (see battle_xcheck.STATE for the names)
-def a(field):
-    return lambda s: s["0.rt." + field]
-
-
-def b(field):
-    return lambda s: s["1.rt." + field]
-
-
-def flag(value, bit):
-    return lambda s: bool(value(s) & bit)
-
-
-def b_hurt(s):
-    return s["1.rt.hp"] < s["1.rt.max_hp"]
-
-
-owes_recharge = flag(a("unk_4D"), RECHARGE)
-b_owes_recharge = flag(b("unk_4D"), RECHARGE)
+from rule_battle_kit import *  # noqa: F403
+from rule_battles_movedata import BATTLES as MOVE_DATA, NO_BATTLE as MOVE_DATA_NONE
+from rule_battles_counter import BATTLES as COUNTER
+from rule_battles_flow import BATTLES as FLOW
+from rule_battles_red_blue import BATTLES as RED_BLUE
+from rule_battles_damage import BATTLES as DAMAGE
+from rule_battles_smoves import BATTLES as STATUS_MOVES
+from rule_battles_stadium0 import BATTLES as STADIUM0
+from rule_battles_types import BATTLES as TYPES
+from rule_battles_status import BATTLES as STATUS
+from rule_battles_com import BATTLES as COM, NO_BATTLE as NO_BATTLE_COM
 
 # rule: (the battle, what to look at, {option: what it should be})
 BATTLES = {
@@ -106,15 +62,21 @@ BATTLES = {
     "bide.vs_fly_dig_sub": (Battle(mon(SNORLAX, 117), mon(CHANSEY, 33, 19, **FAST), "m0 m0 m0", "m0 m0 m1", turns=3,
                                    Battle_Random_at_BattleEffect_Bide=0),
                             b_hurt, {"hits": True, "fails": False}),
-    # 191 of 255 on the first turn, 143 on the second
+    # 191 of 255 on the first turn, 143 on the second; then the last of three turns, 107 of 255
     "rampage.accuracy/thrash": (Battle(mon(SNORLAX, 37, atk=100), mon(CHANSEY, DOUBLE_TEAM, 156, **FAST), "m0 m0", "m0 m1",
-                                       turns=2, Battle_RandomAccuracy=150),
-                                b_hurt, {"compounds": False, "fresh": True}),
+                                       turns=2, Battle_RandomAccuracy=150).also(
+                                    Battle(mon(SNORLAX, 37, atk=20), mon(CHANSEY, DOUBLE_TEAM, SPLASH, maxhp=900, hp=900, **FAST),
+                                           "m0 m0 m0", "m0 m1 m1", turns=3, Battle_RandomAccuracy="0,0,150",
+                                           Battle_Random_at_BattleEffect_Thrash=0)),
+                                lambda s: (b_hurt(s), s["also"][0]["1.rt.hp"] < s["also"][0]["all"][-2]["1.rt.hp"]),
+                                {"compounds": (False, False), "fresh": (True, True)}),
     "rampage.accuracy/rage": (Battle(mon(SNORLAX, 99, atk=100), mon(CHANSEY, DOUBLE_TEAM, 156, **FAST), "m0 m0", "m0 m1",
                                      turns=2, Battle_RandomAccuracy=150),
                               b_hurt, {"compounds": False, "fresh": True}),
-    "slp.clause": (Battle(mon(MEWTWO, SPORE), [idle, mon(SNORLAX, SPLASH)], "m0 m0", "m0 s1", turns=2),
-                   lambda s: s["1.rt.species"] == SNORLAX and s["1.rt.status"] != 0, {"off": True, "on": False}),
+    # Snorlax sleeps from Rest on the bench when a puts Chansey to sleep
+    "slp.clause": (Battle(mon(MEWTWO, SPORE, SPLASH, **FAST), [mon(SNORLAX, 156, hp=100), mon(CHANSEY, SPLASH)],
+                          "m1 m1 m0", "m0 s1 m0", turns=3), lambda s: s["1.rt.species"] == CHANSEY and s["1.rt.status"] != 0,
+                   {"off": True, "on": False, "rest_counts": False, "rest_does_not_count": True}),
     # Chansey sleeps on the bench, Snorlax has just used Hyper Beam
     "slp.recharge_cleared_by_sleep": (Battle(mon(MEWTWO, SPORE, SPLASH, hp=700, maxhp=700),
                                              [idle, mon(SNORLAX, HYPER_BEAM, atk=50, **FAST)], "m0 m1 m0", "m0 s1 m0", turns=2),
@@ -158,20 +120,27 @@ BATTLES = {
     "sm.transform_ditto_block": (Battle(mon(DITTO, 144, **FAST), mon(DITTO, 144, SPLASH), "m0", "m1"),
                                  flag(a("unk_4E"), TRANSFORMED), {"allowed": True, "blocked": False}),
 }
+BATTLES.update(STADIUM0)
+BATTLES.update(RED_BLUE)
+BATTLES.update(TYPES)
+BATTLES.update(MOVE_DATA)
+BATTLES.update(DAMAGE)
+BATTLES.update(STATUS)
+BATTLES.update(COUNTER)
+BATTLES.update(STATUS_MOVES)
+BATTLES.update(FLOW)
 
-
-def play(out, binary, battle, rules):
-    out.mkdir(parents=True, exist_ok=True)
-    case = out / "script.txt"  # (battle_boot copies it to case.txt)
-    case.write_text("\n".join(battle.lines) + "\n")
-    command = [sys.executable, str(ROOT / "tools/battle_boot.py"), "--bin", binary, "--out", str(out), "--case", str(case), "--trace"]
-    if sys.platform.startswith("linux") and "DISPLAY" not in os.environ and shutil.which("xvfb-run"):
-        command = ["xvfb-run", "-a", "-s", "-screen 0 640x480x24"] + command
-    env = dict(os.environ, PORT_RULES=rules, PORT_RENDER_EVERY="0", PORT_LOG_FILE=str(out / "port.log"))
-    with open(out / "boot.log", "w") as log:
-        subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=120)
-    events = [r for r in bx.parse_trace(str(out / "trace.txt")) if r["t"] == "E" and r["name"] == "resolved"]
-    return bx.decode_event(events[-1], "<")
+NO_BATTLE = {
+    "rng.generator": "a scripted battle forces every roll",
+    "rng.crit_vs_accuracy_streams": "a scripted battle forces every roll",
+    "ai.trainer_specific_picks": "a scripted battle's teams are fixed",
+    "ai.wrong_move_accuracy_index": "a scripted battle's teams are fixed",
+    "ui.starter_pikachu": "it can only be heard",
+    **MOVE_DATA_NONE,
+    "pp.struggle_counts_ppup_bits": "it is in the player's move menu, which a scripted battle skips",
+}
+BATTLES.update(COM)
+NO_BATTLE.update(NO_BATTLE_COM)
 
 
 def main():
@@ -184,10 +153,13 @@ def main():
 
     failed, jobs = 0, []
     for rule in json.loads((ROOT / "src/port/rules/rules.json").read_text(encoding="utf-8"))["rules"]:
-        keys = [o["id"] for o in rule["options"] if o.get("works")]
+        keys = [o["id"] for o in rule["options"]]
         if wanted and rule["id"] not in wanted:
             continue
         expected = BATTLES[rule["id"]][2] if rule["id"] in BATTLES else {}
+        if rule["id"] in NO_BATTLE:
+            print(f"none {rule['id']}: {NO_BATTLE[rule['id']]}")
+            continue
         if set(expected) != set(keys):
             print(f"FAIL {rule['id']}: no battle for {sorted(set(keys) - set(expected))}")
             failed += 1
@@ -197,7 +169,11 @@ def main():
         rule, key = job
         battle, look, expected = BATTLES[rule]
         try:
-            got = look(play(out / rule.replace("/", "_") / key, binary, battle, f"stadium1 {rule}={key}"))
+            where, setting = out / rule.replace("/", "_") / key, f"{rule}={key}"
+            if isinstance(battle, tuple):  # several battles, one result each
+                got = tuple(look(play(where / str(n), binary, one, setting)) for n, one in enumerate(battle))
+            else:
+                got = look(play(where, binary, battle, setting))
         except Exception as e:  # the game did not get that far
             got = f"{type(e).__name__}: {e}"
         return rule, key, got, expected[key]

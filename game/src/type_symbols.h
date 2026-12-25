@@ -8,6 +8,9 @@
 
 // PokemonType_ToDisplayIndex() of DARK, which follows Dragon in the tables by display index (names, colours, tiles)
 #define PORT_TYPE_INDEX_DARK 16
+// STEEL and FAIRY, which only species have, follow it
+#define PORT_TYPE_INDEX_STEEL 17
+#define PORT_TYPE_INDEX_FAIRY 18
 
 // The battle's move list: a 32x9 label. type: a type id (gMoveData[].type)
 void TypeSymbols_DrawLabel(s32 x, s32 y, s32 type, u8* original);

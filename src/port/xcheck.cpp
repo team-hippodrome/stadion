@@ -69,7 +69,7 @@ const MonField kMonFields[] = { { "species", 0x00, 1 }, { "hp", 0x02, 2 },   { "
                                 { "type2", 0x07, 1 },   { "m1", 0x09, 1 },   { "m2", 0x0A, 1 },     { "m3", 0x0B, 1 },
                                 { "m4", 0x0C, 1 },      { "p1", 0x20, 1 },   { "p2", 0x21, 1 },     { "p3", 0x22, 1 },
                                 { "p4", 0x23, 1 },      { "level", 0x24, 1 }, { "maxhp", 0x26, 2 }, { "atk", 0x28, 2 },
-                                { "def", 0x2A, 2 },     { "spd", 0x2C, 2 },  { "spc", 0x2E, 2 } };
+                                { "def", 0x2A, 2 },     { "spd", 0x2C, 2 },  { "spc", 0x2E, 2 }, { "dv", 0x1E, 2 } };
 
 struct MonLine {
     int side, slot; // slot -1: all
@@ -184,9 +184,11 @@ void ReadCase(const char* path) {
             std::string tok;
             ss >> side;
             while (side >= 0 && side < 2 && ss >> tok) {
-                // "m0".."m3" a move slot, "s0".."s5" a switch to that party slot ("0".."3" alone: a move slot)
-                char kind = (tok[0] == 's' || tok[0] == 'm') ? tok[0] : 'm';
-                const char* num = (tok[0] == 's' || tok[0] == 'm') ? tok.c_str() + 1 : tok.c_str();
+                // "m0".."m3" a move slot, "s0".."s5" a switch to that party slot ("0".."3" alone: a move slot),
+                // "p0".."p3" after a move: the answer to the menu that it opens
+                bool named = tok[0] == 's' || tok[0] == 'm' || tok[0] == 'p';
+                char kind = named ? tok[0] : 'm';
+                const char* num = named ? tok.c_str() + 1 : tok.c_str();
                 g.bootSides[side].acts.push_back({ kind, atoi(num) });
                 g.bootSides[side].scripted = true;
             }
@@ -486,9 +488,9 @@ int Port_XcheckAnimActive(void) {
 //   mode <n> [<rule>]           session mode / rule category (default 9 6 = Battle Now!)
 //   trainer <side> <NAME>       the trainer name (ASCII, no spaces)
 //   act <side> m0 s2 m1 ...     scripted decisions of a side, in order: m<slot> uses a move slot 0-3, s<slot> switches to
-//                               that party slot. A side with `act` lines is controlled like a player (menus shown);
+//                               that party slot, p<slot> answers the menu a move opens (Mimic's). A side with `act` lines is controlled like a player (menus shown);
 //                               a side without is the computer (BattleScene_CollectCpuAction)
-//   mon <side> <slot> species=<dex> level=.. nick=NAME hp=.. maxhp=.. status=.. m1..m4=<move> p1..p4=<PP> atk= def= spd= spc=
+//   mon <side> <slot> species=<dex> level=.. nick=NAME hp=.. maxhp=.. status=.. m1..m4=<move> p1..p4=<PP> atk= def= spd= spc= dv=
 //                               a mon line with species= makes that party slot (up to 6); `*` lines apply to every slot
 //   dump <dir>, dump_every <n>, dump_res <WxH>, frames <n>
 //                               every n-th battle game frame as <dir>/f_<n>.ppm, scaled to WxH, ending after <n> frames
@@ -557,7 +559,7 @@ int Port_BattleBootNextAction(int side, int consume, int* arg) {
     BootSide& b = g.bootSides[side & 1];
     if (b.next >= b.acts.size()) return 0;
     *arg = b.acts[b.next].arg;
-    int kind = b.acts[b.next].kind == 's' ? 2 : 1;
+    int kind = b.acts[b.next].kind == 's' ? 2 : b.acts[b.next].kind == 'p' ? 3 : 1;
     if (consume) b.next++;
     return kind;
 }
@@ -571,6 +573,11 @@ void Port_BattleBootPhase(int phase) {
         g.dumpStart = g.gameFrame;
         if (g.out) fprintf(g.out, "B start gf=%llu intro=%d\n", g.gameFrame, g.bootIntro);
     }
+}
+
+// for the rule battles: what the battle's end has left, while the engine still has it
+void Port_XcheckBattleOver(void) {
+    if (g.out && getenv("PORT_XCHECK_OVER")) Port_XcheckBattleEvent("over");
 }
 
 // the battle engine returned (State_PortBattle): the run is over

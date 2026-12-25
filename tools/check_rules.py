@@ -3,7 +3,7 @@
 - the generated tables are what rules.json gives;
 - a rule function asks for the answer to its question and never which game's rules are on, and reads no setting;
 - the game's code only calls PortRule_* functions, each call marked "PORT:", and never looks at answers itself;
-- every hook is declared, written and called, and every option that works is acted on somewhere."""
+- every hook is declared, written and called, and every option is acted on somewhere."""
 import json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -34,7 +34,9 @@ def main():
                 errors.append(f"{where}: names a game; ask for the option instead (RULE_IS): {line.strip()}")
             if re.search(r"CVar|getenv|Port_RuleAnswer", line):
                 errors.append(f"{where}: reads a setting; ask with RULE_IS: {line.strip()}")
-            asked |= {f"{r}__{o}" for r, o in re.findall(r"RULE_IS\(\s*(\w+),\s*(\w+)\s*\)", line)}
+            asked |= {f"{r}__{o}" for r, o in re.findall(r"RULE_IS(?:_FOR)?\(\s*(\w+),\s*(\w+)\s*[,)]", line)}
+            # a row of a move table (move_data.c) asks too
+            asked |= {f"{r}__{o}" for r, o in re.findall(r"\b(?:TYPE|EFFECT|POWER|ACCURACY|PP)\(\s*([A-Z]\w*),\s*(\w+),", line)}
             rule_code += line + "\n"
     defined = set(re.findall(r"^(?!static)[\w \*]*?\b(PortRule_\w+)\([^;]*\{$", rule_code, re.M))
     header = "\n".join(code(RULES / "port_rules.h"))
@@ -60,11 +62,10 @@ def main():
         errors.append(f"{name}: never called by the game")
 
     for rule in json.loads((RULES / "rules.json").read_text(encoding="utf-8"))["rules"]:
-        works = [o for o in rule["options"] if o.get("works")]
-        for option in works:
+        for option in rule["options"]:
             # (this game's own option is what a function falls back to, so it may go unnamed)
             if OWN not in option["sets"] and f"{constant(rule['id'])}__{constant(option['id'])}" not in asked:
-                errors.append(f"rules.json: {rule['id']}={option['id']} is marked as working, but no rule function asks for it")
+                errors.append(f"rules.json: {rule['id']}={option['id']} no rule function asks for it")
 
     print("\n".join(errors) or "OK: the battle rules are in order")
     sys.exit(1 if errors else 0)

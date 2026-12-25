@@ -53,6 +53,13 @@ class LauncherTextTests(unittest.TestCase):
             for language in LANGUAGES:
                 self.assertTrue(row[language], f'{row["id"]}: no {language}')
 
+    def test_the_rules_are_translated(self):
+        """translation/rules.csv (tools/gen_rules.py keeps its rows in step with rules.json)"""
+        with open(ROOT / 'translation/rules.csv', encoding='utf-8', newline='') as f:
+            for row in csv.DictReader(f):
+                for language in LANGUAGES:
+                    self.assertTrue(row[language], f'{row["en"]}: no {language}')
+
     def test_every_id_the_launcher_asks_for_exists(self):
         asked = set(re.findall(r'\bTr\((?:[^()"]*\? )?"(\w+)"', self.launcher))
         asked |= set(re.findall(r'"((?:INPUT|SETUP|ENH|STATEXP|GRAPHICS|FILTER)_\w+)"', self.launcher))

@@ -3593,6 +3593,8 @@ s32 BattleAI_IsScoreBetter(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 BattleAI_SelectBestScoredMove(BattleAiMonState* arg0, UNUSED BattleAiMonState* arg1, u8 arg2,
                                   BattleAiScoredMove* arg3);
 s32 BattleAI_ChooseMoveForCandidate(void);
+s32 BattleAI_ChooseMoveWithoutSwitch(void); // PORT
+s32 BattleAI_PredictPlainDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1, s32 move); // PORT
 u16 BattleAI_ComputeDifficultyThreshold(u8 arg0, u8 arg1);
 u8 BattleAI_GetPpWeight(u8 arg0);
 void BattleAI_InitTeamContext(TeamRoster* arg0, TeamRoster* arg1, BattleAiTeamState* arg2, u8 arg3);

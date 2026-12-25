@@ -680,6 +680,8 @@ void Battle_SelectComRoster(void) {
             func_843831A0(player_roster, NULL, com_roster, com_roster->unk_018 & 0xFF, order_of_picked_pokemon,
                           gSessionContext.ruleCategory, number_of_pokemon_picked);
         }
+        PortRule_ComPicksTeam(player_roster, player_teammate_roster, com_roster, order_of_picked_pokemon, // PORT: battle rules
+                              number_of_pokemon_picked);
         if (Port_BattleBootActive()) {
             // PORT: battle boot: the computer's AI is set up by the pick above (its team context, difficulty, random
             // state), but the party is as the case file wrote it: all of it, in order
@@ -722,7 +724,8 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
     DepthBuffer* thumbnail_depth;
     unk_D_86002F30* model;
 
-    PortRule_BattleBegin(); // PORT: battle rules
+    PortRule_BattleBegin();      // PORT: battle rules
+    PortRule_MovesApply(gMoveData); // PORT: battle rules
     Battle_SetStageTintColor(0xFF, 0xFF, 0xFF);
     Battle_SetStageScale(1.0f);
 
@@ -794,6 +797,7 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
     model = Model_LoadByArchiveIndex(0x9A);
     PortEnh_StatExpBattleTeams(); // PORT: Stat Exp difficulty (an enhancement, Vanilla by default) on the COM teams
     Battle_SelectComRoster();
+    PortRule_MovesSetTeamPp(sBattleSides); // PORT: battle rules
     BattleScene_InitializeParticipantPresentation(&sBattleSides[0], model);
     BattleScene_InitializeParticipantPresentation(&sBattleSides[1], model);
     PortEnh_BattleBegin(); // PORT: the enhancements (StadionPort.h), all on by default
@@ -884,6 +888,9 @@ s32 Battle_Main(s32 arg0, SessionContext* arg1) {
     StageLoader_RunFrames(2);
     StageContext_Deactivate();
     Gfx_FreeDisplayListBuffers();
+    PortRule_MovesRestore(); // PORT: battle rules
+    PortRule_BattleEnd(); // PORT: battle rules
+    Port_XcheckBattleOver(); // PORT: battle cross-check (src/port/xcheck.cpp)
 
     main_pool_pop_state('BATL');
 

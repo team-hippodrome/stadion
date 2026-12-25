@@ -318,7 +318,7 @@ static s32 Damage(const BattleMonRuntime* user, const BattleMonRuntime* target, 
     }
     power = md->power;
     if (power == 0 || md->effect == EFFECT_OHKO) return 0;
-    if (md->type < 0x14) { // physical
+    if (!PortRule_MoveIsSpecial(move, md->type)) { // PORT: battle rules
         a = user->modifiedAttack;
         d = target->modifiedDefense;
         if (target->uniqueStatusFlags & UNIQUE_STATUS_REFLECT) d *= 2;
@@ -338,7 +338,7 @@ static s32 Damage(const BattleMonRuntime* user, const BattleMonRuntime* target, 
     if (damage > 997) damage = 997;
     damage += 2;
     if (HasType(user, md->type)) damage += damage / 2;
-    for (e = sTypeEffects; e[0] != 0xFF; e += 3) {
+    for (e = PortRule_TypeChart(); e[0] != 0xFF; e += 3) { // PORT: battle rules
         if (e[0] == md->type && (e[1] == target->types[0] || e[1] == target->types[1])) {
             damage = (damage * e[2]) / 10;
         }
@@ -375,7 +375,7 @@ static void ReadThreats(Threats* t) {
         }
         damage = Damage(foe, me, move, 255);
         if (damage > t->best) t->best = damage;
-        if (gMoveData[move - 1].type < 0x14 && damage > t->bestPhysical) t->bestPhysical = damage;
+        if (!PortRule_MoveIsSpecial(move, gMoveData[move - 1].type) && damage > t->bestPhysical) t->bestPhysical = damage;
     }
     t->incapacitated = (foe->pendingStatusCondition & (STATUS_SLEEP_MASK | STATUS_FREEZE)) != 0;
 }

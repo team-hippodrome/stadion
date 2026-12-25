@@ -1,5 +1,6 @@
 #include "battle_engine.h"
 #include "status.h"
+#include "StadionPort.h" // PORT
 #include "src/model_animation.h"
 #include "src/model_animation_events.h"
 #include "src/model_renderer.h"
@@ -23,6 +24,7 @@ void BattleAnim_StartFreezeStatusAnimation(ActivePokemon* active_pokemon) {
 
     if ((runtime->pendingStatusCondition & STATUS_FREEZE) && (party_pokemon->statusCondition & STATUS_FREEZE) &&
         !(pokemon_state->flags & ACTIVE_FREEZE) &&
+        (PortRule_FaintingEndsFreeze() || (party_pokemon->hp != 0)) && // PORT: battle rules: it faints without the ice
         ((active_pokemon->displayObject.transformAnim.frameFixed >> 0x10) >= 3)) {
         ModelAnim_SetAnimation(&active_pokemon->displayObject, hit_cue->id);
         ModelAnim_SetFrame(&active_pokemon->displayObject, 4);
@@ -54,7 +56,9 @@ void BattleAnim_ResetFreezeStatusAndRestoreAnimation(ActivePokemon* pokemon) {
     BattleMon* party_pokemon = &pokemon->teamRoster->pokemonPicked[pokemon->state.rosterIndex];
 
     if (pokemon->state.flags & ACTIVE_FREEZE) {
-        party_pokemon->statusCondition = 0;
+        if (PortRule_FaintingEndsFreeze()) { // PORT: battle rules
+            party_pokemon->statusCondition = 0;
+        }
         BattleAnim_StopOwnerCategoryParticles(1, pokemon);
         pokemon->displayObject.node.renderFlags |= 0x20;
         Battle_ClearRuntimeFlags(pokemon, ACTIVE_FREEZE);

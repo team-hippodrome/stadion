@@ -324,7 +324,7 @@ static void DrawMoveDescription(ActivePokemon* a, s32 s, s32 slot, const hu_wind
     Gfx_SetEnvColor(0xFF, 0xC8, 0xC8, alpha);
     Font_Printf(tx, y + 4, Text_GetString(NULL, 0, sDetailText, 0x13));
     tx += Font_MeasureTextExtent(1, 0, Text_GetString(NULL, 0, sDetailText, 0x13));
-    if (gMoveData[move - 1].power >= 2) {
+    if (PortRule_MovePower(move, gMoveData[move - 1].power, NULL) >= 2) {
         sprintf(buf, "%d", gMoveData[move - 1].power);
     } else {
         sprintf(buf, "---");

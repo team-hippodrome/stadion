@@ -287,22 +287,23 @@ s32 BattleScene_SelectFallbackWhenNoUsableMoves(ActivePokemon* pokemon) {
 
     if (pokemon->state.runtime.disabledMoveState != 0) {
         for (i = 0; i < 4; i++) {
-            if (((runtime->disabledMoveState >> 4) != i) && (runtime->moves[i] != 0)) {
+            if (((runtime->disabledMoveState >> 4) != i) && PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 num_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (runtime->moves[i] != 0) {
+            if (PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 num_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
     }
 
+    num_usable_moves = PortRule_UsableMoves(pokemon, num_usable_moves); // PORT: battle rules
     if (num_usable_moves == 0) {
         state->actionDelayTimer = 0;
         state->selectedCommandOption = 3;
-        state->moveIndex = 4;
+        state->moveIndex = PortRule_StruggleSlot(runtime); // PORT: battle rules
         return 1;
     }
     return 0;
@@ -311,7 +312,7 @@ s32 BattleScene_SelectFallbackWhenNoUsableMoves(ActivePokemon* pokemon) {
 s32 BattleScene_IsMoveUnavailable(ActivePokemon* pokemon, s32 move) {
     BattleMonRuntime* runtime = &pokemon->state.runtime;
 
-    if (!(runtime->pp[move] & 0x3F)) {
+    if (!(runtime->pp[move] & 0x3F) || PortRule_MoveBanned(runtime->moves[move])) { // PORT: battle rules
         return 1;
     }
 
@@ -332,7 +333,9 @@ void BattleScene_AutoSelectAvailableMove(ActivePokemon* pokemon) {
                 state->selectedCommand = SELECTED_COMMAND_FIGHT;
                 state->selectedCommandOption = 3;
                 state->moveIndex = i;
-                state->selectedMoveIndex = i;
+                if (!PortRule_StatusKeepsSlot(&pokemon->state.runtime)) { // PORT: battle rules
+                    state->selectedMoveIndex = i;
+                }
                 break;
             }
         }
@@ -350,7 +353,7 @@ static s32 BattleBoot_Switch(ActivePokemon* pokemon, s32 slot) {
     TeamRoster* roster = pokemon->sessionTeams->tagTeamMember[0];
 
     if ((slot < 0) || (slot >= roster->numberOfPokemonBrought) || (slot == state->rosterIndex) ||
-        (roster->pokemonPicked[slot].hp == 0)) {
+        (roster->pokemonPicked[slot].hp == 0) || PortRule_MayNotSwitch(&state->runtime)) { // PORT: battle rules
         return 0;
     }
     state->selectedCommand = 2;
@@ -396,7 +399,13 @@ s32 BattleBoot_Decide(ActivePokemon* pokemon, s32 replacement) {
         pokemon->state.selectedCommand = 1;
         pokemon->state.selectedCommandOption = 3;
         pokemon->state.moveIndex = arg;
-        pokemon->state.selectedMoveIndex = arg;
+        if (!PortRule_StatusKeepsSlot(&pokemon->state.runtime)) { // PORT: battle rules
+            pokemon->state.selectedMoveIndex = arg;
+        }
+        if (PortRule_MimicAsks(pokemon) && (Port_BattleBootNextAction(side, 0, &arg) == 3)) { // PORT: battle rules
+            Port_BattleBootNextAction(side, 1, &arg);
+            PortRule_MimicPick(pokemon, arg); // PORT: battle rules
+        }
         return 1;
     }
     BattleScene_AutoSelectAvailableMove(pokemon);
@@ -408,7 +417,8 @@ void BattleScene_AutoSelectReplacementMon(ActivePokemon* pokemon) {
     ActivePokemonState* state = &pokemon->state;
 
     for (i = 0; i < pokemon->sessionTeams->tagTeamMember[0]->numberOfPokemonBrought; i++) {
-        if ((pokemon->sessionTeams->tagTeamMember[0]->pokemonPicked[i].hp != 0) && (i != state->rosterIndex)) {
+        if ((pokemon->sessionTeams->tagTeamMember[0]->pokemonPicked[i].hp != 0) && (i != state->rosterIndex) &&
+            !PortRule_MayNotSwitch(&state->runtime)) { // PORT: battle rules
             BattleAnim_PlayMenuConfirmSoundEffect();
             state->showingCommandOptions = 0;
             state->actionDelayTimer = 0;
@@ -479,13 +489,13 @@ s32 BattleScene_CpuHasNoUsableMoves(ActivePokemon* pokemon) {
 
     if (runtime->disabledMoveState != 0) {
         for (i = 0; i < 4; i++) {
-            if (((runtime->disabledMoveState >> 4) != i) && (runtime->moves[i] != 0)) {
+            if (((runtime->disabledMoveState >> 4) != i) && PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 has_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (runtime->moves[i] != 0) {
+            if (PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
                 has_usable_moves |= runtime->pp[i] & 0x3F;
             }
         }
@@ -515,7 +525,7 @@ s32 BattleScene_WaitForCpuChoice(ActivePokemon* pokemon1, ActivePokemon* pokemon
             BattleAnim_PlayMenuConfirmSoundEffect();
             sActionChosen = BattleAI_ChooseAction(0);
             state1->showingCommandOptions = 0;
-            state1->actionChosen = sActionChosen - 4;
+            state1->actionChosen = PortRule_Replacement(pokemon1, sActionChosen - 4); // PORT: battle rules
             state1->actionDelayTimer = 0;
             state1->selectedCommandOption = 3;
             state1->selectedCommand = SELECTED_COMMAND_SWITCH;
@@ -526,14 +536,16 @@ s32 BattleScene_WaitForCpuChoice(ActivePokemon* pokemon1, ActivePokemon* pokemon
     if (state1->replacementState == 0x10) {
         state1->selectedCommand = SELECTED_COMMAND_SWITCH;
         state1->selectedCommandOption = 2;
-        state2->selectedCommandOption = 3;
-        state2->selectedCommand = SELECTED_COMMAND_FIGHT;
+        if (!PortRule_ShiftOffersSwitch(pokemon2, pokemon1)) { // PORT: battle rules
+            state2->selectedCommandOption = 3;
+            state2->selectedCommand = SELECTED_COMMAND_FIGHT;
+        }
 
         if (sElapsedOrderSelectionTime == 20.0f) {
             BattleAnim_PlayMenuConfirmSoundEffect();
             sActionChosen = BattleAI_ChooseAction(0);
             state1->showingCommandOptions = 0;
-            state1->actionChosen = sActionChosen - 4;
+            state1->actionChosen = PortRule_Replacement(pokemon1, sActionChosen - 4); // PORT: battle rules
             state1->actionDelayTimer = 0;
             state1->selectedCommandOption = 3;
             state1->selectedCommand = SELECTED_COMMAND_SWITCH;
@@ -606,8 +618,8 @@ void BattleScene_ApplyCpuChoice(ActivePokemon* pokemon1, ActivePokemon* pokemon2
             state1->selectedCommand = SELECTED_COMMAND_FIGHT;
             state1->selectedCommandOption = 3;
             if (BattleScene_CpuHasNoUsableMoves(pokemon1) != 0) {
-                state1->moveIndex = 4;
-                state1->selectedMoveIndex = 4;
+                state1->moveIndex = PortRule_StruggleSlot(&pokemon1->state.runtime); // PORT: battle rules
+                state1->selectedMoveIndex = state1->moveIndex;
             } else {
                 move_chosen = sActionChosen;
                 state1->moveIndex = move_chosen;
@@ -652,12 +664,15 @@ s32 BattleScene_ApplyCpuSwitchChoice(ActivePokemon* pokemon1, ActivePokemon* pok
 
 void BattleScene_TriggerCpuChoice(UNUSED BattleMonRuntime* arg0, UNUSED BattleMonRuntime* arg1,
                                   UNUSED ActivePokemonState* arg2, UNUSED ActivePokemonState* arg3,
-                                  UNUSED ActivePokemon* arg4) {
-    if ((sElapsedOrderSelectionTime == 1.0f) && (sFallbackToAiChoice == 0)) {
+                                  ActivePokemon* arg4) {
+    if (PortRule_ComChoosesNow(sElapsedOrderSelectionTime) && (sFallbackToAiChoice == 0)) { // PORT: battle rules
         sFallbackToAiChoice = 1;
+        PortRule_ComLooksAtSwitch(arg4); // PORT: battle rules
         sActionChosen = BattleAI_ChooseAction(0);
         // PORT: harder Vs. Mewtwo picks the slot with its own rules (src/port/enhancements/harder_mewtwo.c)
         sActionChosen = PortEnh_MewtwoChooseAction(NULL, sActionChosen);
+        PortRule_ComLooksBack(arg4);                          // PORT: battle rules
+        sActionChosen = PortRule_ComAction(sActionChosen, arg4); // PORT: battle rules
     }
 }
 
@@ -671,17 +686,33 @@ s32 BattleScene_CollectCpuAction(ActivePokemon* pokemon1, ActivePokemon* pokemon
         return 0;
     }
 
-    if (!(runtime1->volatileStatusFlags & 0x60)) {
-        runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
-        runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+    if (PortRule_ComMayLeaveLock(runtime1)) { // PORT: battle rules: its trainer is asked although it is locked
+        if (sElapsedOrderSelectionTime == 0.0f) {
+            sFallbackToAiChoice = 0;
+            return 0;
+        }
+        BattleScene_TriggerCpuChoice(runtime1, runtime2, state1, state2, pokemon2);
+        if (BattleScene_ApplyCpuSwitchChoice(pokemon1, pokemon2) != 0) {
+            return 0;
+        }
+    }
 
-        if (!(runtime1->immobilizedReason & IMMOBILIZED_ACTION_LOCKED)) {
+    if (!(runtime1->volatileStatusFlags & PortRule_LockedFlags())) { // PORT: battle rules
+        if (PortRule_ChoiceClearsFlinch(runtime1)) { // PORT: battle rules
+            runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+            runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+        }
+
+        if (!(runtime1->immobilizedReason & PortRule_LockedReasons()) /* PORT: battle rules */) {
             if (BattleScene_ApplyForcedActionDelay(pokemon1) != 0) {
                 return 0;
             }
 
             if (sElapsedOrderSelectionTime == 0.0f) {
                 sFallbackToAiChoice = 0;
+                return 0;
+            }
+            if (PortRule_ComWaitsForPlayer(pokemon2)) { // PORT: battle rules
                 return 0;
             }
 
@@ -691,11 +722,11 @@ s32 BattleScene_CollectCpuAction(ActivePokemon* pokemon1, ActivePokemon* pokemon
                 return 0;
             }
 
-            if (!(runtime1->pendingStatusCondition & 0x27)) {
+            if (!(runtime1->pendingStatusCondition & 0x27) || PortRule_StatusChoosesMove(runtime1)) { // PORT: battle rules
                 if (!(runtime1->immobilizedReason & (IMMOBILIZED_BIDING | IMMOBILIZED_TRAPPING))) {
-                    if (runtime2->immobilizedReason & IMMOBILIZED_TRAPPING) {
+                    if (PortRule_HeldSkipsMenu(runtime1)) { // PORT: battle rules
                         BattleScene_CompleteCpuMoveAction(pokemon1, pokemon2);
-                        runtime1->usedMove = 0xFF;
+                        runtime1->usedMove = PortRule_HeldMove(runtime1); // PORT: battle rules
                     } else if (BattleScene_ApplyForcedActionDelay(pokemon1) != 0) {
                         return 0;
                     } else {
@@ -776,7 +807,7 @@ void BattleScene_CommitPlayerSwitchAction(ActivePokemon* arg0) {
     ActivePokemonState* temp_v0 = &arg0->state;
     BattleMonRuntime* temp_v1 = &sActivePokemon[BattleScene_GetParticipantSideIndex(arg0) == 0]->state.runtime;
 
-    if (temp_v1->immobilizedReason & IMMOBILIZED_TRAPPING) {
+    if (PortRule_SwitchCancelsAction(&arg0->state.runtime, temp_v1)) { // PORT: battle rules
         arg0->state.runtime.usedMove = 0xFF;
     }
 
@@ -792,7 +823,7 @@ s32 BattleScene_ValidateSelectedPartyMember(ActivePokemon* arg0) {
     if (arg0->sessionTeams->tagTeamMember[arg0->state.ownerTeamMemberIndex]
             ->pokemonPicked[arg0->state.actionChosen]
             .hp != 0) {
-        return 1;
+        return !PortRule_SwitchRefused(arg0); // PORT: battle rules
     }
 
     BattleScene_ClearParticipantMessageBuffer(arg0);
@@ -948,8 +979,10 @@ void BattleScene_CommitSelectedMoveAction(ActivePokemon* pokemon) {
     BattleMonRuntime* runtime = &pokemon->state.runtime;
 
     if (pokemon->state.moveIndex != 4) {
-        state->selectedMoveIndex = state->moveIndex;
-        if (state->moveSelectionLocked == 0) {
+        if (!PortRule_StatusKeepsSlot(runtime)) { // PORT: battle rules
+            state->selectedMoveIndex = state->moveIndex;
+        }
+        if ((state->moveSelectionLocked == 0) && !PortRule_StatusKeepsStoredMove(runtime)) { // PORT: battle rules
             runtime->usedMove = runtime->moves[state->selectedMoveIndex];
         }
     } else {
@@ -982,18 +1015,19 @@ s32 BattleScene_HandleNoUsableMoveSelection(ActivePokemon* pokemon) {
     if (runtime->disabledMoveState != 0) {
         temp_a1 = runtime->disabledMoveState >> 4;
         for (i = 0; i < 4; i++) {
-            if ((temp_a1 != i) && (runtime->moves[i] != 0)) {
-                num_usable_moves |= runtime->pp[i] & 0x3F;
+            if ((temp_a1 != i) && PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
+                num_usable_moves |= runtime->pp[i] & PortRule_PpBitsCounted(); // PORT: battle rules
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
-            if (runtime->moves[i] != 0) {
-                num_usable_moves |= runtime->pp[i] & 0x3F;
+            if (PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
+                num_usable_moves |= runtime->pp[i] & PortRule_PpBitsCounted(); // PORT: battle rules
             }
         }
     }
 
+    num_usable_moves = PortRule_UsableMoves(pokemon, num_usable_moves); // PORT: battle rules
     if (num_usable_moves == 0) {
         if (pokemon->captionState.active == 0) {
             if (state->selectedCommandOption == 0) {
@@ -1013,7 +1047,7 @@ s32 BattleScene_HandleNoUsableMoveSelection(ActivePokemon* pokemon) {
             BattleScene_ClearParticipantMessageBuffer(pokemon);
             state->actionDelayTimer = 0;
             state->selectedCommandOption = 3;
-            state->moveIndex = 4;
+            state->moveIndex = PortRule_StruggleSlot(runtime); // PORT: battle rules
         }
         return 1;
     }
@@ -1036,9 +1070,13 @@ s32 BattleScene_ValidateSelectedMove(ActivePokemon* pokemon) {
         return 1;
     }
 
-    if ((runtime->disabledMoveState & 0xF) && (state->moveIndex == (runtime->disabledMoveState >> 4))) {
+    if (((runtime->disabledMoveState & 0xF) && (state->moveIndex == (runtime->disabledMoveState >> 4))) ||
+        PortRule_MoveBanned(runtime->moves[state->moveIndex])) { // PORT: battle rules
         BattleAnim_PlayMenuErrorSoundEffect();
         BattleScene_ClearParticipantMessageBuffer(pokemon);
+        if (PortRule_DisabledMoveIsGray()) { // PORT: battle rules
+            return 1;
+        }
 #if defined(VERSION_JP)
         BattleScene_BuildParticipantMessage(pokemon, gBattleMessageTexts[2]);
 #else
@@ -1048,6 +1086,7 @@ s32 BattleScene_ValidateSelectedMove(ActivePokemon* pokemon) {
     }
 
     BattleAnim_PlayMenuConfirmSoundEffect();
+    if (PortRule_MimicAsks(pokemon)) { return 0; } // PORT: battle rules
     state->actionDelayTimer = 0;
     state->selectedCommandOption = 3;
     state->showingCommandOptions = 0;
@@ -1113,8 +1152,10 @@ void BattleScene_HandlePlayerMoveSelection(ActivePokemon* pokemon) {
             } else if (BTN_IS_PRESSED(controller, BTN_L) && !BTN_IS_DOWN(controller, BTN_R)) {
                 state->selectedCommandOption = 0;
                 BattleAnim_PlayMenuBackSoundEffect();
+                PortRule_MimicMenuClosed(pokemon); // PORT: battle rules
             } else {
                 state->showingCommandOptions = 0;
+                if (PortRule_MimicMenuInput(pokemon)) { return; } // PORT: battle rules
                 if (BTN_IS_DOWN(controller, BTN_R)) {
                     state->showingCommandOptions = 1;
                 }
@@ -1257,6 +1298,29 @@ s32 BattleScene_HandlePlayerForcedActionState(ActivePokemon* pokemon1, ActivePok
         BattleScene_HandlePlayerPartySelection(pokemon1);
         return 1;
     }
+
+    // PORT: battle rules: the player may change Pokémon while the computer sends in its next; L keeps the one there is
+    if ((state2->replacementState == 0x10) && PortRule_ShiftOffersSwitch(pokemon1, pokemon2)) {
+        if (state1->selectedCommandOption == 3) {
+            return 1;
+        }
+        if (BattleBoot_Decide(pokemon1, 0) != 0) { // PORT: battle boot (src/port/xcheck.cpp)
+            return 1;
+        }
+        if ((BattleScene_IsActionSelectionTimerExpired() != 0) || (state1->controller->buttonPressed & BTN_L)) {
+            BattleScene_ClearParticipantMessageBuffer(pokemon1);
+            state1->showingCommandOptions = 0;
+            state1->selectedCommand = SELECTED_COMMAND_FIGHT;
+            state1->selectedCommandOption = 3;
+            return 1;
+        }
+        state1->selectedCommand = SELECTED_COMMAND_SWITCH;
+        if (state1->selectedCommandOption != 2) {
+            state1->selectedCommandOption = 2;
+        }
+        BattleScene_HandlePlayerPartySelection(pokemon1);
+        return 1;
+    }
     return 0;
 }
 
@@ -1301,10 +1365,10 @@ void BattleScene_CheckForcedActionCondition(ActivePokemon* pokemon1, ActivePokem
     BattleMonRuntime* runtime1 = &pokemon1->state.runtime;
     BattleMonRuntime* runtime2 = &pokemon2->state.runtime;
 
-    if (!(pokemon1->state.runtime.volatileStatusFlags & 0x60)) {
+    if (!(pokemon1->state.runtime.volatileStatusFlags & PortRule_LockedFlags()) /* PORT: battle rules */) {
         runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
         runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
-        if (runtime1->immobilizedReason & IMMOBILIZED_ACTION_LOCKED) {
+        if (runtime1->immobilizedReason & PortRule_LockedReasons()) /* PORT: battle rules */ {
             pokemon1->state.moveSelectionLocked = 1;
         }
     } else {
@@ -1388,24 +1452,28 @@ static void BattleScene_CollectPlayerActionInner(ActivePokemon* pokemon1, Active
     BattleMonRuntime* runtime2 = &pokemon2->state.runtime;
 
     if (BattleScene_HandlePlayerForcedActionState(pokemon1, pokemon2) == 0) {
-        if (!(runtime1->volatileStatusFlags & 0x60)) {
-            runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
-            runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
-            if (!(runtime1->immobilizedReason & IMMOBILIZED_ACTION_LOCKED)) {
+        if (!(runtime1->volatileStatusFlags & PortRule_LockedFlags())) { // PORT: battle rules
+            if (PortRule_ChoiceClearsFlinch(runtime1)) { // PORT: battle rules
+                runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+                runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+            }
+            if (!(runtime1->immobilizedReason & PortRule_LockedReasons())) { // PORT: battle rules
                 if (BattleScene_HandlePlayerActionInput(pokemon1) == 0) {
-                    if (!(runtime1->pendingStatusCondition & 0x27)) {
+                    if (!(runtime1->pendingStatusCondition & 0x27) || PortRule_StatusChoosesMove(runtime1)) { // PORT: battle rules
                         if (!(runtime1->immobilizedReason & (IMMOBILIZED_BIDING | IMMOBILIZED_TRAPPING))) {
-                            if (runtime2->immobilizedReason & IMMOBILIZED_TRAPPING) {
+                            if (PortRule_HeldSkipsMenu(runtime1)) { // PORT: battle rules
                                 BattleScene_HandlePlayerMoveSelectionLocked(pokemon1, pokemon1->state.controller);
-                                runtime1->usedMove = 0xFF;
+                                runtime1->usedMove = PortRule_HeldMove(runtime1); // PORT: battle rules
                             } else {
                                 BattleScene_HandlePlayerMoveSelection(pokemon1);
                             }
                         } else {
                             BattleScene_HandlePlayerMoveSelectionLocked(pokemon1, pokemon1->state.controller);
                         }
-                    } else {
+                    } else if (!PortRule_FightOffersNoMoves()) { // PORT: battle rules
                         BattleScene_HandlePlayerMoveSelectionLocked(pokemon1, pokemon1->state.controller);
+                    } else if (pokemon1->state.selectedCommand == SELECTED_COMMAND_FIGHT) {
+                        BattleScene_ConfirmForcedMoveRepeat(pokemon1);
                     }
                 }
             } else {
@@ -1443,6 +1511,7 @@ void BattleScene_CollectActions(void) {
         if (BattleScene_IsBattleCountdownComplete() != 0) {
             D_84390134 = 1;
         }
+        PortRule_OrdersAreIn(); // PORT: battle rules
 
         if (state1->selectedCommand == SELECTED_COMMAND_SWITCH) {
             BattleScene_CommitPlayerSwitchAction(sActivePokemon[0]);
@@ -1457,20 +1526,21 @@ void BattleScene_CollectActions(void) {
         }
         PortReplay_OrdersGiven(); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
 
-        if ((state1->selectedCommand == SELECTED_COMMAND_SWITCH) ||
-            (state2->selectedCommand == SELECTED_COMMAND_SWITCH)) {
+        // PORT: battle rules
+        if (PortRule_SwitchesGoFirst((state1->selectedCommand == SELECTED_COMMAND_SWITCH) ||
+                                     (state2->selectedCommand == SELECTED_COMMAND_SWITCH))) { // PORT: battle rules
             BattleScene_InitializeSwitchActions();
         } else {
             Battle_StartTurn();
         }
     } else if (!PortReplay_Active()) { // PORT: Showdown replay: no order is taken back
-        if (!(sActivePokemon[0]->teamRoster->isHuman & 2) && !(runtime1->volatileStatusFlags & 0x60) &&
-            !(runtime1->immobilizedReason & IMMOBILIZED_ACTION_LOCKED)) {
+        if (!(sActivePokemon[0]->teamRoster->isHuman & 2) && !(runtime1->volatileStatusFlags & PortRule_LockedFlags()) /* PORT: battle rules */ &&
+            !(runtime1->immobilizedReason & PortRule_LockedReasons()) /* PORT: battle rules */) {
             BattleScene_HandleActionSelectionCancel(0);
         }
 
-        if (!(sActivePokemon[1]->teamRoster->isHuman & 2) && !(runtime2->volatileStatusFlags & 0x60) &&
-            !(runtime2->immobilizedReason & IMMOBILIZED_ACTION_LOCKED)) {
+        if (!(sActivePokemon[1]->teamRoster->isHuman & 2) && !(runtime2->volatileStatusFlags & PortRule_LockedFlags()) /* PORT: battle rules */ &&
+            !(runtime2->immobilizedReason & PortRule_LockedReasons()) /* PORT: battle rules */) {
             BattleScene_HandleActionSelectionCancel(1);
         }
     }
