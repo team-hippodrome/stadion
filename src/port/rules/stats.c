@@ -120,19 +120,19 @@ static u16 Moved(const BattleMon* mon, s32 party, s32 old_base, s32 new_base, s3
 
 static u16 SpDefOfParty(const BattleMon* mon) {
     return Moved(mon, mon->special, gSpeciesData[mon->species.id - 1].baseSpecial, Base(mon->species.id, STAT_SPD),
-                 mon->unk_1C, mon->unk_1E & 0xF);
+                 mon->specialStatExp, mon->dvs & 0xF);
 }
 
 static void Revise(BattleMon* out, const BattleMon* mon) {
     s32 species = mon->species.id;
     const SpeciesData* data = &gSpeciesData[species - 1];
-    u16 dvs = mon->unk_1E;
+    u16 dvs = mon->dvs;
 
     *out = *mon;
-    out->attack = Moved(mon, mon->attack, data->baseAttack, Base(species, STAT_A), mon->unk_16, (dvs >> 12) & 0xF);
-    out->defense = Moved(mon, mon->defense, data->baseDefense, Base(species, STAT_D), mon->unk_18, (dvs >> 8) & 0xF);
-    out->speed = Moved(mon, mon->speed, data->baseSpeed, Base(species, STAT_S), mon->unk_1A, (dvs >> 4) & 0xF);
-    out->special = Moved(mon, mon->special, data->baseSpecial, Base(species, STAT_SPA), mon->unk_1C, dvs & 0xF);
+    out->attack = Moved(mon, mon->attack, data->baseAttack, Base(species, STAT_A), mon->attackStatExp, (dvs >> 12) & 0xF);
+    out->defense = Moved(mon, mon->defense, data->baseDefense, Base(species, STAT_D), mon->defenseStatExp, (dvs >> 8) & 0xF);
+    out->speed = Moved(mon, mon->speed, data->baseSpeed, Base(species, STAT_S), mon->speedStatExp, (dvs >> 4) & 0xF);
+    out->special = Moved(mon, mon->special, data->baseSpecial, Base(species, STAT_SPA), mon->specialStatExp, dvs & 0xF);
 }
 
 static u16 sSpDef[2]; // of the Pokémon in battle, without stages
@@ -181,7 +181,7 @@ s32 Rules_BaseOf(s32 species, s32 special, s32 defending) {
 // the computer's copy of a party member it has not seen in battle
 void PortRule_ComStats(BattleMonRuntime* copy) {
     const SpeciesData* data;
-    s32 species = copy->id, level = copy->unk_26;
+    s32 species = copy->id, level = copy->level;
 
     if (species < 1 || species > 151) {
         return;
@@ -254,7 +254,7 @@ static s32 SideInBattle(const BattleMonRuntime* mon) {
     for (side = 0; side < 2; side++) {
         const BattleMonRuntime* real = &sActivePokemon[side]->state.runtime;
 
-        if (mon->id == real->id && mon->unk_26 == real->unk_26 && mon->maxHp == real->maxHp) {
+        if (mon->id == real->id && mon->level == real->level && mon->maxHp == real->maxHp) {
             return side;
         }
     }
@@ -272,7 +272,7 @@ u16 PortRule_SpDefUnstaged(BattleMonRuntime* mon, u16 games_own) {
     if (side >= 0) {
         return sSpDef[side];
     }
-    return games_own + (Base(mon->id, STAT_SPD) - Base(mon->id, STAT_SPA)) * 2 * mon->unk_26 / 100;
+    return games_own + (Base(mon->id, STAT_SPD) - Base(mon->id, STAT_SPA)) * 2 * mon->level / 100;
 }
 
 // with its stage

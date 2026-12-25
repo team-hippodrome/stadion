@@ -142,7 +142,7 @@ The Game Boy (Red/Blue/Yellow) box structure plus names, converted by `Pokemon_T
 |---|---|---|
 | 0x00 | u8 | species, Gen 1 **internal index** (`gDexToInternalIndex` / `gInternalIndexToDex`, `src/pokemon_stats.c`) |
 | 0x01 | u16 | current HP |
-| 0x03 | u8 | level (`BattleMon.unk_04`, set from the battle level `unk_24` before saving) |
+| 0x03 | u8 | level (`BattleMon.unk_04`, set from the battle level `level` before saving) |
 | 0x04 | u8 | status: bits 0–2 sleep, 3 poison, 4 burn, 5 freeze, 6 paralysis |
 | 0x05 | u8 | type 1 (Gen 1 type id: 0 Normal, 1 Fighting, 2 Flying, 3 Poison, 4 Ground, 5 Rock, 7 Bug, 8 Ghost, 0x14 Fire, 0x15 Water, 0x16 Grass, 0x17 Electric, 0x18 Psychic, 0x19 Ice, 0x1A Dragon) |
 | 0x06 | u8 | type 2 |

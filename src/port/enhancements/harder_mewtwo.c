@@ -151,7 +151,7 @@ void PortEnh_MewtwoBattleBegin(void) {
     }
     sM.active = 1;
     // Heal Bell's name where the battle reads it from the move table's extra entry (a disabled move's message)
-    gMoveDisplayInfo[PORT_MOVE_HEAL_BELL - 1].unk_04 = (char*)Port_TextPortString("PORT_MOVE_HEAL_BELL");
+    gMoveDisplayInfo[PORT_MOVE_HEAL_BELL - 1].name = (char*)Port_TextPortString("PORT_MOVE_HEAL_BELL");
     sM.round2 = gSessionContext.inRound2 != 0 || Port_BattleBootRound2();
     if (Log()) {
         fprintf(stderr, "[mewtwo] harder Mewtwo: tier %d, round %d, side %d\n", (int)sM.tier, sM.round2 ? 2 : 1,
@@ -299,7 +299,7 @@ static s32 Damage(const BattleMonRuntime* user, const BattleMonRuntime* target, 
 
     if (move == 0 || move > PORT_MOVE_HEAL_BELL) return 0;
     md = &gMoveData[move - 1];
-    level = user->unk_26;
+    level = user->level;
     if (md->effect == EFFECT_SPECIAL_DAMAGE) {
         switch (move) {
             case SEISMIC_TOSS:

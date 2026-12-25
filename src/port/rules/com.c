@@ -58,7 +58,7 @@ void Com_Fresh(const BattleMon* mon, BattleMonRuntime* out) {
 
     bzero(out, sizeof(*out));
     out->id = mon->species.id;
-    out->unk_26 = mon->level;
+    out->level = mon->level;
     out->types[0] = mon->type1;
     out->types[1] = mon->type2;
     out->displayHp = mon->hp;

@@ -33,7 +33,7 @@ s32 PortRule_HitsToAnnounce(BattleMonRuntime* user) {
 
 // before the accuracy stages. TRUE: they don't count for this move
 s32 PortRule_OhkoAccuracy(BattleMonRuntime* user, BattleMonRuntime* target) {
-    s32 levels = user->unk_26 - target->unk_26;
+    s32 levels = user->level - target->level;
     s32 accuracy = user->moveCache.accuracy;
     s32 ignores = FALSE;
 
@@ -52,7 +52,7 @@ s32 PortRule_OhkoAccuracy(BattleMonRuntime* user, BattleMonRuntime* target) {
 
 s32 PortRule_OhkoFails(BattleMonRuntime* user, BattleMonRuntime* target) {
     if (RULE_IS(OHKO_CONDITION, WHEN_THE_TARGETS_LEVEL_IS_HIGHER)) {
-        return target->unk_26 > user->unk_26;
+        return target->level > user->level;
     }
     return user->modifiedSpeed < target->modifiedSpeed;
 }

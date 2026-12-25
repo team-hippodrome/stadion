@@ -1120,7 +1120,7 @@ void BattleEffect_Mimic(void) {
             sBattleUser->moves[sp24->selectedMoveIndex] = temp_v0;
             PortRule_Mimicked(sBattleUser, sp24->selectedMoveIndex, temp_v0); // PORT: battle rules
             BATTLE_SET_MESSAGE_TOKEN(0x1E, Text_GetString(NULL, 0, sMoveNameTable, port_move - 1));
-            BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x40, gMoveDisplayInfo[port_move - 1].unk_04);
+            BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x40, gMoveDisplayInfo[port_move - 1].name);
             return;
         }
     }
@@ -1181,7 +1181,7 @@ void BattleEffect_Disable(void) {
                 sBattleTarget->disabledMoveState = (move_slot_to_disable * 0x10) + disable_duration;
                 sBattleTarget->disabledMove = sBattleTarget->moves[move_slot_to_disable];
                 BATTLE_SET_MESSAGE_TOKEN(0x1E, Text_GetString(NULL, 0, sMoveNameTable, sBattleTarget->disabledMove - 1));
-                BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x3B, gMoveDisplayInfo[sBattleTarget->disabledMove - 1].unk_04);
+                BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x3B, gMoveDisplayInfo[sBattleTarget->disabledMove - 1].name);
                 return;
             }
         }
@@ -1367,7 +1367,7 @@ void BattleEffect_Transform(void) {
         sBattleUser->moves[1] = sBattleTarget->moves[1];
         sBattleUser->moves[2] = sBattleTarget->moves[2];
         sBattleUser->moves[3] = sBattleTarget->moves[3];
-        if (PortRule_TransformCopiesDvs()) { sBattleUser->unk_24 = sBattleTarget->unk_24; } // PORT: battle rules
+        if (PortRule_TransformCopiesDvs()) { sBattleUser->dvs = sBattleTarget->dvs; } // PORT: battle rules
         sBattleUser->modifiedAttack = sBattleTarget->modifiedAttack;
         sBattleUser->modifiedDefense = sBattleTarget->modifiedDefense;
         sBattleUser->modifiedSpeed = sBattleTarget->modifiedSpeed;

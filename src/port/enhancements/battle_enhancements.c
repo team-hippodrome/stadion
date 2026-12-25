@@ -84,8 +84,8 @@ static s32 IsCom(const TeamRoster* r) {
 
 // Same Pokémon: the fields a battle does not change.
 static s32 SameMon(const BattleMon* a, const BattleMon* b) {
-    return a->species.id == b->species.id && a->unk_0E == b->unk_0E && a->unk_1E == b->unk_1E &&
-           a->unk_10 == b->unk_10 && a->level == b->level && memcmp(a->nickname, b->nickname, sizeof(a->nickname)) == 0;
+    return a->species.id == b->species.id && a->otId == b->otId && a->dvs == b->dvs &&
+           a->exp == b->exp && a->level == b->level && memcmp(a->nickname, b->nickname, sizeof(a->nickname)) == 0;
 }
 
 static hu_status StatusOf(u8 condition, u8 toxic) {
@@ -400,7 +400,7 @@ static hu_speed_mods ModsOf(const BattleMonRuntime* rt) {
 // Speed, stages and status are already the incoming one's. Transform keeps the runtime's species, level and max HP.
 static s32 RuntimeIsCard(s32 s, s32 c, const BattleMonRuntime* rt) {
     const BattleMon* mon = (c >= 0 && c < HU_SIDE_MAX) ? sCardMon[s][c] : NULL;
-    return mon != NULL && rt != NULL && rt->id == mon->species.id && rt->unk_26 == mon->level &&
+    return mon != NULL && rt != NULL && rt->id == mon->species.id && rt->level == mon->level &&
            rt->maxHp == mon->maxHp;
 }
 

@@ -667,7 +667,7 @@ void PortReplay_AfterMove(void) {
     Replay_SetEffects(!sReplay.side, &action->moved[!sReplay.side]);
 }
 
-// and after them: the engine keeps the HP each step leaves (unk_0E, unk_10) until it shows it
+// and after them: the engine keeps the HP each step leaves (statusHp, seedHp) until it shows it
 void PortReplay_AfterResidual(void) {
     const SdAction* action = sReplay.action;
     BattleMonRuntime* user = sBattleUser;
@@ -679,19 +679,19 @@ void PortReplay_AfterResidual(void) {
     }
     if (action == NULL) {
         // an action the log does not show (a trapped Pokémon's, in old logs): it costs nobody HP
-        user->unk_0E = user->unk_10 = user->displayHp;
-        target->unk_0E = target->unk_10 = target->displayHp;
+        user->statusHp = user->seedHp = user->displayHp;
+        target->statusHp = target->seedHp = target->displayHp;
         return;
     }
     hurt = (user->pendingStatusCondition & (SD_STATUS_POISON | SD_STATUS_BURN)) != 0;
     seeded = (user->volatileStatusFlags & VOLATILE_STATUS_LEECH_SEED) != 0;
     if (hurt) {
-        Replay_SetHp(sReplay.side, &user->unk_0E,
+        Replay_SetHp(sReplay.side, &user->statusHp,
                      action->poisonHp >= 0 ? action->poisonHp : action->moved[sReplay.side].hp);
-        user->unk_10 = user->unk_0E;
+        user->seedHp = user->statusHp;
     }
     if (seeded) {
-        Replay_SetHp(sReplay.side, &user->unk_10, action->done[sReplay.side].hp);
-        Replay_SetHp(!sReplay.side, &target->unk_10, action->done[!sReplay.side].hp);
+        Replay_SetHp(sReplay.side, &user->seedHp, action->done[sReplay.side].hp);
+        Replay_SetHp(!sReplay.side, &target->seedHp, action->done[!sReplay.side].hp);
     }
 }

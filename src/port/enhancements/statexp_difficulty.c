@@ -32,24 +32,24 @@ static void PortEnh_SeApply(BattleMon* mon, const hu_se_bounds* bounds, hu_se_si
     if (species == 0 || species > ARRAY_COUNT(gSpeciesData)) {
         return;
     }
-    // BattleMon keeps the Game Boy order: HP, Attack, Defense, Speed, Special stat exp, then the DVs (unk_1E)
-    stat_exp[0] = mon->unk_14;
-    stat_exp[1] = mon->unk_16;
-    stat_exp[2] = mon->unk_18;
-    stat_exp[3] = mon->unk_1A;
-    stat_exp[4] = mon->unk_1C;
+    // BattleMon keeps the Game Boy order: HP, Attack, Defense, Speed, Special stat exp, then the DVs (dvs)
+    stat_exp[0] = mon->hpStatExp;
+    stat_exp[1] = mon->attackStatExp;
+    stat_exp[2] = mon->defenseStatExp;
+    stat_exp[3] = mon->speedStatExp;
+    stat_exp[4] = mon->specialStatExp;
     hu_se_bounds_apply(bounds, side, stat_exp);
-    mon->unk_14 = stat_exp[0];
-    mon->unk_16 = stat_exp[1];
-    mon->unk_18 = stat_exp[2];
-    mon->unk_1A = stat_exp[3];
-    mon->unk_1C = stat_exp[4];
+    mon->hpStatExp = stat_exp[0];
+    mon->attackStatExp = stat_exp[1];
+    mon->defenseStatExp = stat_exp[2];
+    mon->speedStatExp = stat_exp[3];
+    mon->specialStatExp = stat_exp[4];
     // (stat ids as Pokemon_RecalcStats passes them: 1 HP, 2 Attack, 3 Defense, 4 Speed, 5 Special)
-    mon->maxHp = CalculateStatValue(1, species, mon->unk_14, mon->level, mon->unk_1E);
-    mon->attack = CalculateStatValue(2, species, mon->unk_16, mon->level, mon->unk_1E);
-    mon->defense = CalculateStatValue(3, species, mon->unk_18, mon->level, mon->unk_1E);
-    mon->speed = CalculateStatValue(4, species, mon->unk_1A, mon->level, mon->unk_1E);
-    mon->special = CalculateStatValue(5, species, mon->unk_1C, mon->level, mon->unk_1E);
+    mon->maxHp = CalculateStatValue(1, species, mon->hpStatExp, mon->level, mon->dvs);
+    mon->attack = CalculateStatValue(2, species, mon->attackStatExp, mon->level, mon->dvs);
+    mon->defense = CalculateStatValue(3, species, mon->defenseStatExp, mon->level, mon->dvs);
+    mon->speed = CalculateStatValue(4, species, mon->speedStatExp, mon->level, mon->dvs);
+    mon->special = CalculateStatValue(5, species, mon->specialStatExp, mon->level, mon->dvs);
     // a team is made at full HP: keep it full (and never above the new maximum)
     if (mon->hp >= old_max_hp || mon->hp > mon->maxHp) {
         mon->hp = mon->maxHp;
@@ -74,8 +74,8 @@ static void PortEnh_SeApplyAll(BattleMon* mons, s32 count, s32 group, const char
             fprintf(stderr,
                     "[statexp-difficulty] %s-%s %s %d: species %d L%d dvs %04X stat exp %u/%u/%u/%u/%u -> HP %u Atk %u "
                     "Def %u Spd %u Spc %u\n",
-                    hu_se_mode_name(bounds.min.mode), hu_se_mode_name(bounds.max.mode), what, (int)i, mons[i].species.id, mons[i].level, mons[i].unk_1E,
-                    mons[i].unk_14, mons[i].unk_16, mons[i].unk_18, mons[i].unk_1A, mons[i].unk_1C, mons[i].maxHp,
+                    hu_se_mode_name(bounds.min.mode), hu_se_mode_name(bounds.max.mode), what, (int)i, mons[i].species.id, mons[i].level, mons[i].dvs,
+                    mons[i].hpStatExp, mons[i].attackStatExp, mons[i].defenseStatExp, mons[i].speedStatExp, mons[i].specialStatExp, mons[i].maxHp,
                     mons[i].attack, mons[i].defense, mons[i].speed, mons[i].special);
         }
     }

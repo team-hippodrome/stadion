@@ -130,9 +130,9 @@ static s32 CritStat(BattleMonRuntime* mon, s32 special, s32 defending, s32 games
     if (IsCom(mon)) {
         if (RULE_IS(CRIT_AI_STATS_WITHOUT_STATEXP, RECALCULATED_WITHOUT_STAT_EXPERIENCE)) {
             s32 base = Rules_BaseOf(SpeciesInBattle(mon), special, defending);
-            s32 dv = (mon->unk_24 >> (special ? 0 : defending ? 8 : 12)) & 0xF;
+            s32 dv = (mon->dvs >> (special ? 0 : defending ? 8 : 12)) & 0xF;
 
-            return (base + dv) * 2 * mon->unk_26 / 100 + 5;
+            return (base + dv) * 2 * mon->level / 100 + 5;
         }
         return games_own;
     }

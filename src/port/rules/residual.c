@@ -29,7 +29,7 @@ void PortRule_PoisonDamage(void) {
     }
 }
 
-// The game keeps the HP after poison in unk_0E and after the seed in unk_10. Seed first: poison works on unk_10.
+// The game keeps the HP after poison in statusHp and after the seed in seedHp. Seed first: poison works on seedHp.
 void PortRule_SeedDamage(void) {
     u16 current = sBattleUser->currentHp;
     u16 seeded;
@@ -38,14 +38,14 @@ void PortRule_SeedDamage(void) {
         Battle_ApplyLeechSeedDamage();
         return;
     }
-    sBattleUser->unk_10 = current != 0xFFFF ? current : sBattleUser->displayHp;
+    sBattleUser->seedHp = current != 0xFFFF ? current : sBattleUser->displayHp;
     Battle_ApplyLeechSeedDamage();
-    seeded = sBattleUser->unk_10;
+    seeded = sBattleUser->seedHp;
     sBattleUser->currentHp = seeded;
     Battle_ApplyPoisonOrBurnDamage();
     sBattleUser->currentHp = current;
-    sBattleUser->unk_10 = seeded;
-    sBattleTarget->unk_0E = sBattleTarget->unk_10;
+    sBattleUser->seedHp = seeded;
+    sBattleTarget->statusHp = sBattleTarget->seedHp;
 }
 
 // The presentation: whether the poison or burn is shown now, and Leech Seed after it

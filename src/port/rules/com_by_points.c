@@ -211,7 +211,7 @@ static s32 HasBetterMove(const BattleMonRuntime* own, s32 type) {
         }
         bytes[n++] = 0x98;
         bytes[n++] = 0x88;
-        bytes[n++] = own->unk_26;
+        bytes[n++] = own->level;
         for (i = 0; i < 5; i++) {
             bytes[n++] = stats[i] >> 8;
             bytes[n++] = stats[i] & 0xFF;

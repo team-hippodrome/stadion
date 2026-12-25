@@ -39,10 +39,10 @@ static hu_hue_id HueId(const BattleMon* mon) {
     u8 head[6];
     head[0] = HU_GAME_STADIUM_1;
     head[1] = mon->species.id;
-    head[2] = (u8)(mon->unk_0E >> 8); // OT ID
-    head[3] = (u8)mon->unk_0E;
-    head[4] = (u8)(mon->unk_1E >> 8); // DVs
-    head[5] = (u8)mon->unk_1E;
+    head[2] = (u8)(mon->otId >> 8); // OT ID
+    head[3] = (u8)mon->otId;
+    head[4] = (u8)(mon->dvs >> 8); // DVs
+    head[5] = (u8)mon->dvs;
     return hu_hue_id_of(head, sizeof head);
 }
 

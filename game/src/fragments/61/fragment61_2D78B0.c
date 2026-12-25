@@ -689,13 +689,13 @@ void TeamSelection_Open(s16 arg0, s32 arg1, s16 arg2) {
 void TeamSelection_RunInputLoop(s16 arg0, s16 arg1, s16 arg2) {
     s32 var_s0 = 1;
 
-    Input_SetRepeatController(&gControllers[D_842168A0.unk_00003]);
+    Input_SetRepeatController(&gControllers[D_842168A0.controllerIndex]);
 
     while (var_s0 != 0) {
         PortEnh_RentalNavBeforePoll(&D_842168A0); // PORT: better rental navigation (an enhancement, on by default)
         Controller_PollInputs();
         // PORT: C-Left opens trainer memory while the list (3: the rentals or a box; 2: the registered teams) takes buttons
-        PortEnh_RentalNavFrame((arg0 == 4) ? (D_84229EB0.unk_00001 == 2) : (D_842168A0.unk_00001 == 3));
+        PortEnh_RentalNavFrame((arg0 == 4) ? (D_84229EB0.unk_00001 == 2) : (D_842168A0.state == RENTAL_CAROUSEL_INPUT));
         TeamSelection_Update(arg0, Input_GetRepeatedDPad() & 0xFFFF);
         TeamSelection_RenderFrame(arg0, arg1, arg2);
 
@@ -792,15 +792,15 @@ s32 Team_CommitSelectionToTrainer(unk_D_8423D3D8* arg0, s16 arg1) {
             var_s0 = 1;
         }
     } else {
-        arg0->unk_04->unk_018 = D_84211B50.unk_001C;
+        arg0->unk_04->unk_018 = D_84211B50.trainerId;
         if (gSessionContext.mode != 0) {
-            HAL_Strcpy(arg0->unk_04->trainerName, D_84211B50.unk_001E);
+            HAL_Strcpy(arg0->unk_04->trainerName, D_84211B50.trainerName);
         }
-        HAL_Strcpy(arg0->unk_04->rosterInfo->unk_014, D_84211B50.unk_001E);
+        HAL_Strcpy(arg0->unk_04->rosterInfo->unk_014, D_84211B50.trainerName);
 
-        if (D_84211B50.unk_0006 > 0) {
-            for (i = 0; i < D_84211B50.unk_0006; i++) {
-                Trainer_AddPokemon(arg0->unk_04, &D_84211B50.unk_0030[i].unk_004);
+        if (D_84211B50.pokemonCount > 0) {
+            for (i = 0; i < D_84211B50.pokemonCount; i++) {
+                Trainer_AddPokemon(arg0->unk_04, &D_84211B50.slots[i].unk_004);
             }
             var_s0 = 1;
         }
@@ -1080,7 +1080,7 @@ void RegisteredTeam_Register(void) {
 
         main_pool_pop_state('regi');
 
-        if (D_84211B50.unk_0006 != 0) {
+        if (D_84211B50.pokemonCount != 0) {
             break;
         }
     }
@@ -1094,7 +1094,7 @@ void RegisteredTeam_Browse(void) {
     Controller_PollInputs();
     TeamSelection_Update(4, 0);
     TeamSelection_RenderFrame(4, 2, 0);
-    Input_SetRepeatController(&gControllers[D_842168A0.unk_00003]);
+    Input_SetRepeatController(&gControllers[D_842168A0.controllerIndex]);
 
     do {
         Controller_PollInputs();
@@ -1111,7 +1111,7 @@ void RegisteredTeam_Delete(void) {
     Controller_PollInputs();
     TeamSelection_Update(4, 0);
     TeamSelection_RenderFrame(4, 3, 0);
-    Input_SetRepeatController(&gControllers[D_842168A0.unk_00003]);
+    Input_SetRepeatController(&gControllers[D_842168A0.controllerIndex]);
 
     do {
         Controller_PollInputs();
@@ -1203,17 +1203,17 @@ void Rental_LoadRosterForMode(void) {
         D_84211B38 = BinArchive_GetFile(temp_a0, var_a1);
         // PORT: the roster is big-endian ROM data, swapped in place once. The archive may hand out the same buffer
         // again, so whether it is already swapped is read from the count (small in host order, huge when not).
-        if ((D_84211B38 != NULL) && (D_84211B38->unk_00 > 0x1000)) {
-            u32 n = Port_Swap32(D_84211B38->unk_00);
+        if ((D_84211B38 != NULL) && (D_84211B38->count > 0x1000)) {
+            u32 n = Port_Swap32(D_84211B38->count);
             u32 k;
 
-            D_84211B38->unk_00 = n;
+            D_84211B38->count = n;
             for (k = 0; k < n; k++) {
-                BattleMon tmp = D_84211B38->unk_04[k];
-                Port_BattleMonFromBE(&D_84211B38->unk_04[k], &tmp);
+                BattleMon tmp = D_84211B38->pokemon[k];
+                Port_BattleMonFromBE(&D_84211B38->pokemon[k], &tmp);
             }
             // PORT: Stat Exp difficulty (an enhancement, Vanilla by default), once per loaded roster
-            PortEnh_StatExpRentals(D_84211B38->unk_04, n);
+            PortEnh_StatExpRentals(D_84211B38->pokemon, n);
         }
         // PORT: the Missingno Rental gag (src/port/enhancements/gags.c)
         D_84211B38 = PortEnh_MissingnoRentals(D_84211B38);

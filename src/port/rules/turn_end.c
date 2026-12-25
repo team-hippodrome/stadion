@@ -96,8 +96,8 @@ static void Skip(void) {
     BattleMonRuntime* target = sBattleTarget;
 
     sTurn.skipped[SideOf(user)] = 1;
-    user->unk_0E = user->unk_10 = user->displayHp; // or the faint check reads old numbers
-    target->unk_0E = target->unk_10 = target->displayHp;
+    user->statusHp = user->seedHp = user->displayHp; // or the faint check reads old numbers
+    target->statusHp = target->seedHp = target->displayHp;
 }
 
 // Battle_ApplyResidualEffects: whether the damage is not to be worked out here
@@ -130,7 +130,7 @@ s32 PortRule_ResidualDeferred(void) {
 void PortRule_LeechAtZeroHp(void) {
     BattleMonRuntime* user = sBattleUser;
     BattleMonRuntime* target = sBattleTarget;
-    s32 hp = (user->pendingStatusCondition & POISON_OR_BURN) ? user->unk_0E
+    s32 hp = (user->pendingStatusCondition & POISON_OR_BURN) ? user->statusHp
              : (user->currentHp != 0xFFFF)                    ? user->currentHp
                                                               : user->displayHp;
     s32 drain = PortRule_SeedShare(user->maxHp);
@@ -141,7 +141,7 @@ void PortRule_LeechAtZeroHp(void) {
     if ((user->uniqueStatusFlags & UNIQUE_STATUS_TOXIC) && PortRule_SeedUsesToxic()) {
         drain *= PortRule_ToxicSteps(user->toxicCounter);
     }
-    target->unk_10 = (target->displayHp + drain > target->maxHp) ? target->maxHp : target->displayHp + drain;
+    target->seedHp = (target->displayHp + drain > target->maxHp) ? target->maxHp : target->displayHp + drain;
 }
 
 // The presentation: a Pokémon with 0 HP whose Leech Seed is still to be shown before it faints
@@ -220,8 +220,8 @@ static s32 RunStep(s32 side, s32 kind) {
     Battle_StoreMajorStatus(sActivePokemon[0]);
     Battle_StoreMajorStatus(sActivePokemon[1]);
     mon->currentHp = other->currentHp = 0xFFFF;
-    mon->unk_0E = mon->unk_10 = mon->displayHp;
-    other->unk_0E = other->unk_10 = other->displayHp;
+    mon->statusHp = mon->seedHp = mon->displayHp;
+    other->statusHp = other->seedHp = other->displayHp;
     sBattleUser = mon;
     sBattleTarget = other;
     sTurn.in_step = 1;
@@ -229,11 +229,11 @@ static s32 RunStep(s32 side, s32 kind) {
 
     if (kind == STEP_SEED) {
         Battle_ApplyLeechSeedDamage();
-        mon->unk_0E = mon->unk_10;
+        mon->statusHp = mon->seedHp;
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(pokemon));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[9], 2, Battle_GetActiveMonNickname(pokemon));
     } else if (kind == STEP_HOLD) {
-        mon->unk_0E = (damage < mon->displayHp) ? mon->displayHp - damage : 0;
+        mon->statusHp = (damage < mon->displayHp) ? mon->displayHp - damage : 0;
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!side]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[8], 0x13, Battle_GetActiveMonNickname(sActivePokemon[!side]));
     } else {
@@ -243,7 +243,7 @@ static s32 RunStep(s32 side, s32 kind) {
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[8], message, Battle_GetActiveMonNickname(pokemon));
         Battle_ApplyPoisonOrBurnDamage();
     }
-    if (mon->unk_0E == 0) {
+    if (mon->statusHp == 0) {
         Battle_CheckDefeatAtStatusHp(pokemon);
     }
 

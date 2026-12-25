@@ -301,7 +301,7 @@ static void Load(Fighter* f, BattleMon* mon, s32 slot, s32 known) {
     bzero(f, sizeof(*f));
     f->party_bit = 1 << slot;
     f->mon.id = mon->species.id;
-    f->mon.unk_26 = mon->level;
+    f->mon.level = mon->level;
     f->mon.types[0] = mon->type1;
     f->mon.types[1] = mon->type2;
     for (i = 0; i < 8; i++) {
@@ -451,13 +451,13 @@ static s32 FitsLevelSum(const u8* order, s32 picked, s32 next) {
     if (most == 0 || picked == 0 || picked >= 3) {
         return TRUE;
     }
-    sum = sCom.com.fighters[order[0]].mon.unk_26 + sCom.com.fighters[next].mon.unk_26;
+    sum = sCom.com.fighters[order[0]].mon.level + sCom.com.fighters[next].mon.level;
     if (picked == 2) {
-        sum += sCom.com.fighters[order[1]].mon.unk_26;
+        sum += sCom.com.fighters[order[1]].mon.level;
         return sum <= most && sum >= most - 5;
     }
     for (i = 0; i < TEAM; i++) { // is there a third one for these two
-        s32 all = sum + sCom.com.fighters[i].mon.unk_26;
+        s32 all = sum + sCom.com.fighters[i].mon.level;
 
         if (sCom.com.party[i] != NULL && i != order[0] && i != next && all <= most && all >= most - 5) {
             return TRUE;
@@ -565,7 +565,7 @@ static s32 MayHaveSleepMove(void) {
 
     return SlotOf(sCom.foe, kSleepMoves) != NONE ||
            (sCom.foe->mon.moves[3] == 0 &&
-            (IsAny(sCom.foe->mon.id, kEarly) || (sCom.foe->mon.unk_26 >= 50 && IsAny(sCom.foe->mon.id, kFromLevel50))));
+            (IsAny(sCom.foe->mon.id, kEarly) || (sCom.foe->mon.level >= 50 && IsAny(sCom.foe->mon.id, kFromLevel50))));
 }
 
 // The party slot it wants in battle, which can be the present one, or NONE

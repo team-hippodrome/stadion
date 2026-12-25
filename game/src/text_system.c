@@ -29,7 +29,7 @@ void Text_InitStringTables(void) {
     }
     for (i = 0; i < 165; i++) {
         sJpTextFile[0xB][i] = gMoveDisplayInfo[i].comment; // descriptions
-        sJpTextFile[0x25][i] = gMoveDisplayInfo[i].unk_04; // names
+        sJpTextFile[0x25][i] = gMoveDisplayInfo[i].name; // names
     }
 }
 

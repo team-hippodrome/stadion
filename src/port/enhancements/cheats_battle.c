@@ -233,14 +233,14 @@ void PortCheat_InitRuntime(ActivePokemon* ap) {
         return;
     }
     base = &gSpeciesData[rt->id - 1];
-    // rt->unk_26 is the level (damage calculation)
-    rt->unmodifiedAttack = rt->modifiedAttack = Cheat_Stat(base->baseAttack, perfect, rt->unk_26);
-    rt->unmodifiedDefense = rt->modifiedDefense = Cheat_Stat(base->baseDefense, perfect, rt->unk_26);
-    rt->unmodifiedSpeed = rt->modifiedSpeed = Cheat_Stat(base->baseSpeed, perfect, rt->unk_26);
-    rt->unmodifiedSpecial = rt->modifiedSpecial = Cheat_Stat(base->baseSpecial, perfect, rt->unk_26);
+    // rt->level is the one damage calculation uses
+    rt->unmodifiedAttack = rt->modifiedAttack = Cheat_Stat(base->baseAttack, perfect, rt->level);
+    rt->unmodifiedDefense = rt->modifiedDefense = Cheat_Stat(base->baseDefense, perfect, rt->level);
+    rt->unmodifiedSpeed = rt->modifiedSpeed = Cheat_Stat(base->baseSpeed, perfect, rt->level);
+    rt->unmodifiedSpecial = rt->modifiedSpecial = Cheat_Stat(base->baseSpecial, perfect, rt->level);
     ApplyParalysisSpeedCut(ap);
     ApplyBurnAttackCut(ap);
     CHEAT_LOG("%s: mode %d side %d species %d L%d Atk %d Def %d Spd %d Spc %d\n",
               perfect ? "Perfect stats" : "Opponent minimum stats", gSessionContext.mode, Cheat_Side(ap), rt->id,
-              rt->unk_26, rt->unmodifiedAttack, rt->unmodifiedDefense, rt->unmodifiedSpeed, rt->unmodifiedSpecial);
+              rt->level, rt->unmodifiedAttack, rt->unmodifiedDefense, rt->unmodifiedSpeed, rt->unmodifiedSpecial);
 }
