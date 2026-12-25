@@ -319,11 +319,13 @@ void PortRule_ApplyTypeAndRandom(void) {
     }
 }
 
-// The text of a miss: whether it says instead that there was no scratch
+// The text of a miss: whether it says instead that there was no scratch. A hit on an immune target never does itself.
 s32 Rules_SaysNoScratch(void) {
-    s32 says = sScratch;
+    s32 says = sScratch && !sImmune;
 
-    sScratch = FALSE;
+    if (says) {
+        sScratch = FALSE;
+    }
     return says;
 }
 
