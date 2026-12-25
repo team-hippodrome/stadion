@@ -40,11 +40,6 @@ s32 PortRule_SeedUsesToxic(void) {
     return !RULE_IS(SEED_TOXIC_INTERACTION, NO_LEECH_SEED_ALWAYS_DRAINS);
 }
 
-// the volatile states that Haze leaves beyond the game's own
-s32 PortRule_HazeKeeps(void) {
-    return RULE_IS(SEED_CLEARED_BY, HAZE_LEAVES_LEECH_SEED_IN_PLACE) ? VOLATILE_STATUS_LEECH_SEED : 0;
-}
-
 // within one action, the seed before the poison
 static s32 SeedFirst(const BattleMonRuntime* mon) {
     return sEnd.step == BOTH && (mon->volatileStatusFlags & VOLATILE_STATUS_LEECH_SEED) &&
@@ -105,7 +100,7 @@ s32 PortRule_PoisonFollowsSeed(BattleMonRuntime* mon) {
     return TRUE;
 }
 
-void PortRule_ResidualShowBegins(void) {
+void Rules_ResidualShowBegins(void) {
     sEnd.seed_shown = FALSE;
 }
 

@@ -183,6 +183,7 @@ void Battle_QueueMoveCategoryUsedMessage(void) {
     BattleMonRuntime* runtime = &sActivePokemon[sBattleScene.scene->actingSide]->state.runtime;
 
     runtime->lastMove = PortRule_LastMoveRecorded(runtime, runtime->moveCache.moveId); // PORT: battle rules
+    PortRule_MoveRecorded(runtime); // PORT: battle rules
 
     // TODO: find out what makes these attack require special handling
     if (BattleScene_ByteArrayContains(runtime->moveCache.moveId, D_84385990, 2) != 0) {

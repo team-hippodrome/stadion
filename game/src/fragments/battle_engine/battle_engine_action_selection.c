@@ -401,6 +401,10 @@ s32 BattleBoot_Decide(ActivePokemon* pokemon, s32 replacement) {
         if (!PortRule_StatusKeepsSlot(&pokemon->state.runtime)) { // PORT: battle rules
             pokemon->state.selectedMoveIndex = arg;
         }
+        if (PortRule_MimicAsks(pokemon) && (Port_BattleBootNextAction(side, 0, &arg) == 3)) { // PORT: battle rules
+            Port_BattleBootNextAction(side, 1, &arg);
+            PortRule_MimicPick(pokemon, arg); // PORT: battle rules
+        }
         return 1;
     }
     BattleScene_AutoSelectAvailableMove(pokemon);
@@ -519,7 +523,7 @@ s32 BattleScene_WaitForCpuChoice(ActivePokemon* pokemon1, ActivePokemon* pokemon
             BattleAnim_PlayMenuConfirmSoundEffect();
             sActionChosen = BattleAI_ChooseAction(0);
             state1->showingCommandOptions = 0;
-            state1->actionChosen = sActionChosen - 4;
+            state1->actionChosen = PortRule_Replacement(pokemon1, sActionChosen - 4); // PORT: battle rules
             state1->actionDelayTimer = 0;
             state1->selectedCommandOption = 3;
             state1->selectedCommand = SELECTED_COMMAND_SWITCH;
@@ -537,7 +541,7 @@ s32 BattleScene_WaitForCpuChoice(ActivePokemon* pokemon1, ActivePokemon* pokemon
             BattleAnim_PlayMenuConfirmSoundEffect();
             sActionChosen = BattleAI_ChooseAction(0);
             state1->showingCommandOptions = 0;
-            state1->actionChosen = sActionChosen - 4;
+            state1->actionChosen = PortRule_Replacement(pokemon1, sActionChosen - 4); // PORT: battle rules
             state1->actionDelayTimer = 0;
             state1->selectedCommandOption = 3;
             state1->selectedCommand = SELECTED_COMMAND_SWITCH;
@@ -991,13 +995,13 @@ s32 BattleScene_HandleNoUsableMoveSelection(ActivePokemon* pokemon) {
         temp_a1 = runtime->disabledMoveState >> 4;
         for (i = 0; i < 4; i++) {
             if ((temp_a1 != i) && PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
-                num_usable_moves |= runtime->pp[i] & 0x3F;
+                num_usable_moves |= runtime->pp[i] & PortRule_PpBitsCounted(); // PORT: battle rules
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
             if (PortRule_SlotHasPp(runtime->moves[i])) { // PORT: battle rules
-                num_usable_moves |= runtime->pp[i] & 0x3F;
+                num_usable_moves |= runtime->pp[i] & PortRule_PpBitsCounted(); // PORT: battle rules
             }
         }
     }
@@ -1056,6 +1060,7 @@ s32 BattleScene_ValidateSelectedMove(ActivePokemon* pokemon) {
     }
 
     BattleAnim_PlayMenuConfirmSoundEffect();
+    if (PortRule_MimicAsks(pokemon)) { return 0; } // PORT: battle rules
     state->actionDelayTimer = 0;
     state->selectedCommandOption = 3;
     state->showingCommandOptions = 0;
@@ -1121,8 +1126,10 @@ void BattleScene_HandlePlayerMoveSelection(ActivePokemon* pokemon) {
             } else if (BTN_IS_PRESSED(controller, BTN_L) && !BTN_IS_DOWN(controller, BTN_R)) {
                 state->selectedCommandOption = 0;
                 BattleAnim_PlayMenuBackSoundEffect();
+                PortRule_MimicMenuClosed(pokemon); // PORT: battle rules
             } else {
                 state->showingCommandOptions = 0;
+                if (PortRule_MimicMenuInput(pokemon)) { return; } // PORT: battle rules
                 if (BTN_IS_DOWN(controller, BTN_R)) {
                     state->showingCommandOptions = 1;
                 }
@@ -1455,7 +1462,7 @@ void BattleScene_CollectActions(void) {
         if (BattleScene_IsBattleCountdownComplete() != 0) {
             D_84390134 = 1;
         }
-        PortRule_TurnStarts(); // PORT: battle rules
+        PortRule_OrdersAreIn(); // PORT: battle rules
 
         if (state1->selectedCommand == SELECTED_COMMAND_SWITCH) {
             BattleScene_CommitPlayerSwitchAction(sActivePokemon[0]);

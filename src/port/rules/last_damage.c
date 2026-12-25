@@ -2,7 +2,7 @@
 #include "rule_answers.h"
 
 // a turn begins
-void PortRule_DamageTurn(void) {
+void Rules_DamageTurn(void) {
     if (RULE_IS(DMG_LAST_DAMAGE_CLEARED_BY_STATUS_MOVES, START_OF_EACH_TURN_AND_EVERY)) {
         sBattleDamage = 0;
     }

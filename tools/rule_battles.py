@@ -13,6 +13,7 @@ from rule_battles_movedata import BATTLES as MOVE_DATA, NO_BATTLE as MOVE_DATA_N
 from rule_battles_counter import BATTLES as COUNTER
 from rule_battles_red_blue import BATTLES as RED_BLUE
 from rule_battles_damage import BATTLES as DAMAGE
+from rule_battles_smoves import BATTLES as STATUS_MOVES
 from rule_battles_stadium0 import BATTLES as STADIUM0
 from rule_battles_types import BATTLES as TYPES
 from rule_battles_status import BATTLES as STATUS
@@ -118,6 +119,7 @@ BATTLES.update(MOVE_DATA)
 BATTLES.update(DAMAGE)
 BATTLES.update(STATUS)
 BATTLES.update(COUNTER)
+BATTLES.update(STATUS_MOVES)
 
 NO_BATTLE = {
     "rng.generator": "a scripted battle forces every roll",
@@ -126,6 +128,7 @@ NO_BATTLE = {
     "ai.wrong_move_accuracy_index": "a scripted battle's teams are fixed",
     "ui.starter_pikachu": "it can only be heard",
     **MOVE_DATA_NONE,
+    "pp.struggle_counts_ppup_bits": "it is in the player's move menu, which a scripted battle skips",
 }
 
 

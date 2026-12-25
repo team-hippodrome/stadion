@@ -1162,19 +1162,6 @@
    "note": "The 1997 Gold and Silver demo uses 2x."
   },
   {
-   "id": "sm.screech_sandattack/sand_attack_type",
-   "level": "edgecase",
-   "title": "Sand-Attack type",
-   "question": "What type is Sand-Attack?",
-   "category": "Types and matchups",
-   "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Without damage the type has no effect in Gen 1."},
-    {"id": "ground", "label": "Ground", "sets": ["gen2", "modern"], "detail": "In Gen 9 it still works on Flying types, because status moves ignore type immunity."}
-   ],
-   "impl": "gb_data.c:gMoveData",
-   "note": "Whether type immunity applies to status moves is type.immunity_applies_to_status_moves."
-  },
-  {
    "id": "type.other_move_retypes/sand_attack",
    "level": "edgecase",
    "title": "Type of Sand-Attack",
@@ -1934,8 +1921,8 @@
    "question": "How accurate is Thunder Wave?",
    "category": "Paralysis",
    "options": [
-    {"id": "100", "label": "100%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 255."},
-    {"id": "90", "label": "90%", "sets": ["modern"], "detail": "Lowered from 100% after Gen 6."}
+    {"id": "100", "works": true, "label": "100%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 255."},
+    {"id": "90", "works": true, "label": "90%", "sets": ["modern"], "detail": "Lowered from 100% after Gen 6."}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Whether a nominal 100% can still miss is acc.one_in_256_miss."
@@ -2080,8 +2067,8 @@
    "question": "How accurate is Toxic?",
    "category": "Poison",
    "options": [
-    {"id": "85", "label": "85%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 216 of 256."},
-    {"id": "90_and_certain_for_poison_type", "label": "90%, and certain for Poison-type users", "sets": ["modern"], "detail": "A Poison-type user also hits targets using Fly or Dig."}
+    {"id": "85", "works": true, "label": "85%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 216 of 256."},
+    {"id": "90", "works": true, "label": "90%", "sets": ["modern"], "detail": "That a Poison-type user cannot miss is psn.toxic_user_type_bonus."}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "The bonus for Poison types is also its own toggle, psn.toxic_user_type_bonus."
@@ -3443,20 +3430,6 @@
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
   {
-   "id": "sm.counter_metronome_mirror",
-   "level": "edgecase",
-   "title": "Counter called by Metronome or Mirror Move",
-   "question": "What happens when Metronome or Mirror Move turns into Counter?",
-   "category": "Counter",
-   "options": [
-    {"id": "it_can_be_called_but_always", "label": "It can be called but always fails", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Metronome and Mirror Move run through the damage step as moves without power, which sets the shared damage to 0 before Counter is called. Counter then finds no damage."},
-    {"id": "metronome_never_picks_it_through_mirror", "label": "Metronome never picks it; through Mirror Move it always fails", "sets": ["gen2"], "detail": "Counter is on Metronome's exclusion list. Mirror Move can call it, but only when the target's last move was Counter, and Counter cannot return Counter."},
-    {"id": "neither_move_can_call_it", "label": "Neither move can call it", "sets": ["modern"], "detail": "Counter lacks the property that Metronome and Mirror Move require."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_Effect_Counter",
-   "note": "The research entries for the Game Boy games and Stadium 0 said that a called Counter works; the damage reset in the code shows that it cannot."
-  },
-  {
    "id": "counter.on_own_damage",
    "level": "edgecase",
    "title": "Counter can return damage its own user dealt",
@@ -3821,9 +3794,9 @@
    "question": "What type does the user of Conversion become?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "both_types_of_the_target", "label": "Both types of the target", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Copies the target's current types and fails only if the target is using Fly or Dig."},
-    {"id": "the_type_of_a_random_move", "label": "The type of a random move it knows", "sets": ["gen2"], "detail": "Becomes a single type. Moves whose type the user already has are left out, and it fails if none remains."},
-    {"id": "the_type_of_the_move", "label": "The type of the move in its first slot", "sets": ["modern"], "detail": "Becomes a single type and fails if the user already has that type."}
+    {"id": "both_types_of_the_target", "works": true, "label": "Both types of the target", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Copies the target's current types and fails only if the target is using Fly or Dig."},
+    {"id": "the_type_of_a_random_move", "works": true, "label": "The type of a random move it knows", "sets": ["gen2"], "detail": "Becomes a single type. Moves whose type the user already has are left out, and it fails if none remains."},
+    {"id": "the_type_of_the_move", "works": true, "label": "The type of the move in its first slot", "sets": ["modern"], "detail": "Becomes a single type and fails if the user already has that type."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Conversion"
   },
@@ -3846,9 +3819,9 @@
    "question": "Which stats does Growth raise?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "special_by_1_stage_for_attack", "label": "Special by 1 stage, for attack and defence", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
+    {"id": "special_by_1_stage_for_attack", "works": true, "label": "Special by 1 stage, for attack and defence", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
     {"id": "special_attack_by_1_stage", "label": "Special Attack by 1 stage", "sets": ["gen2"], "detail": "Special Defense is unchanged."},
-    {"id": "attack_and_special_attack_by_1", "label": "Attack and Special Attack by 1 stage each", "sets": ["modern"], "detail": "By 2 stages each in harsh sunlight."}
+    {"id": "attack_and_special_attack_by_1", "works": true, "label": "Attack and Special Attack by 1 stage each", "sets": ["modern"], "detail": "With one Special stat, that stat is raised."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat",
    "note": "Depends on whether Special is split (stat.special_split)."
@@ -3860,8 +3833,8 @@
    "question": "Does Haze cure sleep, poison, burn, freeze and paralysis of the opponent?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "cured", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The opponent's status is removed. If it was asleep or frozen it loses its action this turn, see sm.haze_locked_softlock and frz.haze_thaw."},
-    {"id": "kept", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
+    {"id": "cured", "works": true, "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The opponent's status is removed. If it was asleep or frozen it loses its action this turn, see sm.haze_locked_softlock and frz.haze_thaw."},
+    {"id": "kept", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
@@ -3884,8 +3857,8 @@
    "question": "By how many stages does Minimize raise evasion?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "1_stage", "label": "1 stage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The shrunken look has no effect in Gen 1."},
-    {"id": "2_stages", "label": "2 stages", "sets": ["modern"], "detail": "Evasion still stops at 6 stages."}
+    {"id": "1_stage", "works": true, "label": "1 stage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The shrunken look has no effect in Gen 1."},
+    {"id": "2_stages", "works": true, "label": "2 stages", "sets": ["modern"], "detail": "Evasion still stops at 6 stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat",
    "note": "The bonuses of Stomp and others against a minimized target are move.stomp_minimize and acc.minimize_bypass."
@@ -3909,9 +3882,9 @@
    "question": "What do Roar and Whirlwind do in a trainer battle?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "nothing", "label": "Nothing", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "They print a message and still cost PP. On the Game Boy they can end wild battles."},
-    {"id": "force_a_random_switch_but_only", "label": "Force a random switch, but only when acting second", "sets": ["gen2"], "detail": "They have the same late priority as Counter. They fail if the user acts first or no healthy teammate is left. Whirlwind also reaches a target using Fly."},
-    {"id": "force_a_random_switch_and_never", "label": "Force a random switch and never miss", "sets": ["modern"], "detail": "Priority -6. They ignore Protect, Substitute and accuracy, and fail if no healthy teammate is left or the target is using Fly or Dig."}
+    {"id": "nothing", "works": true, "label": "Nothing", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "They print a message and still cost PP. On the Game Boy they can end wild battles."},
+    {"id": "force_a_random_switch_but_only", "works": true, "label": "Force a random switch, but only when acting second", "sets": ["gen2"], "detail": "They have the same late priority as Counter. They fail if the user acts first or no healthy teammate is left. Whirlwind also reaches a target using Fly."},
+    {"id": "force_a_random_switch_and_never", "works": true, "label": "Force a random switch and never miss", "sets": ["modern"], "detail": "Priority -6. They ignore Protect, Substitute and accuracy, and fail if no healthy teammate is left or the target is using Fly or Dig."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ExecuteMoveEffect"
   },
@@ -3922,8 +3895,8 @@
    "question": "Which of the target's moves does Disable pick?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "a_random_move_the_target_knows", "label": "A random move the target knows", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Empty slots are redrawn. It fails if a move is already disabled."},
-    {"id": "the_last_move_the_target_used", "label": "The last move the target used", "sets": ["gen2", "modern"], "detail": "Fails if the target has no last move, if that was Struggle or has 0 PP, or if a move is already disabled."}
+    {"id": "a_random_move_the_target_knows", "works": true, "label": "A random move the target knows", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Empty slots are redrawn. It fails if a move is already disabled."},
+    {"id": "the_last_move_the_target_used", "works": true, "label": "The last move the target used", "sets": ["gen2", "modern"], "detail": "Fails if the target has no last move, if that was Struggle, or if a move is already disabled."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Disable"
   },
@@ -3934,9 +3907,9 @@
    "question": "Who or what decides which move Mimic copies?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "the_player_picks_from_a_menu", "label": "The player picks from a menu; the COM copies at random", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The menu shows the target's moves. Link battles are random for both sides. Empty slots are redrawn."},
-    {"id": "random_for_everyone", "label": "Random for everyone", "sets": ["stadium0", "stadium1"], "detail": "A random non-empty slot of the target."},
-    {"id": "the_last_move_the_target_used", "label": "The last move the target used", "sets": ["gen2", "modern"], "detail": "Fails if the target has not used a move."}
+    {"id": "the_player_picks_from_a_menu", "works": true, "label": "The player picks when ordering Mimic; the COM copies at random", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "When Mimic is ordered, the move menu shows the target's moves. If another Pokémon is there when Mimic acts, and it lacks that move, the copy is random. Between two players it is random for both."},
+    {"id": "random_for_everyone", "works": true, "label": "Random for everyone", "sets": ["stadium0", "stadium1"], "detail": "A random non-empty slot of the target."},
+    {"id": "the_last_move_the_target_used", "works": true, "label": "The last move the target used", "sets": ["gen2", "modern"], "detail": "Fails if the target has not used a move."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Mimic"
   },
@@ -3959,8 +3932,8 @@
    "question": "How accurate is Disable?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "55", "label": "55%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 140 of 256."},
-    {"id": "100", "label": "100%", "sets": ["modern"], "detail": "Accuracy and evasion stages still apply."}
+    {"id": "55", "works": true, "label": "55%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 140 of 256."},
+    {"id": "100", "works": true, "label": "100%", "sets": ["modern"], "detail": "Accuracy and evasion stages still apply."}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Whether Disable raises a raging target's Attack is covered by rage.disable_miss_builds."
@@ -3984,8 +3957,8 @@
    "question": "Does the Disable timer run on turns the target loses?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "no_for_sleep_freeze_trapping_flinching", "label": "No for sleep, freeze, trapping, flinching and recharging", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Those checks end the action before the timer ticks. Turns lost to confusion or full paralysis do count. Gen 2 trapping moves do not cost a turn, so that case does not arise there."},
-    {"id": "yes_it_ticks_at_the_end", "label": "Yes, it ticks at the end of every turn", "sets": ["modern"], "detail": "The timer does not depend on what the target does."}
+    {"id": "no_for_sleep_freeze_trapping_flinching", "works": true, "label": "No for sleep, freeze, trapping, flinching and recharging", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Those checks end the action before the timer ticks. Turns lost to confusion or full paralysis do count. Gen 2 trapping moves do not cost a turn, so that case does not arise there."},
+    {"id": "yes_it_ticks_at_the_end", "works": true, "label": "Yes, it ticks on every turn", "sets": ["modern"], "detail": "The timer does not depend on what the target does: it ticks as the target's turn starts."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3996,8 +3969,8 @@
    "question": "What happens when Rage, Thrash or Bide is disabled while in progress?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "turns_are_lost_and_the_lock", "label": "Turns are lost and the lock waits until Disable ends", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The disabled-move test comes before Bide, rampage and Rage are handled, so their counters stand still. Only a charging move loses its charge."},
-    {"id": "the_turn_is_lost", "label": "The turn is lost and the lock ends", "sets": ["gen2", "modern"], "detail": "Gen 2 clears Bide, rampage and charge when the disabled move is refused."}
+    {"id": "turns_are_lost_and_the_lock", "works": true, "label": "Turns are lost and the lock waits until Disable ends", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The disabled-move test comes before Bide, rampage and Rage are handled, so their counters stand still. Only a charging move loses its charge."},
+    {"id": "the_turn_is_lost", "works": true, "label": "The turn is lost and the lock ends", "sets": ["gen2", "modern"], "detail": "Gen 2 clears Bide, rampage and charge when the disabled move is refused."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -4008,8 +3981,8 @@
    "question": "How accurate is Flash?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "70", "label": "70%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 178. Lowers accuracy by 1 stage."},
-    {"id": "100", "label": "100%", "sets": ["modern"], "detail": "Lowers accuracy by 1 stage."}
+    {"id": "70", "works": true, "label": "70%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 178. Lowers accuracy by 1 stage."},
+    {"id": "100", "works": true, "label": "100%", "sets": ["modern"], "detail": "Lowers accuracy by 1 stage."}
    ],
    "impl": "gb_data.c:gMoveData"
   },
@@ -4033,8 +4006,8 @@
    "question": "Does Haze remove Disable?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_for_both_sides", "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The disabled slot, its counter and the stored move are cleared."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
+    {"id": "yes_for_both_sides", "works": true, "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The disabled slot, its counter and the stored move are cleared."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
@@ -4045,8 +4018,8 @@
    "question": "Does Haze remove Focus Energy?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_for_both_sides", "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The state ends at once."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
+    {"id": "yes_for_both_sides", "works": true, "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The state ends at once."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
@@ -4057,8 +4030,8 @@
    "question": "Does Haze remove Mist?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_for_both_sides", "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The state ends at once."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
+    {"id": "yes_for_both_sides", "works": true, "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The state ends at once."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
@@ -4069,8 +4042,8 @@
    "question": "Does Haze remove Reflect and Light Screen?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_for_both_sides", "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Both screens end at once."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
+    {"id": "yes_for_both_sides", "works": true, "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Both screens end at once."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
@@ -4081,8 +4054,8 @@
    "question": "Does Haze remove confusion?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_for_both_sides", "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The state ends at once."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
+    {"id": "yes_for_both_sides", "works": true, "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The state ends at once."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
    "note": "Substitute, recharge, Rage, Bide, trapping and Transform always stay."
@@ -4094,8 +4067,8 @@
    "question": "Does Haze remove the badly poisoned state?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_for_both_sides", "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The flag is cleared for both Pokémon but the toxic counter keeps its number. Where the user keeps its status, it is ordinarily poisoned from then on."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
+    {"id": "yes_for_both_sides", "works": true, "label": "Yes, for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The flag is cleared for both Pokémon but the toxic counter keeps its number. Where the user keeps its status, it is ordinarily poisoned from then on."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
@@ -4106,8 +4079,8 @@
    "question": "After Haze, are the user's halved Attack or quartered Speed restored?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "All stats are copied from their unmodified values and no cut is applied again, whether or not Haze also cures the user."},
-    {"id": "no_the_cut_stays", "label": "No, the cut stays", "sets": ["gen2", "modern"], "detail": "Gen 2 recomputes the stats with the cuts, and in Gen 9 the cut follows the status."}
+    {"id": "yes", "works": true, "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "All stats are copied from their unmodified values and no cut is applied again, whether or not Haze also cures the user."},
+    {"id": "no_the_cut_stays", "works": true, "label": "No, the cut stays", "sets": ["gen2", "modern"], "detail": "Gen 2 recomputes the stats with the cuts, and in Gen 9 the cut follows the status."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
@@ -4118,9 +4091,9 @@
    "question": "For how many turns is the move blocked?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "0_to_7_of_the_targets", "label": "0 to 7 of the target's actions", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The counter starts at 1 to 8 and ticks before the disabled move is tested, so a counter of 1 ends without blocking anything."},
-    {"id": "1_to_7_of_the_targets", "label": "1 to 7 of the target's actions", "sets": ["gen2"], "detail": "The counter starts at 2 to 8 and ticks before the test, so at least one action is blocked."},
-    {"id": "always_4_of_the_targets_turns", "label": "Always 4 of the target's turns", "sets": ["modern"], "detail": "Five end-of-turn ticks, or four if the target has yet to act this turn."}
+    {"id": "0_to_7_of_the_targets", "works": true, "label": "0 to 7 of the target's actions", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The counter starts at 1 to 8 and ticks before the disabled move is tested, so a counter of 1 ends without blocking anything."},
+    {"id": "1_to_7_of_the_targets", "works": true, "label": "1 to 7 of the target's actions", "sets": ["gen2"], "detail": "The counter starts at 2 to 8 and ticks before the test, so at least one action is blocked."},
+    {"id": "always_4_of_the_targets_turns", "works": true, "label": "Always 4 of the target's turns", "sets": ["modern"], "detail": "Four of the target's actions are blocked."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Disable; battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -4131,8 +4104,8 @@
    "question": "Can Mimic copy a move the user already has?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "No comparison is made, so the user can end up with the same move twice."},
-    {"id": "no_it_fails", "label": "No, it fails", "sets": ["gen2", "modern"], "detail": "The four slots of the user are compared first."}
+    {"id": "yes", "works": true, "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "No comparison is made, so the user can end up with the same move twice."},
+    {"id": "no_it_fails", "works": true, "label": "No, it fails", "sets": ["gen2", "modern"], "detail": "The four slots of the user are compared first."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Mimic"
   },
@@ -4143,8 +4116,8 @@
    "question": "Does Mist stop stat drops that are side effects of attacks?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "no_only_moves_whose_sole_effect", "label": "No, only moves whose sole effect is a stat drop", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Drops from Acid, Aurora Beam, Bubble, BubbleBeam, Constrict and Psychic go through."},
-    {"id": "yes_every_drop_caused", "label": "Yes, every drop caused by the foe", "sets": ["gen2", "modern"], "detail": "Drops the user inflicts on itself still happen."}
+    {"id": "no_only_moves_whose_sole_effect", "works": true, "label": "No, only moves whose sole effect is a stat drop", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Drops from Acid, Aurora Beam, Bubble, BubbleBeam, Constrict and Psychic go through."},
+    {"id": "yes_every_drop_caused", "works": true, "label": "Yes, every drop caused by the foe", "sets": ["gen2", "modern"], "detail": "Drops the user inflicts on itself still happen."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "Haze passes Mist in every version."
@@ -4156,9 +4129,8 @@
    "question": "How long does Mist last and whom does it protect?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "the_user_until_it_leaves", "label": "The user, until it leaves or Haze is used", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fails if already active. On the Game Boy the item Guard Spec. sets the same state."},
-    {"id": "the_user_until_it_leaves_2", "label": "The user, until it leaves", "sets": ["gen2"], "detail": "Fails if already active. Haze does not end it."},
-    {"id": "the_whole_side_for_5_turns", "label": "The whole side, for 5 turns", "sets": ["modern"], "detail": "Haze does not end it and it stays when the user switches."}
+    {"id": "the_user_until_it_leaves", "works": true, "label": "The user, until it leaves", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Fails if already active. Whether Haze ends it is sm.haze_scope/mist."},
+    {"id": "the_whole_side_for_5_turns", "works": true, "label": "The whole side, for 5 turns", "sets": ["modern"], "detail": "Haze does not end it and it stays when the user switches."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -4169,9 +4141,9 @@
    "question": "When does Mirror Move fail?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "if_the_foe_has_no_last", "label": "If the foe has no last move or it was Mirror Move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Everything else can be copied, whether or not it was aimed at the user."},
-    {"id": "if_the_foe_has_no_last_move_or_the_user_knows_that_move", "label": "If the foe has no last move or the user knows that move", "sets": ["gen2"], "detail": "A move the foe called through Metronome or Mirror Move leaves no record, so Mirror Move fails then too."},
-    {"id": "if_the_foes_last_move", "label": "If the foe's last move is not marked as copyable", "sets": ["modern"], "detail": "Moves used on oneself, Counter, Metronome, Mimic, Transform and Struggle are among those that fail. The last move may be from an earlier turn."}
+    {"id": "if_the_foe_has_no_last", "works": true, "label": "If the foe has no last move or it was Mirror Move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Everything else can be copied, whether or not it was aimed at the user."},
+    {"id": "if_the_foe_has_no_last_move_or_the_user_knows_that_move", "works": true, "label": "If the foe has no last move or the user knows that move", "sets": ["gen2"], "detail": "A move the foe called through Metronome or Mirror Move leaves no record, so Mirror Move fails then too."},
+    {"id": "if_the_foes_last_move", "works": true, "label": "If the foe's last move is not marked as copyable", "sets": ["modern"], "detail": "Moves used on oneself, Counter, Metronome, Mimic, Transform and Struggle are among those that fail. The last move may be from an earlier turn."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_TryLoadFollowupMoveFromTarget",
    "note": "What a charging foe's last move is depends on charge.sets_last_move."
@@ -4183,9 +4155,9 @@
    "question": "How much PP does the copied move have?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "the_pp_left_in_mimics_slot", "label": "The PP left in Mimic's slot", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Only the move changes, the slot's PP counter goes on. The copy lasts until the user leaves."},
-    {"id": "5_pp", "label": "5 PP", "sets": ["gen2"], "detail": "Set on copying. The copy lasts until the user leaves."},
-    {"id": "the_full_base_pp", "label": "The full base PP of the copied move", "sets": ["modern"], "detail": "No PP Ups. The copy lasts until the user leaves."}
+    {"id": "the_pp_left_in_mimics_slot", "works": true, "label": "The PP left in Mimic's slot", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Only the move changes: using the copy lowers Mimic's PP, in battle and on the Pokémon. The copy lasts until the user leaves."},
+    {"id": "5_pp", "works": true, "label": "5 PP", "sets": ["gen2"], "detail": "The copy has its own PP; Mimic's is not used again. The copy lasts until the user leaves."},
+    {"id": "the_full_base_pp", "works": true, "label": "The full base PP of the copied move", "sets": ["modern"], "detail": "No PP Ups. The copy has its own PP; Mimic's is not used again. The copy lasts until the user leaves."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Mimic"
   },
@@ -4196,8 +4168,8 @@
    "question": "By how much does String Shot lower Speed?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "1_stage", "label": "1 stage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "95% accuracy."},
-    {"id": "2_stages", "label": "2 stages", "sets": ["modern"], "detail": "95% accuracy."}
+    {"id": "1_stage", "works": true, "label": "1 stage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "95% accuracy."},
+    {"id": "2_stages", "works": true, "label": "2 stages", "sets": ["modern"], "detail": "95% accuracy."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4210,7 +4182,7 @@
    "options": [
     {"id": "yes_on_a_com_pokemon", "label": "Yes on a COM Pokémon, no on the player's or in link", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The picked slot is redrawn if its PP byte is 0, but only when the target belongs to the player or in link battles. PP Up bits are not masked, so an empty move with PP Ups can be picked.", "works": true},
     {"id": "yes_pp_is_never_checked", "label": "Yes, PP is never checked", "sets": ["stadium0", "stadium1"], "detail": "Any slot that holds a move can be picked, for either side.", "works": true},
-    {"id": "no_it_fails_if_the_last", "label": "No, it fails if the last used move has no PP", "sets": ["gen2", "modern"], "detail": "The PP of the move to be disabled is tested, for either side."}
+    {"id": "no_it_fails_if_the_last", "works": true, "label": "No, it fails if the last used move has no PP", "sets": ["gen2", "modern"], "detail": "The PP of the move to be disabled is tested, for either side."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Disable"
   },
@@ -4251,8 +4223,8 @@
    "question": "When one side switches, is the last move of the Pokémon that stays in forgotten?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_both_sides_last_moves_are", "label": "Yes, both sides' last moves are cleared", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Any send-out clears the memory of both Pokémon, so Mirror Move has nothing to copy until the foe acts again."},
-    {"id": "no_only_a_pokemon_that_leaves", "label": "No, only a Pokémon that leaves loses its own", "sets": ["modern"], "detail": "The memory stays with the Pokémon while it is in battle."}
+    {"id": "yes_both_sides_last_moves_are", "works": true, "label": "Yes, both sides' last moves are cleared", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Any send-out clears the memory of both Pokémon, so Mirror Move has nothing to copy until the foe acts again."},
+    {"id": "no_only_a_pokemon_that_leaves", "works": true, "label": "No, only a Pokémon that leaves loses its own", "sets": ["modern"], "detail": "The memory stays with the Pokémon while it is in battle."}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_PhaseVoluntarySwitch; battle_engine_mechanics.c:Battle_HandleFaint"
   },
@@ -4263,8 +4235,8 @@
    "question": "Does a turn lost to sleep or freeze erase a Pokémon's last move?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Each lost turn clears the Pokémon's own memory, so Mirror Move against it fails."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "The last move stays available. In Gen 2 it is cleared when the Pokémon uses Metronome, Mirror Move, Mimic or Transform."}
+    {"id": "yes", "works": true, "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Each lost turn clears the Pokémon's own memory, so Mirror Move against it fails."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2", "modern"], "detail": "The last move stays available."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "In Gen 1 the memory is used only by Mirror Move; in Gen 2 and Gen 9 also by Mimic and Disable."
@@ -4276,8 +4248,8 @@
    "question": "Can Mimic miss?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "rolls_accuracy", "label": "Yes, like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
-    {"id": "never_misses", "label": "Never misses", "sets": ["modern"], "detail": "No accuracy roll."}
+    {"id": "rolls_accuracy", "works": true, "label": "Yes, like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
+    {"id": "never_misses", "works": true, "label": "Never misses", "sets": ["modern"], "detail": "No accuracy roll."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Mimic; battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "Every version fails against a target using Fly or Dig, and a Substitute never blocks Mimic."
@@ -4289,9 +4261,9 @@
    "question": "Can Mirror Move copy Struggle, and what does it cost?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "yes_and_it_costs_no_pp", "label": "Yes, and it costs no PP at all", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Mirror Move gets its PP back when the called move is loaded, and Struggle never takes any."},
-    {"id": "yes_for_1_pp_of_mirror", "label": "Yes, for 1 PP of Mirror Move", "sets": ["gen2"], "detail": "Mirror Move pays its PP and has no test for Struggle."},
-    {"id": "no_it_fails", "label": "No, it fails", "sets": ["modern"], "detail": "Struggle is not marked as copyable."}
+    {"id": "yes_and_it_costs_no_pp", "works": true, "label": "Yes, and it costs no PP at all", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Mirror Move gets its PP back when the called move is loaded, and Struggle never takes any."},
+    {"id": "yes_for_1_pp_of_mirror", "works": true, "label": "Yes, for 1 PP of Mirror Move", "sets": ["gen2"], "detail": "Mirror Move pays its PP and has no test for Struggle."},
+    {"id": "no_it_fails", "works": true, "label": "No, it fails", "sets": ["modern"], "detail": "Struggle is not marked as copyable."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_TryLoadFollowupMoveFromTarget"
   },
@@ -4302,9 +4274,9 @@
    "question": "Which moves are Mimic not allowed to copy?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "none", "label": "None", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Transform, Metronome, Mimic and even Struggle, if a target has it in a slot, can be copied."},
-    {"id": "struggle", "label": "Struggle", "sets": ["gen2"], "detail": "Moves the target called through Metronome or Mirror Move leave no record and cannot be copied either."},
-    {"id": "struggle_metronome_mimic_mirror_move", "label": "Struggle, Metronome, Mimic, Mirror Move and Transform", "sets": ["modern"], "detail": "Mimic also fails if its user is transformed."}
+    {"id": "none", "works": true, "label": "None", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Transform, Metronome, Mimic and even Struggle, if a target has it in a slot, can be copied."},
+    {"id": "struggle", "works": true, "label": "Struggle", "sets": ["gen2"], "detail": "Moves the target called through Metronome or Mirror Move leave no record and cannot be copied either."},
+    {"id": "struggle_metronome_mimic_mirror_move", "works": true, "label": "Struggle, Metronome, Mimic, Mirror Move and Transform", "sets": ["modern"], "detail": "Mimic also fails if its user is transformed."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Mimic"
   },
@@ -4770,9 +4742,9 @@
    "question": "Which moves are left out of Metronome's draw?",
    "category": "Individual moves",
    "options": [
-    {"id": "only_metronome_itself_and_struggle", "label": "Only Metronome itself and Struggle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Counter, Mirror Move, Mimic, Transform, Explosion and the one-hit KO moves can all be called. The draw is uniform."},
-    {"id": "metronome_struggle_mimic_and_counter", "label": "Metronome, Struggle, Mimic and Counter", "sets": ["gen2"], "detail": "Eight Gen 2 moves are excluded as well. Mirror Move and Transform can be called."},
-    {"id": "metronome_struggle_mimic_counter_mirror_move", "label": "Metronome, Struggle, Mimic, Counter, Mirror Move and Transform", "sets": ["modern"], "detail": "Fly, Dig, Bide, Teleport, Substitute, Explosion and Roar can be called."}
+    {"id": "only_metronome_itself_and_struggle", "works": true, "label": "Only Metronome itself and Struggle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Counter, Mirror Move, Mimic, Transform, Explosion and the one-hit KO moves can all be called. The draw is uniform."},
+    {"id": "metronome_struggle_mimic_and_counter", "works": true, "label": "Metronome, Struggle, Mimic and Counter", "sets": ["gen2"], "detail": "Mirror Move and Transform can be called."},
+    {"id": "metronome_struggle_mimic_counter_mirror_move", "works": true, "label": "Metronome, Struggle, Mimic, Counter, Mirror Move and Transform", "sets": ["modern"], "detail": "Fly, Dig, Bide, Teleport, Substitute, Explosion and Roar can be called."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Metronome",
    "note": "The PP cost of the called move is covered by sm.pp_refund_moves."
@@ -5160,8 +5132,8 @@
    "question": "Can Metronome call a move the user already knows?",
    "category": "Individual moves",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Only the general exclusions apply."},
-    {"id": "no", "label": "No", "sets": ["gen2"], "detail": "A drawn move that is in one of the user's four slots is drawn again."}
+    {"id": "yes", "works": true, "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Only the general exclusions apply."},
+    {"id": "no", "works": true, "label": "No", "sets": ["gen2"], "detail": "A drawn move that is in one of the user's four slots is drawn again."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Metronome"
   },
@@ -5379,8 +5351,8 @@
    "question": "What does Teleport do in a trainer battle?",
    "category": "Individual moves",
    "options": [
-    {"id": "it_fails", "label": "It fails", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "On the Game Boy it can end wild battles."},
-    {"id": "switches_the_user_out", "label": "Switches the user out", "sets": ["modern"], "detail": "Priority -6; the player picks the replacement. It works while trapped and fails if no teammate is left."}
+    {"id": "it_fails", "works": true, "label": "It fails", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "On the Game Boy it can end wild battles."},
+    {"id": "switches_the_user_out", "works": true, "label": "Switches the user out", "sets": ["modern"], "detail": "Priority -6; the player picks the replacement. It works while trapped and fails if no teammate is left."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ExecuteMoveEffect"
   },
@@ -5416,8 +5388,8 @@
    "question": "Does the user inherit the target's halved Attack or quartered Speed?",
    "category": "Individual moves",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The current battle stats are copied as they are, along with the unmodified ones. The user's own cut disappears until its stats are recalculated."},
-    {"id": "no", "label": "No", "sets": ["modern"], "detail": "Unmodified stats and stages are copied; a cut follows the user's own status."}
+    {"id": "yes", "works": true, "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The current battle stats are copied as they are, along with the unmodified ones. The user's own cut disappears until its stats are recalculated."},
+    {"id": "no", "works": true, "label": "No", "sets": ["modern"], "detail": "Unmodified stats and stages are copied; a cut follows the user's own status."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },
@@ -5501,26 +5473,14 @@
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
   },
   {
-   "id": "move.blocked_turn_clears_last_move",
-   "level": "edgecase",
-   "title": "Last move after a turn lost to status",
-   "question": "Is a Pokémon's last used move forgotten when a status stops it from acting?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "forgotten_on_sleeping_and_frozen_turns", "works": true, "label": "Forgotten on sleeping and frozen turns only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Every turn spent asleep, the waking turn included, or frozen clears it, so Mirror Move against that Pokémon fails. Paralysis, flinching, recharging, Disable and being held keep it."},
-    {"id": "always_kept", "works": true, "label": "Always kept", "sets": ["gen2", "modern"], "detail": "The older move is still seen by Disable, Mimic and Mirror Move."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
    "id": "sm.metronome/cut_moves",
    "level": "edgecase",
    "title": "Metronome and moves dropped from Gen 9",
    "question": "Can Metronome call old moves that no longer exist in Gen 9?",
    "category": "Individual moves",
    "options": [
-    {"id": "yes_every_old_move_stays", "label": "Yes, every old move stays in the draw", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "All of the first 165 moves that are not excluded can be drawn."},
-    {"id": "no_30_of_the_old_moves", "label": "No, 30 of the old moves are out", "sets": ["modern"], "detail": "129 of the 165 can be called; with the dropped moves allowed again it would be 159."}
+    {"id": "yes_every_old_move_stays", "works": true, "label": "Yes, every old move stays in the draw", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "All of the first 165 moves that are not excluded can be drawn."},
+    {"id": "no_30_of_the_old_moves", "works": true, "label": "No, 30 of the old moves are out", "sets": ["modern"], "detail": "129 of the 165 can be called; with the dropped moves allowed again it would be 159."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Metronome"
   },
@@ -5557,8 +5517,8 @@
    "question": "Does the user take over the target's DVs?",
    "category": "Individual moves",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The stats are copied directly as well, so the DVs matter only where a stat or a move is worked out from them later."},
-    {"id": "no", "label": "No", "sets": ["modern"], "detail": "Only the finished stats are copied."}
+    {"id": "yes", "works": true, "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The stats are copied directly as well, so the DVs matter only where a stat or a move is worked out from them later."},
+    {"id": "no", "works": true, "label": "No", "sets": ["modern"], "detail": "Only the finished stats are copied."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },
@@ -5569,8 +5529,8 @@
    "question": "Does the user take over the target's Focus Energy?",
    "category": "Individual moves",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The user keeps its own state."},
-    {"id": "yes", "label": "Yes", "sets": ["modern"], "detail": "The user takes over the target's state, present or absent."}
+    {"id": "no", "works": true, "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The user keeps its own state."},
+    {"id": "yes", "works": true, "label": "Yes", "sets": ["modern"], "detail": "The user takes over the target's state, present or absent."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },
@@ -5581,9 +5541,9 @@
    "question": "Can a transformed Pokémon be copied, and can a user transform again?",
    "category": "Individual moves",
    "options": [
-    {"id": "both_are_allowed", "label": "Both are allowed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The present form, stats and moves of the target are copied. In Stadium 1 the Ditto rule still applies."},
-    {"id": "a_transformed_target_fails_the_user", "label": "A transformed target fails; the user may transform again", "sets": ["gen2"], "detail": "Only the target's state is tested."},
-    {"id": "it_fails_if_either_side", "label": "It fails if either side is transformed", "sets": ["modern"], "detail": "An untransformed Ditto can still be copied by another Ditto."}
+    {"id": "both_are_allowed", "works": true, "label": "Both are allowed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The present form, stats and moves of the target are copied. In Stadium 1 the Ditto rule still applies."},
+    {"id": "a_transformed_target_fails_the_user", "works": true, "label": "A transformed target fails; the user may transform again", "sets": ["gen2"], "detail": "Only the target's state is tested."},
+    {"id": "it_fails_if_either_side", "works": true, "label": "It fails if either side is transformed", "sets": ["modern"], "detail": "An untransformed Ditto can still be copied by another Ditto."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },
@@ -5606,8 +5566,8 @@
    "question": "Does a computer-controlled opponent use up PP?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "no_its_pp_never_runs_out", "label": "No, its PP never runs out", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The enemy side never pays PP. Metronome and Mirror Move even add 1 to its stored value each time. In link battles each console only counts its own side."},
-    {"id": "yes_like_the_player", "label": "Yes, like the player", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The same routine charges both sides. Western Stadium 1 opponents avoid empty moves; Japanese ones do not check. Modern has no built-in opponent, but both sides follow one rule."}
+    {"id": "no_its_pp_never_runs_out", "works": true, "label": "No, its PP never runs out", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The enemy side never pays PP. In link battles each console only counts its own side."},
+    {"id": "yes_like_the_player", "works": true, "label": "Yes, like the player", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The same routine charges both sides. Western Stadium 1 opponents avoid empty moves; Japanese ones do not check. Modern has no built-in opponent, but both sides follow one rule."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_DecrementPP"
   },
@@ -5618,8 +5578,8 @@
    "question": "How much PP does each PP Up add?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "one_fifth_of_base_pp", "label": "One fifth of base PP, at most 7 (40 becomes 61)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Rounded down. Up to three PP Ups per move. Only 40 PP moves are affected by the limit of 7."},
-    {"id": "one_fifth_of_base_pp_no_limit_40_becomes_64", "label": "One fifth of base PP, no limit (40 becomes 64)", "sets": ["modern"], "detail": "Up to three PP Ups per move, so 1.6 times the base. Struggle cannot be raised."}
+    {"id": "one_fifth_of_base_pp", "works": true, "label": "One fifth of base PP, at most 7 (40 becomes 61)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Rounded down. Up to three PP Ups per move. Only 40 PP moves are affected by the limit of 7."},
+    {"id": "one_fifth_of_base_pp_no_limit_40_becomes_64", "works": true, "label": "One fifth of base PP, without the limit of 7 (40 becomes 63)", "sets": ["modern"], "detail": "Up to three PP Ups per move, so 1.6 times the base, at most 63. Struggle cannot be raised."}
    ],
    "impl": "pokemon_stats.c:Pokemon_PrepareBattleMon"
   },
@@ -5630,8 +5590,8 @@
    "question": "Do moves have the PP Ups earned by each Pokémon or always the maximum?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "whatever_each_pokemon_has_0", "label": "Whatever each Pokémon has, 0 to 3 per move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The count is stored with each move. Both Stadiums refill PP to that maximum before a battle. Game Boy trainers' Pokémon have none."},
-    {"id": "always_3", "label": "Always 3", "sets": ["modern"], "detail": "The simulator gives every move its full 1.6 times base PP."}
+    {"id": "whatever_each_pokemon_has_0", "works": true, "label": "Whatever each Pokémon has, 0 to 3 per move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The count is stored with each move. Both Stadiums refill PP to that maximum before a battle. Game Boy trainers' Pokémon have none."},
+    {"id": "always_3", "works": true, "label": "Always 3", "sets": ["modern"], "detail": "The simulator gives every move its full 1.6 times base PP."}
    ],
    "impl": "pokemon_stats.c:Pokemon_PrepareBattleMon"
   },
@@ -5642,8 +5602,8 @@
    "question": "How much PP does continued use of Rage cost?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "1_pp_for_the_whole_rage", "label": "1 PP for the whole Rage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Only the first turn is charged while the user is locked into Rage."},
-    {"id": "1_pp_every_turn", "label": "1 PP every turn", "sets": ["gen2", "modern"], "detail": "Rage does not lock the user in, so each use is a new move."}
+    {"id": "1_pp_for_the_whole_rage", "works": true, "label": "1 PP for the whole Rage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Only the first turn is charged while the user is locked into Rage."},
+    {"id": "1_pp_every_turn", "works": true, "label": "1 PP every turn", "sets": ["gen2", "modern"], "detail": "Rage does not lock the user in, so each use is a new move."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_DecrementPP"
   },
@@ -5654,22 +5614,10 @@
    "question": "On which turn does a two-turn move use its PP?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "on_the_attack_turn", "label": "On the attack turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The charge turn returns before PP is paid. If the move is interrupted before the second turn, no PP is lost."},
-    {"id": "on_the_charge_turn", "label": "On the charge turn", "sets": ["gen2", "modern"], "detail": "The attack turn is free. An interrupted move has already cost its PP."}
+    {"id": "on_the_attack_turn", "works": true, "label": "On the attack turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The charge turn returns before PP is paid. If the move is interrupted before the second turn, no PP is lost."},
+    {"id": "on_the_charge_turn", "works": true, "label": "On the charge turn", "sets": ["gen2", "modern"], "detail": "The attack turn is free. An interrupted move has already cost its PP."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
-  },
-  {
-   "id": "pp.party_sync_mimic",
-   "level": "uncommon",
-   "title": "PP of a move learned with Mimic",
-   "question": "Does using a mimicked move also drain the PP of Mimic itself?",
-   "category": "PP and Struggle",
-   "options": [
-    {"id": "yes_the_pp_is_taken_from", "label": "Yes, the PP is taken from Mimic", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Mimic replaces only the move, not its PP. Each use lowers the PP of that slot in battle and on the real Pokémon."},
-    {"id": "no_the_copy_has_its_own", "label": "No, the copy has its own PP", "sets": ["gen2", "modern"], "detail": "The copied move has separate, temporary PP. Mimic's PP is not touched again."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_DecrementPP"
   },
   {
    "id": "pp.struggle_counts_ppup_bits",
@@ -5678,8 +5626,8 @@
    "question": "Can PP Ups on empty moves stop the player from using Struggle?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "yes_a_move_with_pp_ups", "label": "Yes, a move with PP Ups never counts as empty", "sets": ["jp_rg"], "detail": "The PP Up count is stored with the PP and is not removed before the test. With a single PP Up the menu opens, every move is refused and Struggle never comes. The player can only switch, use an item or run."},
-    {"id": "no_struggle_comes_when_all_pp", "label": "No, Struggle comes when all PP is 0", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "Only the actual PP is tested."}
+    {"id": "yes_a_move_with_pp_ups", "works": true, "label": "Yes, a move with PP Ups never counts as empty", "sets": ["jp_rg"], "detail": "The PP Up count is stored with the PP and is not removed before the test. With a single PP Up the menu opens, every move is refused and Struggle never comes. The player can only switch, use an item or run."},
+    {"id": "no_struggle_comes_when_all_pp", "works": true, "label": "No, Struggle comes when all PP is 0", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "Only the actual PP is tested."}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_HandleNoUsableMoveSelection",
    "note": "Japanese Yellow fixes this case. The case with a disabled move is a separate toggle."
@@ -5704,8 +5652,8 @@
    "question": "Can paying PP at 0 wrap around and give the move 63 PP?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "yes_0_pp_becomes_63_pp", "label": "Yes, 0 PP becomes 63 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The subtraction has no test for 0 and also changes the PP Up count. The usual cause is a trapping move that restarts by itself after its target switches out; where that cannot happen, no way to reach 0 is known."},
-    {"id": "no_pp_never_goes_below_0", "label": "No, PP never goes below 0", "sets": ["gen2", "modern"], "detail": "PP is only reduced while it is above 0."}
+    {"id": "yes_0_pp_becomes_63_pp", "works": true, "label": "Yes, 0 PP becomes 63 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The subtraction has no test for 0 and also changes the PP Up count. The usual cause is a trapping move that restarts by itself after its target switches out; where that cannot happen, no way to reach 0 is known."},
+    {"id": "no_pp_never_goes_below_0", "works": true, "label": "No, PP never goes below 0", "sets": ["gen2", "modern"], "detail": "PP is only reduced while it is above 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_DecrementPP",
    "uncertain": ["stadium1", "kep"]
@@ -5732,9 +5680,9 @@
    "question": "What happens when a move with 0 PP is about to be executed?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "the_move_is_used_anyway", "label": "The move is used anyway", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "PP is only checked in the player's move menu. Automatic repeats and the opponent's choices can use an empty move."},
-    {"id": "struggle_is_used_instead", "label": "Struggle is used instead", "sets": ["gen2"], "detail": "The chosen move is replaced by Struggle when its PP is 0 as the turn starts. A later check stops the move with a \"no PP left\" text."},
-    {"id": "the_move_fails_for_lack", "label": "The move fails for lack of PP", "sets": ["modern"], "detail": "The turn is lost and a \"no PP left\" text appears."}
+    {"id": "the_move_is_used_anyway", "works": true, "label": "The move is used anyway", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "PP is only checked in the player's move menu. Automatic repeats and the opponent's choices can use an empty move."},
+    {"id": "struggle_is_used_instead", "works": true, "label": "Struggle is used instead", "sets": ["gen2"], "detail": "The chosen move is replaced by Struggle when its PP is 0 as the turn starts. A later check stops the move with a \"no PP left\" text."},
+    {"id": "the_move_fails_for_lack", "works": true, "label": "The move fails for lack of PP", "sets": ["modern"], "detail": "The turn is lost and a \"no PP left\" text appears."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },

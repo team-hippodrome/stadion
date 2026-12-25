@@ -123,11 +123,6 @@ BATTLES.update({
         lambda s: (s["0.rt.unk_58"], s["0.rt.hp"] < s["0.rt.max_hp"]),
         {"the_move_that_was_called": (TACKLE, True), "no_move_at_all": (0, False),
          "metronome_or_mirror_move_itself": (METRONOME, False)}),
-    # Tackle, then asleep, then Mirror Move against the sleeper
-    "move.blocked_turn_clears_last_move": (
-        Battle(mon(MEWTWO, SPLASH, SPORE, MIRROR_MOVE, **FAST), mon(SNORLAX, TACKLE, atk=50, **BIG),
-               "m0 m1 m2", "m0 m0 m0", turns=3, Battle_Random_at_BattleEffect_Sleep=7),
-        b_hurt, {"forgotten_on_sleeping_and_frozen_turns": False, "always_kept": True}),
     # the crash of the missed kick takes 1 HP, and Counter returns 2
     "move.crash_then_counter": (
         Battle(mon(SNORLAX, 68), mon(CHANSEY, 26, **FAST, **BIG), "m0", "m0", Battle_RandomAccuracy="255,255,0"),

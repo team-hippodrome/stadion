@@ -44,6 +44,14 @@ s32 Rules_ScreenCounts(struct BattleMonRuntime* user, struct BattleMonRuntime* t
                               s32 crit);
 s32 Rules_ScreensDouble(void);
 void Rules_ScreensReset(void);
+void Rules_ScreensTurn(void);
+void Rules_DamageTurn(void);
+void Rules_SayThawed(void);
+void Rules_MoveChosen(BattleMonRuntime* user);
+void StatusMoves_Reset(void);
+void StatusMoves_Turn(s32 switched);
+void StatusMoves_Action(void);
+void Pp_FillParties(void);
 s32 Rules_SpecialIsSplit(void);
 struct StatStageMultiplier* Rules_StatStages(void);
 void Rules_Frozen(struct BattleMonRuntime* mon);
@@ -56,6 +64,8 @@ s32 Rules_SpecialByMove(s32 move);
 
 // memory.c: what has happened in this battle
 void Rules_Reset(void);
+void Rules_MemoryTurn(void);
+void Rules_MemoryAction(void);
 s32 Rules_Turn(void);
 s32 Rules_HitThisTurn(s32 side);     // whether that side's attack did damage this turn
 s32 Rules_LostTurn(s32 side);        // whether something stopped that side this turn
@@ -77,6 +87,7 @@ void Rules_RageMoveBegins(BattleMonRuntime* user);
 
 // residual.c, recoil.c
 void Rules_ResidualReset(void);
+void Rules_ResidualShowBegins(void);
 void Rules_ResidualTurnBegins(void);
 void Rules_RecoilReset(void);
 void Rules_RecoilNewAction(void);
