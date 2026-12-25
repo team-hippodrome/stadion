@@ -11,6 +11,7 @@ import concurrent.futures, json, os, pathlib, sys, tempfile
 from rule_battle_kit import *  # noqa: F403
 from rule_battles_red_blue import BATTLES as RED_BLUE
 from rule_battles_stadium0 import BATTLES as STADIUM0
+from rule_battles_types import BATTLES as TYPES
 
 # rule: (the battle, what to look at, {option: what it should be})
 BATTLES = {
@@ -108,6 +109,7 @@ BATTLES = {
 }
 BATTLES.update(STADIUM0)
 BATTLES.update(RED_BLUE)
+BATTLES.update(TYPES)
 
 NO_BATTLE = {
     "psn.toxic_counter_overflow": "it takes 256 turns",

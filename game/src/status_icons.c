@@ -5253,6 +5253,10 @@ u32 Status_ToDisplayIconIndex(s32 arg0) {
 u32 PokemonType_ToDisplayIndex(s32 type) {
     if (type == DARK) { // PORT: a battle rule can make Pokemon and moves Dark (type_symbols.h); was 0, as below
         type = PORT_TYPE_INDEX_DARK;
+    } else if (type == STEEL) { // PORT: species types that battle rules give
+        type = PORT_TYPE_INDEX_STEEL;
+    } else if (type == FAIRY) {
+        type = PORT_TYPE_INDEX_FAIRY;
     } else if (type >= DARK) {
         type = 0;
     } else if (type >= FIRE) {

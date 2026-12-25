@@ -64,6 +64,9 @@ static u8 HuType(u8 t) { // (as battle_enhancements.c's: Stadium's Gen 1 type id
         case 0x18: return HU_TYPE_PSYCHIC;
         case 0x19: return HU_TYPE_ICE;
         case 0x1A: return HU_TYPE_DRAGON;
+        case 0x09: return HU_TYPE_STEEL;
+        case 0x1B: return HU_TYPE_DARK;
+        case 0x1C: return HU_TYPE_FAIRY;
         default: return HU_TYPE_UNKNOWN;
     }
 }

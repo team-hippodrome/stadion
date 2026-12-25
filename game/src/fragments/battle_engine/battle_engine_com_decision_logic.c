@@ -238,7 +238,7 @@ void BattleAI_ApplyTypeEffectAndStab(BattleMonRuntime* arg0, BattleMonRuntime* a
             D_843C613A += D_843C613A >> 1;
         }
 
-        var_v0 = sTypeEffects;
+        var_v0 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
         while (var_v0->unk_00 != 0xFF) {
             if ((var_v0->unk_00 == tmp3) && ((var_v0->unk_01 == tmp11) || (var_v0->unk_01 == tmp21))) {
                 D_843C613A = (D_843C613A * var_v0->unk_02) / 10;
@@ -261,7 +261,7 @@ void BattleAI_PrepareDamageCalcState(BattleMonRuntime* arg0, BattleMonRuntime* a
     D_843C613A = 0;
     D_843C613C = D_843C6148.unk_02;
     if (D_843C613C) {
-        if (D_843C6148.unk_03 < 0x14) {
+        if (!PortRule_MoveIsSpecial(D_843C6148.unk_00, D_843C6148.unk_03)) { // PORT: battle rules
             D_843C6140 = arg1->modifiedDefense;
             if (arg1->uniqueStatusFlags & 4) {
                 D_843C6140 *= 2;
@@ -522,7 +522,7 @@ u16 BattleAI_ScaleStatLow(BattleMonRuntime* arg0) {
 }
 
 f32 Battle_GetTypeEffectiveness(u8 arg0, BattleMonRuntime* arg1) {
-    TypeEffectivenessEntry* var_v0 = &sTypeEffects[0];
+    TypeEffectivenessEntry* var_v0 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
     u8 temp_v1 = arg1->types[0];
     u8 temp_a2 = arg1->types[1];
     f32 var_fv1 = 1.0f;
@@ -3637,8 +3637,8 @@ void BattleAI_InitTeamContext(TeamRoster* arg0, TeamRoster* arg1, BattleAiTeamSt
             arg2->unk_14[j + var_v1].unk_00 = j;
             arg2->unk_14[j + var_v1].unk_04 = 0;
             arg2->unk_14[j + var_v1].unk_12.id = temp_s7[j].species.id;
-            arg2->unk_14[j + var_v1].unk_12.types[0] = temp_s7[j].type1;
-            arg2->unk_14[j + var_v1].unk_12.types[1] = temp_s7[j].type2;
+            arg2->unk_14[j + var_v1].unk_12.types[0] = PortRule_SpeciesType(temp_s7[j].species.id, 0, temp_s7[j].type1); // PORT: battle rules
+            arg2->unk_14[j + var_v1].unk_12.types[1] = PortRule_SpeciesType(temp_s7[j].species.id, 1, temp_s7[j].type2); // PORT: battle rules
             arg2->unk_14[j + var_v1].unk_12.unk_26 = temp_s7[j].level;
 
             _bcopy(temp_s7[j].moves, &arg2->unk_14[j + var_v1].unk_12.moves[0], 4);
@@ -3893,7 +3893,7 @@ s32 BattleAI_GroupSharesTypeWeakness(BattleAiTeamState* arg0, u8* arg1, u8 arg2)
         for (j = 0; j < arg2; j++) {
             var_fv0 = 1.0f;
 
-            var_a3 = &sTypeEffects[0];
+            var_a3 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
             while (var_a3->unk_00 != 0xFF) {
                 if ((var_a3->unk_00 == i) &&
                     ((var_a3->unk_01 == sp28[j].unk_00) || (var_a3->unk_01 == sp28[j].unk_01))) {
@@ -3922,7 +3922,7 @@ s32 BattleAI_GroupSharesTypeWeakness(BattleAiTeamState* arg0, u8* arg1, u8 arg2)
         for (j = 0; j < arg2; j++) {
             var_fv0 = 1.0f;
 
-            var_a3 = &sTypeEffects[0];
+            var_a3 = (TypeEffectivenessEntry*)PortRule_TypeChart(); // PORT: battle rules
             while (var_a3->unk_00 != 0xFF) {
                 if ((var_a3->unk_00 == i) &&
                     ((var_a3->unk_01 == sp28[j].unk_00) || (var_a3->unk_01 == sp28[j].unk_01))) {

@@ -34,7 +34,7 @@ def main():
                 errors.append(f"{where}: names a game; ask for the option instead (RULE_IS): {line.strip()}")
             if re.search(r"CVar|getenv|Port_RuleAnswer", line):
                 errors.append(f"{where}: reads a setting; ask with RULE_IS: {line.strip()}")
-            asked |= {f"{r}__{o}" for r, o in re.findall(r"RULE_IS\(\s*(\w+),\s*(\w+)\s*\)", line)}
+            asked |= {f"{r}__{o}" for r, o in re.findall(r"RULE_IS(?:_FOR)?\(\s*(\w+),\s*(\w+)\s*[,)]", line)}
             rule_code += line + "\n"
     defined = set(re.findall(r"^(?!static)[\w \*]*?\b(PortRule_\w+)\([^;]*\{$", rule_code, re.M))
     header = "\n".join(code(RULES / "port_rules.h"))

@@ -50,9 +50,9 @@
    "question": "Are Clefairy and Clefable Normal or Fairy?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Both are pure Normal. The Expansion Pak has a Fairy type but does not use it here."},
-    {"id": "fairy", "label": "Fairy", "sets": ["modern"], "detail": "Both are pure Fairy, so they lose the Normal same-type bonus and the immunity to Ghost."},
-    {"id": "normal_fairy", "label": "Normal and Fairy", "sets": [], "detail": "No rule set uses this. Offered as an extra choice: keeps the Normal same-type bonus and the immunity to Ghost and adds the Fairy matchups."}
+    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Both are pure Normal. The Expansion Pak has a Fairy type but does not use it here.", "works": true},
+    {"id": "fairy", "label": "Fairy", "sets": ["modern"], "detail": "Both are pure Fairy, so they lose the Normal same-type bonus and the immunity to Ghost.", "works": true},
+    {"id": "normal_fairy", "label": "Normal and Fairy", "sets": [], "detail": "No rule set uses this. Offered as an extra choice: keeps the Normal same-type bonus and the immunity to Ghost and adds the Fairy matchups.", "works": true}
    ],
    "impl": "gb_data.c:gSpeciesData; battle_engine_mechanics.c:Battle_InitPokemonRuntimeState",
    "note": "Types are copied into the team record, so a change must reach that record as well as the species data."
@@ -64,8 +64,8 @@
    "question": "Are Rattata and Raticate pure Normal, or Normal and Dark?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "Both are pure Normal in every rule set."},
-    {"id": "normal_dark", "label": "Normal and Dark", "sets": [], "detail": "No rule set uses this; it is an extra option for Stadion. Weaknesses: with the Gen 2 chart 4x Fighting and 2x Bug, with the Gen 9 chart also 2x Fairy, with the Expansion Pak chart 2x Normal, Fighting, Bug and Fairy. Psychic does nothing (0.5x with the Expansion Pak chart) and Ghost does nothing."}
+    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "Both are pure Normal in every rule set.", "works": true},
+    {"id": "normal_dark", "label": "Normal and Dark", "sets": [], "detail": "No rule set uses this; it is an extra option for Stadion. Weaknesses: with the Gen 2 chart 4x Fighting and 2x Bug, with the Gen 9 chart also 2x Fairy, with the Expansion Pak chart 2x Normal, Fighting, Bug and Fairy. Psychic does nothing (0.5x with the Expansion Pak chart) and Ghost does nothing.", "works": true}
    ],
    "impl": "gb_data.c:gSpeciesData; battle_engine_mechanics.c:Battle_InitPokemonRuntimeState",
    "note": "The closest models are the Alolan forms and the regional Raticate of the Expansion Pak, all separate species. A change must also reach the types stored in the team record."
@@ -77,8 +77,8 @@
    "question": "Do Magnemite and Magneton have the Steel type?",
    "category": "Types and matchups",
    "options": [
-    {"id": "electric", "label": "Electric", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Both are pure Electric. The Expansion Pak has a Steel type but does not use it here."},
-    {"id": "electric_steel", "label": "Electric and Steel", "sets": ["gen2", "modern"], "detail": "With the Gen 2 and Gen 9 charts this means 4x from Ground, 2x from Fire and Fighting, and immunity to Poison. With the Expansion Pak chart it means 2x from Ground and Water instead."}
+    {"id": "electric", "label": "Electric", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Both are pure Electric. The Expansion Pak has a Steel type but does not use it here.", "works": true},
+    {"id": "electric_steel", "label": "Electric and Steel", "sets": ["gen2", "modern"], "detail": "With the Gen 2 and Gen 9 charts this means 4x from Ground, 2x from Fire and Fighting, and immunity to Poison. With the Expansion Pak chart it means 2x from Ground and Water instead.", "works": true}
    ],
    "impl": "gb_data.c:gSpeciesData; battle_engine_mechanics.c:Battle_InitPokemonRuntimeState",
    "note": "Types are copied into the team record, so a change must reach that record as well as the species data."
@@ -114,8 +114,8 @@
    "question": "What decides whether a move is physical or special?",
    "category": "Types and matchups",
    "options": [
-    {"id": "by_type", "label": "The type of the move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost and Steel are physical. Fire, Water, Grass, Electric, Psychic, Ice, Dragon and Dark are special, as is Fairy in the Expansion Pak."},
-    {"id": "by_move", "label": "Each move has its own category", "sets": ["modern"], "detail": "Of the 165 moves, 75 are physical, 35 special and 55 status moves. Fixed-damage moves have a category too, which matters for Counter."}
+    {"id": "by_type", "label": "The type of the move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost and Steel are physical. Fire, Water, Grass, Electric, Psychic, Ice, Dragon and Dark are special, as is Fairy in the Expansion Pak.", "works": true},
+    {"id": "by_move", "label": "Each move has its own category", "sets": ["modern"], "detail": "Of the 165 moves, 75 are physical, 35 special and 55 status moves. Fixed-damage moves have a category too, which matters for Counter.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -721,8 +721,8 @@
    "question": "How much damage do Ghost moves deal to Psychic types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "no_effect_0x", "label": "No effect (0x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Ghost moves do nothing to Psychic types. The factor multiplies with that of a second type."},
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Ghost moves are super effective against Psychic types. The factor multiplies with that of a second type."}
+    {"id": "no_effect_0x", "label": "No effect (0x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Ghost moves do nothing to Psychic types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Ghost moves are super effective against Psychic types. The factor multiplies with that of a second type.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
    "note": "The 1997 Gold and Silver demo uses 2x; Lick is the only move of the 165 that depends on it, because Night Shade deals fixed damage."
@@ -734,8 +734,8 @@
    "question": "How much damage do Ice moves deal to Fire types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Ice moves have no special relation to Fire types; the chart leaves the damage unchanged."},
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Ice moves are not very effective against Fire types. The factor multiplies with that of a second type."}
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Ice moves have no special relation to Fire types; the chart leaves the damage unchanged.", "works": true},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Ice moves are not very effective against Fire types. The factor multiplies with that of a second type.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
    "note": "The 1997 Gold and Silver demo uses 0.5x."
@@ -747,8 +747,8 @@
    "question": "Is Bite a Normal or a Dark move?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gets the same-type bonus from Normal Pokémon and is resisted by Rock; Ghost is immune. Physical, power 60."},
-    {"id": "dark", "label": "Dark", "sets": ["gen2", "modern"], "detail": "Power 60. Hits Ghost and Psychic for double damage. No species of the 151 gets the same-type bonus unless Rattata and Raticate are retyped. Special in Gen 2, physical in modern games."}
+    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gets the same-type bonus from Normal Pokémon and is resisted by Rock; Ghost is immune. Physical, power 60.", "works": true},
+    {"id": "dark", "label": "Dark", "sets": ["gen2", "modern"], "detail": "Power 60. Hits Ghost and Psychic for double damage. No species of the 151 gets the same-type bonus unless Rattata and Raticate are retyped. Special in Gen 2, physical in modern games.", "works": true}
    ],
    "impl": "gb_data.c:gMoveData; battle_engine_mechanics.c:sTypeEffects",
    "note": "The Expansion Pak has a Dark type but leaves Bite Normal. As a special move, Dark Bite is no longer returned by Counter."
@@ -760,8 +760,8 @@
    "question": "Do Jigglypuff and Wigglytuff have the Fairy type?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Both are pure Normal. The Expansion Pak has a Fairy type but does not use it here."},
-    {"id": "normal_fairy", "label": "Normal and Fairy", "sets": ["modern"], "detail": "Both keep Normal and add Fairy."}
+    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Both are pure Normal. The Expansion Pak has a Fairy type but does not use it here.", "works": true},
+    {"id": "normal_fairy", "label": "Normal and Fairy", "sets": ["modern"], "detail": "Both keep Normal and add Fairy.", "works": true}
    ],
    "impl": "gb_data.c:gSpeciesData; battle_engine_mechanics.c:Battle_InitPokemonRuntimeState",
    "note": "Types are copied into the team record, so a change must reach that record as well as the species data."
@@ -773,8 +773,8 @@
    "question": "Is Karate Chop a Normal or a Fighting move?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Power 50 with a high critical hit rate. Machop and Mankey get no same-type bonus."},
-    {"id": "fighting", "label": "Fighting", "sets": ["gen2", "modern"], "detail": "Power 50 with a high critical hit rate."}
+    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Power 50 with a high critical hit rate. Machop and Mankey get no same-type bonus.", "works": true},
+    {"id": "fighting", "label": "Fighting", "sets": ["gen2", "modern"], "detail": "Power 50 with a high critical hit rate.", "works": true}
    ],
    "impl": "gb_data.c:gMoveData"
   },
@@ -785,8 +785,8 @@
    "question": "Does Mr. Mime have the Fairy type?",
    "category": "Types and matchups",
    "options": [
-    {"id": "psychic", "label": "Psychic", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Pure Psychic. The Expansion Pak has a Fairy type but does not use it here."},
-    {"id": "psychic_fairy", "label": "Psychic and Fairy", "sets": ["modern"], "detail": "Keeps Psychic and adds Fairy."}
+    {"id": "psychic", "label": "Psychic", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Pure Psychic. The Expansion Pak has a Fairy type but does not use it here.", "works": true},
+    {"id": "psychic_fairy", "label": "Psychic and Fairy", "sets": ["modern"], "detail": "Keeps Psychic and adds Fairy.", "works": true}
    ],
    "impl": "gb_data.c:gSpeciesData; battle_engine_mechanics.c:Battle_InitPokemonRuntimeState",
    "note": "Types are copied into the team record, so a change must reach that record as well as the species data."
@@ -798,8 +798,8 @@
    "question": "How much damage do Bug moves deal to Poison types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Bug moves are super effective against Poison types. The factor multiplies with that of a second type."},
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Bug moves are not very effective against Poison types. The factor multiplies with that of a second type."}
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Bug moves are super effective against Poison types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Bug moves are not very effective against Poison types. The factor multiplies with that of a second type.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
    "note": "The 1997 Gold and Silver demo uses 2x."
@@ -812,8 +812,8 @@
    "question": "How much damage do Bug moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Bug moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Bug moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Bug moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Bug moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -827,8 +827,8 @@
    "question": "How much damage do Dark moves deal to Dark types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Dark moves are not very effective against Dark types. The factor multiplies with that of a second type."},
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Dark moves are super effective against Dark types. The factor multiplies with that of a second type."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Dark moves are not very effective against Dark types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Dark moves are super effective against Dark types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Dark type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -842,8 +842,8 @@
    "question": "How much damage do Dark moves deal to Fighting types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Dark moves are not very effective against Fighting types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Dark moves have no special relation to Fighting types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Dark moves are not very effective against Fighting types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Dark moves have no special relation to Fighting types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Dark type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -857,8 +857,8 @@
    "question": "How much damage do Dark moves deal to Normal types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Dark moves have no special relation to Normal types; the chart leaves the damage unchanged."},
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Dark moves are not very effective against Normal types. The factor multiplies with that of a second type."},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Dark moves have no special relation to Normal types; the chart leaves the damage unchanged.", "works": true},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Dark moves are not very effective against Normal types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Dark type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -872,24 +872,9 @@
    "question": "How much damage do Dark moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2"], "detail": "Dark moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern", "kep"], "detail": "Dark moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2"], "detail": "Dark moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern", "kep"], "detail": "Dark moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Dark or Steel type; such a matchup would be neutral."}
-   ],
-   "impl": "battle_engine_mechanics.c:sTypeEffects",
-   "note": "The 1997 Gold and Silver demo uses 1x."
-  },
-  {
-   "id": "type.steel_broad_resistances/dragon",
-   "level": "uncommon",
-   "depends_on": {"type.magnemite_line": "electric_steel"},
-   "title": "Dragon moves against Steel",
-   "question": "How much damage do Dragon moves deal to Steel types?",
-   "category": "Types and matchups",
-   "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Dragon moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Dragon moves have no special relation to Steel types; the chart leaves the damage unchanged."},
-    {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
    "note": "The 1997 Gold and Silver demo uses 1x."
@@ -902,8 +887,8 @@
    "question": "How much damage do Electric moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Electric moves have no special relation to Steel types; the chart leaves the damage unchanged."},
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Electric moves are super effective against Steel types. The factor multiplies with that of a second type."},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Electric moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Electric moves are super effective against Steel types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -917,8 +902,8 @@
    "question": "How much damage do Fighting moves deal to Dark types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Fighting moves are super effective against Dark types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Fighting moves have no special relation to Dark types; the chart leaves the damage unchanged."},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Fighting moves are super effective against Dark types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Fighting moves have no special relation to Dark types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Dark type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -932,8 +917,8 @@
    "question": "How much damage do Fighting moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Fighting moves are super effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Fighting moves are not very effective against Steel types. The factor multiplies with that of a second type."},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Fighting moves are super effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Fighting moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -947,8 +932,8 @@
    "question": "How much damage do Fire moves deal to Fairy types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern"], "detail": "Fire moves have no special relation to Fairy types; the chart leaves the damage unchanged."},
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Fire moves are super effective against Fairy types. The factor multiplies with that of a second type."},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern"], "detail": "Fire moves have no special relation to Fairy types; the chart leaves the damage unchanged.", "works": true},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Fire moves are super effective against Fairy types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2"], "detail": "The chart has no Fairy type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -962,8 +947,8 @@
    "question": "How much damage do Fire moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Fire moves are super effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Fire moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Fire moves are super effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Fire moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -977,8 +962,8 @@
    "question": "How much damage do Flying moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Flying moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Flying moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Flying moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Flying moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -992,8 +977,8 @@
    "question": "How much damage do Ghost moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2"], "detail": "Ghost moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern", "kep"], "detail": "Ghost moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2"], "detail": "Ghost moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern", "kep"], "detail": "Ghost moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1007,8 +992,8 @@
    "question": "How much damage do Grass moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Grass moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Grass moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Grass moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Grass moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1022,8 +1007,8 @@
    "question": "How much damage do Ground moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Ground moves are super effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Ground moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["gen2", "modern"], "detail": "Ground moves are super effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Ground moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1037,8 +1022,8 @@
    "question": "How much damage do Ice moves deal to Fairy types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern"], "detail": "Ice moves have no special relation to Fairy types; the chart leaves the damage unchanged."},
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Ice moves are super effective against Fairy types. The factor multiplies with that of a second type."},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["modern"], "detail": "Ice moves have no special relation to Fairy types; the chart leaves the damage unchanged.", "works": true},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Ice moves are super effective against Fairy types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2"], "detail": "The chart has no Fairy type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1052,8 +1037,8 @@
    "question": "How much damage do Ice moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Ice moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Ice moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Ice moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Ice moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1067,8 +1052,8 @@
    "question": "How much damage do Normal moves deal to Dark types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Normal moves have no special relation to Dark types; the chart leaves the damage unchanged."},
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Normal moves are super effective against Dark types. The factor multiplies with that of a second type."},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Normal moves have no special relation to Dark types; the chart leaves the damage unchanged.", "works": true},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Normal moves are super effective against Dark types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Dark type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1082,8 +1067,8 @@
    "question": "How much damage do Normal moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Normal moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Normal moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Normal moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Normal moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1097,8 +1082,8 @@
    "question": "Is a Dark move such as Bite physical or special?",
    "category": "Types and matchups",
    "options": [
-    {"id": "special", "label": "Special", "sets": ["gen2", "kep"], "detail": "The whole Dark type is special, so Bite uses Sp. Atk or Special and is weakened by Light Screen. The Expansion Pak has the same rule for its own Dark moves, but its Bite is Normal and physical."},
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "The category belongs to the move, and Bite is physical: Attack against Defense, weakened by Reflect."},
+    {"id": "special", "label": "Special", "sets": ["gen2", "kep"], "detail": "The whole Dark type is special, so Bite uses Sp. Atk or Special and is weakened by Light Screen. The Expansion Pak has the same rule for its own Dark moves, but its Bite is Normal and physical.", "works": true},
+    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "The category belongs to the move, and Bite is physical: Attack against Defense, weakened by Reflect.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "There is no Dark type. The engines treat every type numbered below 20 as physical, so a new type would follow its number."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters",
@@ -1111,8 +1096,8 @@
    "question": "How much damage do Poison moves deal to Bug types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Poison moves are super effective against Bug types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Poison moves have no special relation to Bug types; the chart leaves the damage unchanged."}
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Poison moves are super effective against Bug types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Poison moves have no special relation to Bug types; the chart leaves the damage unchanged.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
    "note": "The 1997 Gold and Silver demo uses 2x."
@@ -1125,8 +1110,8 @@
    "question": "How much damage do Poison moves deal to Fairy types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["modern"], "detail": "Poison moves are super effective against Fairy types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Poison moves have no special relation to Fairy types; the chart leaves the damage unchanged."},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["modern"], "detail": "Poison moves are super effective against Fairy types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Poison moves have no special relation to Fairy types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2"], "detail": "The chart has no Fairy type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1140,8 +1125,8 @@
    "question": "How much damage do Poison moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "no_effect_0x", "label": "No effect (0x)", "sets": ["gen2", "modern"], "detail": "Poison moves do nothing to Steel types. The factor multiplies with that of a second type."},
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Poison moves are not very effective against Steel types. The factor multiplies with that of a second type."},
+    {"id": "no_effect_0x", "label": "No effect (0x)", "sets": ["gen2", "modern"], "detail": "Poison moves do nothing to Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Poison moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1155,8 +1140,8 @@
    "question": "How much damage do Psychic moves deal to Dark types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "no_effect_0x", "label": "No effect (0x)", "sets": ["gen2", "modern"], "detail": "Psychic moves do nothing to Dark types. The factor multiplies with that of a second type."},
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Psychic moves are not very effective against Dark types. The factor multiplies with that of a second type."},
+    {"id": "no_effect_0x", "label": "No effect (0x)", "sets": ["gen2", "modern"], "detail": "Psychic moves do nothing to Dark types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["kep"], "detail": "Psychic moves are not very effective against Dark types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Dark type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1170,8 +1155,8 @@
    "question": "How much damage do Psychic moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Psychic moves are not very effective against Steel types. The factor multiplies with that of a second type."},
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Psychic moves have no special relation to Steel types; the chart leaves the damage unchanged."},
+    {"id": "half_damage_0_5x", "label": "Half damage (0.5x)", "sets": ["gen2", "modern"], "detail": "Psychic moves are not very effective against Steel types. The factor multiplies with that of a second type.", "works": true},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["kep"], "detail": "Psychic moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1184,8 +1169,8 @@
    "question": "Is Gust a Normal or a Flying move?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Power 40. Flying Pokémon get the bonus only because their other type is Normal."},
-    {"id": "flying", "label": "Flying", "sets": ["gen2", "modern"], "detail": "Power 40. In both games it also hits a target in the air during Fly for double damage. In modern games it is special."}
+    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Power 40. Flying Pokémon get the bonus only because their other type is Normal.", "works": true},
+    {"id": "flying", "label": "Flying", "sets": ["gen2", "modern"], "detail": "Power 40. In modern games it is special; in Stadium 2 physical, as all Flying moves. Whether it hits a target in the air is asked separately.", "works": true}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Already Flying in the 1997 Gold and Silver demo."
@@ -1198,8 +1183,8 @@
    "question": "How much damage do Water moves deal to Steel types?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Water moves have no special relation to Steel types; the chart leaves the damage unchanged."},
-    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Water moves are super effective against Steel types. The factor multiplies with that of a second type."},
+    {"id": "normal_damage_1x", "label": "Normal damage (1x)", "sets": ["gen2", "modern"], "detail": "Water moves have no special relation to Steel types; the chart leaves the damage unchanged.", "works": true},
+    {"id": "double_damage_2x", "label": "Double damage (2x)", "sets": ["kep"], "detail": "Water moves are super effective against Steel types. The factor multiplies with that of a second type.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The chart has no Steel type; such a matchup would be neutral."}
    ],
    "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1225,8 +1210,8 @@
    "question": "Is Sand-Attack a Normal or a Ground move?",
    "category": "Types and matchups",
    "options": [
-    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The type has no effect in play, as the move does no damage and ignores immunities."},
-    {"id": "ground", "label": "Ground", "sets": ["gen2", "modern"], "detail": "It still works on Flying types."}
+    {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The type has no effect in play, as the move does no damage and ignores immunities.", "works": true},
+    {"id": "ground", "label": "Ground", "sets": ["gen2", "modern"], "detail": "It still works on Flying types.", "works": true}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Only the displayed type changes."
@@ -1340,10 +1325,10 @@
    "question": "What happens when resistances round the damage down to 0?",
    "category": "Damage",
    "options": [
-    {"id": "the_move_counts_as_a_miss", "label": "The move counts as a miss", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "If a chart row leaves 0 damage, the move fails with the miss text and has no side effects. This needs 2 or 3 damage against a 0.25x matchup."},
-    {"id": "counts_as_a_miss_but_says", "label": "Counts as a miss, but says it left no scratch", "sets": ["kep"], "detail": "Same rule as in Red and Blue, but the text is \"It didn't leave a scratch!\" in place of \"attack missed\"."},
-    {"id": "hits_for_0_damage", "label": "Hits for 0 damage", "sets": ["gen2"], "detail": "The step that should raise 0 to 1 is broken. The move counts as a hit, and its side effects still work."},
-    {"id": "deals_at_least_1_damage", "label": "Deals at least 1 damage", "sets": ["modern"], "detail": "If the final result is 0, the move deals 1."}
+    {"id": "the_move_counts_as_a_miss", "label": "The move counts as a miss", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "If a chart row leaves 0 damage, the move fails with the miss text and has no side effects. This needs 2 or 3 damage against a 0.25x matchup.", "works": true},
+    {"id": "counts_as_a_miss_but_says", "label": "Counts as a miss, but says it left no scratch", "sets": ["kep"], "detail": "Same rule as in Red and Blue, but the text is \"It didn't leave a scratch!\" in place of \"attack missed\".", "works": true},
+    {"id": "hits_for_0_damage", "label": "Hits for 0 damage", "sets": ["gen2"], "detail": "The step that should raise 0 to 1 is broken. The move counts as a hit, and its side effects still work.", "works": true},
+    {"id": "deals_at_least_1_damage", "label": "Deals at least 1 damage", "sets": ["modern"], "detail": "If the final result is 0, the move deals 1.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB",
    "note": "Crystal deals at least 1 damage; the 0 is a bug of Stadium 2 alone."
@@ -1395,8 +1380,8 @@
    "question": "In which order are same-type bonus, type chart, critical hit and random factor applied?",
    "category": "Damage",
    "options": [
-    {"id": "same_type_bonus_type_chart_random", "label": "Same-type bonus, type chart, random", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": "Critical hits come earlier, in the base damage. Each step rounds down."},
-    {"id": "critical_hit_random_same_type_bonus", "label": "Critical hit, random, same-type bonus, type chart", "sets": ["modern"], "detail": "Burn and the other final modifiers, such as screens, follow after the type chart."}
+    {"id": "same_type_bonus_type_chart_random", "label": "Same-type bonus, type chart, random", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": "Critical hits come earlier, in the base damage. Each step rounds down.", "works": true},
+    {"id": "critical_hit_random_same_type_bonus", "label": "Critical hit, random, same-type bonus, type chart", "sets": ["modern"], "detail": "Burn and the other final modifiers, such as screens, follow after the type chart.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB; battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "Changes results by a few HP at most."
@@ -1423,8 +1408,8 @@
    "question": "How are the matchups against a Pokémon with two types combined?",
    "category": "Damage",
    "options": [
-    {"id": "one_after_the_other_in_chart", "label": "One after the other in chart order, rounded down each time", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Every chart row that fits the move and one of the two types multiplies the damage by 20, 5 or 0 and divides by 10. Row order, not type order, decides, so double and half together can lose 1 HP. A type that is listed twice counts once."},
-    {"id": "net_effect_first_then_doubled", "label": "Net effect first, then doubled or halved", "sets": ["modern"], "detail": "Weakness and resistance cancel exactly, without rounding. What remains doubles the damage, or halves it rounded down, once per step."}
+    {"id": "one_after_the_other_in_chart", "label": "One after the other in chart order, rounded down each time", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Every chart row that fits the move and one of the two types multiplies the damage by 20, 5 or 0 and divides by 10. Row order, not type order, decides, so double and half together can lose 1 HP. A type that is listed twice counts once.", "works": true},
+    {"id": "net_effect_first_then_doubled", "label": "Net effect first, then doubled or halved", "sets": ["modern"], "detail": "Weakness and resistance cancel exactly, without rounding. What remains doubles the damage, or halves it rounded down, once per step.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB"
   },
@@ -1439,19 +1424,6 @@
     {"id": "fractions_of_4096_halves_rounded_down", "label": "Fractions of 4096, halves rounded down", "sets": ["modern"], "detail": "A modifier m gives floor((value x m + 2047) / 4096). Modifiers of one group are first multiplied together, rounded to the nearest 4096th. Critical hits, the random factor and type matchups round down instead."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CalcDamage; battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB"
-  },
-  {
-   "id": "type.stab_multiplier",
-   "level": "edgecase",
-   "title": "Size and rounding of the same-type bonus",
-   "question": "How is the same-type bonus calculated?",
-   "category": "Damage",
-   "options": [
-    {"id": "damage_plus_half_of_it_rounded", "label": "Damage plus half of it, rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "damage + floor(damage / 2), applied once after the final +2 of the base damage and before the type chart. A Pokémon with two equal type slots gets it once."},
-    {"id": "damage_x_1_5_with_halves_rounded", "label": "Damage x 1.5, with halves rounded down, after the random roll", "sets": ["modern"], "detail": "floor((damage x 6144 + 2047) / 4096). The size is the same as before, only the position in the formula differs."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB",
-   "note": "Both roundings give the same value for the same input; the results differ through the order of the steps."
   },
   {
    "id": "dmg.last_damage_cleared_by_status_moves",
@@ -2058,27 +2030,14 @@
    "note": "In Japanese Red and Green Rev 0 this also applies after a thaw by Haze."
   },
   {
-   "id": "type.status_type_immunity/ice_freeze",
-   "level": "edgecase",
-   "title": "Ice types and freezing",
-   "question": "Can Ice types be frozen?",
-   "category": "Freeze",
-   "options": [
-    {"id": "yes_but_not_by_ice_moves", "label": "Yes, but not by Ice moves", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Only a side effect of a move of the same type is blocked. In Gen 1 all moves that freeze are Ice moves, so it never happens. In Gen 2 Tri Attack can do it."},
-    {"id": "never", "label": "Never", "sets": ["modern"], "detail": "Ice types are immune to this status from every source."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
-   "note": "Shows only if Tri Attack can cause a status."
-  },
-  {
    "id": "type.no_secondary_status_same_type/body_slam_normal",
    "level": "common",
    "title": "Body Slam paralyzing Normal types",
    "question": "Can Body Slam paralyze a Normal type?",
    "category": "Paralysis",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A side effect that causes paralysis is skipped if the target has the type of the move, in either slot."},
-    {"id": "yes", "label": "Yes", "sets": ["gen2", "modern"], "detail": "There is no such rule. The normal chance applies."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A side effect that causes paralysis is skipped if the target has the type of the move, in either slot.", "works": true},
+    {"id": "yes", "label": "Yes", "sets": ["gen2", "modern"], "detail": "There is no such rule. The normal chance applies.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
@@ -2160,8 +2119,8 @@
    "question": "Can the side effect of Thunderbolt and similar moves paralyze an Electric type?",
    "category": "Paralysis",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In Gen 1 because the target shares the type of the move, in modern games because Electric types can never be paralyzed."},
-    {"id": "yes", "label": "Yes", "sets": ["gen2"], "detail": "Gen 2 has no such rule for paralysis. The normal chance applies."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In Gen 1 because the target shares the type of the move, in modern games because Electric types can never be paralyzed.", "works": true},
+    {"id": "yes", "label": "Yes", "sets": ["gen2"], "detail": "Gen 2 has no such rule for paralysis. The normal chance applies.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
@@ -2172,8 +2131,8 @@
    "question": "Can Glare paralyze Ghost types?",
    "category": "Paralysis",
    "options": [
-    {"id": "works_on_ghost_types", "label": "Works on Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "The Normal type of the move is not checked."},
-    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2"], "detail": "Paralysis moves read the type chart in Gen 2, and Ghost is immune to Normal."}
+    {"id": "works_on_ghost_types", "label": "Works on Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "The Normal type of the move is not checked.", "works": true},
+    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2"], "detail": "Paralysis moves read the type chart in Gen 2, and Ghost is immune to Normal.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Paralyze"
   },
@@ -2184,8 +2143,8 @@
    "question": "Can Lick paralyze a Ghost type?",
    "category": "Paralysis",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A side effect that causes paralysis is skipped if the target has the type of the move, in either slot."},
-    {"id": "yes", "label": "Yes", "sets": ["gen2", "modern"], "detail": "There is no such rule. The normal chance applies."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A side effect that causes paralysis is skipped if the target has the type of the move, in either slot.", "works": true},
+    {"id": "yes", "label": "Yes", "sets": ["gen2", "modern"], "detail": "There is no such rule. The normal chance applies.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
@@ -2245,19 +2204,6 @@
    "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage"
   },
   {
-   "id": "type.status_type_immunity/fire_burn",
-   "level": "edgecase",
-   "title": "Fire types and burn",
-   "question": "Can Fire types be burned?",
-   "category": "Burn",
-   "options": [
-    {"id": "yes_but_not_by_fire_moves", "label": "Yes, but not by Fire moves", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Only a side effect of a move of the same type is blocked. In Gen 1 all moves that burn are Fire moves, so it never happens. In Gen 2 Tri Attack can do it."},
-    {"id": "never", "label": "Never", "sets": ["modern"], "detail": "Fire types are immune to this status from every source."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
-   "note": "Shows only if Tri Attack can cause a status."
-  },
-  {
    "id": "psn.toxic_on_switch",
    "level": "common",
    "title": "Bad poison after switching out",
@@ -2314,9 +2260,9 @@
    "question": "Can Steel types be poisoned?",
    "category": "Poison",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["kep"], "detail": "Only the Poison type is protected, so Toxic and the side effect of Poison Sting work on Steel."},
-    {"id": "only_by_the_side_effect", "label": "Only by the side effect of Twineedle", "sets": ["gen2"], "detail": "Poison status moves and Poison attacks fail because of the 0x matchup. Twineedle is a Bug move, and its side effect tests only for Poison types."},
-    {"id": "never", "label": "Never", "sets": ["modern"], "detail": "Steel types are immune to poison from every source."},
+    {"id": "yes", "label": "Yes", "sets": ["kep"], "detail": "Only the Poison type is protected, so Toxic and the side effect of Poison Sting work on Steel.", "works": true},
+    {"id": "only_by_the_side_effect", "label": "Only by the side effect of Twineedle", "sets": ["gen2"], "detail": "Poison status moves and Poison attacks fail because of the 0x matchup. Twineedle is a Bug move, and its side effect tests only for Poison types.", "works": true},
+    {"id": "never", "label": "Never", "sets": ["modern"], "detail": "Steel types are immune to poison from every source.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "There is no Steel type."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
@@ -3924,8 +3870,8 @@
    "question": "Does Night Shade work on Normal types, which are immune to Ghost moves?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "hits_normal_types", "label": "Hits Normal types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Night Shade deals its full amount."},
-    {"id": "no_effect_on_normal_types", "label": "No effect on Normal types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."}
+    {"id": "hits_normal_types", "label": "Hits Normal types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Night Shade deals its full amount.", "works": true},
+    {"id": "no_effect_on_normal_types", "label": "No effect on Normal types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "In Gen 1 it also hits Psychic types, although other Ghost moves cannot."
@@ -3951,8 +3897,8 @@
    "question": "Does Seismic Toss work on Ghost types, which are immune to Fighting moves?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "hits_ghost_types", "label": "Hits Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Seismic Toss deals its full amount."},
-    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."}
+    {"id": "hits_ghost_types", "label": "Hits Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Seismic Toss deals its full amount.", "works": true},
+    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3963,8 +3909,8 @@
    "question": "Does Sonic Boom work on Ghost types, which are immune to Normal moves?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "hits_ghost_types", "label": "Hits Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Sonic Boom deals its full amount."},
-    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."}
+    {"id": "hits_ghost_types", "label": "Hits Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Sonic Boom deals its full amount.", "works": true},
+    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3975,8 +3921,8 @@
    "question": "Does Super Fang work on Ghost types, which are immune to Normal moves?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "hits_ghost_types", "label": "Hits Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Super Fang deals its full amount."},
-    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."}
+    {"id": "hits_ghost_types", "label": "Hits Ghost types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fixed damage skips the type step completely, so Super Fang deals its full amount.", "works": true},
+    {"id": "no_effect_on_ghost_types", "label": "No effect on Ghost types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3988,8 +3934,8 @@
    "question": "Does Dragon Rage work on Fairy types, which are immune to Dragon moves?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "hits_fairy_types", "label": "Hits Fairy types", "sets": ["kep"], "detail": "Fixed damage skips the type step completely, so Dragon Rage deals its full amount."},
-    {"id": "no_effect_on_fairy_types", "label": "No effect on Fairy types", "sets": ["modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."},
+    {"id": "hits_fairy_types", "label": "Hits Fairy types", "sets": ["kep"], "detail": "Fixed damage skips the type step completely, so Dragon Rage deals its full amount.", "works": true},
+    {"id": "no_effect_on_fairy_types", "label": "No effect on Fairy types", "sets": ["modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2"], "detail": "There is no Fairy type."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
@@ -4015,8 +3961,8 @@
    "question": "Does Psywave work on Dark types, which are immune to Psychic moves?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "hits_dark_types", "label": "Hits Dark types", "sets": ["kep"], "detail": "Fixed damage skips the type step completely, so Psywave deals its full amount."},
-    {"id": "no_effect_on_dark_types", "label": "No effect on Dark types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."},
+    {"id": "hits_dark_types", "label": "Hits Dark types", "sets": ["kep"], "detail": "Fixed damage skips the type step completely, so Psywave deals its full amount.", "works": true},
+    {"id": "no_effect_on_dark_types", "label": "No effect on Dark types", "sets": ["gen2", "modern"], "detail": "Only an immunity counts; weaknesses and resistances do not change the amount.", "works": true},
     {"id": "not_applicable", "label": "Not applicable", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "There is no Dark type."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
@@ -4282,8 +4228,8 @@
    "question": "Are Grass types immune to powder and spore moves?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "no_powders_work_on_grass_types", "label": "No, powders work on Grass types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "There is no class of powder moves. Only Leech Seed fails on Grass."},
-    {"id": "yes_grass_types_are_immune", "label": "Yes, Grass types are immune", "sets": ["modern"], "detail": "Applies to Poison Powder, Stun Spore, Sleep Powder and Spore, before the accuracy roll. Poison Gas and Smog are not powders."}
+    {"id": "no_powders_work_on_grass_types", "label": "No, powders work on Grass types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "There is no class of powder moves. Only Leech Seed fails on Grass.", "works": true},
+    {"id": "yes_grass_types_are_immune", "label": "Yes, Grass types are immune", "sets": ["modern"], "detail": "Applies to Poison Powder, Stun Spore, Sleep Powder and Spore, before the accuracy roll. Poison Gas and Smog are not powders.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep; battle_engine_move_mechanics.c:BattleEffect_Paralyze; battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
@@ -4585,19 +4531,6 @@
     {"id": "2_stages", "label": "2 stages", "sets": ["modern"], "detail": "95% accuracy."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
-  },
-  {
-   "id": "type.immunity_applies_to_status_moves/rule",
-   "level": "uncommon",
-   "title": "Which status moves obey the type chart",
-   "question": "Which status moves are stopped by an immunity in the type chart?",
-   "category": "Status and stat moves",
-   "options": [
-    {"id": "none_only_fixed_exceptions", "label": "None, only fixed exceptions", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The chart is never read. Three rules are coded in: Electric paralysis moves fail on Ground, poison moves on Poison, Leech Seed on Grass."},
-    {"id": "paralysis_and_poison_moves", "label": "Paralysis and poison moves", "sets": ["gen2"], "detail": "Thunder Wave, Glare, Stun Spore, Toxic, Poison Powder and Poison Gas fail wherever the chart says 0x. Poison types and Leech Seed on Grass are extra rules. Sleep, confusion, Disable and stat drops ignore types."},
-    {"id": "only_thunder_wave", "label": "Only Thunder Wave", "sets": ["modern"], "detail": "All other status moves ignore the chart. Separately, some types cannot get certain statuses, and Grass ignores powders and Leech Seed."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Paralyze; battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
   {
    "id": "sm.disable_pp_check_side",
@@ -4940,20 +4873,6 @@
     {"id": "20_target_flinches", "label": "20%: target flinches", "sets": ["modern"], "detail": "Exactly 20 in 100."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
-  },
-  {
-   "id": "type.no_secondary_status_same_type/burn_freeze",
-   "level": "edgecase",
-   "title": "Burn and freeze chance against the same type",
-   "question": "Is a burn or freeze side effect blocked if the target has the type of the move?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "blocked_for_every_move_type", "label": "Blocked for every move type", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Fire moves cannot burn Fire types and Ice moves cannot freeze Ice types. The rule would also cover any other type."},
-    {"id": "blocked_except_for_normal_moves", "label": "Blocked, except for Normal moves", "sets": ["gen2"], "detail": "Same rule, but Normal moves are exempt, so Tri Attack can burn or freeze Normal types."},
-    {"id": "no_such_rule_only_real_immunities", "label": "No such rule, only real immunities", "sets": ["modern"], "detail": "What counts is the type of the target: Fire types never burn and Ice types never freeze, whatever the move."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
-   "note": "The difference shows only if Tri Attack can cause a status."
   },
   {
    "id": "sec.stat_moves/constrict",
@@ -6693,8 +6612,8 @@
    "question": "Is accuracy still rolled when the target is immune?",
    "category": "Random numbers",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Type and accuracy are checked one after the other, so a random number is used although the move has already failed."},
-    {"id": "no", "label": "No", "sets": ["modern"], "detail": "The immunity is checked first and ends the move."}
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Type and accuracy are checked one after the other, so a random number is used although the move has already failed.", "works": true},
+    {"id": "no", "label": "No", "sets": ["modern"], "detail": "The immunity is checked first and ends the move.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags; battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "Matters for the random number sequence and, in Gen 1, for whether an immune target is held by a trapping move."
