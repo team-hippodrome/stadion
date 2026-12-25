@@ -134,6 +134,13 @@ drawn, so another layout can use the same rows. A new string needs a row and its
 - Labels shrink a little to fit their button and hints wrap, but short labels look best. Characters Pop and Unifont
   both lack (hippodrome-utils `assets/font`) show as `?`.
 
+`rules.csv` (`en,es,jp,pt,de,ko,fr,it,note`) holds the texts of Enhancements > Rules, which `Port::TrRule` finds by their
+English text. That text belongs to `src/port/rules/rules.json`: change it there and run `tools/gen_rules.py`, which adds
+an empty row for it and drops the old one. Until the row is filled the launcher shows the English. A text that several rules
+share has one row, so it has to fit all of them; the note names the first. Moves and species have their official names,
+types and trainer classes the literal ones of the in-game tables. An option is a button of about 70 columns (a kanji, kana or
+hangul takes two); a longer one is drawn smaller.
+
 `python3 -m unittest tools/test_launcher_text.py tools/test_launcher_language.py` checks the ids against the code, that
 every language is filled in, and the choice of the language:
 

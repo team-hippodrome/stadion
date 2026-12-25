@@ -16,7 +16,7 @@ namespace Port {
 
 namespace {
 
-using Table = std::map<std::string, std::map<std::string, std::string>, std::less<>>; // id -> language -> cell
+using Table = std::map<std::string, std::map<std::string, std::string>, std::less<>>; // first cell -> language -> cell
 
 // a cell's \n is a line break, like one typed into the cell
 std::string Unescape(std::string cell) {
@@ -24,20 +24,27 @@ std::string Unescape(std::string cell) {
     return cell;
 }
 
-const Table& Strings() {
-    static const Table table = [] {
-        Table t;
-        const auto rows = ParseCsv(ArchiveText("translation/launcher.csv"));
-        if (rows.empty()) {
-            SDL_Log("[launcher] translation/launcher.csv is not in stadion.o2r");
-            return t;
-        }
-        for (size_t r = 1; r < rows.size(); r++) {
-            auto& entry = t[rows[r][0]];
-            for (size_t c = 1; c < rows[0].size() && c < rows[r].size(); c++) entry[rows[0][c]] = Unescape(rows[r][c]);
-        }
+Table ReadTable(const char* path) {
+    Table t;
+    const auto rows = ParseCsv(ArchiveText(path));
+    if (rows.empty()) {
+        SDL_Log("[launcher] %s is not in stadion.o2r", path);
         return t;
-    }();
+    }
+    for (size_t r = 1; r < rows.size(); r++) {
+        auto& entry = t[rows[r][0]];
+        for (size_t c = 0; c < rows[0].size() && c < rows[r].size(); c++) entry[rows[0][c]] = Unescape(rows[r][c]);
+    }
+    return t;
+}
+
+const Table& Strings() { // by id
+    static const Table table = ReadTable("translation/launcher.csv");
+    return table;
+}
+
+const Table& RuleTexts() { // by the English text
+    static const Table table = ReadTable("translation/rules.csv");
     return table;
 }
 
@@ -164,8 +171,14 @@ std::string TrMessage(const std::string& english) {
     return english;
 }
 
+std::string TrRule(const char* english) {
+    const auto row = RuleTexts().find(english);
+    return row == RuleTexts().end() ? english : Cell(row->second, LauncherLanguage());
+}
+
 std::string LauncherTextCharacters(const std::string& code) {
     std::string all;
+    for (const auto& [english, row] : RuleTexts()) all += Cell(row, code);
     for (const auto& [id, row] : Strings()) all += Cell(row, code);
     for (const char* language : hu_language_codes) all += NativeLanguageName(language); // the language page
     return all;

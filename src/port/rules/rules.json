@@ -216,7 +216,7 @@
    "options": [
     {"id": "normal_and_fighting_moves_only", "label": "Normal and Fighting moves only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Decided by the type of the foe's loaded move, with stored power above 0. Hyper Beam, Swift, Tri Attack, Struggle and a released Bide all count. Steel moves in the Kanto Expansion Pak do not."},
     {"id": "all_moves_of_physical_types", "label": "All moves of physical types", "sets": ["gen2"], "detail": "Any move whose type is Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost or Steel, with stored power above 0. Hyper Beam, Swift and Tri Attack count."},
-    {"id": "all_physical_moves_by_move_category", "label": "All physical moves, by move category", "sets": ["modern"], "detail": "Fire Punch, Waterfall, Crabhammer and Bite count; Hyper Beam, Swift, Gust, Tri Attack and SonicBoom do not."}
+    {"id": "all_physical_moves_by_move_category", "label": "All physical moves, by move category", "sets": ["modern"], "detail": "Fire Punch, Waterfall, Crabhammer and Bite count; Hyper Beam, Swift, Gust, Tri Attack and Sonic Boom do not."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -1129,7 +1129,7 @@
    "category": "Types and matchups",
    "options": [
     {"id": "normal", "label": "Normal", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Power 40. Flying Pokémon get the bonus only because their other type is Normal."},
-    {"id": "flying", "label": "Flying", "sets": ["gen2", "modern"], "detail": "Power 40. In modern games it is special; in Stadium 2 physical, as all Flying moves. Whether it hits a target in the air is asked separately."}
+    {"id": "flying", "label": "Flying", "sets": ["gen2", "modern"], "detail": "Power 40. In modern games it is special; in Stadium 2 physical, as all Flying moves. Whether it hits a target in the air is a rule of its own."}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Already Flying in the 1997 Gold and Silver demo."
@@ -1261,7 +1261,7 @@
    "category": "Damage",
    "options": [
     {"id": "0_always", "label": "0, always", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The damage is calculated and then set to 0 on a miss, so Counter fails and Bide adds nothing. A missed trapping move also ends its trap. Crash damage works from this 0, too."},
-    {"id": "0_except_for_jump_kick", "label": "0, except for Jump Kick and Hi Jump Kick", "sets": ["gen2"], "detail": "These two keep the calculated damage, because the crash takes one eighth of it."},
+    {"id": "0_except_for_jump_kick", "label": "0, except for Jump Kick and High Jump Kick", "sets": ["gen2"], "detail": "These two keep the calculated damage, because the crash takes one eighth of it."},
     {"id": "not_applicable", "label": "Not applicable: nothing is calculated on a miss", "sets": ["modern"], "detail": "A missed target is removed before the damage step. Crash damage is a fraction of the maximum HP."}
    ],
    "impl": "battle_engine_mechanics.c:MarkAttackFailed"
@@ -1330,7 +1330,7 @@
    "options": [
     {"id": "few_moves", "label": "Stat, sleep, Bide and Disable moves only, besides misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Moves that go through the damage routine with power 0 clear it: stat changes, sleep moves, Bide, Disable, Mirror Move and Metronome. Conversion, Haze, Roar, Whirlwind, Teleport, Mist, Focus Energy, confusion, healing, Transform, screens, poison, paralysis, Substitute, Mimic, Leech Seed and Splash leave it alone unless their accuracy roll misses. Lost turns and switches also leave it."},
     {"id": "often", "label": "All status moves, charge turns, full paralysis, recharge and send-outs", "sets": ["stadium1"], "detail": "Every one of these stores 0. Turns lost to sleep, freeze or flinching leave the old value, so it can still be countered a turn later."},
-    {"id": "start_of_each_turn_and_every", "label": "Start of each turn and every blocked action, not status moves", "sets": ["gen2"], "detail": "The value is 0 at the start of a turn, when a Pokémon cannot act, after a miss (except Jump Kick and Hi Jump Kick) and after a hit on a Substitute."},
+    {"id": "start_of_each_turn_and_every", "label": "Start of each turn and every blocked action, not status moves", "sets": ["gen2"], "detail": "The value is 0 at the start of a turn, when a Pokémon cannot act, after a miss (except Jump Kick and High Jump Kick) and after a hit on a Substitute."},
     {"id": "not_applicable", "label": "Not applicable: no shared value", "sets": ["modern"], "detail": "Damage is recorded per Pokémon and per hit, so there is nothing to reset."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_battle_phases.c",
@@ -1429,7 +1429,7 @@
   {
    "id": "crit.ai_stats_without_statexp",
    "level": "edgecase",
-   "title": "Critical hit stats of a computer opponent",
+   "title": "Critical hit stats of a COM opponent",
    "question": "Which stats does a critical hit use for a computer-controlled Pokémon?",
    "category": "Critical hits",
    "options": [
@@ -1585,7 +1585,7 @@
    "question": "Does a Pokémon that could not act still take poison, burn and Leech Seed damage?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "damage_is_always_taken_even_after", "label": "Damage is always taken, even after a lost turn", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Sleep, freeze, being held, flinch, recharge and full paralysis do not spare it. In Japanese Red and Green the damage can hit the wrong side after a \"cannot move\" turn; see order.residual_wrong_side."},
+    {"id": "damage_is_always_taken_even_after", "label": "Damage is always taken, even after a lost turn", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Sleep, freeze, being held, flinch, recharge and full paralysis do not spare it. In Japanese Red and Green the damage can hit the wrong side after a \"cannot move\" turn, which is a rule of its own."},
     {"id": "damage_is_taken_except", "label": "Damage is taken, except by a held Pokémon whose trapper switches out", "sets": ["stadium0", "stadium1"], "detail": "The residual step runs after every action, also an empty one. If the trapping Pokémon switches out, the turn ends straight after the switch and the held Pokémon takes nothing."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects; battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance",
@@ -1795,7 +1795,7 @@
    "question": "Are Electric types immune to paralysis from every source?",
    "category": "Paralysis",
    "options": [
-    {"id": "not_altogether", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Thunder Wave, Stun Spore, Glare, Body Slam and Lick work on them. Whether an Electric move's side effect does is a separate switch."},
+    {"id": "not_altogether", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Thunder Wave, Stun Spore, Glare, Body Slam and Lick work on them. Whether an Electric move's side effect does is a rule of its own."},
     {"id": "fully_immune_to_paralysis", "label": "Yes, fully immune", "sets": ["modern"], "detail": "Blocks every source, Body Slam and Stun Spore included. The damage of the move is not affected. The rule dates from Generation 6."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance; battle_engine_move_mechanics.c:BattleEffect_Paralyze"
@@ -1823,7 +1823,7 @@
    "category": "Paralysis",
    "options": [
     {"id": "speed_4", "label": "Speed / 4", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Floored."},
-    {"id": "speed_2", "label": "Speed / 2", "sets": ["modern"], "detail": "Floored. It was a quarter until Generation 6."}
+    {"id": "speed_2", "label": "Speed / 2", "sets": ["modern"], "detail": "Floored. It was a quarter through Generation 6."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyParalysisSpeedCut"
   },
@@ -1844,7 +1844,7 @@
    "id": "par.full_para_interrupts",
    "level": "common",
    "title": "What full paralysis cancels",
-   "question": "Which multi-turn moves end when a Pokémon is fully paralysed?",
+   "question": "Which multi-turn moves end when a Pokémon is fully paralyzed?",
    "category": "Paralysis",
    "options": [
     {"id": "bide_thrash_charging_trapping_fly", "label": "Bide, Thrash, charging, trapping; Fly and Dig stay untouchable", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The attack is cancelled but not the invulnerability. The Pokémon stays untouchable until it completes another charge move, hurts itself in confusion or switches. Rage stays."},
@@ -1980,7 +1980,7 @@
    "category": "Poison",
    "options": [
     {"id": "85", "label": "85%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 216 of 256."},
-    {"id": "90", "label": "90%", "sets": ["modern"], "detail": "That a Poison-type user cannot miss is psn.toxic_user_type_bonus."}
+    {"id": "90", "label": "90%", "sets": ["modern"], "detail": "Whether a Poison-type user can miss is a rule of its own."}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "The bonus for Poison types is also its own toggle, psn.toxic_user_type_bonus."
@@ -2019,7 +2019,7 @@
    "category": "Confusion",
    "options": [
     {"id": "50", "label": "50%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "One random byte per confused turn, 128 of 256 values."},
-    {"id": "33", "label": "33%", "sets": ["modern"], "detail": "33 of 100. It was 50% until Generation 6."}
+    {"id": "33", "label": "33%", "sets": ["modern"], "detail": "33 of 100. It was 50% through Generation 6."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2030,8 +2030,8 @@
    "question": "How is the damage computed when a Pokémon hurts itself?",
    "category": "Confusion",
    "options": [
-    {"id": "power_40_own_attack_against_own", "label": "Power 40, own Attack against own Defense, no random factor", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Physical and typeless: no STAB, no critical hit, no type chart. Current stats count, so stages and the Attack cut of a burn apply. The usual +2 is included."},
-    {"id": "power_40_own_stats", "label": "Power 40, own stats, with a random factor", "sets": ["modern"], "detail": "Power 40 typeless with stat stages and an 85 to 100% random factor. No STAB or critical hit. Burn and screens are separate switches."}
+    {"id": "power_40_own_attack_against_own", "label": "Power 40, own Attack against own Defense, no random factor", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Physical and typeless: no same-type bonus, no critical hit, no type chart. Current stats count, so stages and the Attack cut of a burn apply. The usual +2 is included."},
+    {"id": "power_40_own_stats", "label": "Power 40, own stats, with a random factor", "sets": ["modern"], "detail": "Power 40 typeless with stat stages and an 85 to 100% random factor. No same-type bonus or critical hit. Burn and screens are rules of their own."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2367,7 +2367,7 @@
    "id": "sub.crash_and_confusion_damage",
    "level": "edgecase",
    "title": "Crash damage with a Substitute up",
-   "question": "What takes the damage when a user with a Substitute misses Jump Kick or Hi Jump Kick?",
+   "question": "What takes the damage when a user with a Substitute misses Jump Kick or High Jump Kick?",
    "category": "Substitute",
    "options": [
     {"id": "opponents_substitute", "label": "The opponent's Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The game checks the user's Substitute but then subtracts the damage from the opponent's Substitute. The user loses nothing. Without a Substitute of its own the user is hurt normally."},
@@ -2784,7 +2784,7 @@
    "options": [
     {"id": "full_paralysis_or_a_self_hit", "label": "Full paralysis or a self-hit ends it, the rest pauses it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Full paralysis and a confusion self-hit end the rampage without fatigue confusion. Sleep, freeze, flinching and being held only pause it: it resumes later and still ends in confusion."},
     {"id": "any_lost_turn_ends_it", "label": "Any lost turn ends it, without confusion", "sets": ["gen2"], "detail": "Sleep, freeze, flinching, full paralysis and a confusion self-hit all end it. There is no fatigue confusion then."},
-    {"id": "any_lost_turn_ends_it_the_last_still_confuses", "label": "Any lost turn ends it; on the final turn it still confuses", "sets": ["modern"], "detail": "As above, but a lost final turn still confuses the user, except when the reason is sleep."}
+    {"id": "any_lost_turn_ends_it_the_last_still_confuses", "label": "Any lost turn ends it; on the final turn it still confuses", "sets": ["modern"], "detail": "The same lost turns end it, but a lost final turn still confuses the user, except when the reason is sleep."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3113,12 +3113,12 @@
   {
    "id": "counter.fixed_damage/sonicboom",
    "level": "uncommon",
-   "title": "Counter against SonicBoom",
-   "question": "Can Counter return the 20 damage of SonicBoom?",
+   "title": "Counter against Sonic Boom",
+   "question": "Can Counter return the 20 damage of Sonic Boom?",
    "category": "Counter",
    "options": [
-    {"id": "yes_for_40_damage", "label": "Yes, for 40 damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "SonicBoom is Normal (a physical type in Gen 2) and has stored power above 0."},
-    {"id": "no", "label": "No", "sets": ["modern"], "detail": "SonicBoom is a special move in Gen 9."}
+    {"id": "yes_for_40_damage", "label": "Yes, for 40 damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Sonic Boom is Normal (a physical type in Gen 2) and has stored power above 0."},
+    {"id": "no", "label": "No", "sets": ["modern"], "detail": "Sonic Boom is a special move in Gen 9."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3391,7 +3391,7 @@
    "id": "crash.jump_kick/amount",
    "level": "common",
    "title": "Jump Kick crash damage",
-   "question": "How much does a missed Jump Kick or Hi Jump Kick hurt its user?",
+   "question": "How much does a missed Jump Kick or High Jump Kick hurt its user?",
    "category": "Recoil, crash and drain",
    "options": [
     {"id": "always_1_hp", "label": "Always 1 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The code divides the damage by 8, but the miss has already set it to 0, so the minimum of 1 applies."},
@@ -3506,7 +3506,7 @@
    "id": "heal.recover_bug",
    "level": "uncommon",
    "title": "Healing fails at certain missing HP values",
-   "question": "Do Recover, Softboiled and Rest fail when the user lacks exactly 255, 511 or 767 HP?",
+   "question": "Do Recover, Soft-Boiled and Rest fail when the user lacks exactly 255, 511 or 767 HP?",
    "category": "Healing",
    "options": [
     {"id": "yes_they_fail_at_255_511", "label": "Yes, they fail at 255, 511 and 767 missing HP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "A faulty two-byte comparison takes any difference whose low byte is 255 for full HP."},
@@ -3529,15 +3529,15 @@
   {
    "id": "heal.amounts",
    "level": "edgecase",
-   "title": "Recover and Softboiled healing",
-   "question": "How much do Recover and Softboiled heal?",
+   "title": "Recover and Soft-Boiled healing",
+   "question": "How much do Recover and Soft-Boiled heal?",
    "category": "Healing",
    "options": [
     {"id": "half_of_maximum_hp_rounded_down", "label": "Half of maximum HP, rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Capped at maximum HP."},
-    {"id": "half_of_maximum_hp_rounded_half", "label": "Half of maximum HP, rounded half up", "sets": ["modern"], "detail": "Capped at maximum HP."}
+    {"id": "half_of_maximum_hp_rounded_half", "label": "Half of maximum HP, rounded up", "sets": ["modern"], "detail": "Capped at maximum HP."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Heal",
-   "note": "Rest restores all HP in every version. The PP cut of Recover, Softboiled and Rest to 5 in Gen 9 belongs to pp.table."
+   "note": "Rest restores all HP in every version. The PP cut of Recover, Soft-Boiled and Rest to 5 in Gen 9 belongs to pp.table."
   },
   {
    "id": "sm.amnesia",
@@ -3546,7 +3546,7 @@
    "question": "Which stat does Amnesia raise?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "special_by_2_stages_for_attack", "label": "Special by 2 stages, for attack and defence", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
+    {"id": "special_by_2_stages_for_attack", "label": "Special by 2 stages, for attack and defense", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
     {"id": "special_defense_by_2_stages_only", "label": "Special Defense by 2 stages only", "sets": ["gen2", "modern"], "detail": "Special Attack is unchanged."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat",
@@ -3584,7 +3584,7 @@
    "question": "Which stats does Growth raise?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "special_by_1_stage_for_attack", "label": "Special by 1 stage, for attack and defence", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
+    {"id": "special_by_1_stage_for_attack", "label": "Special by 1 stage, for attack and defense", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gen 1 has one Special stat with both roles."},
     {"id": "special_attack_by_1_stage", "label": "Special Attack by 1 stage", "sets": ["gen2"], "detail": "Special Defense is unchanged."},
     {"id": "attack_and_special_attack_by_1", "label": "Attack and Special Attack by 1 stage each", "sets": ["modern"], "detail": "With one Special stat, that stat is raised."}
    ],
@@ -3598,7 +3598,7 @@
    "question": "Does Haze cure sleep, poison, burn, freeze and paralysis of the opponent?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "cured", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The opponent's status is removed. If it was asleep or frozen it loses its action this turn, see sm.haze_locked_softlock and frz.haze_thaw."},
+    {"id": "cured", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The opponent's status is removed. If it was asleep or frozen it loses its action this turn, though other rules make exceptions."},
     {"id": "kept", "label": "No", "sets": ["gen2", "modern"], "detail": "Haze touches only stat stages."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze"
@@ -3649,7 +3649,7 @@
    "options": [
     {"id": "nothing", "label": "Nothing", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "They print a message and still cost PP. On the Game Boy they can end wild battles."},
     {"id": "force_a_random_switch_but_only", "label": "Force a random switch, but only when acting second", "sets": ["gen2"], "detail": "They have the same late priority as Counter. They fail if the user acts first or no healthy teammate is left. Whirlwind also reaches a target using Fly."},
-    {"id": "force_a_random_switch_and_never", "label": "Force a random switch and never miss", "sets": ["modern"], "detail": "Priority -6. They ignore Protect, Substitute and accuracy, and fail if no healthy teammate is left or the target is using Fly or Dig."}
+    {"id": "force_a_random_switch_and_never", "label": "Force a random switch, whatever the accuracy", "sets": ["modern"], "detail": "Priority -6. They ignore Protect, Substitute and accuracy, and fail if no healthy teammate is left or the target is using Fly or Dig."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ExecuteMoveEffect"
   },
@@ -3759,7 +3759,7 @@
    "category": "Status and stat moves",
    "options": [
     {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "modern", "kep"], "detail": "The user keeps its status. Gen 1 removes its badly poisoned flag, so Toxic becomes ordinary poison."},
-    {"id": "yes", "label": "Yes", "sets": ["stadium1"], "detail": "Both Pokémon are cured with the shipped setting."}
+    {"id": "yes", "label": "Yes", "sets": ["stadium1"], "detail": "Both Pokémon are cured."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
    "note": "The Japanese Red/Green entry was missing; its routine clears only the target's status byte."
@@ -3881,7 +3881,7 @@
    "question": "Does Mist stop stat drops that are side effects of attacks?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "no_only_moves_whose_sole_effect", "label": "No, only moves whose sole effect is a stat drop", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Drops from Acid, Aurora Beam, Bubble, BubbleBeam, Constrict and Psychic go through."},
+    {"id": "no_only_moves_whose_sole_effect", "label": "No, only moves whose sole effect is a stat drop", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Drops from Acid, Aurora Beam, Bubble, Bubble Beam, Constrict and Psychic go through."},
     {"id": "yes_every_drop_caused", "label": "Yes, every drop caused by the foe", "sets": ["gen2", "modern"], "detail": "Drops the user inflicts on itself still happen."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_mechanics.c:HandleMoveEffectFlags",
@@ -3894,7 +3894,7 @@
    "question": "How long does Mist last and whom does it protect?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "the_user_until_it_leaves", "label": "The user, until it leaves", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Fails if already active. Whether Haze ends it is sm.haze_scope/mist."},
+    {"id": "the_user_until_it_leaves", "label": "The user, until it leaves", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Fails if already active. Whether Haze ends it is a rule of its own."},
     {"id": "the_whole_side_for_5_turns", "label": "The whole side, for 5 turns", "sets": ["modern"], "detail": "Haze does not end it and it stays when the user switches."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
@@ -4093,7 +4093,7 @@
    "category": "Secondary effects",
    "options": [
     {"id": "chance_30_percent", "label": "30%: freezes", "sets": ["jp_rg"], "detail": "All Japanese Game Boy versions store the 30% freeze effect."},
-    {"id": "chance_10_percent", "label": "10%: freezes", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2", "modern"], "detail": "In both Stadium games the move data give Blizzard the 30% class and the code lowers it."}
+    {"id": "chance_10_percent", "label": "10%: freezes", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2", "modern"], "detail": "In the Stadium games the move data give Blizzard the 30% class and the code lowers it."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
    "note": "Japanese Yellow also has 30%, except in its three cups."
@@ -4154,7 +4154,7 @@
    "category": "Secondary effects",
    "options": [
     {"id": "none", "label": "No side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Tri Attack is a plain attack."},
-    {"id": "chance_20_percent", "label": "20%: paralysis, freeze or burn at random", "sets": ["gen2", "modern"], "detail": "The chance is rolled after damage, then one of the three is picked with equal odds. No second pick if the target cannot get it. Then one of the three with equal odds. Nothing happens if the target is immune to the pick."}
+    {"id": "chance_20_percent", "label": "20%: paralysis, freeze or burn at random", "sets": ["gen2", "modern"], "detail": "The chance is rolled after damage, then one of the three is picked with equal odds. Nothing happens if the target cannot get it."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -4238,7 +4238,7 @@
    "question": "Can the hit that breaks a Substitute still cause its side effect on the Pokémon behind it?",
    "category": "Secondary effects",
    "options": [
-    {"id": "no_the_breaking_hit_has", "label": "No, the breaking hit has no side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In the Game Boy games and both Stadiums the move's effect is erased when the doll breaks. Modern treats the whole hit as absorbed by the doll."},
+    {"id": "no_the_breaking_hit_has", "label": "No, the breaking hit has no side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In the Game Boy games and the Stadium games the move's effect is erased when the doll breaks. Modern treats the whole hit as absorbed by the doll."},
     {"id": "no_except_for_acid_and_tri", "label": "No, except for Acid and Tri Attack", "sets": ["gen2"], "detail": "The chance is normally rolled before damage, while the doll is still up, and is blocked. Acid rolls a second time and Tri Attack rolls only after damage, so both can affect the target once the doll has broken."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage",
@@ -4251,7 +4251,7 @@
    "question": "How often does Sky Attack make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "never_flinches", "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Sky Attack has no such side effect. Sky Attack runs the flinch step in Stadium 2, but its stored chance is 0."},
+    {"id": "never_flinches", "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Sky Attack has no such side effect. In Stadium 2 it runs the flinch step, but its stored chance is 0."},
     {"id": "30_target_flinches", "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
@@ -5162,7 +5162,7 @@
    "id": "explosion.on_miss",
    "level": "uncommon",
    "title": "User survives Explosion if it breaks a Substitute",
-   "question": "Is there any case where the user of Explosion or Selfdestruct does not faint?",
+   "question": "Is there any case where the user of Explosion or Self-Destruct does not faint?",
    "category": "Individual moves",
    "options": [
     {"id": "survives_breaking_substitute", "label": "Survives if the explosion breaks a Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Breaking the Substitute erases the move's effect before the user faints. The user faints on a miss, against an immune target, against Fly or Dig and when the Substitute holds."},
@@ -5344,7 +5344,7 @@
    "category": "PP and Struggle",
    "options": [
     {"id": "one_fifth_of_base_pp", "label": "One fifth of base PP, at most 7 (40 becomes 61)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Rounded down. Up to three PP Ups per move. Only 40 PP moves are affected by the limit of 7."},
-    {"id": "one_fifth_of_base_pp_no_limit_40_becomes_64", "label": "One fifth of base PP, without the limit of 7 (40 becomes 63)", "sets": ["modern"], "detail": "Up to three PP Ups per move, so 1.6 times the base, at most 63. Struggle cannot be raised."}
+    {"id": "one_fifth_of_base_pp_no_limit_40_becomes_64", "label": "One fifth of base PP, without the limit of 7 (40 becomes 63)", "sets": ["modern"], "detail": "Up to three PP Ups per move, so 1.6 times the base. The game cannot store more than 63. Struggle cannot be raised."}
    ],
    "impl": "pokemon_stats.c:Pokemon_PrepareBattleMon"
   },
@@ -5355,8 +5355,8 @@
    "question": "Do moves have the PP Ups earned by each Pokémon or always the maximum?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "whatever_each_pokemon_has_0", "label": "Whatever each Pokémon has, 0 to 3 per move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The count is stored with each move. Both Stadiums refill PP to that maximum before a battle. Game Boy trainers' Pokémon have none."},
-    {"id": "always_3", "label": "Always 3", "sets": ["modern"], "detail": "The simulator gives every move its full 1.6 times base PP."}
+    {"id": "whatever_each_pokemon_has_0", "label": "Whatever each Pokémon has, 0 to 3 per move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The count is stored with each move. The Stadium games refill PP to that maximum before a battle. Game Boy trainers' Pokémon have none."},
+    {"id": "always_3", "label": "Always 3", "sets": ["modern"], "detail": "Showdown gives every move all three PP Ups."}
    ],
    "impl": "pokemon_stats.c:Pokemon_PrepareBattleMon"
   },
@@ -5527,7 +5527,7 @@
    "category": "Switching",
    "options": [
     {"id": "player_1_first", "label": "Player 1 (the player) first", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Speed is ignored. In Red, Blue and Yellow each linked machine handles its own player first; nothing that happens on entry depends on the order."},
-    {"id": "random", "label": "Random", "sets": ["gen2"], "detail": "Speed is ignored. Residual damage follows after both switches, for the second one to switch first."},
+    {"id": "random", "label": "Random", "sets": ["gen2"], "detail": "Speed is ignored. Residual damage follows after both switches, starting with the side that switched second."},
     {"id": "the_faster_pokemon_first", "label": "The faster Pokémon first", "sets": ["modern"], "detail": "Uses the Speed of the Pokémon that leave; ties are random."}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_InitializeSwitchActions"
@@ -5568,7 +5568,7 @@
     {"id": "game_boy_timer_mix", "label": "Game Boy timer mix, or a shared list in link battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Alone: the hardware divider is added with carry to one byte, which is the result, and subtracted from another. Link: 9 of 10 exchanged bytes are used in turn, then each becomes 5n + 1 mod 256."},
     {"id": "timer_accumulator", "label": "Timer accumulator", "sets": ["stadium0"], "detail": "Each call adds (CPU counter / 5577) mod 65536 * 255 / 65535 to an 8-bit value. The step changes only about every 30 ms, so rolls within one action are related. All values can occur, but an even spread is not proven."},
     {"id": "two_generators_combined_advanced", "label": "Two generators combined, advanced by the CPU timer", "sets": ["stadium1"], "detail": "x * 0x41C64E6D + 0x303B combined by exclusive or with a 16-bit shift register, both advanced 0 to 255 steps per call. The low byte is the result and is evenly spread."},
-    {"id": "ten_bytes_each_stepping_by_5n", "label": "Ten bytes, each stepping by 5n + 1", "sets": ["gen2"], "detail": "Ten bytes from 0 to 254 are made from a seed and used in turn; after ten calls each becomes 5n + 1 mod 256. Every tenth roll is therefore related."},
+    {"id": "ten_bytes_each_stepping_by_5n", "label": "Ten bytes, each stepping by 5n + 1", "sets": ["gen2"], "detail": "Ten bytes from 0 to 254 are made from a seed and used in turn; after ten calls each becomes 5n + 1 mod 256. Each roll is therefore related to the one ten rolls before."},
     {"id": "high_quality_generator", "label": "Modern high quality generator", "sets": ["modern"], "detail": "32-bit outputs scaled to the needed range, with no noticeable bias."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Random; battle_engine_mechanics.c:Battle_RandomAccuracy",
@@ -5578,7 +5578,7 @@
   {
    "id": "rng.com_separate",
    "level": "edgecase",
-   "title": "Random numbers for computer decisions",
+   "title": "Random numbers for the COM's decisions",
    "question": "Do the choices of the computer use the same random numbers as the battle?",
    "category": "Random numbers",
    "options": [
@@ -5634,7 +5634,7 @@
    "category": "Rules and clauses",
    "options": [
     {"id": "the_player_loses_in_link_both", "label": "The player loses; in link both sides lose", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The party of the player is tested first in both faint routines. Each linked Game Boy therefore shows a loss for its own player. There is no draw."},
-    {"id": "the_explosion_user_loses", "label": "The side that used Explosion loses", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The side whose Pokémon used Self-Destruct or Explosion loses (seen in Stadium 1's code as it runs). No other move or damage takes both last Pokémon at once here: a battle is over as soon as one side has none left."}
+    {"id": "the_explosion_user_loses", "label": "The side that used Explosion loses", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The side whose Pokémon used Self-Destruct or Explosion loses (seen in Stadium 1's code as it runs). In Stadion no other move or damage takes both last Pokémon at once: a battle is over as soon as one side has none left."}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_CompleteFaintPresentation; battle_engine_battle_phases.c:BattleScene_PrepareWinnerPresentation",
    "uncertain": ["stadium0"],
@@ -5687,7 +5687,7 @@
    "options": [
     {"id": "points_per_move_from_up", "label": "Points per move from up to three simple rules, random among the best", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Every move starts at 10 points and the lowest number wins: +5 for status moves on a target with a status, -1 for set-up moves at one moment, -1 super effective, +1 not very effective if another kind of move exists. The disabled move is ruled out. The rules used depend on the trainer class, told by the trainer's name; any other name judges status moves and types."},
     {"id": "the_same_system_with_a_fourth", "label": "The same system with a fourth rule and many more checks", "sets": ["kep"], "detail": "It also avoids moves that would fail and favours healing below half HP, status moves and Dream Eater on a sleeping target. Neutral attacks get the same bonus as super effective ones because of a wrong comparison."},
-    {"id": "a_fixed_list_of_priorities", "label": "A fixed list of priorities", "sets": ["stadium0"], "detail": "It heals, sets up, uses Toxic or Leech Seed, paralyses, puts to sleep, lowers a stat, then attacks: a move that does more than half of the opponent's HP, a stat raise, an explosion when nearly beaten, or the strongest move. It knows the player's moves once it has seen them and guesses the stats from the species. In Free Battle on Easy, and by a smaller amount on Normal, luck decides more of its team."},
+    {"id": "a_fixed_list_of_priorities", "label": "A fixed list of priorities", "sets": ["stadium0"], "detail": "It heals, sets up, uses Toxic or Leech Seed, paralyzes, puts to sleep, lowers a stat, then attacks: a move that does more than half of the opponent's HP, a stat raise, an explosion when nearly beaten, or the strongest move. It knows the player's moves once it has seen them and guesses the stats from the species. In Free Battle on Easy, and by a smaller amount on Normal, luck decides more of its team."},
     {"id": "score_from_an_exchange_of_damage", "label": "Score from an exchange of damage, weighted by trainer", "sets": ["stadium1", "modern"], "detail": "Own damage, expected damage in return, accuracy and side effects are added up with the weights of the profile. Ties are random, and some profiles take the second-best move at times. There are 80 profiles, one per trainer; Hard, Normal and Easy in Free Battle are three of them."},
     {"id": "score_for_every_move_of_every", "label": "Score for every move of every Pokémon in the team", "sets": ["gen2"], "detail": "Stadium 2's method, reduced to the moves and effects of Gen 1: every move of the Pokémon in battle and every switch to a teammate is scored by the damage dealt and taken and by the side effect, and the best is played. Every trainer has the same, neutral profile. Ties are random."}
    ],
@@ -5702,7 +5702,7 @@
    "category": "COM behaviour",
    "options": [
     {"id": "the_next_living_pokemon_in_party", "label": "The next living Pokémon in party order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The scan starts at slot 1 and skips fainted Pokémon and the active one. Voluntary switches use the same order."},
-    {"id": "the_best_match_up_relaxing", "label": "By a list of demands, relaxed until one fits", "sets": ["stadium0"], "detail": "First it wants a better match-up, no sleep or Toxic, Explosion or Selfdestruct, the higher Speed, at least 55% HP and no freeze. The demands are dropped one by one, the match-up first, until a living Pokémon passes. Of several, the last in the party comes in."},
+    {"id": "the_best_match_up_relaxing", "label": "By a list of demands, relaxed until one fits", "sets": ["stadium0"], "detail": "First it wants a Pokémon with a better match-up, neither asleep nor badly poisoned, that knows Explosion or Self-Destruct, is faster, has at least 55% HP and is not frozen. The demands are dropped one by one, the match-up first, until a living Pokémon passes. Of several, the last in the party comes in."},
     {"id": "best_match_up_or_a_random", "label": "Best match-up or a random one, depending on the trainer", "sets": ["stadium1", "modern"], "detail": "Trainer profiles with flag 0x80 score every candidate; the others take a random living Pokémon. If both active Pokémon fainted, a bug can return the wrong slot, and a random living Pokémon is taken if that one has fainted."},
     {"id": "the_best_scoring_pokemon_and_move", "label": "The best-scoring Pokémon and move together", "sets": ["gen2"], "detail": "Every living Pokémon is scored with each of its moves, and the best comes in. Stadium 2's trainer profiles are left out."}
    ],
@@ -5717,7 +5717,7 @@
    "options": [
     {"id": "only_juggler_agatha_and_cooltrainer_f", "label": "Only Juggler, Agatha and Cooltrainer F", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Juggler 25% per turn, Agatha 8% per turn, Cooltrainer F whenever HP is below 1/5. The next living Pokémon comes in, without regard to the match-up. Red and Blue allow it also while the Pokémon is locked in a move."},
     {"id": "the_same_three_with_other_chances", "label": "The same three, with other chances", "sets": ["kep"], "detail": "Juggler 25%, Agatha 10%, Cooltrainer F 25% when HP is below 1/5. The next living Pokémon comes in."},
-    {"id": "when_frozen_badly_poisoned_asleep", "label": "When frozen, badly poisoned, asleep, or for a better match-up", "sets": ["stadium0"], "detail": "Freeze and Toxic force a search for a replacement; sleep does so while evasion is below +3. Otherwise a teammate with 40% HP or more must beat the damage ratio by 0.5, or by 10 on Easy. That falls by 0.05 per turn and returns to 10 after a switch."},
+    {"id": "when_frozen_badly_poisoned_asleep", "label": "When frozen, badly poisoned, asleep, or for a better match-up", "sets": ["stadium0"], "detail": "Freeze and Toxic force a search for a replacement; sleep does so while evasion is below +3. Otherwise a teammate with 40% HP or more must beat the damage ratio by a margin: 0.5 at first, or 10 on Easy, then 0.05 less each turn. After a switch the margin is 10 for everyone."},
     {"id": "by_a_probability_from_comparing_match", "label": "By a probability from comparing match-ups", "sets": ["stadium1", "modern"], "detail": "The best teammate is compared with staying in, and the score is the chance out of 255 to switch. Trainers without profile flag 0x40 never switch by choice."},
     {"id": "when_a_switch_scores_higher_than", "label": "When a switch scores higher than every move", "sets": ["gen2"], "detail": "Switches are scored together with moves, for Gen 1 and one neutral trainer profile."}
    ],
@@ -5748,7 +5748,7 @@
    "options": [
     {"id": "no_it_judges_the_pokemon", "label": "No, it judges the Pokémon in battle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The Game Boy COM does not need to guess, because it chooses after the player has switched."},
     {"id": "yes_for_trainers_whose_profile_allows", "label": "Yes, for trainers whose profile allows it", "sets": ["stadium1", "modern"], "detail": "With profile flag 4 it works out the player's best switch, rolls whether the player will make it, and then may aim at that Pokémon."},
-    {"id": "yes_unless_the_trainers_profile_forbids", "label": "Yes, unless the trainer's profile forbids it", "sets": ["gen2"], "detail": "In Stadium 2 profile flag 4 turns the prediction off. The one neutral profile used here does not have it, so the computer always expects switches."}
+    {"id": "yes_unless_the_trainers_profile_forbids", "label": "Yes, unless the trainer's profile forbids it", "sets": ["gen2"], "detail": "In Stadium 2 profile flag 4 turns the prediction off. The one neutral profile used here does not have it, so the COM always expects switches."}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseAction"
   },
@@ -5761,7 +5761,7 @@
    "options": [
     {"id": "no_choice_a_fixed_party", "label": "No choice: a fixed party in a fixed order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The first living Pokémon is always sent."},
     {"id": "by_match_up_with_special_rules", "label": "By match-up, with some luck", "sets": ["stadium0"], "detail": "Every Pokémon is scored against all of the player's, by type, accuracy, Speed and healing moves. Then the one with the best damage ratio leads half of the time. Stadium 0's special rules for a dozen of its own trainers are left out."},
-    {"id": "by_match_up_only_the_trainer", "label": "By match-up; only the trainer profile changes the choice", "sets": ["stadium1", "modern"], "detail": "Three of six Pokémon are scored against the player's team. No trainer is named in the code."},
+    {"id": "by_match_up_only_the_trainer", "label": "By match-up; only the trainer profile changes the choice", "sets": ["stadium1", "modern"], "detail": "Three of the six Pokémon are chosen by scoring them against the player's team. No trainer is named in the code."},
     {"id": "by_match_up_with_nine_profile", "label": "By match-up, with nine profile flags", "sets": ["gen2"], "detail": "Each Pokémon is scored against the player's, teams whose members resist the same types score lower, one of the best four teams of three is taken and its best scorer leads. Stadium 2's nine profile flags are left out."}
    ],
    "impl": "battle_engine_com_decision_logic.c:func_843831A0; battle_engine_main.c:Battle_SelectComRoster"
@@ -5775,7 +5775,7 @@
    "category": "COM behaviour",
    "options": [
     {"id": "the_first_table", "label": "Red and Blue table", "sets": ["jp_rg", "intl_rb"], "detail": "Rocker, Lt. Surge, Blaine and Sabrina judge moves by type like the other strong classes."},
-    {"id": "four_classes_ignore_types", "label": "Yellow table: four classes ignore types", "sets": ["yellow"], "detail": "Rocker, Lt. Surge, Blaine and Sabrina use only the rule about status moves. Their items also changed; those are separate switches."},
+    {"id": "four_classes_ignore_types", "label": "Yellow table: four classes ignore types", "sets": ["yellow"], "detail": "Rocker, Lt. Surge, Blaine and Sabrina use only the rule about status moves."},
     {"id": "every_class_has_the_type_rule", "label": "Expansion Pak table: every class has the first rule", "sets": ["kep"], "detail": "The type rule is used by Sailor, Pokemaniac, Burglar, Engineer, Fisher, Swimmer, Beauty, Rocker, the Cooltrainers, Giovanni, the gym leaders, the later rivals, the Elite Four, Oak and Chief. Scientists, Cooltrainers, Misty, Erika, Koga, Sabrina, the champion, Lorelei, Agatha, Lance, Oak and Chief also have the fourth rule."},
     {"id": "not_applicable", "label": "Not applicable: no trainer classes with rule lists", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The Stadium COMs use profiles or levels instead."}
    ],
@@ -5819,7 +5819,7 @@
    "category": "COM behaviour",
    "options": [
     {"id": "that_of_the_next_move", "label": "That of the next move in the move list (bug)", "sets": ["stadium0"], "detail": "The table is read one entry too far, so each move is rated with the accuracy of the move after it."},
-    {"id": "that_of_the_right_move", "label": "That of the right move", "sets": ["stadium1", "gen2"], "detail": "Both games read the correct entry."},
+    {"id": "that_of_the_right_move", "label": "That of the right move", "sets": ["stadium1", "gen2"], "detail": "Stadium 1 and 2 read the correct entry."},
     {"id": "not_applicable", "label": "Not applicable: accuracy is never considered", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "The Game Boy COM does not read accuracy and does not pick a team; Showdown has no COM."}
    ],
    "impl": "battle_engine_com_decision_logic.c:func_843831A0"
@@ -5828,7 +5828,7 @@
    "id": "crit.received_crit_ai",
    "level": "edgecase",
    "depends_on": {"ai.move_choice": "a_fixed_list_of_priorities"},
-   "title": "Computer opponent and critical hits it took",
+   "title": "COM and critical hits it took",
    "question": "Does the computer count damage from a critical hit only at half when it remembers it?",
    "category": "COM behaviour",
    "options": [
@@ -5913,7 +5913,7 @@
    "category": "Messages",
    "options": [
     {"id": "no_the_animation_plays", "label": "No, the animation plays on the doll", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "The charge animation ignores the Substitute."},
-    {"id": "yes_the_doll_is_hidden", "label": "Yes, the doll is hidden for a moment", "sets": ["yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "The doll is removed before the animation and comes back afterward. Yellow does this around the animation; both Stadiums and Stadium 2 swap the model before the user acts."}
+    {"id": "yes_the_doll_is_hidden", "label": "Yes, the doll is hidden for a moment", "sets": ["yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "The doll is removed before the animation and comes back afterward. Yellow does this around the animation; the Stadium games swap the model before the user acts."}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_RevealSubstituteForAction",
    "uncertain": ["stadium0"],
@@ -6032,7 +6032,7 @@
    "options": [
     {"id": "no_only_the_opponents_side_has", "label": "No, only the opponent's side has an animation", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "The opponent's HP display shakes when the player causes the status. The other way round only the text is printed."},
     {"id": "yes_the_screen_shakes", "label": "Yes, the screen shakes", "sets": ["yellow"], "detail": "The opponent's side keeps its own shake. Japanese Yellow does the same."},
-    {"id": "neither_side_shakes", "label": "No, neither display shakes", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both Stadiums and Stadium 2 treat the two sides alike and have no such shake."}
+    {"id": "neither_side_shakes", "label": "No, neither display shakes", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The Stadium games treat the two sides alike and have no such shake."}
    ]
   },
   {
