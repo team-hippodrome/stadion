@@ -298,12 +298,12 @@ static s32 PlayerPicksMimic(const BattleMonRuntime* user) {
 s32 PortRule_MimicMove(BattleMonRuntime* user, BattleMonRuntime* target) {
     SideMemory* side = &sSide[SideOf(user)];
 
-    if (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_METRONOME_MIMIC_MIRROR_MOVE) &&
+    if (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_TRANSFORM) &&
         (user->uniqueStatusFlags & UNIQUE_STATUS_TRANSFORM)) {
         return 0;
     }
     if (RULE_IS(SM_MIMIC_CHOICE_MODES, THE_LAST_MOVE_THE_TARGET_USED)) {
-        if (LastIsCalled(target) && !RULE_IS(SM_MIMIC_COPIES_ANYTHING, NONE)) {
+        if (LastIsCalled(target) && RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE)) {
             return 0;
         }
         return target->lastMove;
@@ -316,11 +316,11 @@ s32 PortRule_MimicMove(BattleMonRuntime* user, BattleMonRuntime* target) {
 
 s32 PortRule_MimicRefuses(BattleMonRuntime* user, s32 move) {
     if (move == STRUGGLE && (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE) ||
-                             RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_METRONOME_MIMIC_MIRROR_MOVE))) {
+                             RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_TRANSFORM))) {
         return TRUE;
     }
-    if (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_METRONOME_MIMIC_MIRROR_MOVE) &&
-        (move == METRONOME || move == MIMIC || move == MIRROR_MOVE || move == TRANSFORM)) {
+    if (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_TRANSFORM) &&
+        (move == MIMIC || move == TRANSFORM)) {
         return TRUE;
     }
     return RULE_IS(SM_MIMIC_DUPLICATE, NO_IT_FAILS) && KnowsMove(user, move);

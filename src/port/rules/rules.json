@@ -11,7 +11,13 @@
     { "id": "stadium0", "name": "Stadium 0", "short": "S0", "preset": true },
     { "id": "stadium1", "name": "Stadium 1", "short": "S1", "preset": true },
     { "id": "gen2", "name": "Gen 2", "short": "Gen 2", "preset": true },
-    { "id": "modern", "name": "Modern", "short": "Modern", "preset": true },
+    {
+      "id": "modern",
+      "name": "Modern",
+      "short": "Modern",
+      "preset": true,
+      "note": "Scarlet/Violet as in Pokémon Showdown. A move that is not in Scarlet/Violet follows Sword/Shield, or else Sun/Moon. Mirror Move, Mimic and Metronome follow Sun/Moon."
+    },
     {
       "id": "kep",
       "name": "Kanto Expansion Pak",
@@ -8849,8 +8855,8 @@
           "detail": "Moves the target called through Metronome or Mirror Move leave no record and cannot be copied either."
         },
         {
-          "id": "struggle_metronome_mimic_mirror_move",
-          "label": "Struggle, Metronome, Mimic, Mirror Move and Transform",
+          "id": "struggle_mimic_and_transform",
+          "label": "Struggle, Mimic and Transform",
           "sets": ["modern"],
           "detail": "Mimic also fails if its user is transformed."
         }
@@ -11506,6 +11512,7 @@
             "stadium0",
             "stadium1",
             "gen2",
+            "modern",
             "kep"
           ],
           "detail": "All of the first 165 moves that are not excluded can be drawn."
@@ -11513,8 +11520,8 @@
         {
           "id": "no_30_of_the_old_moves",
           "label": "No, 30 of the old moves are out",
-          "sets": ["modern"],
-          "detail": "129 of the 165 can be called; with the dropped moves allowed again it would be 159."
+          "sets": [],
+          "detail": "As in Scarlet/Violet: 129 of the 165 can be called, instead of 159."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_Effect_Metronome"

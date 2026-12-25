@@ -84,6 +84,10 @@ def metronome(rolls, *moves, b=None):
                   Battle_Random_at_Battle_Effect_Metronome=rolls)
 
 
+CALLER_IS_LAST = ("sm.mimic_choice_modes=the_last_move_the_target_used "
+                  "move.called_move_leaves_no_last_move=metronome_or_mirror_move_itself")
+
+
 def mirror(a_moves, b_move, b_again, **more):
     return versus(two(*a_moves, **SLOW), lax(b_move, b_again, **QUICK), "m0 m0", "m0 m1", **more)
 
@@ -151,12 +155,18 @@ BATTLES = {
                     {"the_pp_left_in_mimics_slot": 9, "5_pp": 5, "the_full_base_pp": 40}),
     "sm.mimic/accuracy": (versus(two(MIMIC), lax(SPLASH_), "m0", "m0", Battle_RandomAccuracy=255), a("move1"),
                           {"rolls_accuracy": MIMIC, "never_misses": SPLASH_}),
-    # a mimics a Struggle, then a Metronome
+    # a mimics a Struggle, then a Metronome; by the last move, a Metronome and a Mirror Move that have called another
     "sm.mimic_copies_anything": (versus(two(MIMIC, MIMIC, **QUICK), [lax(STRUGGLE, **SLOW), lax(METRONOME, **SLOW)],
-                                        "m0 m1", "m0 s1"),
-                                 lambda s: (s["all"][2]["0.rt.move1"], s["all"][2]["0.rt.move2"]),
-                                 {"none": (STRUGGLE, METRONOME), "struggle": (MIMIC, METRONOME),
-                                  "struggle_metronome_mimic_mirror_move": (MIMIC, MIMIC)}),
+                                        "m0 m1", "m0 s1").also(
+                                     versus(two(MIMIC, **SLOW), lax(METRONOME, **QUICK), "m0", "m0", rules=CALLER_IS_LAST,
+                                            Battle_Random_at_Battle_Effect_Metronome=SPLASH_),
+                                     versus(two(TACKLE, MIMIC, atk=50, **SLOW), lax(SPLASH_, MIRROR_MOVE, **QUICK), "m0 m1",
+                                            "m0 m1", rules=CALLER_IS_LAST)),
+                                 lambda s: (s["all"][2]["0.rt.move1"], s["all"][2]["0.rt.move2"],
+                                            s["also"][0]["0.rt.move1"], s["also"][1]["0.rt.move2"]),
+                                 {"none": (STRUGGLE, METRONOME, METRONOME, MIRROR_MOVE),
+                                  "struggle": (MIMIC, METRONOME, MIMIC, MIMIC),
+                                  "struggle_mimic_and_transform": (MIMIC, METRONOME, METRONOME, MIRROR_MOVE)}),
     "sm.haze_scope/disable": (disable([DISABLE, HAZE], chansey(SPLASH_, **SLOW), "m0 m1", "m0 m0"),
                               lambda s: s["1.rt.unk_52"] != 0, {"yes_for_both_sides": False, "no": True}),
     "sm.haze_scope/focus_energy": (haze_after(FOCUS_ENERGY), flag(a("unk_4D"), 0x04),
