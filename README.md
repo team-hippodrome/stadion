@@ -39,6 +39,7 @@ To download the game, please see the [latest release](https://github.com/team-hi
 - Hue editor to change your Pokemon's hue without changing its nickname.
 - Move descriptions: Press the D pad to get a description of moves.
 - Watch Pokemon Showdown replays in-game.
+- Highly Customizable mechanics rules: from gen1 purist to modern Pokemon.
 
 ## Acknowledgments
 - The [decompilation contributors](https://github.com/michiiik/pokestadium).
