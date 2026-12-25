@@ -30,7 +30,6 @@ void Rules_Reset(void) {
         Rules_RageReset(side);
     }
     sSubstituteHp = sSubstituteLost = -1;
-    Rules_ResidualReset();
     Rules_RecoilReset();
 }
 
@@ -69,7 +68,6 @@ s32 Rules_SubstituteLost(void) {
 // a turn begins, with moves or with a switch
 void Rules_MemoryTurn(void) {
     sDamage.turn++;
-    Rules_ResidualTurnBegins();
 }
 
 // one side's action begins

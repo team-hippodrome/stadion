@@ -758,6 +758,7 @@ void BattleEffect_Thrash(void) {
     sBattleUser->moveCache.effect = 0;
     sBattleUser->immobilizedReason |= IMMOBILIZED_THRASHING;
     sBattleUser->effectTurnsLeft = (PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 1) + 2; // PORT: Showdown replay
+    sBattleUser->effectTurnsLeft = PortRule_RampageTurns(sBattleUser->effectTurnsLeft); // PORT: battle rules
 }
 
 /*
@@ -872,6 +873,8 @@ void BattleEffect_TwoTurnMove(void) {
 
     BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
 
+    PortRule_ChargeTurn(sBattleUser); // PORT: battle rules
+
     switch (sBattleUser->moveCache.moveId) {
         case RAZOR_WIND:
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[2], -0x51, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
@@ -912,6 +915,9 @@ void BattleEffect_Trap(void) {
          ((sBattleTarget->types[0] != GHOST) && (sBattleTarget->types[1] != GHOST)))) {
         if (PortRule_TrappingHitCancelsRecharge()) { // PORT: battle rules
             sBattleTarget->volatileStatusFlags &= (0xFFFF & ~VOLATILE_STATUS_RECHARGE);
+        }
+        if (PortRule_TrapStarts(sBattleUser, sBattleTarget)) { // PORT: battle rules
+            return;
         }
         sBattleUser->immobilizedReason |= IMMOBILIZED_TRAPPING;
         rng = PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 3; // PORT: Showdown replay

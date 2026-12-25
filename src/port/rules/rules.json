@@ -84,18 +84,6 @@
    "note": "Types are copied into the team record, so a change must reach that record as well as the species data."
   },
   {
-   "id": "charge.toxic_hits_dig_fly/earthquake",
-   "level": "top",
-   "title": "Earthquake against Dig",
-   "question": "Can Earthquake hit a Pokémon underground?",
-   "category": "Two-turn moves",
-   "options": [
-    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Earthquake has no special case."},
-    {"id": "yes_with_double_damage", "label": "Yes, with double damage", "sets": ["gen2", "modern"], "detail": "Earthquake hits a target on Dig and does twice the damage."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
-  },
-  {
    "id": "stat.special_split",
    "level": "top",
    "title": "One Special stat or Sp. Atk and Sp. Def",
@@ -162,8 +150,8 @@
    "question": "Can the target of a trapping move use its own moves?",
    "category": "Trapping moves",
    "options": [
-    {"id": "cannot_move", "label": "No, it cannot use any move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "\"Can't move\" every turn while the hold lasts, whatever the Speed order. It may still switch."},
-    {"id": "moves_normally", "label": "Yes, it acts normally", "sets": ["gen2", "modern"], "detail": "Trapping only prevents switching."}
+    {"id": "cannot_move", "label": "No, it cannot use any move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "\"Can't move\" every turn while the hold lasts, whatever the Speed order. It may still switch.", "works": true},
+    {"id": "moves_normally", "label": "Yes, it acts normally", "sets": ["gen2", "modern"], "detail": "Trapping only prevents switching.", "works": true}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -174,9 +162,9 @@
    "question": "How many turns does a trapping move last?",
    "category": "Trapping moves",
    "options": [
-    {"id": "2_5_turns_mostly_2", "label": "2-5 turns, mostly 2 or 3", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "2 and 3 attacks at 3/8 each, 4 and 5 at 1/8 each, first hit included. Two random bits are drawn, and once more if the result is 2 or 3."},
-    {"id": "2_5_turns_of_damage_all", "label": "2-5 turns of damage, all equally likely", "sets": ["gen2"], "detail": "Counter 3-6, lowered at the end of each turn; the last step only releases the target. The turn of use counts."},
-    {"id": "4_or_5_turns_of_damage", "label": "4 or 5 turns of damage, equally likely", "sets": ["modern"], "detail": "Counter 5 or 6, lowered at the end of each turn, with damage while it is above 0."}
+    {"id": "2_5_turns_mostly_2", "label": "2-5 turns, mostly 2 or 3", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "2 and 3 attacks at 3/8 each, 4 and 5 at 1/8 each, first hit included. Two random bits are drawn, and once more if the result is 2 or 3.", "works": true},
+    {"id": "2_5_turns_of_damage_all", "label": "2-5 turns of damage, all equally likely", "sets": ["gen2"], "detail": "Counter 3-6, lowered at the end of each turn; the last step only releases the target. The turn of use counts.", "works": true},
+    {"id": "4_or_5_turns_of_damage", "label": "4 or 5 turns of damage, equally likely", "sets": ["modern"], "detail": "Counter 5 or 6, lowered at the end of each turn, with damage while it is above 0.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Trap"
   },
@@ -187,9 +175,9 @@
    "question": "Who may switch out while Wrap, Bind, Clamp or Fire Spin is running?",
    "category": "Trapping moves",
    "options": [
-    {"id": "both_may_switch", "label": "Both sides may switch", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The held Pokémon can switch out (or use an item where items exist), and so can the trapper. Either one leaving ends the hold."},
-    {"id": "target_may_not", "label": "The target may not switch, the user may", "sets": ["gen2"], "detail": "The user leaving ends the trap. Roar and Whirlwind still force the target out."},
-    {"id": "target_may_not_unless_ghost", "label": "The target may not switch unless it is a Ghost type", "sets": ["modern"], "detail": "The user may switch, which ends the trap. Teleport, Roar and Whirlwind still get the target out."}
+    {"id": "both_may_switch", "label": "Both sides may switch", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The held Pokémon can switch out (or use an item where items exist), and so can the trapper. Either one leaving ends the hold.", "works": true},
+    {"id": "target_may_not", "label": "The target may not switch, the user may", "sets": ["gen2"], "detail": "The user leaving ends the trap. Roar and Whirlwind still force the target out.", "works": true},
+    {"id": "target_may_not_unless_ghost", "label": "The target may not switch unless it is a Ghost type", "sets": ["modern"], "detail": "The user may switch, which ends the trap. Teleport, Roar and Whirlwind still get the target out.", "works": true}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_mechanics.c:Battle_ResetTransientRuntimeState"
   },
@@ -200,9 +188,9 @@
    "question": "How much damage does a trapping move do after its first hit?",
    "category": "Trapping moves",
    "options": [
-    {"id": "the_first_hits_damage_every_turn", "label": "The first hit's damage every turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The same number is applied again without a new accuracy, critical, random or type step."},
-    {"id": "1_16_of_maximum_hp_every", "label": "1/16 of maximum HP every turn", "sets": ["gen2"], "detail": "floor(max HP / 16) at the end of the turn, in addition to the move's own hit."},
-    {"id": "1_8_of_maximum_hp_every", "label": "1/8 of maximum HP every turn", "sets": ["modern"], "detail": "floor(max HP / 8), minimum 1, at the end of the turn, in addition to the move's own hit."}
+    {"id": "the_first_hits_damage_every_turn", "label": "The first hit's damage every turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The same number is applied again without a new accuracy, critical, random or type step.", "works": true},
+    {"id": "1_16_of_maximum_hp_every", "label": "1/16 of maximum HP every turn", "sets": ["gen2"], "detail": "floor(max HP / 16) at the end of the turn, in addition to the move's own hit.", "works": true},
+    {"id": "1_8_of_maximum_hp_every", "label": "1/8 of maximum HP every turn", "sets": ["modern"], "detail": "floor(max HP / 8), minimum 1, at the end of the turn, in addition to the move's own hit.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -1534,8 +1522,8 @@
    "question": "Does a Pokémon that knocks out the foe still take its own poison, burn or Leech Seed damage that turn?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "a_knockout_spares_the_attacker", "label": "A knockout spares the attacker its residual damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "As soon as the target has 0 HP the residual step of the attacker is skipped. In Generation 2 the shared end-of-turn effects, such as weather and Leftovers, still run."},
-    {"id": "a_knockout_does_not_spare", "label": "A knockout does not spare the attacker", "sets": ["modern"], "detail": "The survivor takes its damage at the end of the turn, before the replacement comes in."}
+    {"id": "a_knockout_spares_the_attacker", "label": "A knockout spares the attacker its residual damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "As soon as the target has 0 HP the residual step of the attacker is skipped. In Generation 2 the shared end-of-turn effects, such as weather and Leftovers, still run.", "works": true},
+    {"id": "a_knockout_does_not_spare", "label": "A knockout does not spare the attacker", "sets": ["modern"], "detail": "The survivor takes its damage at the end of the turn, before the replacement comes in.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects"
   },
@@ -1546,8 +1534,8 @@
    "question": "If a Pokémon faints, does the other one still get its action?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "the_turn_ends_the_other_pokemon", "label": "The turn ends; the other Pokémon loses its action", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "This also holds for faints from recoil, crash or residual damage. The lost action costs no PP. In Generation 2 the shared end-of-turn effects still run."},
-    {"id": "the_other_pokemon_still_acts", "label": "The other Pokémon still acts", "sets": ["modern"], "detail": "A move aimed at the fainted foe fails and costs PP; moves on the user, such as Recover or Swords Dance, work. Hyper Beam without a target causes no recharge."}
+    {"id": "the_turn_ends_the_other_pokemon", "label": "The turn ends; the other Pokémon loses its action", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "This also holds for faints from recoil, crash or residual damage. The lost action costs no PP. In Generation 2 the shared end-of-turn effects still run.", "works": true},
+    {"id": "the_other_pokemon_still_acts", "label": "The other Pokémon still acts", "sets": ["modern"], "detail": "A move aimed at the fainted foe fails and costs PP; moves on the user, such as Recover or Swords Dance, work. Hyper Beam without a target causes no recharge.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_CompleteFaintPresentation; battle_engine_battle_phases.c:BattleScene_PhaseResidualDamageFaintCheck"
   },
@@ -1558,20 +1546,21 @@
    "question": "Do poison, burn and Leech Seed act after the own action of a Pokémon or at the end of the turn?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "right_after_each_pokemons_own_action", "label": "Right after each Pokémon's own action", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Pokémon that just acted takes its poison or burn, then its Leech Seed, also when its action was lost. A slower Pokémon can be knocked out before its own damage is due."},
-    {"id": "at_the_end_of_the_turn", "label": "At the end of the turn, after both actions", "sets": ["modern"], "detail": "One residual phase after both Pokémon have acted. A Pokémon switched in voluntarily that turn also takes it."}
+    {"id": "right_after_each_pokemons_own_action", "label": "Right after each Pokémon's own action", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Pokémon that just acted takes its poison or burn, then its Leech Seed, also when its action was lost. A slower Pokémon can be knocked out before its own damage is due.", "works": true},
+    {"id": "at_the_end_of_the_turn", "label": "At the end of the turn, after both actions", "sets": ["modern"], "detail": "One residual phase after both Pokémon have acted. A Pokémon switched in voluntarily that turn also takes it.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ResolveMonAction"
   },
   {
    "id": "order.residual_order",
    "level": "uncommon",
+   "depends_on": {"order.end_of_turn_timing": "at_the_end_of_the_turn"},
    "title": "Order of poison, burn and Leech Seed",
    "question": "Which residual damage comes first?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "each_pokemon_poison_or_burn_first", "label": "Each Pokémon: poison or burn first, then Leech Seed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Runs for one Pokémon at a time, after its own action. Generation 2 continues with Nightmare and Curse and checks for a faint after each step."},
-    {"id": "leech_seed_for_both_pokemon_first", "label": "Leech Seed for both Pokémon first, then poison, then burn", "sets": ["modern"], "detail": "Weather comes before Leech Seed, trapping damage after burn. Within one step the faster Pokémon goes first."}
+    {"id": "each_pokemon_poison_or_burn_first", "label": "Each Pokémon: poison or burn first, then Leech Seed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Runs for one Pokémon at a time, after its own action. Generation 2 continues with Nightmare and Curse and checks for a faint after each step.", "works": true},
+    {"id": "leech_seed_for_both_pokemon_first", "label": "Leech Seed for both Pokémon first, then poison, then burn", "sets": ["modern"], "detail": "Weather comes before Leech Seed, trapping damage after burn. Within one step the faster Pokémon goes first.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects"
   },
@@ -1582,24 +1571,12 @@
    "question": "In what order do sleep, freeze, flinch, recharge, confusion, Disable and paralysis get to stop a move?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "sleep_freeze_held_flinch_recharge_confusion", "label": "Sleep, freeze, held, flinch, recharge, confusion, Disable, paralysis", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep, freeze, held by a trapping move, flinch, recharge, Disable countdown, confusion, disabled move, full paralysis, then continuing Bide, Thrash, trapping and Rage. The first blocker ends the action, so later counters do not tick."},
-    {"id": "recharge_sleep_freeze_flinch_confusion", "label": "Recharge, sleep, freeze, flinch, confusion, Disable, paralysis", "sets": ["gen2"], "detail": "The Disable counter ticks between flinch and confusion. The first blocker ends the action. Being trapped never blocks a move."},
-    {"id": "recharge_sleep_or_freeze_flinch_disable", "label": "Recharge, sleep or freeze, flinch, Disable, confusion, paralysis", "sets": ["modern"], "detail": "Priorities: recharge 11, sleep and freeze 10, flinch 8, Disable 7, confusion 3, paralysis 1, then PP is paid. The first blocker ends the action. Being trapped never blocks a move."}
+    {"id": "sleep_freeze_held_flinch_recharge_confusion", "label": "Sleep, freeze, held, flinch, recharge, confusion, Disable, paralysis", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep, freeze, held by a trapping move, flinch, recharge, Disable countdown, confusion, disabled move, full paralysis, then continuing Bide, Thrash, trapping and Rage. The first blocker ends the action, so later counters do not tick.", "works": true},
+    {"id": "recharge_sleep_freeze_flinch_confusion", "label": "Recharge, sleep, freeze, flinch, confusion, Disable, paralysis", "sets": ["gen2"], "detail": "The Disable counter ticks between flinch and confusion. The first blocker ends the action. Being trapped never blocks a move.", "works": true},
+    {"id": "recharge_sleep_or_freeze_flinch_disable", "label": "Recharge, sleep or freeze, flinch, Disable, confusion, paralysis", "sets": ["modern"], "detail": "Priorities: recharge 11, sleep and freeze 10, flinch 8, Disable 7, confusion 3, paralysis 1, then PP is paid. The first blocker ends the action. Being trapped never blocks a move.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "In Japanese Red, Green and Blue a confused player Pokémon that does not hit itself skips the disabled-move test; see cnf.skips_disabled_check."
-  },
-  {
-   "id": "order.priority_table/counter",
-   "level": "uncommon",
-   "title": "Priority of Counter",
-   "question": "How late in the turn does Counter act?",
-   "category": "Turn order and flow",
-   "options": [
-    {"id": "one_step_below_normal_moves_1", "label": "One step below normal moves (-1)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Counter acts after every normal move; if both use it, Speed decides. In Generation 2 it shares the bracket with Roar and Whirlwind."},
-    {"id": "five_steps_below_normal_moves_5", "label": "Five steps below normal moves (-5)", "sets": ["modern"], "detail": "Among the 165 moves only Roar, Whirlwind and Teleport (all -6) are later."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_DetermineMoveOrder"
   },
   {
    "id": "order.residual_for_held_pokemon",
@@ -1608,61 +1585,23 @@
    "question": "Does a Pokémon that could not act still take poison, burn and Leech Seed damage?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "damage_is_always_taken_even_after", "label": "Damage is always taken, even after a lost turn", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Sleep, freeze, being held, flinch, recharge and full paralysis do not spare it. In Japanese Red and Green the damage can hit the wrong side after a \"cannot move\" turn; see order.residual_wrong_side."},
-    {"id": "damage_is_taken_except", "label": "Damage is taken, except by a held Pokémon whose trapper switches out", "sets": ["stadium0", "stadium1"], "detail": "The residual step runs after every action, also an empty one. If the trapping Pokémon switches out, the turn ends straight after the switch and the held Pokémon takes nothing."}
+    {"id": "damage_is_always_taken_even_after", "label": "Damage is always taken, even after a lost turn", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "Sleep, freeze, being held, flinch, recharge and full paralysis do not spare it. In Japanese Red and Green the damage can hit the wrong side after a \"cannot move\" turn; see order.residual_wrong_side.", "works": true},
+    {"id": "damage_is_taken_except", "label": "Damage is taken, except by a held Pokémon whose trapper switches out", "sets": ["stadium0", "stadium1"], "detail": "The residual step runs after every action, also an empty one. If the trapping Pokémon switches out, the turn ends straight after the switch and the held Pokémon takes nothing.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects; battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance",
    "note": "The Stadium 1 finding did not mention the exception; its code ends the turn in the same way as Stadium 0."
   },
   {
-   "id": "order.speed_check_time",
-   "level": "uncommon",
-   "title": "Speed changes during a turn",
-   "question": "Can a Speed change in the middle of a turn change who moves next?",
-   "category": "Turn order and flow",
-   "options": [
-    {"id": "order_is_fixed_at_the_start", "label": "Order is fixed at the start of the turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Speed is compared once after both choices. A change made during the turn counts from the next turn."},
-    {"id": "order_is_worked_out_again_after", "label": "Order is worked out again after every action", "sets": ["modern"], "detail": "The remaining actions are sorted again with current Speed. In single battles this shows only if a switch or another action comes before both remaining moves. Generation 7 and earlier fixed the order."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_DetermineMoveOrder"
-  },
-  {
    "id": "order.end_of_turn_phases",
    "level": "uncommon",
-   "title": "What happens at the end of a turn",
-   "question": "Is there a shared end-of-turn phase, and what does it contain?",
+   "title": "Order of the end-of-turn effects",
+   "question": "Whose end-of-turn damage comes first?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "no_shared_phase", "label": "No shared phase", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Poison or burn, then Leech Seed run right after the action of each Pokémon, followed by a faint check. After both actions only expired trapping flags are cleared."},
-    {"id": "trapping_thawing_then_screens_for_player", "label": "Trapping, thawing, then screens, for player 1 first", "sets": ["gen2"], "detail": "Trapping damage has a faint check after it. Side 0 always goes first inside a phase. The phases still run if a Pokémon fainted this turn."},
-    {"id": "leech_seed_poison_burn_trapping_then", "label": "Leech Seed, poison, burn, trapping, then timers, by Speed", "sets": ["modern"], "detail": "Leech Seed 8, poison 9, burn 10, trapping 13, Disable 17, screens and Mist 26. Within one step the faster Pokémon goes first. Faints are resolved after every single effect and the battle can end midway."}
+    {"id": "no_shared_phase", "label": "Player 1 (the player) first", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "What waits for the end of a turn is done for side 0 first. In Red, Blue, Yellow and Stadium only expired trapping flags are cleared there; Gen 2 runs trapping damage, thawing and screens, for player 1 first.", "works": true},
+    {"id": "leech_seed_poison_burn_trapping_then", "label": "The faster Pokémon first", "sets": ["modern"], "detail": "What waits for the end of a turn (Leech Seed, poison, burn, trapping damage, then timers) is done by Speed within each step. A side is at risk of fainting first only when the damage waits for the end of the turn.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ResolveMonAction; battle_engine_battle_phases.c:Battle_ClearExpiredTrappingFlags"
-  },
-  {
-   "id": "order.replacement_timing",
-   "level": "uncommon",
-   "title": "When a fainted Pokémon is replaced",
-   "question": "At what point does the replacement for a fainted Pokémon come in?",
-   "category": "Turn order and flow",
-   "options": [
-    {"id": "at_once_and_a_full_new", "label": "At once, and a full new turn starts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The turn is over; the replacement comes in and both sides choose again. It takes no residual damage from the old turn. Stadium 0 and 1 do this as a separate round without moves and without the optional switch of Shift style."},
-    {"id": "at_once_before_the_end", "label": "At once, before the end-of-turn effects", "sets": ["gen2"], "detail": "Only the side that lost a Pokémon chooses. The newcomer can then take weather damage in the same turn."},
-    {"id": "after_the_end_of_turn_effects", "label": "After the end-of-turn effects", "sets": ["modern"], "detail": "All missing Pokémon are chosen at the same time at the end of the turn, and take no residual damage that turn."}
-   ],
-   "impl": "battle_engine_battle_phases.c:BattleScene_PhaseSendOutAfterFaint"
-  },
-  {
-   "id": "order.both_replace_info",
-   "level": "edgecase",
-   "title": "Choosing replacements when both Pokémon fainted",
-   "question": "When both sides must send in a new Pokémon, does one side see the choice of the other first?",
-   "category": "Turn order and flow",
-   "options": [
-    {"id": "one_side_first_shift_style_can", "label": "One side first; Shift style can show the COM choice before yours", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Single player: replacements are handled one side at a time. After a double knockout the player picks before the COM sends its Pokémon; after a COM faint, Shift style names the next Pokémon and offers a switch. Link battles exchange both choices."},
-    {"id": "both_choose_at_the_same_time", "label": "Both choose at the same time", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Neither side is told the choice of the other. In Stadium 0 and 1 the COM decides after a fixed delay without reading the input of the player. Modern sends the entries out in Speed order."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_HandlePlayerForcedActionState"
   },
   {
    "id": "order.zero_hp_continues",
@@ -1671,36 +1610,11 @@
    "question": "If recoil, crash, Substitute or poison brings a Pokémon to 0 HP, does its Leech Seed still heal the foe?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "the_remaining_residual_damage_still_runs", "label": "The remaining residual damage still runs and heals the foe", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recoil, then poison or burn, then Leech Seed are applied in a row. The only faint test comes at the end, so a seeded Pokémon at 0 HP still feeds the seeder."},
-    {"id": "a_pokemon_at_0_hp_faints", "label": "A Pokémon at 0 HP faints without feeding the seeder", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Generation 2 and modern test for a faint after each step. Stadium 0 and 1 compute the steps one after the other on the remaining HP, so a Pokémon at 0 HP gives nothing."}
+    {"id": "the_remaining_residual_damage_still_runs", "label": "The remaining residual damage still runs and heals the foe", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Recoil, then poison or burn, then Leech Seed are applied in a row. The only faint test comes at the end, so a seeded Pokémon at 0 HP still feeds the seeder.", "works": true},
+    {"id": "a_pokemon_at_0_hp_faints", "label": "A Pokémon at 0 HP faints without feeding the seeder", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Generation 2 and modern test for a faint after each step. Stadium 0 and 1 compute the steps one after the other on the remaining HP, so a Pokémon at 0 HP gives nothing.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyLeechSeedDamage; battle_engine_mechanics.c:Battle_CheckFaintAfterMove",
    "note": "The Japanese value for recoil was missing; the recoil and residual routines were located there and match international Red/Blue."
-  },
-  {
-   "id": "order.priority_table/roar_whirlwind",
-   "level": "edgecase",
-   "title": "Priority of Roar and Whirlwind",
-   "question": "Do Roar and Whirlwind act after normal moves?",
-   "category": "Turn order and flow",
-   "options": [
-    {"id": "normal_priority", "label": "Normal priority", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Speed decides. The moves have no effect in trainer battles here."},
-    {"id": "one_step_below_normal_moves_1", "label": "One step below normal moves (-1)", "sets": ["gen2"], "detail": "Same bracket as Counter."},
-    {"id": "last_of_all_6", "label": "Last of all (-6)", "sets": ["modern"], "detail": "After Counter (-5); same bracket as Teleport."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_DetermineMoveOrder"
-  },
-  {
-   "id": "order.priority_table/teleport",
-   "level": "edgecase",
-   "title": "Priority of Teleport",
-   "question": "Does Teleport act after normal moves?",
-   "category": "Turn order and flow",
-   "options": [
-    {"id": "normal_priority", "label": "Normal priority", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Speed decides. The move does nothing useful in trainer battles here."},
-    {"id": "last_of_all_6", "label": "Last of all (-6)", "sets": ["modern"], "detail": "In modern rules Teleport switches the user out, after nearly every other move. It had normal priority until Generation 7."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_DetermineMoveOrder"
   },
   {
    "id": "order.stale_move_priority",
@@ -1709,9 +1623,9 @@
    "question": "Can an old Quick Attack or Counter still decide the order when no new move was chosen?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "the_old_choice_counts_even", "label": "The old choice counts, even on switch turns", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The stored selected move is compared whatever the Pokémon does. On a switch, sleep or freeze turn a leftover Quick Attack or Counter still changes when the other side acts and when residual damage is taken. A move called by Metronome or Mirror Move replaces the stored one."},
-    {"id": "the_old_choice_counts_on_sleep", "label": "The old choice counts on sleep and freeze turns, not on switch turns", "sets": ["stadium0", "stadium1"], "detail": "A Pokémon that may not choose keeps its move, and the priority of that move is used. If either side switches, the switch comes first and no order is worked out."},
-    {"id": "only_the_action_really_chosen_this", "label": "Only the action really chosen this turn counts", "sets": ["gen2", "modern"], "detail": "A later change does not reorder the turn."}
+    {"id": "the_old_choice_counts_even", "label": "The old choice counts, even on switch turns", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The stored selected move is compared whatever the Pokémon does. On a switch, sleep or freeze turn a leftover Quick Attack or Counter still changes when the other side acts and when residual damage is taken. A move called by Metronome or Mirror Move replaces the stored one.", "works": true},
+    {"id": "the_old_choice_counts_on_sleep", "label": "The old choice counts on sleep and freeze turns, not on switch turns", "sets": ["stadium0", "stadium1"], "detail": "A Pokémon that may not choose keeps its move, and the priority of that move is used. If either side switches, the switch comes first and no order is worked out.", "works": true},
+    {"id": "only_the_action_really_chosen_this", "label": "Only the action really chosen this turn counts", "sets": ["gen2", "modern"], "detail": "A later change does not reorder the turn.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_DetermineMoveOrder"
   },
@@ -1722,8 +1636,8 @@
    "question": "When the player has a \"cannot move\" turn, whose poison, burn and Leech Seed damage is applied?",
    "category": "Turn order and flow",
    "options": [
-    {"id": "the_com_takes_its_damage", "label": "The COM takes its damage a second time, the player none", "sets": ["jp_rg"], "detail": "The routine returns before the acting side is set, so the side of the previous action, normally the opponent, is charged again. A knockout there runs the faint routine of the player. Rev 0: only after a Haze cure; Rev 1: on every turn in which the player is held."},
-    {"id": "each_side_takes_its_own_damage", "label": "Each side takes its own damage exactly once", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "The acting side is set before the test for a lost action."}
+    {"id": "the_com_takes_its_damage", "label": "The COM takes its damage a second time, the player none", "sets": ["jp_rg"], "detail": "The routine returns before the acting side is set, so the side of the previous action, normally the opponent, is charged again. A knockout there runs the faint routine of the player. Rev 0: only after a Haze cure; Rev 1: on every turn in which the player is held.", "works": true},
+    {"id": "each_side_takes_its_own_damage", "label": "Each side takes its own damage exactly once", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "The acting side is set before the test for a lost action.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ResolveMonAction",
    "note": "Only Japanese Red and Green (Rev 0 and Rev 1); fixed in Japanese Blue and Yellow."
@@ -2241,18 +2155,6 @@
    "impl": "battle_engine_mechanics.c:Battle_ApplyLeechSeedDamage"
   },
   {
-   "id": "seed.order_vs_own_status",
-   "level": "uncommon",
-   "title": "When the Leech Seed drain happens in the turn",
-   "question": "Is Leech Seed handled after the seeded Pokémon's own action or at the end of the turn?",
-   "category": "Leech Seed",
-   "options": [
-    {"id": "right_after_the_seeded_pokemons_own", "label": "Right after the seeded Pokémon's own action", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "The seeder is healed in the seeded Pokémon's step, so whether the healing comes before the seeder's own poison or burn damage depends on who acts first."},
-    {"id": "at_the_end_of_the_turn", "label": "At the end of the turn, for both sides together", "sets": ["modern"], "works": true, "detail": "All Leech Seed drains run before any poison and burn damage, so the healing can save a seeder at low HP from its own poison."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects"
-  },
-  {
    "id": "seed.rounding_and_order",
    "level": "edgecase",
    "title": "Leech Seed before or after poison damage",
@@ -2262,7 +2164,8 @@
     {"id": "poison_or_burn_first_then_leech", "label": "Poison or burn first, then Leech Seed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Leech Seed works on the HP left after poison or burn and is applied before the faint check."},
     {"id": "leech_seed_first_then_poison", "label": "Leech Seed first, then poison or burn", "sets": ["modern"], "works": true, "detail": "End-of-turn order: Leech Seed, then poison, then burn."}
    ],
-   "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects"
+   "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects",
+   "depends_on": {"order.end_of_turn_timing": "right_after_each_pokemons_own_action"}
   },
   {
    "id": "acc.leech_seed_order",
@@ -2510,10 +2413,10 @@
    "question": "What does the trapping Pokémon do on the turn its target is switched?",
    "category": "Trapping moves",
    "options": [
-    {"id": "a_players_pokemon_repeats_the_move", "label": "A player's Pokémon repeats the move on the newcomer", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "The stored move is used again without a menu, with a new accuracy check and 1 PP from its own slot; at 0 PP it wraps to 63 and the PP Up count changes. When the player leaves the COM's hold, the COM chooses a new move freely."},
+    {"id": "a_players_pokemon_repeats_the_move", "label": "A player's Pokémon repeats the move on the newcomer", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "The stored move is used again without a menu, with a new accuracy check and 1 PP from its own slot; at 0 PP it wraps to 63 and the PP Up count changes. When the player leaves the COM's hold, the COM chooses a new move freely.", "works": true},
     {"id": "it_loses_its_action_repeats_if", "label": "It loses its action; repeats if a COM target leaves at once", "sets": ["stadium0"], "detail": "A held human side is marked as unable to move, and its switch ends the turn. A COM that switches on its first held turn (or while its Pokémon is asleep or frozen) lacks that mark: the move restarts on the newcomer with a new roll and 1 PP.", "works": true},
     {"id": "it_always_loses_its_action", "label": "It always loses its action and the hold ends", "sets": ["stadium1"], "detail": "The switching side is marked as unable to move, for player and COM alike, and the clean-up after the switch then ends the turn.", "works": true},
-    {"id": "a_players_pokemon_loses_its_turn", "label": "A player's Pokémon loses its turn, the COM chooses freely", "sets": ["kep"], "detail": "When the enemy switches, the hold ends and the player's move is cancelled, so 0 PP can never wrap. When the player switches out of the COM's hold, the COM selects normally."},
+    {"id": "a_players_pokemon_loses_its_turn", "label": "A player's Pokémon loses its turn, the COM chooses freely", "sets": ["kep"], "detail": "When the enemy switches, the hold ends and the player's move is cancelled, so 0 PP can never wrap. When the player switches out of the COM's hold, the COM selects normally.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: the target cannot switch by choice", "sets": ["gen2", "modern"], "detail": "If it is forced out or escapes, the trap simply ends. There is no repeated attack."}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CommitPlayerSwitchAction; battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance"
@@ -2525,8 +2428,8 @@
    "question": "Does the hold end when the trapper loses its turn?",
    "category": "Trapping moves",
    "options": [
-    {"id": "full_paralysis_or_a_confusion_self", "label": "Full paralysis or a confusion self-hit ends the hold", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The hold is removed at once."},
-    {"id": "no_the_trap_continues_whatever_happens", "label": "No, the trap continues whatever happens to its user", "sets": ["gen2", "modern"], "detail": "Only the counter, or the user leaving, ends it."}
+    {"id": "full_paralysis_or_a_confusion_self", "label": "Full paralysis or a confusion self-hit ends the hold", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The hold is removed at once.", "works": true},
+    {"id": "no_the_trap_continues_whatever_happens", "label": "No, the trap continues whatever happens to its user", "sets": ["gen2", "modern"], "detail": "Only the counter, or the user leaving, ends it.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2552,8 +2455,8 @@
    "question": "If the trapper is fully paralyzed or hits itself first, can the target act that turn?",
    "category": "Trapping moves",
    "options": [
-    {"id": "yes_with_the_move_it_had", "label": "Yes, with the move it had selected earlier", "sets": ["jp_rg"], "detail": "Rev 0: the hold is tested only when the target's own action comes. A slower target that is free by then uses its previously selected move and pays PP for it."},
-    {"id": "no_it_still_loses_that_turn", "label": "No, it still loses that turn", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The held Pokémon was marked as unable to move when moves were selected, and this is not checked again."},
+    {"id": "yes_with_the_move_it_had", "label": "Yes, with the move it had selected earlier", "sets": ["jp_rg"], "detail": "Rev 0: the hold is tested only when the target's own action comes. A slower target that is free by then uses its previously selected move and pays PP for it.", "works": true},
+    {"id": "no_it_still_loses_that_turn", "label": "No, it still loses that turn", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The held Pokémon was marked as unable to move when moves were selected, and this is not checked again.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: the target always acts", "sets": ["gen2", "modern"], "detail": "Trapping does not stop moves."}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance; battle_engine_mechanics.c:ProcessBattleTurn",
@@ -2579,8 +2482,8 @@
    "question": "Who goes first while a Pokémon is held by Wrap or a similar move?",
    "category": "Trapping moves",
    "options": [
-    {"id": "normal_speed_order", "label": "Normal Speed order", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "A faster held Pokémon loses its action and takes its residual damage before the trapper attacks. In Japanese Red and Green Rev 0 a leftover Quick Attack or Counter also counts."},
-    {"id": "the_trapper_always_goes_first", "label": "The trapper always goes first", "sets": ["stadium0", "stadium1"], "detail": "If the side due to move first has no action, the order is swapped. The held side still takes its residual damage afterwards."}
+    {"id": "normal_speed_order", "label": "Normal Speed order", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"], "detail": "A faster held Pokémon loses its action and takes its residual damage before the trapper attacks. In Japanese Red and Green Rev 0 a leftover Quick Attack or Counter also counts.", "works": true},
+    {"id": "the_trapper_always_goes_first", "label": "The trapper always goes first", "sets": ["stadium0", "stadium1"], "detail": "If the side due to move first has no action, the order is swapped. The held side still takes its residual damage afterwards.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:Battle_StartTurn",
    "note": "Generation 2 and modern trapping moves do not stop the target from acting."
@@ -2621,8 +2524,8 @@
    "question": "Which move counts as selected for a held Pokémon that gets no choice?",
    "category": "Trapping moves",
    "options": [
-    {"id": "its_previous_move_stays_selected", "label": "Its previous move stays selected", "sets": ["jp_rg"], "detail": "Rev 0: the menu is skipped without storing anything. The old move still sets the turn order (an old Quick Attack goes first, an old Counter last), is what the opponent's Counter reads, and \"can't move\" is printed."},
-    {"id": "none_it_is_marked_as_unable", "label": "None: it is marked as unable to move", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Neutral priority and no action. The mark is not set for a Pokémon that is asleep or frozen, which keeps its previous move."},
+    {"id": "its_previous_move_stays_selected", "label": "Its previous move stays selected", "sets": ["jp_rg"], "detail": "Rev 0: the menu is skipped without storing anything. The old move still sets the turn order (an old Quick Attack goes first, an old Counter last), is what the opponent's Counter reads, and \"can't move\" is printed.", "works": true},
+    {"id": "none_it_is_marked_as_unable", "label": "None: it is marked as unable to move", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Neutral priority and no action. The mark is not set for a Pokémon that is asleep or frozen, which keeps its previous move.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: it chooses a move normally", "sets": ["gen2", "modern"], "detail": "A trapped Pokémon has its full move choice."}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_action_selection.c:BattleScene_CollectCpuAction",
@@ -2707,9 +2610,9 @@
    "question": "How strong is Dig?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "100_power", "label": "100 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Accuracy 100%, 10 PP."},
-    {"id": "60_power", "label": "60 power", "sets": ["gen2"], "detail": "Accuracy 100%, 10 PP."},
-    {"id": "80_power", "label": "80 power", "sets": ["modern"], "detail": "Accuracy 100%, 10 PP."}
+    {"id": "100_power", "label": "100 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Accuracy 100%, 10 PP.", "works": true},
+    {"id": "60_power", "label": "60 power", "sets": ["gen2"], "detail": "Accuracy 100%, 10 PP.", "works": true},
+    {"id": "80_power", "label": "80 power", "sets": ["modern"], "detail": "Accuracy 100%, 10 PP.", "works": true}
    ],
    "impl": "gb_data.c:gMoveData"
   },
@@ -2728,41 +2631,17 @@
    "note": "The Japanese version of Stadium 1 behaves like Stadium 0 here: Swift misses unless the target has a Substitute."
   },
   {
-   "id": "charge.razor_wind/accuracy",
-   "level": "uncommon",
-   "title": "Accuracy of Razor Wind",
-   "question": "How accurate is Razor Wind?",
-   "category": "Two-turn moves",
-   "options": [
-    {"id": "75", "label": "75%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy byte 191 of 256."},
-    {"id": "100", "label": "100%", "sets": ["modern"], "detail": "The move is no longer selectable in Gen 9, but its data remain."}
-   ],
-   "impl": "gb_data.c:gMoveData"
-  },
-  {
    "id": "charge.disable_midcharge/charge",
    "level": "uncommon",
    "title": "Disable during a two-turn move",
    "question": "What happens to a charging Pokémon whose move is disabled before the release?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "turn_lost_charge_ends", "label": "Turn lost, charge ends, but it stays out of reach", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Only the charging state is cleared. After Fly or Dig the Pokémon remains untouchable until it completes a two-turn move, hurts itself in confusion or leaves battle; in Stadium 0 and 1 full paralysis also ends it."},
-    {"id": "turn_lost_charge_and_invulnerability_both", "label": "Turn lost, charge and invulnerability both end", "sets": ["gen2", "modern"], "detail": "The Pokémon is back in reach and may choose another move next turn."}
+    {"id": "turn_lost_charge_ends", "label": "Turn lost, charge ends, but it stays out of reach", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Only the charging state is cleared. After Fly or Dig the Pokémon remains untouchable until it completes a two-turn move, hurts itself in confusion or leaves battle; in Stadium 0 and 1 full paralysis also ends it.", "works": true},
+    {"id": "turn_lost_charge_and_invulnerability_both", "label": "Turn lost, charge and invulnerability both end", "sets": ["gen2", "modern"], "detail": "The Pokémon is back in reach and may choose another move next turn.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "The untouchable state needs a Fly or Dig that becomes disabled mid-charge; in Stadium 0 and 1 it is traced in code, not seen in play."
-  },
-  {
-   "id": "charge.toxic_hits_dig_fly/gust",
-   "level": "uncommon",
-   "title": "Gust against Fly",
-   "question": "Can Gust hit a Pokémon in the air?",
-   "category": "Two-turn moves",
-   "options": [
-    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gust has no special case."},
-    {"id": "yes_with_double_damage", "label": "Yes, with double damage", "sets": ["gen2", "modern"], "detail": "Gust hits a target on Fly and does twice the damage. It misses a target underground."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
   {
    "id": "charge.sets_last_move",
@@ -2783,8 +2662,8 @@
    "question": "How strong is Fly?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "70_power", "label": "70 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy 95%, 15 PP."},
-    {"id": "90_power", "label": "90 power", "sets": ["modern"], "detail": "Accuracy 95%, 15 PP."}
+    {"id": "70_power", "label": "70 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy 95%, 15 PP.", "works": true},
+    {"id": "90_power", "label": "90 power", "sets": ["modern"], "detail": "Accuracy 95%, 15 PP.", "works": true}
    ],
    "impl": "gb_data.c:gMoveData"
   },
@@ -2795,8 +2674,8 @@
    "question": "How strong is Skull Bash?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "100_power", "label": "100 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy 100%."},
-    {"id": "130_power", "label": "130 power", "sets": ["modern"], "detail": "Accuracy 100%. The move is no longer selectable in Gen 9, but its data remain."}
+    {"id": "100_power", "label": "100 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Accuracy 100%.", "works": true},
+    {"id": "130_power", "label": "130 power", "sets": ["modern"], "detail": "Accuracy 100%. The move is no longer selectable in Gen 9, but its data remain.", "works": true}
    ],
    "impl": "gb_data.c:gMoveData"
   },
@@ -2807,20 +2686,8 @@
    "question": "Does the charge turn of Skull Bash raise the user's Defense?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "no_defense_boost", "label": "No Defense boost", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The first turn only charges."},
-    {"id": "1_defense_on_the_charge_turn", "label": "+1 Defense on the charge turn", "sets": ["gen2", "modern"], "detail": "The boost is kept even if the attack is interrupted."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_TwoTurnMove"
-  },
-  {
-   "id": "charge.sky_attack",
-   "level": "uncommon",
-   "title": "Sky Attack flinch and critical bonus",
-   "question": "Does Sky Attack have extra effects besides its damage?",
-   "category": "Two-turn moves",
-   "options": [
-    {"id": "no_extra_effects", "label": "No extra effects", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "140 power, 90% accuracy, no flinch and normal critical-hit rate. Gen 2 runs a flinch step with a chance of 0."},
-    {"id": "30_flinch_chance_and_higher_critical", "label": "30% flinch chance and higher critical-hit rate", "sets": ["modern"], "detail": "140 power, 90% accuracy, critical rate one stage higher."}
+    {"id": "no_defense_boost", "label": "No Defense boost", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The first turn only charges.", "works": true},
+    {"id": "1_defense_on_the_charge_turn", "label": "+1 Defense on the charge turn", "sets": ["gen2", "modern"], "detail": "The boost is kept even if the attack is interrupted.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_TwoTurnMove"
   },
@@ -2831,8 +2698,8 @@
    "question": "Can Thunder hit a Pokémon in the air?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Thunder has no special case."},
-    {"id": "yes_with_normal_damage", "label": "Yes, with normal damage", "sets": ["gen2", "modern"], "detail": "Thunder can hit a target on Fly, but still needs its accuracy roll."}
+    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Thunder has no special case.", "works": true},
+    {"id": "yes_with_normal_damage", "label": "Yes, with normal damage", "sets": ["gen2", "modern"], "detail": "Thunder can hit a target on Fly, but still needs its accuracy roll.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -2843,8 +2710,8 @@
    "question": "Which lost turns end the charge of a two-turn move?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "full_paralysis_confusion_self_hit", "label": "Full paralysis, confusion self-hit and Disable only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep, freeze, flinching and being held only delay it: the charge is kept and the attack follows on the first free turn."},
-    {"id": "any_lost_turn_including_sleep_freeze", "label": "Any lost turn, including sleep, freeze and flinching", "sets": ["gen2", "modern"], "detail": "The charge is gone and the user may choose freely next turn. In Gen 2 falling asleep or being frozen ends it at once."}
+    {"id": "full_paralysis_confusion_self_hit", "label": "Full paralysis, confusion self-hit and Disable only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep, freeze, flinching and being held only delay it: the charge is kept and the attack follows on the first free turn.", "works": true},
+    {"id": "any_lost_turn_including_sleep_freeze", "label": "Any lost turn, including sleep, freeze and flinching", "sets": ["gen2", "modern"], "detail": "The charge is gone and the user may choose freely next turn. In Gen 2 falling asleep or being frozen ends it at once.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2855,22 +2722,10 @@
    "question": "Can Fissure hit a Pokémon underground?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "There is no special case for Fissure."},
-    {"id": "yes", "label": "Yes", "sets": ["gen2"], "detail": "Fissure is on the list of moves that reach a target on Dig; it still needs its accuracy roll."}
+    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "There is no special case for Fissure.", "works": true},
+    {"id": "yes", "label": "Yes", "sets": ["gen2"], "detail": "Fissure is on the list of moves that reach a target on Dig; it still needs its accuracy roll.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
-  },
-  {
-   "id": "charge.enemy_no_reload",
-   "level": "edgecase",
-   "title": "Move data on the release turn",
-   "question": "Is the data of a two-turn move read again on the second turn?",
-   "category": "Two-turn moves",
-   "options": [
-    {"id": "for_the_player_yes", "label": "For the player yes, for the opponent no", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The opponent's move keeps the values left from the charge turn, so an accuracy already changed by stages, or an effect that was overwritten, carries over."},
-    {"id": "yes_for_both_sides", "label": "Yes, for both sides", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Power, type, accuracy and effect are loaded fresh for the release."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
   {
    "id": "charge.toxic_hits_dig_fly/toxic",
@@ -2879,21 +2734,8 @@
    "question": "Can Toxic hit a Pokémon in the air or underground?",
    "category": "Two-turn moves",
    "options": [
-    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "There is no special case for Toxic."},
-    {"id": "yes_if_the_user", "label": "Yes, if the user is a Poison type", "sets": ["modern"], "detail": "Toxic used by a Poison type never misses, not even against Fly or Dig."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
-  },
-  {
-   "id": "charge.toxic_hits_dig_fly/whirlwind",
-   "level": "edgecase",
-   "title": "Whirlwind against Fly",
-   "question": "Can Whirlwind affect a Pokémon in the air?",
-   "category": "Two-turn moves",
-   "options": [
-    {"id": "not_applicable", "label": "Not applicable: Whirlwind does nothing in trainer battles", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "It never forces a switch there."},
-    {"id": "yes", "label": "Yes", "sets": ["gen2"], "detail": "Whirlwind is on the list of moves that reach a target on Fly."},
-    {"id": "no_it_fails", "label": "No, it fails", "sets": ["modern"], "detail": "Whirlwind is not on that list."}
+    {"id": "no_it_misses", "label": "No, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "There is no special case for Toxic.", "works": true},
+    {"id": "yes_if_the_user", "label": "Yes, if the user is a Poison type", "sets": ["modern"], "detail": "Toxic used by a Poison type never misses, not even against Fly or Dig.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -2917,23 +2759,10 @@
    "question": "For how many turns does a rampage last?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "3_4_turns", "label": "3-4 turns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "3 or 4 attacks, equally likely, the first included."},
-    {"id": "2_3_turns", "label": "2-3 turns", "sets": ["gen2", "modern"], "detail": "2 or 3 attacks, equally likely, the first included."}
+    {"id": "3_4_turns", "label": "3-4 turns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "3 or 4 attacks, equally likely, the first included.", "works": true},
+    {"id": "2_3_turns", "label": "2-3 turns", "sets": ["gen2", "modern"], "detail": "2 or 3 attacks, equally likely, the first included.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Thrash; battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
-   "id": "rampage.confusion/length",
-   "level": "common",
-   "title": "Length of the confusion after a rampage",
-   "question": "How long is the user confused after Thrash or Petal Dance?",
-   "category": "Rampage and Rage",
-   "options": [
-    {"id": "counter_2_5", "label": "Counter 2-5", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "1 to 4 affected turns, equally likely, because the counter is lowered before each move and confusion ends at 0."},
-    {"id": "counter_2_3", "label": "Counter 2-3", "sets": ["gen2"], "detail": "1 or 2 affected turns. Safeguard prevents the confusion."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
-   "note": "The confusion always comes if the rampage runs its full course."
   },
   {
    "id": "rage.lock",
@@ -2955,8 +2784,9 @@
    "question": "What happens to a rampage when its user loses a turn?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "full_paralysis_or_a_self_hit", "label": "Full paralysis or a self-hit ends it, the rest pauses it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Full paralysis and a confusion self-hit end the rampage without fatigue confusion. Sleep, freeze, flinching and being held only pause it: it resumes later and still ends in confusion."},
-    {"id": "any_lost_turn_ends_it", "label": "Any lost turn ends it", "sets": ["gen2", "modern"], "detail": "Sleep, freeze, flinching, full paralysis and a confusion self-hit all end it. In Gen 2 there is no fatigue confusion then. In Modern sleep never causes it; another lost turn does so only if it was the final turn."}
+    {"id": "full_paralysis_or_a_self_hit", "label": "Full paralysis or a self-hit ends it, the rest pauses it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Full paralysis and a confusion self-hit end the rampage without fatigue confusion. Sleep, freeze, flinching and being held only pause it: it resumes later and still ends in confusion.", "works": true},
+    {"id": "any_lost_turn_ends_it", "label": "Any lost turn ends it, without confusion", "sets": ["gen2"], "detail": "Sleep, freeze, flinching, full paralysis and a confusion self-hit all end it. There is no fatigue confusion then.", "works": true},
+    {"id": "any_lost_turn_ends_it_the_last_still_confuses", "label": "Any lost turn ends it; on the final turn it still confuses", "sets": ["modern"], "detail": "As above, but a lost final turn still confuses the user, except when the reason is sleep.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2967,8 +2797,8 @@
    "question": "Does a miss or an immune target end a rampage?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "no_it_goes_on", "label": "No, it goes on", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The turn counts, and the rampage continues with the next attack."},
-    {"id": "yes", "label": "Yes", "sets": ["modern"], "detail": "A miss, immunity or Protect ends it, with confusion only if it was the final turn. A miss on the first turn does not start the rampage."}
+    {"id": "no_it_goes_on", "label": "No, it goes on", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The turn counts, and the rampage continues with the next attack.", "works": true},
+    {"id": "yes", "label": "Yes", "sets": ["modern"], "detail": "A miss, immunity or Protect ends it, with confusion only if it was the final turn. A miss on the first turn does not start the rampage.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3025,18 +2855,6 @@
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_move_mechanics.c:BattleEffect_Haze"
   },
   {
-   "id": "charge.disable_midcharge/other_locks",
-   "level": "edgecase",
-   "title": "Disable during Thrash, Bide or a trapping move",
-   "question": "What happens if a move that is already running over several turns is disabled?",
-   "category": "Rampage and Rage",
-   "options": [
-    {"id": "turns_are_lost_the_move_resumes", "label": "Turns are lost, the move resumes when Disable ends", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The lock is kept while the move is disabled, so the Pokémon stays bound to it and continues afterwards."},
-    {"id": "the_running_move_ends", "label": "The running move ends", "sets": ["gen2", "modern"], "detail": "The first turn lost to Disable ends Thrash, Petal Dance and Bide. A trap on the opponent runs on, since it does not depend on the user's moves."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
    "id": "rage.disable_pp/disabled",
    "level": "edgecase",
    "depends_on": {"rage.lock": "locked"},
@@ -3056,8 +2874,8 @@
    "question": "Which move is shown on the later turns of Petal Dance?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "thrash", "label": "Thrash", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The move number changes to Thrash, so its animation is used. Power, type and effect stay those of Petal Dance."},
-    {"id": "petal_dance", "label": "Petal Dance", "sets": ["gen2", "modern"], "detail": "The move keeps its identity."}
+    {"id": "thrash", "label": "Thrash", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The move number changes to Thrash, so its animation is used. Power, type and effect stay those of Petal Dance.", "works": true},
+    {"id": "petal_dance", "label": "Petal Dance", "sets": ["gen2", "modern"], "detail": "The move keeps its identity.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3110,30 +2928,6 @@
     {"id": "no", "label": "No", "sets": ["gen2", "modern"], "works": true, "detail": "Only a hit that did not fail counts."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
-  },
-  {
-   "id": "rampage.confused_overwrites",
-   "level": "edgecase",
-   "title": "Rampage ends while the user is already confused",
-   "question": "Is an existing confusion replaced when a rampage ends?",
-   "category": "Rampage and Rage",
-   "options": [
-    {"id": "yes_the_confusion_counter_is_rolled", "label": "Yes, the confusion counter is rolled again", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The new counter is written without testing for confusion."},
-    {"id": "no_the_old_confusion_keeps", "label": "No, the old confusion keeps its counter", "sets": ["modern"], "detail": "A second confusion cannot be added."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
-   "id": "rampage.confusion/timing",
-   "level": "edgecase",
-   "title": "When the rampage confusion starts",
-   "question": "Is the user confused before or after the last attack of the rampage?",
-   "category": "Rampage and Rage",
-   "options": [
-    {"id": "just_before_the_last_attack", "label": "Just before the last attack", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The last attack is not affected, because confusion was already checked that turn. The user is confused even if the last attack knocks out the target."},
-    {"id": "after_the_last_attack", "label": "After the last attack", "sets": ["modern"], "detail": "The confusion is added when the rampage ends."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
   {
    "id": "bide.duration",
@@ -5665,13 +5459,12 @@
    "question": "When does the game make a Pokémon use Struggle?",
    "category": "PP and Struggle",
    "options": [
-    {"id": "when_all_pp_bytes_are_zero", "label": "When all PP bytes are zero; a move with PP Ups never counts as empty", "sets": ["jp_rg"], "detail": "The raw bytes are combined, including the PP Up bits, so a Pokémon with any PP Up and no PP left gets no Struggle and is stuck unless it switches or uses an item. The COM has no PP and only uses Struggle if its single move is disabled."},
-    {"id": "when_no_usable_move_has_pp", "label": "When no usable move has PP, except that PP Ups block it under Disable", "sets": ["intl_rb", "kep"], "detail": "PP Up bits are masked out when nothing is disabled. While a move is disabled the mask is missing, so a move with PP Ups and 0 PP prevents Struggle. The COM only uses Struggle if its single move is disabled."},
-    {"id": "when_no_move_that_is_not", "label": "When no move that is not disabled has PP", "sets": ["yellow", "stadium0", "stadium1", "modern"], "detail": "PP Up bits never count. The disabled move is left out of the test. In Yellow the COM has no PP and only uses Struggle if its single move is disabled."},
-    {"id": "when_no_move_has_pp", "label": "When no move has PP; a disabled first move wastes the turn instead", "sets": ["gen2"], "detail": "With no usable move left, slot 1 is confirmed and becomes Struggle only if slot 1 has 0 PP. If slot 1 is the disabled move and still has PP, the turn is simply lost."}
+    {"id": "when_no_usable_move_has_pp", "label": "When no usable move has PP, except that PP Ups block it under Disable", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "PP Up bits are masked out when nothing is disabled. While a move is disabled the mask is missing, so a move with PP Ups and 0 PP prevents Struggle and the player has to switch (with nothing to switch to, Struggle comes here). The COM is not affected.", "works": true},
+    {"id": "when_no_move_that_is_not", "label": "When no move that is not disabled has PP", "sets": ["yellow", "stadium0", "stadium1", "modern"], "detail": "PP Up bits never count. The disabled move is left out of the test. In Yellow the COM has no PP and only uses Struggle if its single move is disabled.", "works": true},
+    {"id": "when_no_move_has_pp", "label": "When no move has PP; a disabled first move wastes the turn instead", "sets": ["gen2"], "detail": "With no usable move left, slot 1 is confirmed and becomes Struggle only if slot 1 has 0 PP. If slot 1 is the disabled move and still has PP, the turn is simply lost.", "works": true}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_HandleNoUsableMoveSelection; battle_engine_action_selection.c:BattleScene_CpuHasNoUsableMoves",
-   "note": "Japanese Yellow fixed the ordinary case but keeps the lockout while a move is disabled."
+   "note": "Japanese Red and Green also count the PP Up bits when nothing is disabled; that is pp.struggle_counts_ppup_bits. Japanese Yellow fixed the ordinary case but keeps the lockout while a move is disabled."
   },
   {
    "id": "pp.zero_check_missing",
@@ -5713,55 +5506,16 @@
    "note": "Overlaps with pp.called_move_party_gain."
   },
   {
-   "id": "sw.trapped",
-   "level": "common",
-   "title": "Switching out of Wrap and similar moves",
-   "question": "Can a Pokémon held by Wrap, Bind, Fire Spin or Clamp switch out?",
-   "category": "Switching",
-   "options": [
-    {"id": "yes_always", "label": "Yes, always", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The switch ends the hold."},
-    {"id": "no_for_any_type", "label": "No, for any type", "sets": ["gen2"], "detail": "The switch is refused while the hold lasts."},
-    {"id": "no_except_for_ghost_types", "label": "No, except for Ghost types", "sets": ["modern"], "detail": "The switch is refused while the hold lasts, but Ghost types are free to leave."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction"
-  },
-  {
-   "id": "sw.toxic_leech",
-   "level": "common",
-   "title": "Toxic after switching",
-   "question": "What does switching do to a badly poisoned Pokémon?",
-   "category": "Switching",
-   "options": [
-    {"id": "it_becomes_ordinary_poison", "label": "It becomes ordinary poison", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The mark for bad poison is lost. Leech Seed is removed as well."},
-    {"id": "it_stays_badly_poisoned", "label": "It stays badly poisoned, but the counter restarts", "sets": ["modern"], "detail": "Damage starts again at 1/16. Leech Seed is removed. If the seeder switches, its replacement receives the HP."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ResetTransientRuntimeState"
-  },
-  {
-   "id": "sw.roar_random_target",
-   "level": "common",
-   "title": "When Roar and Whirlwind work",
-   "question": "Under which conditions do Roar and Whirlwind drive the target away?",
-   "category": "Switching",
-   "options": [
-    {"id": "only_in_wild_battles_by_level", "label": "Only in wild battles, by level", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "They end the battle for sure if the user's level is at least the target's. Otherwise a random number from 0 to the sum of both levels must reach a quarter of the target's level. They fail in trainer battles."},
-    {"id": "never", "label": "Never", "sets": ["stadium0", "stadium1"], "detail": "They always fail."},
-    {"id": "only_when_moving_second_a_random", "label": "Only when moving second; a random teammate comes in", "sets": ["gen2"], "detail": "They fail if the user acts first or no healthy teammate is left. Whirlwind also hits a target using Fly."},
-    {"id": "always_if_a_teammate_is_left", "label": "Always, if a teammate is left; random choice", "sets": ["modern"], "detail": "The replacement is picked with equal odds. The low priority makes them go last, but going first would not make them fail."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_WildBattleOnlyMoves"
-  },
-  {
    "id": "sw.can_switch_while_charging/com",
    "level": "uncommon",
    "title": "Forced turns of opponent trainers",
    "question": "Can an opponent trainer switch or use an item while its Pokémon is locked into a move?",
    "category": "Switching",
    "options": [
-    {"id": "yes_trainers_ignore_every_lock", "label": "Yes, trainers ignore every lock", "sets": ["jp_rg", "intl_rb"], "detail": "The trainer's item and switch choice replaces the move even while recharging, charging, rampaging, in Rage or in Bide."},
-    {"id": "not_in_rage_thrash_bide", "label": "Not in Rage, Thrash, Bide or a charge", "sets": ["yellow"], "detail": "A recharging Pokémon can still be switched out. Japanese Yellow does the same."},
-    {"id": "not_in_a_recharge_thrash_charge", "label": "Not in a recharge, Thrash, charge or trapping move", "sets": ["kep"], "detail": "Rage and Bide do not stop the trainer."},
-    {"id": "the_opponent_follows_the_players_rules", "label": "The opponent follows the player's rules", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both sides share one test for locked turns, and there are no items to use."}
+    {"id": "yes_trainers_ignore_every_lock", "label": "Yes, trainers ignore every lock", "sets": ["jp_rg", "intl_rb"], "detail": "The trainer's item and switch choice replaces the move even while recharging, charging, rampaging, in Rage or in Bide.", "works": true},
+    {"id": "not_in_rage_thrash_bide", "label": "Not in Rage, Thrash, Bide or a charge", "sets": ["yellow"], "detail": "A recharging Pokémon can still be switched out. Japanese Yellow does the same.", "works": true},
+    {"id": "not_in_a_recharge_thrash_charge", "label": "Not in a recharge, Thrash, charge or trapping move", "sets": ["kep"], "detail": "Rage and Bide do not stop the trainer.", "works": true},
+    {"id": "the_opponent_follows_the_players_rules", "label": "The opponent follows the player's rules", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both sides share one test for locked turns, and there are no items to use.", "works": true}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CollectCpuAction",
    "note": "In the Expansion Pak the list was read from the bit mask in the trainer routine."
@@ -5773,36 +5527,12 @@
    "question": "Does a poisoned or burned Pokémon lose HP on the turn it is switched in?",
    "category": "Switching",
    "options": [
-    {"id": "yes_right_after_its_switch", "label": "Yes, right after its switch", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "The damage step still runs for the side that switched, although it did not attack. In Stadium 2 this applies to voluntary switches."},
-    {"id": "yes_at_the_end", "label": "Yes, at the end of the turn", "sets": ["modern"], "detail": "All damage from status comes at the end of the turn. A replacement for a fainted Pokémon is not hurt until the next turn."},
-    {"id": "no_not_on_the_turn", "label": "No, not on the turn of entry", "sets": ["stadium0", "stadium1"], "detail": "The switch takes the place of the action that would trigger the damage."}
+    {"id": "yes_right_after_its_switch", "label": "Yes, right after its switch", "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"], "detail": "The damage step still runs for the side that switched, although it did not attack. In Stadium 2 this applies to voluntary switches.", "works": true},
+    {"id": "yes_at_the_end", "label": "Yes, at the end of the turn", "sets": ["modern"], "detail": "All damage from status comes at the end of the turn. A replacement for a fainted Pokémon is not hurt until the next turn.", "works": true},
+    {"id": "no_not_on_the_turn", "label": "No, not on the turn of entry", "sets": ["stadium0", "stadium1"], "detail": "The switch takes the place of the action that would trigger the damage.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_PhaseVoluntarySwitch",
    "note": "The first finding for international Red/Blue only looked at entry hazards; its battle loop runs the damage step after a switch exactly like the Japanese one. None of the 165 moves sets hazards."
-  },
-  {
-   "id": "sw.can_switch_while_charging/bide",
-   "level": "uncommon",
-   "title": "Switching out while using Bide",
-   "question": "Can a Pokémon that is storing energy with Bide switch out?",
-   "category": "Switching",
-   "options": [
-    {"id": "yes_the_menu_still_opens", "label": "Yes, the menu still opens", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Switching gives up the stored damage. Choosing to fight continues Bide."},
-    {"id": "no", "label": "No", "sets": ["modern"], "detail": "Bide locks the user in until it is released or interrupted."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction"
-  },
-  {
-   "id": "sw.can_switch_while_charging/rage",
-   "level": "uncommon",
-   "title": "Switching out while using Rage",
-   "question": "Can a Pokémon that used Rage switch out?",
-   "category": "Switching",
-   "options": [
-    {"id": "no_rage_locks_the_user_in", "label": "No, Rage locks the user in", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The battle menu does not open again until Rage ends."},
-    {"id": "yes", "label": "Yes", "sets": ["gen2", "modern"], "detail": "Rage does not lock the user in."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction"
   },
   {
    "id": "order.switch_priority/com_trainer",
@@ -5811,25 +5541,12 @@
    "question": "Does a switch by the COM happen before all moves or in its place in the turn?",
    "category": "Switching",
    "options": [
-    {"id": "in_the_coms_place", "label": "In the COM's place in the turn, instead of its move", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Switches of the player and of a link opponent come before all moves. A COM trainer decides on a switch or item only when its turn comes, so a faster player hits the Pokémon that is about to leave."},
-    {"id": "before_all_moves_like_any_other", "label": "Before all moves, like any other switch", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "No normal move can act before a switch. Pursuit is the exception in Generation 2 and modern rules."}
+    {"id": "in_the_coms_place", "label": "In the COM's place in the turn, instead of its move", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Switches of the player and of a link opponent come before all moves. A COM trainer decides on a switch or item only when its turn comes, so a faster player hits the Pokémon that is about to leave.", "works": true},
+    {"id": "before_all_moves_like_any_other", "label": "Before all moves, like any other switch", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "No normal move can act before a switch. Pursuit is the exception in Generation 2 and modern rules.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_InitializeSwitchActions",
    "uncertain": ["modern"],
    "note": "The modern simulator has no COM; the general switch rule is given."
-  },
-  {
-   "id": "sw.opponent_state_cleared",
-   "level": "edgecase",
-   "title": "Last move of the Pokémon that stays in",
-   "question": "Is the last move of the Pokémon that stays in forgotten when its opponent switches?",
-   "category": "Switching",
-   "options": [
-    {"id": "yes_forgotten_for_both_sides", "label": "Yes, forgotten for both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Mirror Move used by the newcomer fails until the other side has moved. A hold on the Pokémon that left ends as well. Stadium 2 also ends Mean Look and infatuation, which need newer moves."},
-    {"id": "no_it_is_kept", "label": "No, it is kept", "sets": ["modern"], "detail": "Only a hold by the Pokémon that left ends. The last move, stages and status of the other Pokémon stay."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ResetTransientRuntimeState",
-   "note": "The missing cells were filled from the code of the Japanese routine and of Stadium 0; both clear the same two things as Stadium 1."
   },
   {
    "id": "order.switch_priority/both_switch",
@@ -5838,27 +5555,11 @@
    "question": "If both sides switch in the same turn, who goes first?",
    "category": "Switching",
    "options": [
-    {"id": "the_player_first_on_each_machine", "label": "The player first on each machine, without any effect", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Nothing that happens on entry depends on the order."},
-    {"id": "player_1_first", "label": "Player 1 first", "sets": ["stadium0", "stadium1"], "detail": "Speed is ignored."},
-    {"id": "random", "label": "Random", "sets": ["gen2"], "detail": "Speed is ignored. Residual damage follows after both switches, for the second one to switch first."},
-    {"id": "the_faster_pokemon_first", "label": "The faster Pokémon first", "sets": ["modern"], "detail": "Uses the Speed of the Pokémon that leave; ties are random."}
+    {"id": "player_1_first", "label": "Player 1 (the player) first", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Speed is ignored. In Red, Blue and Yellow each linked machine handles its own player first; nothing that happens on entry depends on the order.", "works": true},
+    {"id": "random", "label": "Random", "sets": ["gen2"], "detail": "Speed is ignored. Residual damage follows after both switches, for the second one to switch first.", "works": true},
+    {"id": "the_faster_pokemon_first", "label": "The faster Pokémon first", "sets": ["modern"], "detail": "Uses the Speed of the Pokémon that leave; ties are random.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_InitializeSwitchActions"
-  },
-  {
-   "id": "sw.fields_not_reset",
-   "level": "edgecase",
-   "title": "Values left over after switching",
-   "question": "Which old values stay in memory when a new Pokémon enters?",
-   "category": "Switching",
-   "options": [
-    {"id": "counters_chosen_move_and_last_damage", "label": "Counters, chosen move and last damage; some can act", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Toxic and confusion counters, remaining attacks, Substitute HP and stored Bide damage stay but are ignored. The old chosen move can still be used after a thaw, and the shared last damage can still be countered."},
-    {"id": "counters_stay_but_have_no_effect", "label": "Counters stay but have no effect", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Toxic, confusion, Substitute and similar counters stay, but the flags that give them meaning are cleared. In Stadium 0 a stale chosen move after a thaw looks possible in the code."},
-    {"id": "nothing_is_left_over", "label": "Nothing is left over", "sets": ["modern"], "detail": "All temporary data belong to the Pokémon and are deleted. Only major status, sleep turns, HP and PP remain."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ResetTransientRuntimeState",
-   "uncertain": ["stadium0"],
-   "note": "A port that adds new flags must reset the matching counters itself."
   },
   {
    "id": "rng.timer_stepped",
@@ -5961,14 +5662,12 @@
    "question": "Who wins if the last Pokémon of both sides faint together, for example through Explosion?",
    "category": "Rules and clauses",
    "options": [
-    {"id": "the_player_loses_in_link_both", "label": "The player loses; in link both sides lose", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The party of the player is tested first in both faint routines. Each linked Game Boy therefore shows a loss for its own player. There is no draw."},
-    {"id": "the_side_that_used_explosion_wins", "label": "The side that used Explosion wins", "sets": ["stadium0", "stadium1"], "detail": "The faint of the user plays first, then that of the target. The winner is the acting side after the second faint, which is the user. There is no draw. If only the user is out of Pokémon, the other side wins."},
-    {"id": "the_explosion_user_loses_any_other", "label": "The Explosion user loses; any other double knockout is a draw", "sets": ["gen2"], "detail": "If the last loaded move effect is Self-Destruct or Explosion the user loses. Recoil, Destiny Bond, Perish Song and weather give a draw."},
-    {"id": "the_side_whose_pokemon_fainted_last", "label": "The side whose Pokémon fainted last wins", "sets": ["modern"], "detail": "With Explosion the user faints first and loses. With recoil, crash or Struggle the target faints first, so the attacker wins. Never a draw."}
+    {"id": "the_player_loses_in_link_both", "label": "The player loses; in link both sides lose", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The party of the player is tested first in both faint routines. Each linked Game Boy therefore shows a loss for its own player. There is no draw.", "works": true},
+    {"id": "the_explosion_user_loses", "label": "The side that used Explosion loses", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The side whose Pokémon used Self-Destruct or Explosion loses (seen in Stadium 1's code as it runs). No other move or damage takes both last Pokémon at once here: a battle is over as soon as one side has none left.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_CompleteFaintPresentation; battle_engine_battle_phases.c:BattleScene_PrepareWinnerPresentation",
-   "uncertain": ["stadium0", "stadium1"],
-   "note": "Two Stadium 1 findings said the exploding side loses; tracing the acting side through both faints shows it wins, but this was not seen in play."
+   "uncertain": ["stadium0"],
+   "note": "Stadium 1: a scripted battle shows the exploding side losing, whichever side it is. Stadium 0 is taken to do the same; not seen."
   },
   {
    "id": "rule.ohko_evasion_clause",
