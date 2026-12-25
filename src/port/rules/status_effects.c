@@ -25,23 +25,18 @@ s32 PortRule_FreezeClause(void) {
 
 // A frozen Pokémon never gets to pay a recharge that it keeps
 s32 PortRule_FreezingCancelsRecharge(BattleMonRuntime* frozen) {
-    return !RULE_IS(FRZ_PLAYER_ENEMY_RECHARGE_ASYMMETRY, CANCELLED_FOR_THE_COM_KEPT) || IsCom(frozen);
-}
-
-// reason: immobilizedReason. What a fully paralyzed Pokémon goes on with
-s32 PortRule_AfterFullParalysis(s32 reason) {
-    s32 ends = 0xFF & ~(IMMOBILIZED_MULTI_HIT | IMMOBILIZED_FLINCHED | IMMOBILIZED_CONFUSED);
-
-    if (RULE_IS(PAR_FULL_PARA_INTERRUPTS, BIDE_THRASH_CHARGING_TRAPPING_FLY)) {
-        ends &= ~IMMOBILIZED_SEMI_INVULNERABLE; // out of reach until it completes a two-turn move or hurts itself
-    } else if (RULE_IS(PAR_FULL_PARA_INTERRUPTS, BIDE_THRASH_AND_CHARGING_THE_FOE)) {
-        ends &= ~IMMOBILIZED_TRAPPING;
+    Rules_Frozen(frozen);
+    if (RULE_IS(FRZ_PLAYER_ENEMY_RECHARGE_ASYMMETRY, KEPT_FOR_BOTH_SIDES_BUT_SIMPLY)) {
+        return FALSE;
     }
-    return reason & ~ends;
+    return !RULE_IS(FRZ_PLAYER_ENEMY_RECHARGE_ASYMMETRY, CANCELLED_FOR_THE_COM_KEPT) || IsCom(frozen);
 }
 
 // the Toxic counter is one byte
 s32 PortRule_ToxicSteps(s32 counter) {
+    if (RULE_IS(PSN_TOXIC_COUNTER_OVERFLOW, CANNOT_HAPPEN_THE_COUNTER_STOPS)) {
+        return (counter == 0 || counter > 15) ? 15 : counter;
+    }
     return (counter == 0 && RULE_IS(PSN_TOXIC_COUNTER_OVERFLOW, WRAPS_TO_0_WHICH_THEN_COUNTS)) ? 256 : counter;
 }
 
@@ -93,7 +88,8 @@ s32 PortRule_FaintingEndsFreeze(void) {
 // A Fire move thawed a Pokémon that had not moved yet. The stored move is the last one chosen on its side, maybe by
 // another Pokémon; there may be none yet.
 s32 PortRule_ThawedUsesStoredMove(BattleMonRuntime* thawed) {
-    if (!RULE_IS(FRZ_DEFROST_USES_STALE_MOVE, THE_MOVE_STORED_BEFORE_IT_FROZE)) {
+    if (!RULE_IS(FRZ_DEFROST_USES_STALE_MOVE, THE_MOVE_STORED_BEFORE_IT_FROZE) &&
+        !RULE_IS(FRZ_DEFROST_USES_STALE_MOVE, THE_MOVE_THE_PLAYER_CHOSE_THIS)) {
         return FALSE;
     }
     if (thawed->usedMove == 0) {

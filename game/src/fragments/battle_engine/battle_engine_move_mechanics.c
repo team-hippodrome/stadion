@@ -147,9 +147,17 @@ void BattleEffect_Sleep(void) {
 
     sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_TARGET_STATUS;
     was_recharging = sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_RECHARGE;
-    sBattleTarget->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
+    if (!PortRule_SleepKeepsRecharge()) { // PORT: battle rules
+        sBattleTarget->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
+    }
 
-    if (was_recharging == 0) {
+    if ((was_recharging == 0) || !PortRule_SleepAlwaysHitsRecharging()) { // PORT: battle rules
+        if (PortRule_SleepRollsHitFirst()) { // PORT: battle rules
+            HandleMoveEffectFlags();
+            if (sBattleMoveFailed != 0) {
+                goto port_failed;
+            }
+        }
         if (sBattleTarget->pendingStatusCondition & STATUS_SLEEP_MASK) {
             sConfused = 0;
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
@@ -158,12 +166,15 @@ void BattleEffect_Sleep(void) {
         }
 
         if (sBattleTarget->pendingStatusCondition == 0) {
-            HandleMoveEffectFlags();
+            if (!PortRule_SleepRollsHitFirst()) { // PORT: battle rules
+                HandleMoveEffectFlags();
+            }
             // clang-format off
             // Retail scheduling needs the condition and its goto on one line.
             if ((sBattleMoveFailed == 0) && ((Battle_SleepClauseInEffect(sActivePokemon[!sBattleScene.scene->actingSide]) == 0) || !PortRule_SleepClause())) { goto block_9; } // PORT: battle rules
             // clang-format on
         }
+    port_failed:
         sBattleDamage = 0;
         sBattleMoveFailed = 1;
         sConfused = 0;
@@ -184,10 +195,10 @@ block_9:
     } else {
         do {
             // PORT: battle rules, Showdown replay
-            sleep_turns = PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & PortRule_SleepRollMask(3);
+            sleep_turns = PortRule_SleepRoll(PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()));
         } while (sleep_turns == 0);
         sBattleMoveFailed = 0;
-        sBattleTarget->pendingStatusCondition = sleep_turns;
+        sBattleTarget->pendingStatusCondition = PortRule_SleepCounter(sBattleTarget, sleep_turns); // PORT: battle rules
         PortEnh_SleepClauseSleepLanded(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: (sleep_clause.c)
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x7E, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
@@ -213,7 +224,7 @@ void BattleEffect_Poison(void) {
                     buffer = sBattleMessageQueues->buffer[11];
                 }
 
-                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 20)) { // PORT: battle rules, replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 20))) { // PORT: battle rules, replay
                     return;
                 }
                 break;
@@ -221,7 +232,7 @@ void BattleEffect_Poison(void) {
             case EFFECT_POISON_40_PERCENT:
                 sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_NORMAL;
                 buffer = sBattleMessageQueues->buffer[7];
-                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 40)) { // PORT: battle rules, replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 40))) { // PORT: battle rules, replay
                     return;
                 }
                 break;
@@ -261,6 +272,7 @@ void BattleEffect_Poison(void) {
 
 /* Restore half the dealt damage, at least one HP, for draining moves and Dream Eater. */
 void BattleEffect_DrainHP(void) {
+    sBattleDamage = PortRule_DrainedDamage(sBattleUser, sBattleDamage); // PORT: battle rules
     sBattleDamage /= 2;
     if (sBattleDamage == 0) {
         sBattleDamage = 1;
@@ -293,13 +305,20 @@ void BattleEffect_Explosion(void) {
 void BattleEffect_SecondaryStatusChance(void) {
     BattleMonRuntime* runtime = &sActivePokemon[!sBattleScene.scene->actingSide]->state.runtime;
     ActivePokemonState* state = &sActivePokemon[!sBattleScene.scene->actingSide]->state;
+    s32 port_effect;
+    s32 port_tri = 0;
 
     if (sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) {
         return;
     }
+    port_effect = sBattleUser->moveCache.effect; // PORT: battle rules
+    if (PortRule_IsTriAttack(sBattleUser)) { // PORT: battle rules
+        port_tri = PortRule_RollTriAttack(); // PORT: battle rules
+    }
 
     if (sBattleTarget->pendingStatusCondition != 0) {
-        if ((sBattleTarget->pendingStatusCondition & STATUS_FREEZE) && (sBattleUser->moveCache.type == FIRE)) {
+        if ((sBattleTarget->pendingStatusCondition & STATUS_FREEZE) &&
+            ((sBattleUser->moveCache.type == FIRE) || PortRule_TriAttackThaws(sBattleUser))) { // PORT: battle rules
             sBattleTarget->pendingStatusCondition = 0;
             if (PortRule_ThawedUsesStoredMove(runtime)) { // PORT: battle rules
             } else if (state->moveIndex != 4) {
@@ -316,17 +335,23 @@ void BattleEffect_SecondaryStatusChance(void) {
         return;
     }
 
-    if (!PortRule_TypeStopsSideStatus(sBattleUser->moveCache.effect, sBattleUser->moveCache.type, sBattleTarget)) { // PORT: battle rules
-        if ((sBattleUser->moveCache.effect < 7) ||
-            (PortRule_BlizzardFreezesRarely() && (sBattleUser->moveCache.moveId == BLIZZARD))) { // PORT: battle rules
-            if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 10)) { // PORT: battle rules, replay
+    if (PortRule_IsTriAttack(sBattleUser) || // PORT: battle rules
+        !PortRule_TypeStopsSideStatus(sBattleUser->moveCache.effect, sBattleUser->moveCache.type, sBattleTarget)) {
+        if (PortRule_IsTriAttack(sBattleUser)) { // PORT: battle rules
+            if ((port_tri == 0) || PortRule_TriAttackFails(sBattleTarget, port_tri)) { // PORT: battle rules
                 return;
             }
-        } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 30)) { // PORT: battle rules, replay
+            port_effect = port_tri;
+        } else if ((sBattleUser->moveCache.effect < 7) ||
+            (PortRule_BlizzardFreezesRarely() && (sBattleUser->moveCache.moveId == BLIZZARD))) { // PORT: battle rules
+            if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 10))) { // PORT: battle rules, replay
+                return;
+            }
+        } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 30))) { // PORT: battle rules, replay
             return;
         }
 
-        switch (sBattleUser->moveCache.effect) {
+        switch (port_effect) { // PORT: battle rules (Tri Attack's pick)
             case EFFECT_BURN_10_PERCENT:
             case EFFECT_BURN_30_PERCENT:
                 sBattleTarget->pendingStatusCondition = STATUS_BURN;
@@ -352,6 +377,9 @@ void BattleEffect_SecondaryStatusChance(void) {
 
             case EFFECT_PARALYZE_10_PERCENT:
             case EFFECT_PARALYZE_30_PERCENT:
+                if (PortRule_ParalysisImmune(sBattleTarget)) { // PORT: battle rules
+                    break;
+                }
                 sBattleTarget->pendingStatusCondition = STATUS_PARALYSIS;
                 ApplyParalysisSpeedCut(sActivePokemon[!sBattleScene.scene->actingSide]);
                 BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
@@ -580,7 +608,8 @@ void BattleEffect_LowerStat(void) {
         goto move_failed;
     }
 
-    if (sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) {
+    if ((sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) &&
+        !PortRule_SoundPassesSubstitute(sBattleUser)) { // PORT: battle rules
         goto move_failed;
     }
 
@@ -588,8 +617,9 @@ void BattleEffect_LowerStat(void) {
     amount = 1;
 
     if (move_effect_index >= EFFECT_ATTACK_DOWN_33_PERCENT) {
-        if (PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 33)) { // PORT: battle rules, replay
+        if (PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 33))) { // PORT: battle rules, replay
             move_effect_index -= EFFECT_ATTACK_DOWN_33_PERCENT;
+            move_effect_index = PortRule_DroppedStat(sBattleUser, move_effect_index); // PORT: battle rules
             goto side_effect;
         }
     } else {
@@ -773,23 +803,25 @@ void BattleEffect_Flinch(void) {
     if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE)) {
         if (!PortRule_FlinchMovesCancelRecharge()) { // PORT: battle rules
             if (sBattleUser->moveCache.effect == EFFECT_FLINCH_10_PERCENT) {
-                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 10)) { // PORT: battle rules, replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 10))) { // PORT: battle rules, replay
                     return;
                 }
-            } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 30)) { // PORT: battle rules, replay
+            } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 30))) { // PORT: battle rules, replay
                 return;
             }
         } else {
             sBattleTarget->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
             if (sBattleUser->moveCache.effect == EFFECT_FLINCH_10_PERCENT) {
-                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 10)) { // PORT: battle rules, replay
+                if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 10))) { // PORT: battle rules, replay
                     return;
                 }
-            } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), 30)) { // PORT: battle rules, replay
+            } else if (!PortRule_ChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random()), PortRule_SideEffectPercent(sBattleUser, 30))) { // PORT: battle rules, replay
                 return;
             }
         }
-        sBattleTarget->immobilizedReason |= IMMOBILIZED_FLINCHED;
+        if (!PortRule_CannotBeMadeToFlinch(sBattleTarget)) { // PORT: battle rules
+            sBattleTarget->immobilizedReason |= IMMOBILIZED_FLINCHED;
+        }
         if (PortRule_FlinchCancelsRecharge()) { // PORT: battle rules
             sBattleTarget->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
         }
@@ -856,6 +888,10 @@ void BattleEffect_TwoTurnMove(void) {
 /* Start a trapping continuation, clearing target recharge and checking Normal/Ghost immunity. */
 void BattleEffect_Trap(void) {
     s32 rng;
+
+    if (PortRule_FireSpinThaws(sBattleTarget) && (sBattleUser->moveCache.type == FIRE)) { // PORT: battle rules
+        BattleEffect_SecondaryStatusChance();
+    }
 
     if (!(sBattleUser->immobilizedReason & IMMOBILIZED_TRAPPING) && !PortRule_SubstituteStopsTrapping(sBattleTarget) && // PORT: battle rules
         (!PortRule_TrappingNeedsVulnerableTarget() || (sBattleUser->moveCache.type != NORMAL) || // PORT: battle rules
@@ -930,7 +966,7 @@ void BattleEffect_Recoil(void) {
 void BattleEffect_ConfuseChance(void) {
     if ((!PortRule_SubstituteStopsConfusionChance() || // PORT: battle rules
          !(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE)) &&
-        PortRule_ConfusionChanceComesUp(PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random())) && // PORT: battle rules, replay
+        PortRule_ConfusionComesUp(sBattleUser, PortReplay_Roll(PORT_REPLAY_ROLL_SIDE_EFFECT, Battle_Random())) && // PORT: battle rules, replay
         !(sBattleTarget->immobilizedReason & IMMOBILIZED_CONFUSED)) {
         sBattleScene.scene->hitReactionKind = BATTLE_HIT_REACTION_SECONDARY;
         sStatCanBeChangedFurther = 0;
@@ -946,7 +982,8 @@ void BattleEffect_Confuse(void) {
     sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_TARGET_STATUS;
     sConfused = 0;
 
-    if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE)) {
+    if (!(sBattleTarget->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) ||
+        PortRule_SoundPassesSubstitute(sBattleUser)) { // PORT: battle rules
         HandleMoveEffectFlags();
         if ((sBattleMoveFailed == 0) && !(sBattleTarget->immobilizedReason & IMMOBILIZED_CONFUSED)) {
             sConfused = 1;
@@ -972,7 +1009,8 @@ void BattleEffect_Paralyze(void) {
     if (sBattleTarget->pendingStatusCondition == 0 || PortRule_GroundBeforeStatus(sBattleUser, sBattleTarget)) { // PORT: battle rules
         if (((sBattleUser->moveCache.type != ELECTRIC) ||
              ((sBattleTarget->types[0] != GROUND) && (sBattleTarget->types[1] != GROUND))) &&
-            !PortRule_GlareStopped(sBattleUser->moveCache.moveId, sBattleTarget)) { // PORT: battle rules
+            !PortRule_GlareStopped(sBattleUser->moveCache.moveId, sBattleTarget) && // PORT: battle rules
+            !PortRule_ParalysisImmune(sBattleTarget)) { // PORT: battle rules
             HandleMoveEffectFlags();
             if (sBattleMoveFailed == 0) {
                 sBattleTarget->pendingStatusCondition |= STATUS_PARALYSIS;
@@ -1155,7 +1193,8 @@ void BattleEffect_Haze(void) {
     pokemon_runtime2->modifiedSpecial = pokemon_runtime2->unmodifiedSpecial;
 
     if ((sBattleTarget->pendingStatusCondition & (STATUS_FREEZE | STATUS_SLEEP_MASK)) &&
-        (!(sBattleTarget->immobilizedReason & IMMOBILIZED_CHARGING) || PortRule_HazeStopsCharging())) { // PORT: battle rules
+        (!(sBattleTarget->immobilizedReason & IMMOBILIZED_CHARGING) || PortRule_HazeStopsCharging()) && // PORT: battle rules
+        !PortRule_HazeThawedActs(sBattleTarget)) { // PORT: battle rules
         sBattleTarget->usedMove = PortRule_HazeLostTurn(sBattleTarget, 0xFE); // PORT: battle rules
     }
 

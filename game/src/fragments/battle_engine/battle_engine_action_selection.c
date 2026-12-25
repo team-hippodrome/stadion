@@ -332,7 +332,9 @@ void BattleScene_AutoSelectAvailableMove(ActivePokemon* pokemon) {
                 state->selectedCommand = SELECTED_COMMAND_FIGHT;
                 state->selectedCommandOption = 3;
                 state->moveIndex = i;
-                state->selectedMoveIndex = i;
+                if (!PortRule_StatusKeepsSlot(&pokemon->state.runtime)) { // PORT: battle rules
+                    state->selectedMoveIndex = i;
+                }
                 break;
             }
         }
@@ -396,7 +398,9 @@ s32 BattleBoot_Decide(ActivePokemon* pokemon, s32 replacement) {
         pokemon->state.selectedCommand = 1;
         pokemon->state.selectedCommandOption = 3;
         pokemon->state.moveIndex = arg;
-        pokemon->state.selectedMoveIndex = arg;
+        if (!PortRule_StatusKeepsSlot(&pokemon->state.runtime)) { // PORT: battle rules
+            pokemon->state.selectedMoveIndex = arg;
+        }
         return 1;
     }
     BattleScene_AutoSelectAvailableMove(pokemon);
@@ -672,8 +676,10 @@ s32 BattleScene_CollectCpuAction(ActivePokemon* pokemon1, ActivePokemon* pokemon
     }
 
     if (!(runtime1->volatileStatusFlags & 0x60)) {
-        runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
-        runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+        if (PortRule_ChoiceClearsFlinch(runtime1)) { // PORT: battle rules
+            runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+            runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+        }
 
         if (!(runtime1->immobilizedReason & IMMOBILIZED_ACTION_LOCKED)) {
             if (BattleScene_ApplyForcedActionDelay(pokemon1) != 0) {
@@ -691,7 +697,7 @@ s32 BattleScene_CollectCpuAction(ActivePokemon* pokemon1, ActivePokemon* pokemon
                 return 0;
             }
 
-            if (!(runtime1->pendingStatusCondition & 0x27)) {
+            if (!(runtime1->pendingStatusCondition & 0x27) || PortRule_StatusChoosesMove(runtime1)) { // PORT: battle rules
                 if (!(runtime1->immobilizedReason & (IMMOBILIZED_BIDING | IMMOBILIZED_TRAPPING))) {
                     if (runtime2->immobilizedReason & IMMOBILIZED_TRAPPING) {
                         BattleScene_CompleteCpuMoveAction(pokemon1, pokemon2);
@@ -948,8 +954,10 @@ void BattleScene_CommitSelectedMoveAction(ActivePokemon* pokemon) {
     BattleMonRuntime* runtime = &pokemon->state.runtime;
 
     if (pokemon->state.moveIndex != 4) {
-        state->selectedMoveIndex = state->moveIndex;
-        if (state->moveSelectionLocked == 0) {
+        if (!PortRule_StatusKeepsSlot(runtime)) { // PORT: battle rules
+            state->selectedMoveIndex = state->moveIndex;
+        }
+        if ((state->moveSelectionLocked == 0) && !PortRule_StatusKeepsStoredMove(runtime)) { // PORT: battle rules
             runtime->usedMove = runtime->moves[state->selectedMoveIndex];
         }
     } else {
@@ -1389,11 +1397,13 @@ static void BattleScene_CollectPlayerActionInner(ActivePokemon* pokemon1, Active
 
     if (BattleScene_HandlePlayerForcedActionState(pokemon1, pokemon2) == 0) {
         if (!(runtime1->volatileStatusFlags & 0x60)) {
-            runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
-            runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+            if (PortRule_ChoiceClearsFlinch(runtime1)) { // PORT: battle rules
+                runtime1->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+                runtime2->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
+            }
             if (!(runtime1->immobilizedReason & IMMOBILIZED_ACTION_LOCKED)) {
                 if (BattleScene_HandlePlayerActionInput(pokemon1) == 0) {
-                    if (!(runtime1->pendingStatusCondition & 0x27)) {
+                    if (!(runtime1->pendingStatusCondition & 0x27) || PortRule_StatusChoosesMove(runtime1)) { // PORT: battle rules
                         if (!(runtime1->immobilizedReason & (IMMOBILIZED_BIDING | IMMOBILIZED_TRAPPING))) {
                             if (runtime2->immobilizedReason & IMMOBILIZED_TRAPPING) {
                                 BattleScene_HandlePlayerMoveSelectionLocked(pokemon1, pokemon1->state.controller);
@@ -1404,8 +1414,10 @@ static void BattleScene_CollectPlayerActionInner(ActivePokemon* pokemon1, Active
                         } else {
                             BattleScene_HandlePlayerMoveSelectionLocked(pokemon1, pokemon1->state.controller);
                         }
-                    } else {
+                    } else if (!PortRule_FightOffersNoMoves()) { // PORT: battle rules
                         BattleScene_HandlePlayerMoveSelectionLocked(pokemon1, pokemon1->state.controller);
+                    } else if (pokemon1->state.selectedCommand == SELECTED_COMMAND_FIGHT) {
+                        BattleScene_ConfirmForcedMoveRepeat(pokemon1);
                     }
                 }
             } else {
@@ -1443,6 +1455,7 @@ void BattleScene_CollectActions(void) {
         if (BattleScene_IsBattleCountdownComplete() != 0) {
             D_84390134 = 1;
         }
+        PortRule_TurnStarts(); // PORT: battle rules
 
         if (state1->selectedCommand == SELECTED_COMMAND_SWITCH) {
             BattleScene_CommitPlayerSwitchAction(sActivePokemon[0]);

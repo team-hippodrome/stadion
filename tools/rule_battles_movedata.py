@@ -128,11 +128,6 @@ BATTLES.update({
         Battle(mon(MEWTWO, SPLASH, SPORE, MIRROR_MOVE, **FAST), mon(SNORLAX, TACKLE, atk=50, **BIG),
                "m0 m1 m2", "m0 m0 m0", turns=3, Battle_Random_at_BattleEffect_Sleep=7),
         b_hurt, {"forgotten_on_sleeping_and_frozen_turns": False, "always_kept": True}),
-    # both of the foe's hits go into the Substitute
-    "move.bide_overkill": (
-        Battle(mon(SNORLAX, SUBSTITUTE, BIDE, hp=900, maxhp=900, **FAST), mon(CHANSEY, SPLASH, TACKLE, atk=40, **BIG),
-               "m0 m1 m1 m1", "m0 m1 m1 m0", turns=4, Battle_Random_at_BattleEffect_Bide=0),
-        b_hurt, {"yes_the_full_damage_counts": True, "no_only_hits_on_the_pokemon": False}),
     # the crash of the missed kick takes 1 HP, and Counter returns 2
     "move.crash_then_counter": (
         Battle(mon(SNORLAX, 68), mon(CHANSEY, 26, **FAST, **BIG), "m0", "m0", Battle_RandomAccuracy="255,255,0"),

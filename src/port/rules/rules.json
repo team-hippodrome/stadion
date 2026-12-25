@@ -307,10 +307,9 @@
    "question": "How many turns does a sleep move cost?",
    "category": "Sleep",
    "options": [
-    {"id": "one_to_seven", "works": true, "label": "1 to 7 turns, all equally likely", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "Counter = random & 7, rolled again on 0. The turn of waking is lost too, so the counter equals the lost turns."},
-    {"id": "1_to_7_turns_1", "label": "1 to 7 turns; 1 to 3 in the cups of Yellow", "sets": ["yellow"], "detail": "As in Red and Blue, but while a Colosseum 2 cup is selected the value is also cut to 1 to 3, rolled again on 0, all equally likely."},
-    {"id": "one_to_three", "works": true, "label": "1 to 3 turns, all equally likely", "sets": ["stadium0", "stadium1", "modern"], "detail": "Stadium 0 and 1: counter = random & 3, rolled again on 0; the turn of waking is one of the lost turns. Modern: counter 2 to 4, and the Pokémon moves on the turn it wakes. The number of lost turns is the same."},
-    {"id": "1_to_3_turns_but_1", "label": "1 to 3 turns, but 1 turn is rare (1/19, 9/19, 9/19)", "sets": ["gen2"], "detail": "r = random & 7; a 1 is rolled again once and that result is kept; 1 to 3 are accepted and the counter is r+1. The Pokémon moves on the turn it wakes. The Game Boy Generation 2 games have 1 to 6."}
+    {"id": "one_to_seven", "works": true, "label": "1 to 7 turns, all equally likely", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The turn of waking is lost too in these games, so the Pokémon loses 1 to 7 turns."},
+    {"id": "one_to_three", "works": true, "label": "1 to 3 turns, all equally likely", "sets": ["stadium0", "stadium1", "modern"], "detail": "The Pokémon loses 1 to 3 turns, whether it moves on the turn it wakes or not."},
+    {"id": "1_to_3_turns_but_1", "works": true, "label": "1 to 3 turns, but 1 turn is rare (1/19, 9/19, 9/19)", "sets": ["gen2"], "detail": "r = random & 7; a 1 is rolled again once and that result is kept; 1 to 3 are accepted and the Pokémon loses r turns. The Game Boy Generation 2 games have 1 to 6."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep",
    "note": "Stadium 1 contains an unused rule value that gives 1 to 7 turns. Japanese Yellow has the cup rule too."
@@ -322,8 +321,8 @@
    "question": "Can a Pokémon use a move on the turn it wakes up?",
    "category": "Sleep",
    "options": [
-    {"id": "waking_up_uses_the_whole_turn", "label": "Waking up uses the whole turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The counter drops at each action; on the turn it reaches 0 the Pokémon wakes and does nothing."},
-    {"id": "the_pokemon_wakes_up_and_moves", "label": "The Pokémon wakes up and moves in the same turn", "sets": ["gen2", "modern"], "detail": "The counter drops before the action and the chosen move is used on the turn it reaches 0."}
+    {"id": "waking_up_uses_the_whole_turn", "works": true, "label": "Waking up uses the whole turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The counter drops at each action; on the turn it reaches 0 the Pokémon wakes and does nothing."},
+    {"id": "the_pokemon_wakes_up_and_moves", "works": true, "label": "The Pokémon wakes up and moves in the same turn", "sets": ["gen2", "modern"], "detail": "The counter drops before the action and the chosen move is used on the turn it reaches 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -638,7 +637,6 @@
   {
    "id": "stat.accuracy_drop_recuts_status",
    "level": "edgecase",
-   "depends_on": [{"dmg.burn_halving/where": "halves_the_stored_attack_stat"}, {"par.speed_cut": ["speed_4_at_least_1", "speed_4_can_become_0"]}],
    "title": "Accuracy and evasion moves repeat status cuts",
    "question": "Do Sand-Attack, Double Team and similar moves apply the paralysis and burn stat cuts again?",
    "category": "Stats",
@@ -1757,27 +1755,15 @@
    "note": "Only Japanese Red and Green (Rev 0 and Rev 1); fixed in Japanese Blue and Yellow."
   },
   {
-   "id": "slp.multiturn_kept",
-   "level": "uncommon",
-   "title": "Bide, Thrash and charging through sleep",
-   "question": "Does falling asleep cancel a multi-turn move?",
-   "category": "Sleep",
-   "options": [
-    {"id": "everything_is_kept_and_resumes", "label": "Everything is kept and resumes on waking", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Bide, Thrash, charging, Fly or Dig and Rage stay set during sleep. The same holds while frozen. Only an owed recharge is affected, which is a separate switch."},
-    {"id": "bide_thrash_and_charged_moves_are", "label": "Bide, Thrash and charged moves are cancelled", "sets": ["gen2", "modern"], "detail": "Generation 2 cancels them at the moment of falling asleep, unless a berry cures it. Modern cancels Bide and charge moves at the next failed move attempt, and ends Thrash without confusion at the end of the turn. Rage and an owed recharge stay."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_move_mechanics.c:BattleEffect_Sleep"
-  },
-  {
    "id": "slp.sleep_talk_like_locks",
    "level": "uncommon",
    "title": "Choosing a move while asleep or frozen",
    "question": "What can the player choose while the active Pokémon is asleep or frozen?",
    "category": "Sleep",
    "options": [
-    {"id": "battle_menu_but_fight_offers", "label": "Battle menu, but FIGHT offers no move list", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Switching and items are allowed. The move chosen last stays stored and still counts for turn order."},
-    {"id": "battle_menu_but_the_chosen_move", "label": "Battle menu, but the chosen move is ignored", "sets": ["stadium0", "stadium1"], "detail": "Switching is allowed. The stored move is not changed by the menu; only the highlighted slot changes."},
-    {"id": "a_move_is_chosen_normally_every", "label": "A move is chosen normally every turn", "sets": ["gen2", "modern"], "detail": "The chosen move is used if the Pokémon wakes or thaws in time. Switching is allowed."}
+    {"id": "battle_menu_but_fight_offers", "works": true, "label": "Battle menu, but FIGHT offers no move list", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Switching and items are allowed. The move chosen last stays stored and still counts for turn order."},
+    {"id": "battle_menu_but_the_chosen_move", "works": true, "label": "Battle menu, but the chosen move is ignored", "sets": ["stadium0", "stadium1"], "detail": "Switching is allowed. The stored move is not changed by the menu; only the highlighted slot changes."},
+    {"id": "a_move_is_chosen_normally_every", "works": true, "label": "A move is chosen normally every turn", "sets": ["gen2", "modern"], "detail": "The chosen move is used if the Pokémon wakes or thaws in time. Switching is allowed."}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_action_selection.c:BattleScene_CommitSelectedMoveAction"
   },
@@ -1790,7 +1776,7 @@
    "options": [
     {"id": "always_cancelled", "works": true, "label": "The recharge is cancelled, even if the sleep move then fails", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The flag is cleared before any other test. In Stadium 0 the only possible failure is Sleep Clause, and the recharge stays cancelled."},
     {"id": "kept_if_clause_blocks", "works": true, "label": "The recharge is cancelled unless Sleep Clause blocks the sleep", "sets": ["stadium1"], "detail": "The flag is cleared first and restored if the clause stops the sleep."},
-    {"id": "the_recharge_is_still_owed", "label": "The recharge is still owed and is spent before sleep counts down", "sets": ["gen2", "modern"], "detail": "The recharge check comes before the sleep check, so that turn does not lower the sleep counter."}
+    {"id": "the_recharge_is_still_owed", "works": true, "label": "The recharge is still owed and is spent before sleep counts down", "sets": ["gen2", "modern"], "detail": "The recharge check comes before the sleep check, so that turn does not lower the sleep counter."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep"
   },
@@ -1801,8 +1787,8 @@
    "question": "Is a sleep move guaranteed to work on a target that must recharge?",
    "category": "Sleep",
    "options": [
-    {"id": "always_hits_and_replaces_any_other", "label": "Always hits and replaces any other status", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Accuracy, existing status, Substitute and Fly or Dig are not checked. The status is simply overwritten. In Stadium 0 and 1 only Sleep Clause can still stop it."},
-    {"id": "no_special_case", "label": "No special case", "sets": ["gen2", "modern"], "detail": "Accuracy, existing status and Substitute are checked as usual."}
+    {"id": "always_hits_and_replaces_any_other", "works": true, "label": "Always hits and replaces any other status", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Accuracy, existing status, Substitute and Fly or Dig are not checked. The status is simply overwritten. In Stadium 0 and 1 only Sleep Clause can still stop it."},
+    {"id": "no_special_case", "works": true, "label": "No special case", "sets": ["gen2", "modern"], "detail": "Accuracy, existing status and Substitute are checked as usual."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep"
   },
@@ -1825,9 +1811,9 @@
    "question": "If a Pokémon that must recharge is frozen, is the recharge cancelled?",
    "category": "Freeze",
    "options": [
-    {"id": "cancelled_for_the_com_kept", "label": "Cancelled for the COM, kept for the player, who is then stuck", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "If the opponent freezes a recharging player Pokémon the recharge stays owed. Freeze is checked first, so it is never paid, and the battle menu is skipped: no switch, no item, until it is thawed or knocked out.", "works": true},
-    {"id": "cancelled_for_both_sides", "label": "Cancelled for both sides", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The recharge flag is cleared with every successful freeze.", "works": true},
-    {"id": "kept_for_both_sides_but_simply", "label": "Kept for both sides, but simply paid on the next turn", "sets": ["modern"], "detail": "The recharge check comes before the freeze check and always clears itself."}
+    {"id": "cancelled_for_the_com_kept", "works": true, "label": "Cancelled for the COM, kept for the player, who is then stuck", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "If the opponent freezes a recharging player Pokémon the recharge stays owed. Freeze is checked first, so it is never paid, and the battle menu is skipped: no switch, no item, until it is thawed or knocked out."},
+    {"id": "cancelled_for_both_sides", "works": true, "label": "Cancelled for both sides", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The recharge flag is cleared with every successful freeze."},
+    {"id": "kept_for_both_sides_but_simply", "works": true, "label": "Kept for both sides, but simply paid on the next turn", "sets": ["modern"], "detail": "The recharge check comes before the freeze check and always clears itself."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
    "note": "This is the known \"frozen after Hyper Beam\" glitch."
@@ -1839,23 +1825,11 @@
    "question": "Can a frozen Pokémon thaw by itself?",
    "category": "Freeze",
    "options": [
-    {"id": "never_freeze_lasts_until_a_fire", "label": "Never; freeze lasts until a Fire move or Haze cures it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "There is no random thaw."},
-    {"id": "25_256_9_8_at_the_end", "label": "10% at the end of each turn", "sets": ["gen2"], "detail": "Not on the turn it was frozen. The Pokémon can act on the next turn. No upper limit."},
-    {"id": "20_before_each_move_attempt", "label": "20% before each move attempt", "sets": ["modern"], "detail": "Rolled already on the first frozen turn; the Pokémon moves in the same turn. No upper limit."}
+    {"id": "never_freeze_lasts_until_a_fire", "works": true, "label": "Never; freeze lasts until a Fire move or Haze cures it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "There is no random thaw."},
+    {"id": "25_256_9_8_at_the_end", "works": true, "label": "10% at the end of each turn", "sets": ["gen2"], "detail": "Not on the turn it was frozen. The Pokémon can act on the next turn. No upper limit."},
+    {"id": "20_before_each_move_attempt", "works": true, "label": "20% before each move attempt", "sets": ["modern"], "detail": "Rolled already on the first frozen turn; the Pokémon moves in the same turn. No upper limit."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
-   "id": "frz.clears_recharge_and_endure",
-   "level": "uncommon",
-   "title": "Bide, Thrash and charging through a freeze",
-   "question": "Does being frozen cancel a multi-turn move?",
-   "category": "Freeze",
-   "options": [
-    {"id": "everything_is_kept_and_resumes_after", "label": "Everything is kept and resumes after a thaw", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Bide, Thrash, charging, Fly or Dig and Rage stay set. Only an owed recharge can be cancelled, see frz.player_enemy_recharge_asymmetry."},
-    {"id": "bide_thrash_and_charged_moves_are", "label": "Bide, Thrash and charged moves are cancelled", "sets": ["gen2", "modern"], "detail": "Generation 2 cancels them, Fly and Dig included, at the moment of freezing. Modern ends Bide and charge moves at the next failed move attempt."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
   {
    "id": "frz.clause_fainted_member",
@@ -1880,21 +1854,22 @@
    "question": "Does Fire Spin thaw its target?",
    "category": "Freeze",
    "options": [
-    {"id": "fire_spin_does_not_thaw", "label": "Fire Spin does not thaw", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Its trapping effect never reaches the thaw routine."},
-    {"id": "fire_spin_thaws_like_any_damaging", "label": "Fire Spin thaws, like any damaging Fire move", "sets": ["modern"], "detail": "The target thaws on the hit and is also bound."}
+    {"id": "fire_spin_does_not_thaw", "works": true, "label": "Fire Spin does not thaw", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Its trapping effect never reaches the thaw routine."},
+    {"id": "fire_spin_thaws_like_any_damaging", "works": true, "label": "Fire Spin thaws, like any damaging Fire move", "sets": ["modern"], "detail": "The target thaws on the hit and is also bound."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Trap"
   },
   {
    "id": "frz.haze_thaw",
    "level": "uncommon",
+   "depends_on": {"sm.haze/target_status": "cured"},
    "title": "Haze and a frozen target",
-   "question": "Does Haze thaw the opponent, and does the thawed Pokémon lose its turn?",
+   "question": "Does a Pokémon that Haze thaws lose its turn?",
    "category": "Freeze",
    "options": [
-    {"id": "thaws_the_foe_which_can_still", "label": "Thaws the foe, which can still act that turn", "sets": ["jp_rg"], "detail": "In Rev 0 only a sleeping target loses its move, so a thawed target acts at once with its old stored move. Rev 1 makes both lose the turn."},
-    {"id": "thaws_the_foe_which_loses", "label": "Thaws the foe, which loses its move that turn", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A target that was asleep or frozen and has not acted yet does nothing this turn. In Stadium 1 a charging target is not stopped."},
-    {"id": "haze_does_not_thaw", "label": "Haze does not thaw", "sets": ["gen2", "modern"], "detail": "It only resets stat stages."}
+    {"id": "thaws_the_foe_which_can_still", "works": true, "label": "Thaws the foe, which can still act that turn", "sets": ["jp_rg"], "detail": "In Rev 0 only a sleeping target loses its move, so a thawed target acts at once with its old stored move. Rev 1 makes both lose the turn."},
+    {"id": "thaws_the_foe_which_loses", "works": true, "label": "Thaws the foe, which loses its move that turn", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A target that was asleep or frozen and has not acted yet does nothing this turn. In Stadium 1 a charging target is not stopped."},
+    {"id": "not_applicable", "label": "Not applicable: Haze does not thaw", "sets": ["gen2", "modern"], "detail": "Haze leaves the opponent's status alone in these rule sets."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
    "note": "The difference is between Rev 0 and Rev 1 of Japanese Red and Green; Japanese Blue and Yellow behave like Rev 1."
@@ -1906,9 +1881,9 @@
    "question": "Which move does a Pokémon use if a Fire move thaws it before it acts?",
    "category": "Freeze",
    "options": [
-    {"id": "the_move_stored_before_it_froze", "label": "The move stored before it froze, even one of another Pokémon", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "No move could be chosen while frozen and switching does not reset the stored move, so a newcomer can use a move it does not know. In the Game Boy games a stored 0 loads garbage data. In Stadium 0 PP comes from the highlighted slot, and a stored \"no move\" means it does nothing.", "works": true},
-    {"id": "the_move_in_the_slot_highlighted", "label": "The move in the slot highlighted this turn", "sets": ["stadium1"], "detail": "The thaw reloads the move from the highlighted slot; Struggle if no slot is usable.", "works": true},
-    {"id": "the_move_the_player_chose_this", "label": "The move the player chose this turn", "sets": ["gen2", "modern"], "detail": "A frozen Pokémon chooses a move normally each turn."}
+    {"id": "the_move_stored_before_it_froze", "works": true, "label": "The move stored before it froze, even one of another Pokémon", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "No move could be chosen while frozen and switching does not reset the stored move, so a newcomer can use a move it does not know. In the Game Boy games a stored 0 loads garbage data. In Stadium 0 PP comes from the highlighted slot, and a stored \"no move\" means it does nothing."},
+    {"id": "the_move_in_the_slot_highlighted", "works": true, "label": "The move in the slot highlighted this turn", "sets": ["stadium1"], "detail": "The thaw reloads the move from the highlighted slot; Struggle if no slot is usable."},
+    {"id": "the_move_the_player_chose_this", "works": true, "label": "The move the player chose this turn", "sets": ["gen2", "modern"], "detail": "A frozen Pokémon chooses a move normally each turn."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance",
    "note": "In Japanese Red and Green Rev 0 this also applies after a thaw by Haze."
@@ -1929,19 +1904,17 @@
    "id": "par.electric_immune",
    "level": "common",
    "title": "Electric types and paralysis",
-   "question": "Can an Electric type be paralysed?",
+   "question": "Are Electric types immune to paralysis from every source?",
    "category": "Paralysis",
    "options": [
-    {"id": "only_the_side_effects_of_electric", "label": "Only the side effects of Electric moves cannot paralyse them", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The paralysis chance is skipped if the type of the move matches a type of the target. Thunder Wave, Stun Spore, Glare, Body Slam and Lick all work."},
-    {"id": "can_be_paralysed_by_anything", "label": "Can be paralysed by anything", "sets": ["gen2"], "detail": "Also by the side effect of Electric moves."},
-    {"id": "fully_immune_to_paralysis", "label": "Fully immune to paralysis", "sets": ["modern"], "detail": "Blocks every source, Body Slam and Stun Spore included. The damage of the move is not affected. The rule dates from Generation 6."}
+    {"id": "not_altogether", "works": true, "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Thunder Wave, Stun Spore, Glare, Body Slam and Lick work on them. Whether an Electric move's side effect does is a separate switch."},
+    {"id": "fully_immune_to_paralysis", "works": true, "label": "Yes, fully immune", "sets": ["modern"], "detail": "Blocks every source, Body Slam and Stun Spore included. The damage of the move is not affected. The rule dates from Generation 6."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance; battle_engine_move_mechanics.c:BattleEffect_Paralyze"
   },
   {
    "id": "stat.stage_recalc_reapplies_status/paralysis",
    "level": "common",
-   "depends_on": {"par.speed_cut": ["speed_4_at_least_1", "speed_4_can_become_0"]},
    "title": "Paralysis Speed cut after stat changes",
    "question": "What happens to the Speed cut of a paralyzed Pokémon when a stat stage changes?",
    "category": "Paralysis",
@@ -1959,12 +1932,11 @@
    "id": "par.speed_cut",
    "level": "common",
    "title": "Speed cut from paralysis",
-   "question": "How much Speed does a paralysed Pokémon lose?",
+   "question": "By how much is the Speed of a paralyzed Pokémon divided?",
    "category": "Paralysis",
    "options": [
-    {"id": "speed_4_at_least_1", "label": "Speed / 4, at least 1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The stored Speed is divided and floored when paralysis lands and again when the Pokémon enters battle."},
-    {"id": "speed_4_can_become_0", "label": "Speed / 4, can become 0", "sets": ["gen2"], "detail": "As above without a minimum. The cut is lost when the Speed stage changes. The Game Boy games of Generation 2 have a minimum of 1."},
-    {"id": "speed_2", "label": "Speed / 2", "sets": ["modern"], "detail": "Floored, applied after all other Speed modifiers whenever Speed is needed. It was a quarter until Generation 6."}
+    {"id": "speed_4", "works": true, "label": "Speed / 4", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Floored."},
+    {"id": "speed_2", "works": true, "label": "Speed / 2", "sets": ["modern"], "detail": "Floored. It was a quarter until Generation 6."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyParalysisSpeedCut"
   },
@@ -1988,10 +1960,10 @@
    "question": "Which multi-turn moves end when a Pokémon is fully paralysed?",
    "category": "Paralysis",
    "options": [
-    {"id": "bide_thrash_charging_trapping_fly", "label": "Bide, Thrash, charging, trapping; Fly and Dig stay untouchable", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The attack is cancelled but not the invulnerability. The Pokémon stays untouchable until it completes another charge move, hurts itself in confusion or switches. Rage stays.", "works": true},
-    {"id": "bide_thrash_charging_and_trapping_fly", "label": "Bide, Thrash, charging and trapping, Fly and Dig included", "sets": ["stadium0", "stadium1"], "detail": "The invulnerability ends too. Rage stays.", "works": true},
-    {"id": "bide_thrash_and_charging_the_foe", "label": "Bide, Thrash and charging; the foe stays trapped", "sets": ["gen2"], "detail": "Fly and Dig lose their invulnerability, and Thrash ends without confusion. A trapping effect on the foe continues. Rage stays.", "works": true},
-    {"id": "bide_thrash_and_charging_thrash_can", "label": "Bide, Thrash and charging; Thrash can still end in confusion", "sets": ["modern"], "detail": "Charging, Fly and Dig, and Bide end; a trapped foe stays trapped. Thrash stops, and confuses the user only if the lost turn would have been its last. Rage ends."}
+    {"id": "bide_thrash_charging_trapping_fly", "works": true, "label": "Bide, Thrash, charging, trapping; Fly and Dig stay untouchable", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The attack is cancelled but not the invulnerability. The Pokémon stays untouchable until it completes another charge move, hurts itself in confusion or switches. Rage stays."},
+    {"id": "bide_thrash_charging_and_trapping_fly", "works": true, "label": "Bide, Thrash, charging and trapping, Fly and Dig included", "sets": ["stadium0", "stadium1"], "detail": "The invulnerability ends too. Rage stays."},
+    {"id": "bide_thrash_and_charging_the_foe", "works": true, "label": "Bide, Thrash and charging; the foe stays trapped", "sets": ["gen2"], "detail": "Fly and Dig lose their invulnerability, and Thrash ends without confusion. A trapping effect on the foe continues. Rage stays."},
+    {"id": "bide_thrash_and_charging_thrash_can", "works": true, "label": "Bide, Thrash and charging; Thrash can still end in confusion", "sets": ["modern"], "detail": "Charging, Fly and Dig, and Bide end; a trapped foe stays trapped. Thrash stops, and confuses the user only if the lost turn would have been its last. Rage ends."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "The leftover invulnerability is also listed as charge.invulnerability_glitch."
@@ -2046,19 +2018,6 @@
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Paralyze"
   },
   {
-   "id": "brn.attack_cut",
-   "level": "common",
-   "title": "Attack cut from burn",
-   "question": "How does a burn weaken physical attacks?",
-   "category": "Burn",
-   "options": [
-    {"id": "attack_stat_halved_at_least_1", "label": "Attack stat halved, at least 1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The stored Attack is halved and floored when the burn lands and when the Pokémon enters battle."},
-    {"id": "attack_stat_halved_can_become_0", "label": "Attack stat halved, can become 0", "sets": ["gen2"], "detail": "As above without a minimum in the stored stat. The cut is lost when the Attack stage changes."},
-    {"id": "physical_damage_halved_the_stat_itself", "label": "Physical damage halved, the stat itself stays", "sets": ["modern"], "detail": "Applied to the final damage. Critical hits do not ignore it. Confusion self-hits are not weakened."}
-   ],
-   "impl": "battle_engine_mechanics.c:ApplyBurnAttackCut"
-  },
-  {
    "id": "stat.stage_recalc_reapplies_status/burn",
    "level": "common",
    "depends_on": {"dmg.burn_halving/where": "halves_the_stored_attack_stat"},
@@ -2082,32 +2041,8 @@
    "question": "How much HP does a burn take each turn?",
    "category": "Burn",
    "options": [
-    {"id": "1_16_of_max_hp", "label": "1/16 of max HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Floored, at least 1. In Generation 1 and Stadium 0 and 1 a leftover Toxic counter multiplies it."},
-    {"id": "1_8_of_max_hp", "label": "1/8 of max HP", "sets": ["gen2"], "detail": "Floored, with no minimum."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage"
-  },
-  {
-   "id": "psn.toxic_on_switch",
-   "level": "common",
-   "title": "Bad poison after switching out",
-   "question": "What happens to bad poison when the Pokémon switches out?",
-   "category": "Poison",
-   "options": [
-    {"id": "it_becomes_regular_poison", "label": "It becomes regular poison", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Only the poison status is stored with the party; the Toxic flag is lost."},
-    {"id": "it_stays_bad_poison_and_restarts", "label": "It stays bad poison and restarts at 1/16", "sets": ["modern"], "detail": "The counter is reset when the Pokémon returns."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_InitPokemonRuntimeState"
-  },
-  {
-   "id": "psn.toxic_growth",
-   "level": "common",
-   "title": "Growth of Toxic damage",
-   "question": "How does Toxic damage grow from turn to turn?",
-   "category": "Poison",
-   "options": [
-    {"id": "no_limit", "label": "1/16, 2/16, 3/16 and so on, without a limit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Damage = N * floor(max HP / 16), with N raised by 1 before each tick, starting at 1. The base is at least 1, except in Generation 2."},
-    {"id": "up_to_15_16", "label": "1/16, 2/16, 3/16 and so on, up to 15/16", "sets": ["modern"], "detail": "The same formula, with N stopping at 15."}
+    {"id": "1_16_of_max_hp", "works": true, "label": "1/16 of max HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Floored, at least 1. In Generation 1 and Stadium 0 and 1 a leftover Toxic counter multiplies it."},
+    {"id": "1_8_of_max_hp", "works": true, "label": "1/8 of max HP", "sets": ["gen2"], "detail": "Floored, with no minimum."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage"
   },
@@ -2118,8 +2053,8 @@
    "question": "How much HP does regular poison take each turn?",
    "category": "Poison",
    "options": [
-    {"id": "1_16_of_max_hp", "label": "1/16 of max HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Floored, at least 1."},
-    {"id": "1_8_of_max_hp", "label": "1/8 of max HP", "sets": ["gen2", "modern"], "detail": "Floored. Modern takes at least 1; Generation 2 has no minimum."}
+    {"id": "1_16_of_max_hp", "works": true, "label": "1/16 of max HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Floored, at least 1."},
+    {"id": "1_8_of_max_hp", "works": true, "label": "1/8 of max HP", "sets": ["gen2", "modern"], "detail": "Floored. Modern takes at least 1; Generation 2 has no minimum."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage"
   },
@@ -2165,40 +2100,27 @@
    "note": "The bonus for Poison types is also its own toggle, psn.toxic_user_type_bonus."
   },
   {
-   "id": "psn.toxic_user_type_bonus",
-   "level": "uncommon",
-   "title": "Toxic used by a Poison type",
-   "question": "Does Toxic become more accurate when a Poison type uses it?",
-   "category": "Poison",
-   "options": [
-    {"id": "no_bonus_for_poison_types", "label": "No bonus for Poison types", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The hit test does not look at the type of the user. In Generation 1 the accuracy is 216/256."},
-    {"id": "never_misses_not_even_fly", "label": "Never misses, not even Fly or Dig", "sets": ["modern"], "detail": "Skips the accuracy roll and the invulnerability check."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
-  },
-  {
    "id": "psn.min_residual_zero",
    "level": "edgecase",
    "title": "Residual damage of 0",
    "question": "Can poison, burn or Leech Seed do 0 damage to a Pokémon with very little max HP?",
    "category": "Poison",
    "options": [
-    {"id": "at_least_1_damage", "label": "At least 1 damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "A fraction that rounds to 0 becomes 1, before any Toxic multiplication."},
-    {"id": "can_be_0", "label": "Can be 0", "sets": ["gen2"], "detail": "Below 8 max HP poison, burn and Leech Seed do nothing; Toxic does nothing below 16. The Game Boy games of Generation 2 enforce at least 1."}
+    {"id": "at_least_1_damage", "works": true, "label": "At least 1 damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "A fraction that rounds to 0 becomes 1, before any Toxic multiplication."},
+    {"id": "can_be_0", "works": true, "label": "Can be 0", "sets": ["gen2"], "detail": "Below 8 max HP poison, burn and Leech Seed do nothing; Toxic does nothing below 16. The Game Boy games of Generation 2 enforce at least 1."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage; battle_engine_mechanics.c:Battle_ApplyLeechSeedDamage"
   },
   {
    "id": "psn.toxic_counter_overflow",
    "level": "edgecase",
-   "depends_on": {"psn.toxic_growth": "no_limit"},
    "title": "Toxic counter beyond 255",
    "question": "What happens if the Toxic counter runs past 255?",
    "category": "Poison",
    "options": [
-    {"id": "wraps_to_0_which_then_counts", "label": "Wraps to 0, which then counts as 256 steps", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The damage loop runs the counter down, so 0 means 256 rounds.", "works": true},
-    {"id": "wraps_to_0_which_gives_one", "label": "Wraps to 0, which gives one tick without damage", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The counter is one byte and is multiplied with the base damage.", "works": true},
-    {"id": "cannot_happen_the_counter_stops", "label": "Cannot happen: the counter stops at 15", "sets": ["modern"], "detail": "Damage never exceeds 15/16 of max HP per turn."}
+    {"id": "wraps_to_0_which_then_counts", "works": true, "label": "Wraps to 0, which then counts as 256 steps", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The damage loop runs the counter down, so 0 means 256 rounds."},
+    {"id": "wraps_to_0_which_gives_one", "works": true, "label": "Wraps to 0, which gives one tick without damage", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The counter is one byte and is multiplied with the base damage."},
+    {"id": "cannot_happen_the_counter_stops", "works": true, "label": "Cannot happen: the counter stops at 15", "sets": ["modern"], "detail": "Bad poison grows 1/16, 2/16 and so on up to 15/16 of max HP and stays there."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage",
    "note": "Practically unreachable without endless healing."
@@ -2210,33 +2132,8 @@
    "question": "How often does a confused Pokémon hurt itself?",
    "category": "Confusion",
    "options": [
-    {"id": "50", "label": "50%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "One random byte per confused turn, 128 of 256 values."},
-    {"id": "33", "label": "33%", "sets": ["modern"], "detail": "33 of 100. It was 50% until Generation 6."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
-   "id": "cnf.after_thrash",
-   "level": "common",
-   "title": "Confusion after Thrash and Petal Dance",
-   "question": "How and when does the user of Thrash become confused?",
-   "category": "Confusion",
-   "options": [
-    {"id": "2_to_5_count_set_just", "label": "2 to 5 count, set just before the last attack", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "random & 3, plus 2, set as the last attack begins, so it comes even if that attack misses. A Substitute does not stop it, and an existing confusion counter is overwritten. Stadium 1 shows a message, the older games do not."},
-    {"id": "2_or_3_count_set_just", "label": "2 or 3 count, set just before the last attack", "sets": ["gen2"], "detail": "It also comes if the attack misses, overwrites an existing counter and ignores a Substitute. Safeguard blocks it."},
-    {"id": "2_to_5_count_set_after", "label": "2 to 5 count, set after the last attack", "sets": ["modern"], "detail": "Ordinary confusion of 1 to 4 affected turns that starts when the last attack is over. It does not restart an existing confusion."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
-   "id": "cnf.lost_turn_still_counts",
-   "level": "uncommon",
-   "title": "Confusion countdown on lost turns",
-   "question": "Does confusion count down on turns lost for another reason?",
-   "category": "Confusion",
-   "options": [
-    {"id": "paused_by_sleep_freeze_hold_flinch", "label": "Paused by sleep, freeze, hold, flinch and recharge only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Those checks come first. Turns lost to a disabled move or to full paralysis do count down. Being held only stops a Pokémon in Generation 1 and Stadium 0 and 1."},
-    {"id": "also_paused_by_a_disabled_move", "label": "Also paused by a disabled move", "sets": ["modern"], "detail": "The Disable check comes before confusion. Full paralysis still counts down."}
+    {"id": "50", "works": true, "label": "50%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "One random byte per confused turn, 128 of 256 values."},
+    {"id": "33", "works": true, "label": "33%", "sets": ["modern"], "detail": "33 of 100. It was 50% until Generation 6."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2247,24 +2144,10 @@
    "question": "How is the damage computed when a Pokémon hurts itself?",
    "category": "Confusion",
    "options": [
-    {"id": "power_40_own_attack_against_own", "label": "Power 40, own Attack against own Defense, no random factor", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Physical and typeless: no STAB, no critical hit, no type chart. Current stats count, so stages and the Attack cut of a burn apply. The usual +2 is included."},
-    {"id": "power_40_own_stats", "label": "Power 40, own stats, with a random factor and without the burn cut", "sets": ["modern"], "detail": "Power 40 typeless with stat stages and an 85 to 100% random factor, at least 1. No STAB, critical hit, burn cut, items or screens."}
+    {"id": "power_40_own_attack_against_own", "works": true, "label": "Power 40, own Attack against own Defense, no random factor", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Physical and typeless: no STAB, no critical hit, no type chart. Current stats count, so stages and the Attack cut of a burn apply. The usual +2 is included."},
+    {"id": "power_40_own_stats", "works": true, "label": "Power 40, own stats, with a random factor", "sets": ["modern"], "detail": "Power 40 typeless with stat stages and an 85 to 100% random factor. No STAB or critical hit. Burn and screens are separate switches."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
-   "id": "cnf.self_hit_interrupts",
-   "level": "uncommon",
-   "title": "What a confusion self-hit cancels",
-   "question": "Which multi-turn moves end when a Pokémon hurts itself?",
-   "category": "Confusion",
-   "options": [
-    {"id": "bide_thrash_charging_trapping_and_fly", "label": "Bide, Thrash, charging, trapping, and Fly and Dig completely", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "All of these states end at once, also the invulnerability of Fly and Dig that full paralysis leaves behind on the Game Boy. Rage stays."},
-    {"id": "bide_thrash_fly_dig_and_charging", "label": "Bide, Thrash, Fly, Dig and charging; the foe stays trapped", "sets": ["gen2"], "detail": "Thrash ends without its confusion. Rage stays."},
-    {"id": "bide_thrash_and_charging_rage_ends", "label": "Bide, Thrash and charging; Rage ends as well", "sets": ["modern"], "detail": "The move is aborted; a trapped foe stays trapped. Thrash stops being refreshed. Rage ends."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
-   "note": "In Stadium 1 the self-hit also drops flinch and multi-hit states, one more than full paralysis."
   },
   {
    "id": "cnf.skips_disabled_check",
@@ -2273,23 +2156,11 @@
    "question": "Can a confused Pokémon that does not hit itself use a disabled move?",
    "category": "Confusion",
    "options": [
-    {"id": "the_players_pokemon_can_use", "label": "The player's Pokémon can use its disabled move", "sets": ["jp_rg"], "detail": "After passing the confusion roll the game jumps past the disabled-move test on the side of the player. The COM or link opponent is tested. It matters when Disable lands earlier in the same turn or on a locked move."},
-    {"id": "a_disabled_move_is_always_stopped", "label": "A disabled move is always stopped", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "The Disable test follows the confusion roll for both sides. In modern rules it comes before it."}
+    {"id": "the_players_pokemon_can_use", "works": true, "label": "The player's Pokémon can use its disabled move", "sets": ["jp_rg"], "detail": "After passing the confusion roll the game jumps past the disabled-move test on the side of the player. The COM or link opponent is tested. It matters when Disable lands earlier in the same turn or on a locked move."},
+    {"id": "a_disabled_move_is_always_stopped", "works": true, "label": "A disabled move is always stopped", "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern", "kep"], "detail": "The Disable test follows the confusion roll for both sides. In modern rules it comes before it."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "Japanese Red, Green and Blue; fixed in Japanese Yellow."
-  },
-  {
-   "id": "cnf.self_hit_poisons_cache",
-   "level": "edgecase",
-   "title": "Move data left behind by a self-hit",
-   "question": "Does a confusion self-hit overwrite the data of the current move?",
-   "category": "Confusion",
-   "options": [
-    {"id": "power_40_and_type_normal_stay", "label": "Power 40 and type Normal stay loaded", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Counter by the opponent can return the self-inflicted damage, and a Pokémon in Rage goes on with 40 power instead of 20."},
-    {"id": "nothing_is_left_behind", "label": "Nothing is left behind", "sets": ["gen2", "modern"], "detail": "The move data is loaded again for every move."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
   {
    "id": "dmg.screens_affect_confusion",
@@ -2312,9 +2183,9 @@
    "question": "Can a flinch dealt after the target has already moved cost it the next turn?",
    "category": "Flinch",
    "options": [
-    {"id": "carries_over_if_the_player", "label": "Carries over if the player is using Rage or must recharge", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Both flinch marks are erased at the start of a turn, but that step is skipped while the Pokémon of the player is in Rage or owes a recharge. The state of the opponent does not matter."},
-    {"id": "carries_over_if_both_pokemon_are", "label": "Carries over if both Pokémon are using Rage or must recharge", "sets": ["stadium0", "stadium1"], "detail": "The choice step of each side erases both marks unless that side itself is in Rage or owes a recharge."},
-    {"id": "a_flinch_never_carries_over", "label": "A flinch never carries over", "sets": ["gen2", "modern"], "detail": "Generation 2 applies a flinch only if the user moves first. In modern rules it expires at the end of the turn."}
+    {"id": "carries_over_if_the_player", "works": true, "label": "Carries over if the player is using Rage or must recharge", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Both flinch marks are erased at the start of a turn, but that step is skipped while the Pokémon of the player is in Rage or owes a recharge. The state of the opponent does not matter."},
+    {"id": "carries_over_if_both_pokemon_are", "works": true, "label": "Carries over if both Pokémon are using Rage or must recharge", "sets": ["stadium0", "stadium1"], "detail": "The choice step of each side erases both marks unless that side itself is in Rage or owes a recharge."},
+    {"id": "a_flinch_never_carries_over", "works": true, "label": "A flinch never carries over", "sets": ["gen2", "modern"], "detail": "Generation 2 applies a flinch only if the user moves first. In modern rules it expires at the end of the turn."}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_action_selection.c:BattleScene_CollectCpuAction"
   },
@@ -2340,9 +2211,9 @@
    "question": "What happens if a sleeping or frozen Pokémon is made to flinch?",
    "category": "Flinch",
    "options": [
-    {"id": "it_is_marked_but_the_lost", "label": "It is marked, but the lost turn does not use up the flinch", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep, freeze and being held are tested first and leave the mark, which is normally erased at the start of the next turn."},
-    {"id": "sleeping_and_frozen_pokemon_cannot_be", "label": "Sleeping and frozen Pokémon cannot be marked", "sets": ["gen2"], "detail": "The status is tested when the flinch is applied."},
-    {"id": "it_is_marked_but_the_flinch", "label": "It is marked, but the flinch expires the same turn", "sets": ["modern"], "detail": "Sleep and freeze stop the action first."}
+    {"id": "it_is_marked_but_the_lost", "works": true, "label": "It is marked, but the lost turn does not use up the flinch", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep, freeze and being held are tested first and leave the mark, which is normally erased at the start of the next turn."},
+    {"id": "sleeping_and_frozen_pokemon_cannot_be", "works": true, "label": "Sleeping and frozen Pokémon cannot be marked", "sets": ["gen2"], "detail": "The status is tested when the flinch is applied."},
+    {"id": "it_is_marked_but_the_flinch", "works": true, "label": "It is marked, but the flinch expires the same turn", "sets": ["modern"], "detail": "Sleep and freeze stop the action first."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -2439,9 +2310,9 @@
    "question": "What do Absorb, Mega Drain and Leech Life do to a target behind a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "always_miss", "label": "They always miss", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails: no damage to the Substitute and no healing.", "works": true},
-    {"id": "heal_unless_it_breaks", "label": "They hit and heal, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "The Substitute takes the damage and the user heals half of the full calculated damage (minimum 1), even above the Substitute's HP. If the hit breaks the Substitute the effect is cancelled and nothing is healed.", "works": true},
-    {"id": "always_heal", "label": "They hit and always heal", "sets": ["modern"], "detail": "The user heals half (rounded up) of the damage the Substitute took, capped at its remaining HP, also when it breaks."}
+    {"id": "always_miss", "works": true, "label": "They always miss", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails: no damage to the Substitute and no healing."},
+    {"id": "heal_unless_it_breaks", "works": true, "label": "They hit and heal, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "The Substitute takes the damage and the user heals half of the full calculated damage (minimum 1), even above the Substitute's HP. If the hit breaks the Substitute the effect is cancelled and nothing is healed."},
+    {"id": "always_heal", "works": true, "label": "They hit and always heal", "sets": ["modern"], "detail": "The user heals half (rounded up) of the damage the Substitute took, capped at its remaining HP, also when it breaks."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "The international games contain the same check as the Japanese ones, but a register is overwritten before it, so it never works."
@@ -2465,8 +2336,8 @@
    "question": "Does a multi-hit move go on after its first strike breaks a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "no_the_move_ends_after", "label": "No, the move ends after that strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Breaking the Substitute cancels the move's effect before the strike count is set up. Applies to two-hit moves, Twineedle and 2-5 hit moves. Stadium 1 still rolls and announces a count for 2-5 hit moves."},
-    {"id": "yes_the_remaining_strikes_hit", "label": "Yes, the remaining strikes hit the Pokémon", "sets": ["gen2", "modern"], "detail": "The later strikes damage the Pokémon itself."}
+    {"id": "no_the_move_ends_after", "works": true, "label": "No, the move ends after that strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Breaking the Substitute cancels the move's effect before the strike count is set up. Applies to two-hit moves, Twineedle and 2-5 hit moves. Stadium 1 still rolls and announces a count for 2-5 hit moves."},
+    {"id": "yes_the_remaining_strikes_hit", "works": true, "label": "Yes, the remaining strikes hit the Pokémon", "sets": ["gen2", "modern"], "detail": "The later strikes damage the Pokémon itself."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage; battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_move_mechanics.c:BattleEffect_MultiHit"
   },
@@ -2503,7 +2374,7 @@
    "options": [
     {"id": "works", "works": true, "label": "No, sleep moves work through it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "There is no Substitute check."},
     {"id": "fails", "works": true, "label": "Yes, all sleep moves fail", "sets": ["stadium1", "gen2"], "detail": "Stadium 1 exception: a sleep move still lands on a target that has to recharge, because that case skips the hit check."},
-    {"id": "yes_except_sing", "label": "Yes, except Sing", "sets": ["modern"], "detail": "Hypnosis, Sleep Powder, Spore and Lovely Kiss fail; Sing works because it is a sound move."}
+    {"id": "yes_except_sing", "works": true, "label": "Yes, except Sing", "sets": ["modern"], "detail": "Hypnosis, Sleep Powder, Spore and Lovely Kiss fail; Sing works because it is a sound move."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags; battle_engine_move_mechanics.c:BattleEffect_Poison; battle_engine_move_mechanics.c:BattleEffect_Confuse"
   },
@@ -2514,8 +2385,8 @@
    "question": "Do moves such as Growl, Leer and Screech work through a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "a_substitute_blocks_all_of_them", "label": "A Substitute blocks all of them", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Every stat drop caused by the opponent fails, as a main effect or as a side effect. The Game Boy games and Stadium 1 test it before the accuracy roll, Gen 2 after it."},
-    {"id": "a_substitute_blocks_all_but_sound", "label": "A Substitute blocks all but sound moves", "sets": ["modern"], "detail": "Leer, Tail Whip, String Shot, Sand-Attack and the like fail; Growl and Screech work because they are sound moves."}
+    {"id": "a_substitute_blocks_all_of_them", "works": true, "label": "A Substitute blocks all of them", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Every stat drop caused by the opponent fails, as a main effect or as a side effect. The Game Boy games and Stadium 1 test it before the accuracy roll, Gen 2 after it."},
+    {"id": "a_substitute_blocks_all_but_sound", "works": true, "label": "A Substitute blocks all but sound moves", "sets": ["modern"], "detail": "Leer, Tail Whip, String Shot, Sand-Attack and the like fail; Growl and Screech work because they are sound moves."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -2526,8 +2397,8 @@
    "question": "Does a Substitute protect against Confuse Ray and Supersonic?",
    "category": "Substitute",
    "options": [
-    {"id": "yes_both_fail", "label": "Yes, both fail", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Substitute is tested for both moves."},
-    {"id": "confuse_ray_fails_supersonic_works", "label": "Confuse Ray fails, Supersonic works", "sets": ["modern"], "detail": "Supersonic passes because it is a sound move."}
+    {"id": "yes_both_fail", "works": true, "label": "Yes, both fail", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Substitute is tested for both moves."},
+    {"id": "confuse_ray_fails_supersonic_works", "works": true, "label": "Confuse Ray fails, Supersonic works", "sets": ["modern"], "detail": "Supersonic passes because it is a sound move."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags; battle_engine_move_mechanics.c:BattleEffect_Poison; battle_engine_move_mechanics.c:BattleEffect_Confuse"
   },
@@ -2551,8 +2422,8 @@
    "question": "Does damage taken by its own Substitute count for Counter?",
    "category": "Substitute",
    "options": [
-    {"id": "yes_the_full_calculated_damage", "label": "Yes, the full calculated damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Counter returns twice the full calculated damage, not capped at the HP the Substitute had left."},
-    {"id": "no_counter_fails", "label": "No, Counter fails", "sets": ["gen2", "modern"], "detail": "Damage taken by the Substitute is not recorded. Strikes that land after the Substitute broke do count."}
+    {"id": "yes_the_full_calculated_damage", "works": true, "label": "Yes, the full calculated damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Counter returns twice the full calculated damage, not capped at the HP the Substitute had left."},
+    {"id": "no_counter_fails", "works": true, "label": "No, Counter fails", "sets": ["gen2", "modern"], "detail": "Damage taken by the Substitute is not recorded. Strikes that land after the Substitute broke do count."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter; battle_engine_mechanics.c:Battle_ApplyDamage"
   },
@@ -2563,9 +2434,9 @@
    "question": "Does Dream Eater work on a sleeping target behind a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "it_always_misses", "label": "It always misses", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails, even if the target is asleep.", "works": true},
-    {"id": "it_hits_and_heals_unless", "label": "It hits and heals, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "Needs a sleeping target. The Substitute takes the damage and the user heals half of the full calculated damage; nothing is healed if the Substitute breaks.", "works": true},
-    {"id": "it_hits_and_always_heals", "label": "It hits and always heals", "sets": ["modern"], "detail": "Needs a sleeping target. Heals half (rounded up) of the damage the Substitute took, also when it breaks."}
+    {"id": "it_always_misses", "works": true, "label": "It always misses", "sets": ["jp_rg", "stadium0", "stadium1", "gen2"], "detail": "The hit check fails, even if the target is asleep."},
+    {"id": "it_hits_and_heals_unless", "works": true, "label": "It hits and heals, unless the hit breaks it", "sets": ["intl_rb", "yellow", "kep"], "detail": "Needs a sleeping target. The Substitute takes the damage and the user heals half of the full calculated damage; nothing is healed if the Substitute breaks."},
+    {"id": "it_hits_and_always_heals", "works": true, "label": "It hits and always heals", "sets": ["modern"], "detail": "Needs a sleeping target. Heals half (rounded up) of the damage the Substitute took, also when it breaks."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -2576,22 +2447,10 @@
    "question": "Does a Substitute break when the damage exactly equals its HP?",
    "category": "Substitute",
    "options": [
-    {"id": "no_it_stays_up_with_0", "label": "No, it stays up with 0 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "It breaks only if damage is greater than its HP, so it effectively has 1 HP more than a quarter of the user's maximum. The next hit of 1 or more breaks it."},
-    {"id": "yes_it_breaks", "label": "Yes, it breaks", "sets": ["gen2", "modern"], "detail": "It breaks as soon as damage is equal to or greater than its HP."}
+    {"id": "no_it_stays_up_with_0", "works": true, "label": "No, it stays up with 0 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "It breaks only if damage is greater than its HP, so it effectively has 1 HP more than a quarter of the user's maximum. The next hit of 1 or more breaks it."},
+    {"id": "yes_it_breaks", "works": true, "label": "Yes, it breaks", "sets": ["gen2", "modern"], "detail": "It breaks as soon as damage is equal to or greater than its HP."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
-  },
-  {
-   "id": "sub.blocks_sound",
-   "level": "uncommon",
-   "title": "Sound moves ignore a Substitute",
-   "question": "Do sound moves go through a Substitute?",
-   "category": "Substitute",
-   "options": [
-    {"id": "no_sound_moves_have_no_special", "label": "No, sound moves have no special rule", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Growl, Screech, Supersonic, Sing and Roar follow the ordinary rule for their kind of effect."},
-    {"id": "yes_sound_moves_bypass_it", "label": "Yes, sound moves bypass it", "sets": ["modern"], "detail": "Growl, Roar, Screech, Sing and Supersonic affect the Pokémon behind the Substitute."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
   {
    "id": "sub.blocks_mimic_transform_disable/transform",
@@ -2600,8 +2459,8 @@
    "question": "Does Transform work on a target behind a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "yes_transform_works", "label": "Yes, Transform works", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The target's Substitute is not tested."},
-    {"id": "no_transform_fails", "label": "No, Transform fails", "sets": ["modern"], "detail": "Transform fails if the target is behind a Substitute."}
+    {"id": "yes_transform_works", "works": true, "label": "Yes, Transform works", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The target's Substitute is not tested."},
+    {"id": "no_transform_fails", "works": true, "label": "No, Transform fails", "sets": ["modern"], "detail": "Transform fails if the target is behind a Substitute."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Transform"
   },
@@ -2624,8 +2483,8 @@
    "question": "Does Bide store damage taken by the user's Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "yes_the_full_calculated_damage", "label": "Yes, the full calculated damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Not capped at the HP the Substitute had left."},
-    {"id": "no_nothing_is_stored", "label": "No, nothing is stored", "sets": ["gen2", "modern"], "detail": "Only damage to the Pokémon itself is stored."}
+    {"id": "yes_the_full_calculated_damage", "works": true, "label": "Yes, the full calculated damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Not capped at the HP the Substitute had left."},
+    {"id": "no_nothing_is_stored", "works": true, "label": "No, nothing is stored", "sets": ["gen2", "modern"], "detail": "Only damage to the Pokémon itself is stored."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_mechanics.c:Battle_ApplyDamage"
   },
@@ -2650,8 +2509,8 @@
    "question": "Does Rage take effect if its first hit breaks a Substitute?",
    "category": "Substitute",
    "options": [
-    {"id": "no_the_user_is_not_raging", "label": "No, the user is not raging and stays free to choose", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The move's effect is cancelled before Rage is switched on."},
-    {"id": "yes_rage_is_active", "label": "Yes, Rage is active", "sets": ["gen2", "modern"], "detail": "Rage is a state of the user and begins on any hit."}
+    {"id": "no_the_user_is_not_raging", "works": true, "label": "No, the user is not raging and stays free to choose", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The move's effect is cancelled before Rage is switched on."},
+    {"id": "yes_rage_is_active", "works": true, "label": "Yes, Rage is active", "sets": ["gen2", "modern"], "detail": "Rage is a state of the user and begins on any hit."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
   },
@@ -2668,18 +2527,6 @@
     {"id": "not_applicable", "label": "Not applicable: self-hits never touch a Substitute", "sets": ["gen2", "modern"], "detail": "The damage always goes to HP."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
-  },
-  {
-   "id": "sub.very_low_max_hp",
-   "level": "edgecase",
-   "title": "Substitute with less than 4 maximum HP",
-   "question": "What does Substitute cost when a quarter of maximum HP rounds down to 0?",
-   "category": "Substitute",
-   "options": [
-    {"id": "costs_nothing_and_makes_a_substitute", "label": "Costs nothing and makes a Substitute with 0 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Works even at 1 HP. The next hit that deals damage breaks it. Not reachable with ordinary stats (at least 11 HP at level 1)."},
-    {"id": "costs_1_hp_fails_with_1", "label": "Costs 1 HP; fails with 1 maximum HP", "sets": ["modern"], "detail": "With 2 or 3 maximum HP the user pays 1 HP for a Substitute with 0 HP."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Substitute"
   },
   {
    "id": "trap.on_target_switch",
@@ -2716,10 +2563,10 @@
    "question": "Does Wrap, Bind, Clamp or Fire Spin hold a target behind a Substitute?",
    "category": "Trapping moves",
    "options": [
-    {"id": "yes_always_even_after_the_substitute", "label": "Yes, always, even after the Substitute breaks", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The hold is set before the damage. Repeated hits go to the Substitute, and after it breaks to the Pokémon, without freeing it.", "works": true},
-    {"id": "yes_unless_the_first_hit_breaks", "label": "Yes, unless the first hit breaks the Substitute", "sets": ["stadium1"], "detail": "The hold starts after the hit. A surviving Substitute does not prevent it and absorbs the repeats; a first hit that breaks it starts no hold.", "works": true},
-    {"id": "only_if_the_hit_breaks", "label": "Only if the hit breaks the Substitute", "sets": ["gen2"], "detail": "The hold is set after the damage if no Substitute stands at that moment, so the hit that breaks it starts the 2-5 turn trap."},
-    {"id": "never", "label": "Never", "sets": ["modern"], "detail": "The Substitute takes the hit and no trap starts, even if it breaks.", "works": true}
+    {"id": "yes_always_even_after_the_substitute", "works": true, "label": "Yes, always, even after the Substitute breaks", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The hold is set before the damage. Repeated hits go to the Substitute, and after it breaks to the Pokémon, without freeing it."},
+    {"id": "yes_unless_the_first_hit_breaks", "works": true, "label": "Yes, unless the first hit breaks the Substitute", "sets": ["stadium1"], "detail": "The hold starts after the hit. A surviving Substitute does not prevent it and absorbs the repeats; a first hit that breaks it starts no hold."},
+    {"id": "only_if_the_hit_breaks", "works": true, "label": "Only if the hit breaks the Substitute", "sets": ["gen2"], "detail": "The hold is set after the damage if no Substitute stands at that moment, so the hit that breaks it starts the 2-5 turn trap."},
+    {"id": "never", "works": true, "label": "Never", "sets": ["modern"], "detail": "The Substitute takes the hit and no trap starts, even if it breaks."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Trap; battle_engine_mechanics.c:Battle_ApplyDamage"
   },
@@ -4532,9 +4379,9 @@
    "question": "How often does Acid lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_33_percent", "label": "33%: Defense -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_10_percent", "label": "10%: Defense -1", "sets": ["gen2"], "detail": "Rolled a second time after damage, which only matters when the hit breaks a Substitute."},
-    {"id": "chance_10_percent_special_defense", "label": "10%: Special Defense -1", "sets": ["modern"], "detail": ""}
+    {"id": "chance_33_percent", "works": true, "label": "33%: Defense -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "works": true, "label": "10%: Defense -1", "sets": ["gen2"], "detail": "Rolled a second time after damage, which only matters when the hit breaks a Substitute."},
+    {"id": "chance_10_percent_special_defense", "works": true, "label": "10%: Special Defense -1", "sets": ["modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4545,8 +4392,8 @@
    "question": "How often does Bite make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_10_percent", "label": "10%: target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_30_percent", "label": "30%: target flinches", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_10_percent", "works": true, "label": "10%: target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "works": true, "label": "30%: target flinches", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -4570,8 +4417,8 @@
    "question": "How often does Fire Blast burn the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_30_percent", "label": "30%: burns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_10_percent", "label": "10%: burns", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_30_percent", "works": true, "label": "30%: burns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "works": true, "label": "10%: burns", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
@@ -4582,8 +4429,8 @@
    "question": "How often does Psychic lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_33_percent", "label": "33%: Special -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The single Special stat covers both attack and defense."},
-    {"id": "chance_10_percent", "label": "10%: Special Defense -1", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_33_percent", "works": true, "label": "33%: Special -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The single Special stat covers both attack and defense."},
+    {"id": "chance_10_percent", "works": true, "label": "10%: Special Defense -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4594,8 +4441,8 @@
    "question": "How often does Rock Slide make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "never_flinches", "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Rock Slide has no such side effect."},
-    {"id": "chance_30_percent", "label": "30%: target flinches", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "never_flinches", "works": true, "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Rock Slide has no such side effect."},
+    {"id": "chance_30_percent", "works": true, "label": "30%: target flinches", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -4606,8 +4453,8 @@
    "question": "How often does Thunder paralyze the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_10_percent", "label": "10%: paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_30_percent", "label": "30%: paralyzes", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_10_percent", "works": true, "label": "10%: paralyzes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "works": true, "label": "30%: paralyzes", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
@@ -4618,8 +4465,8 @@
    "question": "Does Tri Attack have a chance to burn, freeze or paralyze?",
    "category": "Secondary effects",
    "options": [
-    {"id": "none", "label": "No side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Tri Attack is a plain attack."},
-    {"id": "chance_20_percent", "label": "20%: paralysis, freeze or burn at random", "sets": ["gen2", "modern"], "detail": "The chance is rolled after damage, then one of the three is picked with equal odds. No second pick if the target cannot get it. Then one of the three with equal odds. Nothing happens if the target is immune to the pick."}
+    {"id": "none", "works": true, "label": "No side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Tri Attack is a plain attack."},
+    {"id": "chance_20_percent", "works": true, "label": "20%: paralysis, freeze or burn at random", "sets": ["gen2", "modern"], "detail": "The chance is rolled after damage, then one of the three is picked with equal odds. No second pick if the target cannot get it. Then one of the three with equal odds. Nothing happens if the target is immune to the pick."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -4630,8 +4477,8 @@
    "question": "How often does Aurora Beam lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_33_percent", "label": "33%: Attack -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_10_percent", "label": "10%: Attack -1", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_33_percent", "works": true, "label": "33%: Attack -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "works": true, "label": "10%: Attack -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4642,8 +4489,8 @@
    "question": "How often does Bubble Beam lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_33_percent", "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_10_percent", "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_33_percent", "works": true, "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "works": true, "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4654,8 +4501,8 @@
    "question": "How often does Bubble lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_33_percent", "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_10_percent", "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_33_percent", "works": true, "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "works": true, "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat"
   },
@@ -4666,8 +4513,8 @@
    "question": "How often does Dizzy Punch confuse the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "never_confuses", "label": "Never confuses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Dizzy Punch has no such side effect."},
-    {"id": "chance_20_percent", "label": "20%: confuses", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "never_confuses", "works": true, "label": "Never confuses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Dizzy Punch has no such side effect."},
+    {"id": "chance_20_percent", "works": true, "label": "20%: confuses", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ConfuseChance",
    "note": "Power is 70 in every rule set."
@@ -4679,8 +4526,8 @@
    "question": "How often does Low Kick make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_30_percent", "label": "30%: target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": ""},
-    {"id": "never_flinches", "label": "Never flinches", "sets": ["modern"], "detail": "Low Kick has no such side effect."}
+    {"id": "chance_30_percent", "works": true, "label": "30%: target flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": ""},
+    {"id": "never_flinches", "works": true, "label": "Never flinches", "sets": ["modern"], "detail": "Low Kick has no such side effect."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -4691,8 +4538,8 @@
    "question": "How often does Poison Sting poison the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_20_percent", "label": "20%: poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_30_percent", "label": "30%: poisons", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_20_percent", "works": true, "label": "20%: poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "works": true, "label": "30%: poisons", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
@@ -4703,8 +4550,8 @@
    "question": "Can the hit that breaks a Substitute still cause its side effect on the Pokémon behind it?",
    "category": "Secondary effects",
    "options": [
-    {"id": "no_the_breaking_hit_has", "label": "No, the breaking hit has no side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In the Game Boy games and both Stadiums the move's effect is erased when the doll breaks. Modern treats the whole hit as absorbed by the doll."},
-    {"id": "no_except_for_acid_and_tri", "label": "No, except for Acid and Tri Attack", "sets": ["gen2"], "detail": "The chance is normally rolled before damage, while the doll is still up, and is blocked. Acid rolls a second time and Tri Attack rolls only after damage, so both can affect the target once the doll has broken."}
+    {"id": "no_the_breaking_hit_has", "works": true, "label": "No, the breaking hit has no side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In the Game Boy games and both Stadiums the move's effect is erased when the doll breaks. Modern treats the whole hit as absorbed by the doll."},
+    {"id": "no_except_for_acid_and_tri", "works": true, "label": "No, except for Acid and Tri Attack", "sets": ["gen2"], "detail": "The chance is normally rolled before damage, while the doll is still up, and is blocked. Acid rolls a second time and Tri Attack rolls only after damage, so both can affect the target once the doll has broken."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage",
    "note": "Tri Attack was missing from the first findings; it follows from the order of its effect steps in the Stadium 2 ROM."
@@ -4716,8 +4563,8 @@
    "question": "How often does Sky Attack make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "never_flinches", "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Sky Attack has no such side effect. Sky Attack runs the flinch step in Stadium 2, but its stored chance is 0."},
-    {"id": "30_target_flinches", "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
+    {"id": "never_flinches", "works": true, "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Sky Attack has no such side effect. Sky Attack runs the flinch step in Stadium 2, but its stored chance is 0."},
+    {"id": "30_target_flinches", "works": true, "label": "30%: target flinches", "sets": ["modern"], "detail": "Exactly 30 in 100."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -4728,8 +4575,8 @@
    "question": "How often does Sludge poison the target?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_40_percent", "label": "40%: poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_30_percent", "label": "30%: poisons", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_40_percent", "works": true, "label": "40%: poisons", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_30_percent", "works": true, "label": "30%: poisons", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
@@ -4740,8 +4587,8 @@
    "question": "How often does Waterfall make the target flinch?",
    "category": "Secondary effects",
    "options": [
-    {"id": "never_flinches", "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Waterfall has no such side effect."},
-    {"id": "20_target_flinches", "label": "20%: target flinches", "sets": ["modern"], "detail": "Exactly 20 in 100."}
+    {"id": "never_flinches", "works": true, "label": "Never flinches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Waterfall has no such side effect."},
+    {"id": "20_target_flinches", "works": true, "label": "20%: target flinches", "sets": ["modern"], "detail": "Exactly 20 in 100."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Flinch"
   },
@@ -4752,25 +4599,11 @@
    "question": "How often does Constrict lower one of the target's stats, and which one?",
    "category": "Secondary effects",
    "options": [
-    {"id": "chance_33_percent", "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "chance_10_percent", "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "chance_33_percent", "works": true, "label": "33%: Speed -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "chance_10_percent", "works": true, "label": "10%: Speed -1", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LowerStat",
    "note": "For all six stat-lowering attacks, a Game Boy opponent controlled by the game fails an extra 25% of the time, except in the Kanto Expansion Pak."
-  },
-  {
-   "id": "sec.tri_attack_type_exempt/tri_attack",
-   "level": "edgecase",
-   "depends_on": {"sec.tri_attack/status": "chance_20_percent"},
-   "title": "Tri Attack status on Fire, Ice and Electric types",
-   "question": "Can Tri Attack burn Fire types, freeze Ice types and paralyze Electric types?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "yes_no_type_is_protected", "label": "Yes, no type is protected", "sets": ["gen2"], "detail": "Burn and freeze compare the target with the type of the move and skip the test for Normal moves. Paralysis has no type test."},
-    {"id": "no_each_type_resists_its_own", "label": "No, each type resists its own status", "sets": ["modern"], "detail": "Fire types cannot be burned, Ice types cannot be frozen and Electric types cannot be paralyzed, whatever move is used."},
-    {"id": "not_applicable", "label": "Not applicable: no side effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Tri Attack has no side effect in these rule sets."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_SecondaryStatusChance"
   },
   {
    "id": "sec.tri_attack/thaw",
@@ -4780,8 +4613,8 @@
    "question": "Can Tri Attack thaw a frozen Pokémon?",
    "category": "Secondary effects",
    "options": [
-    {"id": "never_thaws", "label": "Never thaws", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Tri Attack is not a Fire move and has no thawing step."},
-    {"id": "thaws_one_time_in_three", "label": "Thaws one time in three", "sets": ["gen2"], "detail": "One of three statuses is picked on every hit, even when the 20% roll fails. If burn is picked and the target is frozen, the burn routine thaws it. A Substitute that is still standing prevents this."}
+    {"id": "never_thaws", "works": true, "label": "Never thaws", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Tri Attack is not a Fire move and has no thawing step."},
+    {"id": "thaws_one_time_in_three", "works": true, "label": "Thaws one time in three", "sets": ["gen2"], "detail": "One of three statuses is picked on every hit, even when the 20% roll fails. If burn is picked and the target is frozen, the burn routine thaws it. A Substitute that is still standing prevents this."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -5692,19 +5525,6 @@
    "note": "Read from each game's move table."
   },
   {
-   "id": "move.bide_overkill",
-   "level": "edgecase",
-   "title": "Bide and hits taken by a Substitute",
-   "question": "Does damage dealt to the user's Substitute count toward the damage Bide returns?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "yes_the_full_damage_counts", "works": true, "label": "Yes, the full damage counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Bide adds up the shared last-damage value. A normal hit is trimmed to the HP that was left; a hit on a Substitute is stored in full, even above the doll's HP."},
-    {"id": "no_only_hits_on_the_pokemon", "works": true, "label": "No, only hits on the Pokémon count", "sets": ["gen2", "modern"], "detail": "Hits taken by a Substitute add nothing. The computed damage is stored before it is trimmed to the remaining HP, which only matters if the user survives through Endure or a held item."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
-   "note": "The missing cells were filled from the code: Japanese Red/Green uses the same routines as international, and Stadium 0 trims and stores damage exactly like Stadium 1."
-  },
-  {
    "id": "move.struggle",
    "level": "edgecase",
    "title": "Can Struggle miss",
@@ -6555,18 +6375,6 @@
    "impl": "battle_engine_hud.c"
   },
   {
-   "id": "par.interrupt_animation",
-   "level": "edgecase",
-   "title": "Animation when an action is interrupted",
-   "question": "Does an earlier move influence what happens on full paralysis or a confusion self-hit?",
-   "category": "Messages",
-   "options": [
-    {"id": "the_move_loaded_last_decides_whether", "label": "The move loaded last decides whether an extra animation plays", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "If the loaded effect is Fly, Dig or a charge move, a status animation is shown, even if the move is an old one. The cancelled states are not affected."},
-    {"id": "no_influence", "label": "No influence", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Generation 2 ends the airborne or underground state if the move of this turn is Fly or Dig, which a locked user always repeats."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
-  },
-  {
    "id": "ui.charge_turn_substitute",
    "level": "edgecase",
    "title": "Charging a move behind a Substitute",
@@ -6600,8 +6408,8 @@
    "question": "Which number of hits is announced when a multi-hit move breaks a Substitute?",
    "category": "Messages",
    "options": [
-    {"id": "the_rolled_count", "label": "The rolled count", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "If the move ends at the break, it still announces the number it had rolled. No text if strike one broke the Substitute of a move whose number was not rolled yet, or if the target faints."},
-    {"id": "the_real_number_of_strikes", "label": "The real number of strikes", "sets": ["gen2", "modern"], "detail": "The strikes continue after the break and all are counted."}
+    {"id": "the_rolled_count", "works": true, "label": "The rolled count", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "If the move ends at the break, it still announces the number it had rolled. No text if strike one broke the Substitute of a move whose number was not rolled yet, or if the target faints."},
+    {"id": "the_real_number_of_strikes", "works": true, "label": "The real number of strikes", "sets": ["gen2", "modern"], "detail": "The strikes continue after the break and all are counted."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage; battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -6760,8 +6568,8 @@
    "question": "If a sleep move would both fail and miss, which is checked first?",
    "category": "Messages",
    "options": [
-    {"id": "existing_status_first_then_accuracy", "label": "Existing status first, then accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "An already sleeping target gets its own text; other failures share one text. Stadium 0 and 1 test Sleep Clause after the hit test. Generation 2 reports status, clause and Substitute before a miss."},
-    {"id": "immunity_then_a_miss_then", "label": "Immunity, then a miss, then the existing status", "sets": ["modern"], "detail": "A move that misses a sleeping target shows the miss."}
+    {"id": "existing_status_first_then_accuracy", "works": true, "label": "Existing status first, then accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "An already sleeping target gets its own text; other failures share one text. Stadium 0 and 1 test Sleep Clause after the hit test. Generation 2 reports status, clause and Substitute before a miss."},
+    {"id": "immunity_then_a_miss_then", "works": true, "label": "Immunity, then a miss, then the existing status", "sets": ["modern"], "detail": "A move that misses a sleeping target shows the miss."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep"
   },

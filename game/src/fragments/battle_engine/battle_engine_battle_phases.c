@@ -1526,6 +1526,9 @@ void BattleScene_ActionSetupCameraStep(CameraNode* camera) {
             if ((BattleAnim_TryRegisterAssetTables(sActingPokemon) != 0) && !Port_XcheckLoadWait()) {
                 sMultihitEffectCountdown = sMultihitCountdown = sMultihitCount;
                 PortEnh_MoveStart(); // PORT: the move is shown: reveal it on the summary bars (enhancements)
+                // PORT: a Pokémon that thawed by itself (battle rules); does nothing otherwise
+                BattleAnim_ClearFreezeStatusAnimationIfThawed(sActingPokemon);
+                BattleAnim_ClearFreezeStatusAnimationIfThawed(sNonActingPokemon);
                 BattleBox_Open(0);
                 BattleScene_ResetCameraFrameCounter();
                 sBattleScene.scene->phaseSubstep += 1;
