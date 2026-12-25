@@ -421,7 +421,7 @@ s32 Trade_NicknameIsSpeciesDefault(s16 arg0, s8* arg1) {
     char sp20[64];
 
     sp64 = 1;
-    Text_CopyString(sp20, TRADE_SPECIES_NAME(arg0));
+    Text_CopyRomSpeciesName(sp20, arg0); // PORT: the ROM's name
 
     var_v1 = sp20;
     while (*var_v1 != '\x00') {
@@ -458,7 +458,7 @@ void Trade_ApplyEvolution(s16 arg0, BattleMon* arg1) {
 
     if (sp2E != 0) {
         if (Trade_NicknameIsSpeciesDefault(sp2E, arg1->nickname) != 0) {
-            Text_CopyString(arg1->nickname, TRADE_SPECIES_NAME(arg1->species.id));
+            Text_CopyRomSpeciesName(arg1->nickname, arg1->species.id); // PORT
         }
         Pokemon_RecalcStats(arg1);
         GbSave_SetSeenOwnedBits(arg0, arg1->species.id, 3);

@@ -8,6 +8,7 @@
 #include "src/input.h"
 #include "src/ui_graphics.h"
 #include "src/status_icons.h"
+#include "src/type_symbols.h" // PORT
 #include "src/pokemon_stats.h"
 #include "src/text_system.h"
 #include "src/jpeg_stream.h"
@@ -104,6 +105,7 @@ static PokemonTypeStyle sPokemonTypeStyles[] = {
     { { 0xF0, 0x8C, 0xB4 }, D_2019CC0 }, // #F08CB4
     { { 0xB4, 0xF0, 0xF0 }, D_20180A0 }, // #B4F0F0
     { { 0x64, 0xDC, 0xC8 }, D_201A300 }, // #64DCC8
+    { { 0xC0, 0x9A, 0xB0 }, NULL },      // #C09AB0 PORT: Dark (type_symbols.h draws its tile)
 };
 static Color_RGB8 sHelpTextGradientStart = { 0x00, 0x0A, 0x41 }; // #000A41
 static Color_RGB8 sHelpTextGradientEnd = { 0x00, 0x00, 0xD2 };   // #0000D2
@@ -882,9 +884,9 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
         if (pokemon_to_summarize->moves[i] == 0) {
             break;
         }
-        Gfx_DrawTextureRgba16(x + 310, (i * 20) + y + 7, 20, 20,
-                              sPokemonTypeStyles[gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type].iconTexture,
-                              20, 0);
+        // PORT: type_symbols.h
+        TypeSymbols_DrawTile(x + 310, (i * 20) + y + 7, gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type,
+                             sPokemonTypeStyles[gMoveDisplayInfo[pokemon_to_summarize->moves[i] - 1].type].iconTexture);
     }
 
     gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);

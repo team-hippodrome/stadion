@@ -5,6 +5,7 @@
 #include "rom_layouts.h"
 
 #include <stdint.h>
+#include <string>
 
 // Port_Enh_JynxColor: the loaded ROM's own, or Original (USA 1.0, Japan) or Purple (later releases)
 #define PORT_JYNX_ROM 0
@@ -29,6 +30,8 @@ PortRomVersion ExtraRomVersion(int slot);
 int JapanRomSlot();
 // Forgets what nintendo_cup.cpp read from the ROMs (LoadRestoredContent: the ROMs may have changed)
 void ResetNintendoCup();
+// Every character of the cups' trainer and Pokémon names in `lang`, as UTF-8 ("" without the cups), for the overlays' font
+std::string NintendoCupNameCharacters(const std::string& lang);
 
 // What the launcher offers for a ROM and the extra ROMs beside it
 struct RestoredContentChoices {

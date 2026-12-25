@@ -129,6 +129,8 @@ int Port_NcMode(void);
 // A trainer archive file (archiveRaw: the archive's marked start) that the Nintendo Cups take from the Japanese ROM,
 // converted to the western layout: its bytes and size, or NULL for the loaded ROM's own.
 const void* Port_NcTrainerFile(uint32_t archiveRaw, int index, uint32_t* size);
+// The name, in the chosen text language, of trainer `slot` of such a file (NULL: not a Nintendo Cup's trainer file)
+const char* Port_NcTrainerName(int file, int slot);
 // The Nintendo Cups' text in the game's encoding and the chosen text language (translation/jp.csv)
 #define PORT_NC_TEXT_NAME_97 0
 #define PORT_NC_TEXT_NAME_98 1
@@ -353,6 +355,10 @@ const char* Port_TextLookup(uint32_t table, uint32_t index);
 // The Japanese ROM's strings are in its code: with kanji chosen (gPort.JapaneseText 2) a string of the ROM's gives its
 // cell in translation/kanji.csv, anything else itself. The printf forms look up the format and each %s string.
 const char* Port_JpText(const char* text);
+// A name from the ROM's trainer data (a rental or COM Pokémon's, a trainer's) in the chosen text language when that is
+// Korean or Portuguese, which have no Stadium release; anything else itself. Only for drawing: the game's records keep the
+// ROM's bytes (saves hold them, and a Pokémon's colour comes from its nickname's). The pointer stays valid.
+const char* Port_NameText(const char* text);
 int Port_JpVsnprintf(char* out, size_t size, const char* fmt, va_list args);
 int Port_JpSprintf(char* out, const char* fmt, ...);
 // A wide character's glyph at the font set's height (10 to 32 pixels): an IA8 texture of tex_width (a multiple of 8)
@@ -376,6 +382,9 @@ void Port_TextLanguageSet(int choice);
 // The port's own string `id` (translation/port.csv) in the chosen text language, or the ROM's language when none is
 // chosen, in the game's encoding (as Port_TextLookup's); English when that cell is empty, `id` when there is none.
 const char* Port_TextPortString(const char* id);
+// Whether the text language is one no ROM has (Korean, Portuguese): the pictures with words on them, which are in the
+// ROM's language, are then drawn as language-neutral symbols (game/src/type_symbols.h).
+int Port_TextNeedsSymbols(void);
 // `text` (the game's encoding) as UTF-8 into out (size bytes, always terminated): for the port's own windows (ImGui).
 // Returns the bytes written.
 int Port_TextToUtf8(const char* text, char* out, int size);

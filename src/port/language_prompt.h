@@ -40,6 +40,9 @@ std::string PortTextCharacters(const std::vector<std::string>& langs, const char
 // (src/port/text_lookup.cpp). A UTF-8 string in the game's encoding (wide codes for characters the ROM font lacks),
 // and a UTF-8 string with its ASCII and Latin-1 letters in capitals.
 std::string TextTargetLanguage();
+// Every character of the species, move and trainer class names in the loaded ROM's table for `lang`, as UTF-8 (the
+// overlays' font needs them beside PortTextCharacters)
+std::string NameCharacters(const std::string& lang);
 // The launcher's question for the Japanese ROM (kanji in the port's font, or the ROM's own kana), asked once
 bool JapaneseTextPromptPossible();
 bool JapaneseTextPromptDue(const std::string& path);

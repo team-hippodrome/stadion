@@ -4,6 +4,7 @@
 #include "src/graphics_textures.h"
 #include "src/ui_graphics.h"
 #include "src/status_icons.h"
+#include "src/type_symbols.h" // PORT
 #include "src/gb_data.h"
 #include "src/pokemon_stats.h"
 #include "src/save_data.h"
@@ -171,6 +172,16 @@ unk_D_842115F0 D_842115F0[] = {
             { 0x00, 0x00, 0x00 },
         },
         D_201A300,
+    },
+    {
+        // PORT: Dark (type_symbols.h draws its tile)
+        {
+            { 0x5C, 0x4A, 0x58 },
+            { 0x25, 0x1E, 0x23 },
+            { 0xC0, 0x9A, 0xB0 },
+            { 0x00, 0x00, 0x00 },
+        },
+        NULL,
     },
 };
 s16 D_842116F0[] = { 0x14A, 0x15E, 0xFC, 0xE4 };
@@ -429,8 +440,9 @@ void TeamSelection_Preview_DrawPokemonDetails(unk_D_8423D3A8* arg0, s32 arg1) {
                     }
 
                     sp80 = TeamSelection_Preview_CenterMoveText(i, D_842116F0[i], MOVE_NAME(temp_s6->moves[i]));
-                    Gfx_DrawTextureRgba16((temp_s4 + sp80) - 0x18, D_842116F8[i] + temp_s5, 0x14, 0x14,
-                                          D_842115F0[gMoveDisplayInfo[temp_s6->moves[i] - 1].type].unk_0C, 0x14, 0);
+                    TypeSymbols_DrawTile((temp_s4 + sp80) - 0x18, D_842116F8[i] + temp_s5, // PORT: type_symbols.h
+                                         gMoveDisplayInfo[temp_s6->moves[i] - 1].type,
+                                         D_842115F0[gMoveDisplayInfo[temp_s6->moves[i] - 1].type].unk_0C);
                 }
             }
 
