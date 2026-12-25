@@ -93,7 +93,6 @@ void PortRule_Entered(s32 side) {
 // a move newly chosen is about to be used
 void PortRule_MoveBegins(BattleMonRuntime* user) {
     Rules_MoveChosen(user);
-    Rules_RageMoveBegins(user);
 }
 
 // around Battle_ApplyDamage of an attack. damage: afterwards, cut to the Pokémon's HP

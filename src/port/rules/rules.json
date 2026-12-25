@@ -2499,20 +2499,6 @@
    "note": "Japanese Red/Green Rev 1, Japanese Blue and Japanese Yellow behave like the international games."
   },
   {
-   "id": "trap.vs_new_substitute",
-   "level": "uncommon",
-   "depends_on": {"trap.immobilizes": "moves_normally"},
-   "title": "Substitute used while trapped",
-   "question": "What does a new Substitute do to a hold on its user?",
-   "category": "Trapping moves",
-   "options": [
-    {"id": "pauses", "label": "It pauses the hold", "sets": ["gen2"], "detail": "As long as the Substitute stands, the hold does no damage and its turns are not counted. Afterwards it goes on."},
-    {"id": "ends", "label": "It ends the hold", "sets": ["modern"], "detail": "Making the Substitute frees the user. It takes no more damage and may switch."},
-    {"id": "not_applicable", "label": "Not applicable: the target cannot act", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A trapped Pokémon has no turn in which to use Substitute."}
-   ],
-   "impl": "battle_engine_move_mechanics.c:BattleEffect_Substitute"
-  },
-  {
    "id": "trap.ends",
    "level": "edgecase",
    "depends_on": {"trap.immobilizes": "cannot_move", "trap.damage": "the_first_hits_damage_every_turn"},

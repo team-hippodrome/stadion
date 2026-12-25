@@ -7757,8 +7757,8 @@
 #define Rules_PoisonedMonLeaves Rules_PoisonedMonLeaves_cp2j
 #define Rules_RageActionBegins Rules_RageActionBegins_cp2j
 #define Rules_RageDamage Rules_RageDamage_cp2j
-#define Rules_RageMoveBegins Rules_RageMoveBegins_cp2j
 #define Rules_RageReset Rules_RageReset_cp2j
+#define Rules_RageTurn Rules_RageTurn_cp2j
 #define Rules_RampageKeepsConfusion Rules_RampageKeepsConfusion_cp2j
 #define Rules_RecoilNewAction Rules_RecoilNewAction_cp2j
 #define Rules_RecoilReset Rules_RecoilReset_cp2j

@@ -23,6 +23,7 @@ void PortRule_BattleBegin(void) {
 void PortRule_TurnBegins(s32 switched) {
     Rules_ScreensTurn();
     Rules_DamageTurn();
+    Rules_RageTurn();
     Rules_MemoryTurn();
     StatusMoves_Turn(switched);
 }

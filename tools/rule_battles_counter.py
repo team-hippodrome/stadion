@@ -8,7 +8,7 @@ LEECH_SEED, TOXIC_MOVE, ROAR, NIGHT_SHADE, RECOVER, RAGE, DIG, TELEPORT, SUPERSO
     73, 92, 46, 101, 105, 99, 91, 100, 48, 88)
 BIDE, COUNTER, HAZE, DOUBLE_KICK, TWINEEDLE, SWIFT, DREAM_EATER, LEECH_LIFE, REST, EXPLOSION, HI_JUMP_KICK, STRUGGLE = (
     117, 68, 114, 24, 41, 129, 138, 141, 156, 153, 136, 165)
-METRONOME = 118
+METRONOME, THUNDER_WAVE = 118, 86
 SLEEP, POISONED, BURNED, PARALYZED = 3, 0x08, 0x10, 0x40  # status
 SEEDED, BIDING = 0x80, 0x01
 
@@ -260,8 +260,12 @@ BATTLES = {
     "rage.ends": (
         battle(fast(SNORLAX, RAGE), slow(SNORLAX, SPORE, TACKLE, atk=50), "m0 m0", "m0 m1", turns=2,
                rules="rage.lock=free rage.boost_from_sub_or_status=no_only_hits_on_the_pokemon",
-               Battle_Random_at_BattleEffect_Sleep=3),
-        stage, {"when_another_move_is_chosen": 8, "at_its_next_turn": 7}),
+               Battle_Random_at_BattleEffect_Sleep=3).also(
+            # a paralyzed, chooses Splash, cannot move
+            battle(fast(SNORLAX, RAGE, SPLASH), slow(SNORLAX, THUNDER_WAVE, TACKLE, atk=50), "m0 m1", "m0 m1", turns=2,
+                   rules="rage.lock=free rage.boost_from_sub_or_status=no_only_hits_on_the_pokemon",
+                   Battle_Random_at_Battle_CheckMonCanAct=0)),
+        lambda s: (stage(s), stage(s["also"][0])), {"when_another_move_is_chosen": (8, 7), "at_its_next_turn": (7, 7)}),
     # turn 1: 27. Turn 2: 40 with one stage, or 27 twice
     "rage.attack_boost_condition": (rage(TACKLE, turns=2), lambda s: (stage(s), falls(s, 1)[-1]),
                                     {"1_attack_stage_for_each_hit": (9, 40), "rages_damage_is_multiplied_by_1": (7, 54)}),

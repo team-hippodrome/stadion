@@ -89,7 +89,7 @@ void Rules_BideDrained(BattleMonRuntime* target, s32 not_counted);
 
 // rage.c
 void Rules_RageReset(s32 side);
-void Rules_RageMoveBegins(BattleMonRuntime* user);
+void Rules_RageTurn(void);
 void Rules_RageActionBegins(BattleMonRuntime* user);
 s32 Rules_RageDamage(BattleMonRuntime* user, s32 damage);
 

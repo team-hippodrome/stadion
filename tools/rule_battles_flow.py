@@ -156,9 +156,13 @@ BATTLES = {
     "order.end_of_turn_phases": (
         Battle([mon(SNORLAX, LEECH_SEED, SPLASH, status=POISONED, hp=10, maxhp=160, **SLOW), splash],
                mon(CHANSEY, SPLASH, hp=640, maxhp=640, **QUICK), "m0 m1", "m0 m0", turns=2,
-               rules="order.end_of_turn_timing=at_the_end_of_the_turn"),
-        turn_2(hp(0), species(0)),
-        {"no_shared_phase": (900, CHANSEY), "leech_seed_poison_burn_trapping_then": (40, SNORLAX)}),
+               rules="order.end_of_turn_timing=at_the_end_of_the_turn").also(
+            # each holds the other, and a faints from it: a hit of 5 for b, and whether a step of 56 follows
+            Battle([mon(SNORLAX, WRAP, atk=5, maxhp=900, hp=50, **QUICK), splash], mon(CHANSEY, WRAP, atk=5, **SLOW, **BIG),
+                   "m0", "m0", rules="trap.damage=1_16_of_maximum_hp_every trap.immobilizes=moves_normally",
+                   Battle_Random_at_BattleEffect_Trap=3)),
+        both(turn_2(hp(0), species(0)), also(0, lambda s: s["1.rt.hp"] < 850)),
+        {"no_shared_phase": ((900, CHANSEY), True), "leech_seed_poison_burn_trapping_then": ((40, SNORLAX), False)}),
     # 10 HP, poison takes them all; the seeder, 500 HP short, is given 10
     "order.zero_hp_continues": (
         Battle([mon(SNORLAX, SPLASH, status=POISONED, hp=10, maxhp=160, **SLOW), splash],
@@ -210,8 +214,13 @@ BATTLES = {
         locked_com(HYPER_BEAM).also(raging_com()), both(stayed, also(0, stayed)),
         {"yes_trainers_ignore_every_lock": (False, False), "not_in_rage_thrash_bide": (False, True),
          "not_in_a_recharge_thrash_charge": (True, False), "the_opponent_follows_the_players_rules": (True, True)}),
-    "trap.immobilizes": (wraps(mon(CHANSEY, SWORDS_DANCE, **BIG)), b("stage_atk"),
-                         {"cannot_move": 7, "moves_normally": 9}),
+    # and b, who may not switch, uses Substitute on turn 2, which ends the hold: who is in then
+    "trap.immobilizes": (
+        wraps(mon(CHANSEY, SWORDS_DANCE, **BIG)).also(
+            wraps([mon(CHANSEY, SPLASH, SUBSTITUTE, **SLOW, **BIG), mon(SNORLAX, SPLASH, **BIG)], "m0 m1 m1", "m0 m1 s1", turns=3,
+                  rules="trap.damage=1_16_of_maximum_hp_every trap.can_switch=target_may_not",
+                  Battle_Random_at_BattleEffect_Trap=3)),
+        both(b("stage_atk"), also(0, species(1))), {"cannot_move": (7, CHANSEY), "moves_normally": (9, SNORLAX)}),
     # how often b is hurt in six turns: a switches to Splash once it may
     "trap.duration": (
         wraps(acts_a="m0 m1 m1 m1 m1 m1", acts_b="m0 " * 6, turns=6, Battle_Random_at_BattleEffect_Trap=1,
@@ -255,13 +264,6 @@ BATTLES = {
         Battle(mon(SNORLAX, SPLASH, WRAP, atk=5, **QUICK, **BIG), mon(CHANSEY, THRASH, atk=20, **SLOW, **BIG), "m0 m1 m1",
                "m0 m0 m0", turns=3, Battle_Random_at_BattleEffect_Trap=0, Battle_Random_at_BattleEffect_Thrash=1),
         lambda s: times_hurt(0)(s), {"at_the_end_of_that_turn": 1, "right_after_its_last_hit": 2}),
-    # Substitute on turn 2, then b wants to leave: (who is in, the least HP of the first: a hit of 5, a step of 56, the
-    # Substitute's 225)
-    "trap.vs_new_substitute": (
-        wraps([mon(CHANSEY, SPLASH, SUBSTITUTE, **SLOW, **BIG), mon(SNORLAX, SPLASH, **BIG)], "m0 m1 m1", "m0 m1 s1", turns=3,
-              rules="trap.immobilizes=moves_normally trap.damage=1_16_of_maximum_hp_every trap.can_switch=target_may_not",
-              Battle_Random_at_BattleEffect_Trap=3),
-        both(species(1), lambda s: min(e["1.rt.hp"] for e in s["all"])), {"pauses": (CHANSEY, 614), "ends": (SNORLAX, 614)}),
     # the held side's old Quick Attack
     "trap.trapped_side_selected_move": (
         wraps(mon(CHANSEY, QUICK_ATTACK, atk=5, **SLOW, **BIG), "m0 m1", "m0 m0", turns=2,

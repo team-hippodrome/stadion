@@ -10,6 +10,7 @@
 static struct {
     u8 turns[2];         // by the held side: the counter of a hold at the end of turns
     u8 held_at_start[2]; // held when its move was chosen, without the engine's mark
+    u8 goes_on[2];       // the end of this turn began with both sides held, so this one is still due
     u8 started;          // the held side + 1: this action began its hold
 } sHold;
 
@@ -70,12 +71,14 @@ s32 PortRule_TrapStarts(BattleMonRuntime* user, BattleMonRuntime* target) {
 // The end of a turn: the HP the held side loses now
 s32 RuleTrap_EndOfTurn(s32 held_side) {
     BattleMonRuntime* mon = RuntimeOf(held_side);
+    s32 held = HeldByCount(held_side) || (sHold.goes_on[held_side] && sHold.turns[held_side] != 0);
     s32 damage;
 
-    if ((mon->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) && RULE_IS(TRAP_VS_NEW_SUBSTITUTE, PAUSES)) {
-        return 0;
+    // Where the two holds are one step, a holder that faints from the other's still does its damage.
+    if (held && HeldByCount(!held_side)) {
+        sHold.goes_on[!held_side] = !RULE_IS(ORDER_END_OF_TURN_PHASES, LEECH_SEED_POISON_BURN_TRAPPING_THEN);
     }
-    if (!HeldByCount(held_side) || --sHold.turns[held_side] == 0) {
+    if (!held || --sHold.turns[held_side] == 0) {
         return 0;
     }
     damage = mon->maxHp / (RULE_IS(TRAP_DAMAGE, 1_16_OF_MAXIMUM_HP_EVERY) ? 16 : 8);
@@ -89,11 +92,11 @@ static s32 StopsMoves(void) {
     return !RULE_IS(TRAP_IMMOBILIZES, MOVES_NORMALLY);
 }
 
-// BattleEffect_Substitute: the user has made one
+// BattleEffect_Substitute: the user has made one. Every game that lets a held Pokémon act ends the hold then.
 void PortRule_SubstituteMade(BattleMonRuntime* user) {
     s32 side = SideOf(user);
 
-    if (!StopsMoves() && RULE_IS(TRAP_VS_NEW_SUBSTITUTE, ENDS)) {
+    if (!StopsMoves()) {
         RuleTrap_Release(side);
         RuntimeOf(!side)->immobilizedReason &= ~IMMOBILIZED_TRAPPING;
     }
@@ -164,6 +167,7 @@ void PortRule_HoldAfterLostTurn(BattleMonRuntime* user, s32 reason) {
 
 void RuleTrap_ActionBegins(void) {
     sHold.started = 0;
+    sHold.goes_on[0] = sHold.goes_on[1] = 0;
 }
 
 // The move that had already begun its hold failed

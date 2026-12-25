@@ -7,14 +7,21 @@ void Rules_RageReset(s32 side) {
     sHits[side] = 0;
 }
 
-// another move ends the count, and the state itself where Rage is a move like any other
-void Rules_RageMoveBegins(BattleMonRuntime* user) {
-    if (user->usedMove == RAGE) {
-        return;
-    }
-    Rules_RageReset(SideOf(user));
-    if (RULE_IS(RAGE_LOCK, FREE) && RULE_IS(RAGE_ENDS, WHEN_ANOTHER_MOVE_IS_CHOSEN)) {
-        user->volatileStatusFlags &= ~VOLATILE_STATUS_RAGE;
+// The moves of a turn are chosen, or the switches. Another move than Rage ends the count, and the state itself where Rage
+// is a move like any other, whether or not that move is ever used. (0xFF: no move)
+void Rules_RageTurn(void) {
+    s32 side;
+
+    for (side = 0; side < 2; side++) {
+        BattleMonRuntime* mon = &sActivePokemon[side]->state.runtime;
+
+        if (mon->usedMove == RAGE || mon->usedMove == 0xFF) {
+            continue;
+        }
+        Rules_RageReset(side);
+        if (RULE_IS(RAGE_LOCK, FREE) && RULE_IS(RAGE_ENDS, WHEN_ANOTHER_MOVE_IS_CHOSEN)) {
+            mon->volatileStatusFlags &= ~VOLATILE_STATUS_RAGE;
+        }
     }
 }
 
