@@ -2332,8 +2332,8 @@ void BattleAI_ApplyTypeResistance(BattleAiTeamState* arg0, BattleAiTeamState* ar
             case 0x20:
                 if (arg4) {
                     temp_s3 = oppMon;
-                    // PORT: was BattleAI_HasCandidateStatusMask(arg1, 7); Sleep Clause ignores Rest (sleep_clause.c)
-                    if (((PortEnh_SleepClauseFoeAsleep(arg1) == 0) && (!(temp_s3->volatileStatusFlags & 0x10))) &&
+                    // PORT: was BattleAI_HasCandidateStatusMask(arg1, 7); battle rules
+                    if (((PortRule_ComSeesFoeAsleep(arg1) == 0) && (!(temp_s3->volatileStatusFlags & 0x10))) &&
                         (temp_s3->pendingStatusCondition == 0)) {
                         var_s1 += spB7 * 5;
                         if (BattleAI_ClassifyMoveAvailability(temp_fp, temp_fp, 0x8A) != 0) {

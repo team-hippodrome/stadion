@@ -68,41 +68,11 @@ s32 PortRule_RaiseRepeatsBurnCut(s32 attack_changed, s32 stat, s32 rage) {
     return !(attack_changed && BurnCutsTheIdle(stat)) && BurnCutsTheChanged(attack_changed, stat);
 }
 
-static void Boost(u16* stat) {
-    s32 value = *stat + (*stat >> 3);
-
-    *stat = value > PortRule_StatLimit() ? PortRule_StatLimit() : value;
-}
-
-// The four badges that raise a stat each count as won. Only against the computer, and only for the player.
-s32 Rules_BadgesBoost(ActivePokemon* pokemon) {
-    ActivePokemon* other = sActivePokemon[pokemon == sActivePokemon[0]];
-
-    return RULE_IS(STAT_BADGE_BOOSTS, YES_1_8_PER_BADGE) && !IsCom(&pokemon->state.runtime) &&
-           IsCom(&other->state.runtime);
-}
-
-void PortRule_BoostByBadges(ActivePokemon* pokemon) {
-    BattleMonRuntime* mon = &pokemon->state.runtime;
-
-    if (!Rules_BadgesBoost(pokemon)) {
+// a stat was raised, by a move or by Rage. other: the opponent of the one it belongs to
+void PortRule_StatRaised(ActivePokemon* other, s32 stat, s32 rage) {
+    if (rage && !RULE_IS(RAGE_STAT_RAISE_SIDE_EFFECTS, THE_ATTACKERS_STATUS_CUTS)) {
         return;
     }
-    Boost(&mon->modifiedAttack);
-    Boost(&mon->modifiedDefense);
-    Boost(&mon->modifiedSpeed);
-    Boost(&mon->modifiedSpecial);
-}
-
-void PortRule_StatLowered(ActivePokemon* lowered) {
-    PortRule_BoostByBadges(lowered);
-}
-
-void PortRule_StatRaised(ActivePokemon* raised, ActivePokemon* other, s32 stat, s32 rage) {
-    if (rage && !RULE_IS(RAGE_STAT_RAISE_SIDE_EFFECTS, BADGE_BOOSTS_AND_THE_ATTACKERS_STATUS)) {
-        return;
-    }
-    PortRule_BoostByBadges(raised);
     if (ParalysisCutsTheIdle(stat)) {
         ApplyParalysisSpeedCut(other);
     }

@@ -3152,8 +3152,7 @@ class LauncherWindow : public Ship::GuiWindow {
 
     // Enhancements > Gameplay: this game's own battles (hippodrome-utils docs/specs/game_specific/1): Harder vs Mewtwo
     // (HARDER_VS_MEWTWO.md; its labels are the spec's) and the rival fix (RIVAL_BUG_FIX.md); Continues in GLC
-    // (docs/specs/CONTINUES_IN_GLC.md; its labels and description are the spec's) and Sleep Clause ignores Rest
-    // (docs/specs/SLEEP_CLAUSE_IGNORES_REST.md)
+    // (docs/specs/CONTINUES_IN_GLC.md; its labels and description are the spec's)
     float GameplayRows(float x, float y, float w) {
         const float lx = x + 14, cx = x + 190, tx = x + 370;
         float ry = y;
@@ -3188,14 +3187,6 @@ class LauncherWindow : public Ship::GuiWindow {
             if (c >= 0) Port_Enh_SetGlcContinues(c); // the choices are PORT_GLC_OFF, _ON and _CUP in order
             const float hintH = Hint(lx, ry + 33, w - 40, Tr("ENH_GLC_HINT"));
             ry += std::max(80.0f, 33 + hintH + 15);
-        }
-        {
-            Text(lx, ry + 5, Tr("ENH_SLEEP"), gFonts.body, Theme::text, cx - lx - 8);
-            const float hintH = Hint(tx, ry + 1, x + w - 24 - tx, Tr("ENH_SLEEP_HINT"));
-            const int c = Choice("sleepclause", OnOff(), Port_Enh_SleepClauseIgnoresRestEnabled() != 0 ? 0 : 1,
-                                 cx, ry, 64, tx - cx - 14);
-            if (c >= 0) Port_Enh_SetSleepClauseIgnoresRestEnabled(c == 0);
-            ry += std::max(58.0f, hintH + 14);
         }
         return ry;
     }

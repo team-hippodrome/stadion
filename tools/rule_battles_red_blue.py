@@ -74,9 +74,7 @@ BATTLES = {
     "rage.stat_raise_side_effects": (
         Battle(mon(SNORLAX, RAGE, atk=200, status=BURNED, **FAST, **BIG), mon(SNORLAX, TACKLE, atk=160, status=BURNED, **BIG),
                "m0", "m0", rules="stat.stage_recalc_reapplies_status/burn=swords_dance_removes_it_stat_moves"),
-        attacks, {"badge_boosts_and_the_attackers_status": (300, 40), "the_raging_pokemons_own_cuts": (300, 80)}),
-    "stat.badge_boosts": (against_com(mon(MEWTWO, SPLASH, atk=200), mon(SNORLAX, SPLASH, atk=160)),
-                          attacks, {"yes_1_8_per_badge": (225, 160), "no_badge_boosts": (200, 160)}),
+        attacks, {"the_attackers_status_cuts": (300, 40), "the_raging_pokemons_own_cuts": (300, 80)}),
     "stat.ai_switchin_no_status_cut": (against_com(mon(MEWTWO, SPLASH, atk=200, status=BURNED),
                                                    mon(SNORLAX, SPLASH, atk=160, status=BURNED)),
                                        attacks, {"com_pokemon_enter_at_full_speed": (100, 160), "both_sides_are_cut_on_entry": (100, 80)}),

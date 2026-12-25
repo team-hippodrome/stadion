@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 struct ActivePokemon;
+struct BattleAiTeamState;
 struct BattleMon;
 struct BattleMonRuntime;
 struct StatStageMultiplier;
@@ -139,9 +140,7 @@ int32_t PortRule_DropRepeatsParalysisCut(int32_t speed_changed, int32_t stat);
 int32_t PortRule_DropRepeatsBurnCut(int32_t attack_changed, int32_t stat);
 int32_t PortRule_RaiseRepeatsParalysisCut(int32_t speed_changed, int32_t stat, int32_t rage);
 int32_t PortRule_RaiseRepeatsBurnCut(int32_t attack_changed, int32_t stat, int32_t rage);
-void PortRule_BoostByBadges(struct ActivePokemon* pokemon);
-void PortRule_StatLowered(struct ActivePokemon* lowered);
-void PortRule_StatRaised(struct ActivePokemon* raised, struct ActivePokemon* other, int32_t stat, int32_t rage);
+void PortRule_StatRaised(struct ActivePokemon* other, int32_t stat, int32_t rage);
 int32_t PortRule_StageAtStatLimit(int32_t stage, int32_t stage_before);
 int32_t PortRule_ComStatDropFails(struct BattleMonRuntime* user);
 int32_t PortRule_EntersUncut(struct ActivePokemon* pokemon);
@@ -353,6 +352,7 @@ void PortRule_TransformCopied(struct BattleMonRuntime* user, struct BattleMonRun
 struct ActivePokemon;
 int32_t PortRule_SleepClauseCounts(struct ActivePokemon* active, int32_t slot, int32_t game_slot);
 void PortRule_SleepClauseSleepLanded(struct ActivePokemon* target);
+int32_t PortRule_ComSeesFoeAsleep(struct BattleAiTeamState* team);
 int32_t PortRule_ClausesCountPartner(void);
 void PortRule_ClauseText(int32_t blocked);
 

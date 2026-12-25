@@ -104,12 +104,12 @@ const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail
     { "waking_up_uses_the_whole_turn", 0x9F, "Waking up uses the whole turn", "The counter drops at each action; on the turn it reaches 0 the Pokémon wakes and does nothing." },
     { "the_pokemon_wakes_up_and_moves", 0x60, "The Pokémon wakes up and moves in the same turn", "The counter drops before the action and the chosen move is used on the turn it reaches 0." },
     { "off", 0xC7, "No clause; any number of Pokémon can be asleep", "Official modern rules have none. Smogon adds Sleep Clause Mod as an extra rule: a sleep move fails if a living teammate of the target was put to sleep by a foe; Rest does not count." },
-    { "on", 0x38, "Always on: one sleeping Pokémon per side", "A sleep move fails if any Pokémon on the team of the target is asleep. It cannot be switched off. In Stadium 0 and 1 the clause is suspended while the active target still has a Rest counter; in Generation 2 every living sleeper counts, Rest included." },
+    { "on", 0x18, "One per side, Rest counts (bug)", "The clause skips Pokémon asleep from Rest, but it reads the Rest counter of the active Pokémon instead of the sleeper's. A benched Rest sleeper therefore blocks sleep moves, and the exemption applies only while the active Pokémon has a Rest counter above zero." },
+    { "rest_counts", 0x20, "One per side, Rest counts", "Any living teammate with the sleep status blocks sleep moves, whatever caused it." },
+    { "rest_does_not_count", 0x00, "One per side, Rest does not count", "Smogon Sleep Clause Mod. Official rules have no Sleep Clause; Showdown also has a Stadium variant in which Rest counts." },
     { "x_of_256", 0x9F, "x/256: 10% is 26/256", "Side effects are rounded up: 10% is 26, 20% is 52, 30% is 77, 33% is 85 and 40% is 103 of 256. Accuracy (90% is 229) and full paralysis (63) are one lower than that even here." },
     { "one_less", 0x20, "(x-1)/256: 10% is 25/256", "Side effects get the lower value as well: 10% is 25, 20% is 51, 30% is 76, 33% is 84 and 40% is 102 of 256. Accuracy and full paralysis are the same as with x/256." },
     { "exact", 0x40, "Exact: 10% is 10%", "Side effects, accuracy, full paralysis and critical hits at the top of their range get their exact chance." },
-    { "yes_1_8_per_badge", 0x87, "Yes, 1/8 per badge, and the boosts pile up", "Boulder raises Attack, Thunder Defense, Soul Speed and Volcano Special by floor(stat/8), capped at 999, for the player only. They apply on entry and again to all four stats after each stat raise by the player and each drop caused by the opponent. A stat that is being recalculated starts fresh." },
-    { "no_badge_boosts", 0x78, "No badge boosts", "No badge ever changes a stat. Stadium 0 still contains a +1/8 routine for side 1, but nothing in its code calls it." },
     { "original_sp_def_85", 0xBF, "Original: Sp. Def 85", "Base Sp. Def 85. With a single Special stat the value is Special 135." },
     { "buffed_sp_def_95", 0x40, "Buffed: Sp. Def 95", "Base Sp. Def 95. All other base stats of Alakazam are unchanged from Gen 2." },
     { "original_attack_85", 0xBF, "Original: Attack 85", "Base Attack 85." },
@@ -159,8 +159,8 @@ const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail
     { "yes_there_is_no_minimum", 0x60, "Yes, there is no minimum", "In Gen 2, Speed 1 to 3 and Attack 1 become 0. In modern games paralysis can halve an effective Speed of 1 to 0, which only affects turn order, and burn never touches the stat." },
     { "percent_table_25_28_33_40", 0xBF, "Percent table: 25, 28, 33, 40, 50, 66 below neutral", "Stages -6 to +6: 25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400 percent of the unmodified stat, rounded down." },
     { "exact_fractions_2_8_to_2", 0x40, "Exact fractions: 2/8 to 2/3 below neutral", "Raises use (2 + n) / 2, drops 2 / (2 + n), rounded down. Only -1, -4 and -5 differ from the table: 2/3 instead of 0.66, 2/6 instead of 0.33 and 2/7 instead of 0.28." },
-    { "capped_unless_lowered", 0x87, "Capped at 999, unless it is lowered", "The limit applies when a stat is calculated or raised, and to badge boosts. A stat that the opponent lowers is worked out anew without a limit: a Special of 308 is 999 at +6, and 1078 once it is lowered to +5." },
-    { "capped_at_999", 0x38, "Capped at 999", "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited." },
+    { "capped_unless_lowered", 0x87, "Capped at 999, unless it is lowered", "The limit applies when a stat is calculated or raised. A stat that the opponent lowers is worked out anew without a limit: a Special of 308 is 999 at +6, and 1078 once it is lowered to +5." },
+    { "capped_at_999", 0x38, "Capped at 999", "The limit applies whenever a stat is calculated or changed by a stage. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited." },
     { "no_cap", 0x40, "No cap", "Stages are the only limit (+6 is x4). Only effective Speed is limited, to 10000." },
     { "no_effect_0x", 0x9F, "No effect (0x)", "Ghost moves do nothing to Psychic types. The factor multiplies with that of a second type." },
     { "double_damage_2x", 0x60, "Double damage (2x)", "Ghost moves are super effective against Psychic types. The factor multiplies with that of a second type." },
@@ -296,7 +296,7 @@ const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail
     { "before_the_damage", 0x60, "Before the damage", "The user's HP is already 0 when the target is hit. In Stadium 2 this step follows the accuracy check and also clears its status and Leech Seed; in Gen 9 it comes before the move is resolved, so the user is first in the fainting queue." },
     { "last_after_same_type_bonus", 0xBF, "Last, after same-type bonus and matchup", "The random factor is the final step of the calculation. In Stadium 2 weather also comes before it." },
     { "before_same_type_bonus_and_matchup", 0x40, "Before same-type bonus and matchup", "Order: critical hit, random factor, same-type bonus, matchup, burn, screens. A 4x hit therefore always deals a multiple of 4 before later modifiers." },
-    { "all_of_them_good_and_bad", 0x9F, "All of them, good and bad, on both sides", "Both sides use their unmodified stats, without stages, burn cut and screens (nor badge boosts in the Game Boy games). A critical hit can therefore do less damage than a normal hit after Swords Dance." },
+    { "all_of_them_good_and_bad", 0x9F, "All of them, good and bad, on both sides", "Both sides use their unmodified stats, without stages, burn cut and screens. A critical hit can therefore do less damage than a normal hit after Swords Dance." },
     { "all_unless_the_attackers_stage", 0x20, "All, unless the attacker's stage is higher than the target's", "If the attacker's stage is lower than or equal to the target's, both use unmodified stats without burn cut and screens. If it is higher, all modified values count, including burn cut and screens." },
     { "only_the_attackers_drops", 0x40, "Only the attacker's drops and the target's boosts", "Negative attacking stages and positive defending stages count as 0; helpful ones are kept. Attacker and target are judged separately." },
     { "eight_times_the_normal_rate_up", 0x9F, "Eight times the normal rate, up to 255/256", "With the Game Boy base rate this reaches the maximum from base Speed 64 on, with the Stadium 1 base rate from base Speed 52 on." },
@@ -597,7 +597,7 @@ const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail
     { "petal_dance", 0x60, "Petal Dance", "The move keeps its identity." },
     { "no_it_has_40_power_from", 0x9F, "No, it has 40 power from then on", "The self-hit writes its power of 40 over the loaded move, and Rage never reloads it. This lasts until Rage ends." },
     { "yes_always_20_power", 0x60, "Yes, always 20 power", "Move data are read fresh every turn." },
-    { "badge_boosts_and_the_attackers_status", 0x87, "Badge boosts and the attacker's status cuts", "Badge boosts are applied again if the raging Pokémon is the player's. The burn or paralysis cut of the opponent that hit it is applied again." },
+    { "the_attackers_status_cuts", 0x87, "The attacker's burn and paralysis cuts", "The burn or paralysis cut of the opponent that hit the raging Pokémon is applied again." },
     { "the_raging_pokemons_own_cuts", 0x18, "The raging Pokémon's own burn and paralysis cuts", "Its Attack is worked out anew and cut again if burned. Whether its Speed is cut again as well is the rule on repeated status cuts." },
     { "none", 0x60, "None", "Gen 2 does not change a stat; Modern applies status effects separately." },
     { "yes_even_if_disable_misses", 0x9F, "Yes, even if Disable misses", "Disable is handled like an attack with 0 power and reaches the Rage step before its own accuracy check. Other status moves do not count." },
@@ -1077,10 +1077,6 @@ const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail
     { "no_the_computer_has_its_own", 0x78, "No, the computer has its own generator", "Battle rolls are not disturbed by the decisions. In Stadium 2 this keeps replays in step." },
     { "yes_accuracy_has_its_own_stream", 0x10, "Yes, accuracy has its own stream", "A second generator of the same kind, with its own state, is used only for accuracy." },
     { "no_one_stream_for_all_battle", 0xEF, "No, one stream for all battle rolls", "Critical hits, damage, accuracy and effects draw from the same source. In Stadium 0 only the slot for Mimic comes from elsewhere." },
-    { "no_unless_the_pokemon_in_battle", 0x18, "No, unless the Pokémon in battle has used Rest itself (bug)", "The clause skips Pokémon asleep from Rest, but it reads the Rest counter of the active Pokémon instead of the sleeper's. A benched Rest sleeper therefore blocks sleep moves, and the exemption applies only while the active Pokémon has a Rest counter above zero." },
-    { "no_rest_sleepers_always_count", 0x20, "No, Rest sleepers always count", "Any living teammate with the sleep status blocks sleep moves, whatever caused it." },
-    { "yes_only_sleep_caused", 0x40, "Yes, only sleep caused by the opponent counts", "Smogon Sleep Clause Mod. Official rules have no Sleep Clause; Showdown also has a Stadium variant in which Rest counts." },
-    { "not_applicable", 0x87, "Not applicable: no Sleep Clause", "Any number of Pokémon can be asleep." },
     { "yes_with_the_shift_battle_style", 0x87, "Yes with the Shift battle style, never in link battles", "Single player only: with Shift chosen in the options the game asks whether you want to change Pokémon. It needs more than one Pokémon in the party." },
     { "never", 0x78, "Never", "Only the side whose Pokémon fainted chooses; the other side gets no menu." },
     { "the_player_loses_in_link_both", 0x87, "The player loses; in link both sides lose", "The party of the player is tested first in both faint routines. Each linked Game Boy therefore shows a loss for its own player. There is no draw." },
@@ -1195,84 +1191,83 @@ const RuleCondition kRuleConditions[] = { // rule, options (bits), which of the 
     { 4, 0x2, 0 }, // stat.base_stat_revisions/wigglytuff: stat.special_split=sp_atk_sp_def
     { 2, 0x2, 0 }, // type.steel_broad_resistances/bug: type.magnemite_line=electric_steel
     { 1, 0x2, 0 }, // type.dark_vs_dark: type.rattata_line=normal_dark
-    { 52, 0x2, 0 }, // type.dark_vs_dark: type.bite=dark
-    { 52, 0x2, 0 }, // type.dark_chart/dark_to_fighting: type.bite=dark
-    { 52, 0x2, 0 }, // type.normal_vs_dark/dark_to_normal: type.bite=dark
+    { 51, 0x2, 0 }, // type.dark_vs_dark: type.bite=dark
+    { 51, 0x2, 0 }, // type.dark_chart/dark_to_fighting: type.bite=dark
+    { 51, 0x2, 0 }, // type.normal_vs_dark/dark_to_normal: type.bite=dark
     { 2, 0x2, 0 }, // type.steel_resists_ghost_dark/dark: type.magnemite_line=electric_steel
-    { 52, 0x2, 0 }, // type.steel_resists_ghost_dark/dark: type.bite=dark
+    { 51, 0x2, 0 }, // type.steel_resists_ghost_dark/dark: type.bite=dark
     { 2, 0x2, 0 }, // type.water_electric_vs_steel/electric: type.magnemite_line=electric_steel
     { 1, 0x2, 0 }, // type.fighting_vs_dark: type.rattata_line=normal_dark
     { 2, 0x2, 0 }, // type.fighting_vs_steel: type.magnemite_line=electric_steel
     { 0, 0x6, 0 }, // type.fairy_vs_fire_ice/fire_to_fairy: type.clefairy_line=fairy/normal_fairy
-    { 53, 0x2, 1 }, // type.fairy_vs_fire_ice/fire_to_fairy: type.jigglypuff_line=normal_fairy
-    { 55, 0x2, 2 }, // type.fairy_vs_fire_ice/fire_to_fairy: type.mr_mime=psychic_fairy
+    { 52, 0x2, 1 }, // type.fairy_vs_fire_ice/fire_to_fairy: type.jigglypuff_line=normal_fairy
+    { 54, 0x2, 2 }, // type.fairy_vs_fire_ice/fire_to_fairy: type.mr_mime=psychic_fairy
     { 2, 0x2, 0 }, // type.fire_ground_vs_steel/fire: type.magnemite_line=electric_steel
     { 2, 0x2, 0 }, // type.steel_broad_resistances/flying: type.magnemite_line=electric_steel
     { 2, 0x2, 0 }, // type.steel_resists_ghost_dark/ghost: type.magnemite_line=electric_steel
     { 2, 0x2, 0 }, // type.steel_broad_resistances/grass: type.magnemite_line=electric_steel
     { 2, 0x2, 0 }, // type.fire_ground_vs_steel/ground: type.magnemite_line=electric_steel
     { 0, 0x6, 0 }, // type.fairy_vs_fire_ice/ice_to_fairy: type.clefairy_line=fairy/normal_fairy
-    { 53, 0x2, 1 }, // type.fairy_vs_fire_ice/ice_to_fairy: type.jigglypuff_line=normal_fairy
-    { 55, 0x2, 2 }, // type.fairy_vs_fire_ice/ice_to_fairy: type.mr_mime=psychic_fairy
+    { 52, 0x2, 1 }, // type.fairy_vs_fire_ice/ice_to_fairy: type.jigglypuff_line=normal_fairy
+    { 54, 0x2, 2 }, // type.fairy_vs_fire_ice/ice_to_fairy: type.mr_mime=psychic_fairy
     { 2, 0x2, 0 }, // type.steel_broad_resistances/ice: type.magnemite_line=electric_steel
     { 1, 0x2, 0 }, // type.normal_vs_dark/normal_to_dark: type.rattata_line=normal_dark
     { 2, 0x2, 0 }, // type.steel_broad_resistances/normal: type.magnemite_line=electric_steel
-    { 52, 0x2, 0 }, // type.new_type_category: type.bite=dark
+    { 51, 0x2, 0 }, // type.new_type_category: type.bite=dark
     { 5, 0x1, 0 }, // type.new_type_category: type.physical_special_split=by_type
     { 0, 0x6, 0 }, // type.poison_vs_fairy/poison_to_fairy: type.clefairy_line=fairy/normal_fairy
-    { 53, 0x2, 1 }, // type.poison_vs_fairy/poison_to_fairy: type.jigglypuff_line=normal_fairy
-    { 55, 0x2, 2 }, // type.poison_vs_fairy/poison_to_fairy: type.mr_mime=psychic_fairy
+    { 52, 0x2, 1 }, // type.poison_vs_fairy/poison_to_fairy: type.jigglypuff_line=normal_fairy
+    { 54, 0x2, 2 }, // type.poison_vs_fairy/poison_to_fairy: type.mr_mime=psychic_fairy
     { 2, 0x2, 0 }, // type.poison_vs_steel: type.magnemite_line=electric_steel
     { 1, 0x2, 0 }, // type.psychic_vs_dark: type.rattata_line=normal_dark
     { 2, 0x2, 0 }, // type.steel_broad_resistances/psychic: type.magnemite_line=electric_steel
     { 2, 0x2, 0 }, // type.water_electric_vs_steel/water: type.magnemite_line=electric_steel
-    { 89, 0x7, 0 }, // dmg.u16_wrap_before_cap: dmg.cap_exact=cap_999/cap_998/cap_1000
-    { 86, 0x1, 0 }, // dmg.reflect_overflow: dmg.screens_effect=double_defense
-    { 244, 0x1, 0 }, // dmg.last_damage_cleared_by_status_moves: counter.last_move_or_damage/stale_damage=yes
-    { 234, 0x1, 1 }, // dmg.last_damage_cleared_by_status_moves: bide.damage_accounting/source=the_last_damage_dealt_in_battle
+    { 88, 0x7, 0 }, // dmg.u16_wrap_before_cap: dmg.cap_exact=cap_999/cap_998/cap_1000
+    { 85, 0x1, 0 }, // dmg.reflect_overflow: dmg.screens_effect=double_defense
+    { 243, 0x1, 0 }, // dmg.last_damage_cleared_by_status_moves: counter.last_move_or_damage/stale_damage=yes
+    { 233, 0x1, 1 }, // dmg.last_damage_cleared_by_status_moves: bide.damage_accounting/source=the_last_damage_dealt_in_battle
     { 17, 0x3, 0 }, // crit.base_speed_source: crit.rate_formula=half_speed/speed_plus_76
-    { 114, 0x2, 0 }, // order.residual_order: order.end_of_turn_timing=at_the_end_of_the_turn
-    { 125, 0x2, 0 }, // frz.clause_fainted_member: frz.clause=on
-    { 281, 0x1, 0 }, // frz.haze_thaw: sm.haze/target_status=cured
-    { 88, 0x1, 0 }, // stat.stage_recalc_reapplies_status/burn: dmg.burn_halving/where=halves_the_stored_attack_stat
+    { 113, 0x2, 0 }, // order.residual_order: order.end_of_turn_timing=at_the_end_of_the_turn
+    { 124, 0x2, 0 }, // frz.clause_fainted_member: frz.clause=on
+    { 280, 0x1, 0 }, // frz.haze_thaw: sm.haze/target_status=cured
+    { 87, 0x1, 0 }, // stat.stage_recalc_reapplies_status/burn: dmg.burn_halving/where=halves_the_stored_attack_stat
     { 2, 0x2, 0 }, // type.status_type_immunity/steel_poison: type.magnemite_line=electric_steel
-    { 114, 0x1, 0 }, // seed.rounding_and_order: order.end_of_turn_timing=right_after_each_pokemons_own_action
-    { 172, 0x3, 0 }, // cnf.self_hit_sub_break_multihit: cnf.self_hit_vs_substitute=opponents_substitute/own_substitute
+    { 113, 0x1, 0 }, // seed.rounding_and_order: order.end_of_turn_timing=right_after_each_pokemons_own_action
+    { 171, 0x3, 0 }, // cnf.self_hit_sub_break_multihit: cnf.self_hit_vs_substitute=opponents_substitute/own_substitute
     { 11, 0x1, 0 }, // trap.on_target_switch: trap.can_switch=both_may_switch
     { 9, 0x1, 0 }, // trap.freed_midturn_acts: trap.immobilizes=cannot_move
     { 9, 0x1, 0 }, // trap.ends: trap.immobilizes=cannot_move
     { 12, 0x1, 0 }, // trap.ends: trap.damage=the_first_hits_damage_every_turn
-    { 182, 0x3, 0 }, // trap.pp_slot_after_menu: trap.on_target_switch=a_players_pokemon_repeats_the_move/it_loses_its_action_repeats_if
-    { 189, 0x2, 0 }, // trap.pp_slot_4_write: trap.pp_slot_after_menu=the_slot_highlighted_in_the_menu
+    { 181, 0x3, 0 }, // trap.pp_slot_after_menu: trap.on_target_switch=a_players_pokemon_repeats_the_move/it_loses_its_action_repeats_if
+    { 188, 0x2, 0 }, // trap.pp_slot_4_write: trap.pp_slot_after_menu=the_slot_highlighted_in_the_menu
     { 9, 0x1, 0 }, // trap.trapped_side_selected_move: trap.immobilizes=cannot_move
-    { 212, 0x1, 0 }, // rampage.accuracy/rage: rage.lock=locked
-    { 212, 0x2, 0 }, // rage.ends: rage.lock=free
+    { 211, 0x1, 0 }, // rampage.accuracy/rage: rage.lock=locked
+    { 211, 0x2, 0 }, // rage.ends: rage.lock=free
     { 0, 0x6, 0 }, // type.immunity_applies_to_fixed_damage/dragon_rage: type.clefairy_line=fairy/normal_fairy
-    { 53, 0x2, 1 }, // type.immunity_applies_to_fixed_damage/dragon_rage: type.jigglypuff_line=normal_fairy
-    { 55, 0x2, 2 }, // type.immunity_applies_to_fixed_damage/dragon_rage: type.mr_mime=psychic_fairy
+    { 52, 0x2, 1 }, // type.immunity_applies_to_fixed_damage/dragon_rage: type.jigglypuff_line=normal_fairy
+    { 54, 0x2, 2 }, // type.immunity_applies_to_fixed_damage/dragon_rage: type.mr_mime=psychic_fairy
     { 1, 0x2, 0 }, // type.immunity_applies_to_fixed_damage/psywave: type.rattata_line=normal_dark
-    { 79, 0x1, 0 }, // type.immunity_applies_to_fixed_damage/psywave: type.psychic_vs_dark=no_effect_0x
+    { 78, 0x1, 0 }, // type.immunity_applies_to_fixed_damage/psywave: type.psychic_vs_dark=no_effect_0x
     { 4, 0x2, 0 }, // sm.amnesia: stat.special_split=sp_atk_sp_def
-    { 281, 0x1, 0 }, // sm.haze_lost_turn_charging: sm.haze/target_status=cured
-    { 281, 0x1, 0 }, // sm.haze_locked_softlock: sm.haze/target_status=cured
-    { 325, 0x2, 0 }, // sec.tri_attack/type: sec.tri_attack/status=chance_20_percent
-    { 325, 0x2, 0 }, // sec.tri_attack/thaw: sec.tri_attack/status=chance_20_percent
-    { 285, 0x6, 0 }, // movedata.whirlwind/accuracy: sm.roar_whirlwind=force_a_random_switch_but_only/force_a_random_switch_and_never
-    { 22, 0x2, 0 }, // rule.sleep_clause_rest: slp.clause=on
-    { 22, 0x2, 0 }, // slp.clause_covers_partner: slp.clause=on
-    { 125, 0x2, 1 }, // slp.clause_covers_partner: frz.clause=on
-    { 446, 0xC, 0 }, // ai.remembers_speed_order: ai.move_choice=a_fixed_list_of_priorities/score_from_an_exchange_of_damage
-    { 446, 0x18, 0 }, // ai.predicts_switch: ai.move_choice=score_from_an_exchange_of_damage/score_for_every_move_of_every
-    { 446, 0x3, 0 }, // ai.class_rule_table: ai.move_choice=points_per_move_from_up/the_same_system_with_a_fourth
-    { 446, 0x1C, 0 }, // ai.super_fang_estimate: ai.move_choice=a_fixed_list_of_priorities/score_from_an_exchange_of_damage/score_for_every_move_of_every
-    { 446, 0x3, 0 }, // ai.better_move_scan_overrun: ai.move_choice=points_per_move_from_up/the_same_system_with_a_fourth
-    { 451, 0x2, 0 }, // ai.wrong_move_accuracy_index: ai.trainer_specific_picks=by_match_up_with_special_rules
-    { 446, 0x4, 0 }, // crit.received_crit_ai: ai.move_choice=a_fixed_list_of_priorities
-    { 446, 0x3, 0 }, // ai.dewgong_type_blind: ai.move_choice=points_per_move_from_up/the_same_system_with_a_fourth
-    { 22, 0x2, 0 }, // slp.clause_blocked_message: slp.clause=on
-    { 125, 0x2, 1 }, // slp.clause_blocked_message: frz.clause=on
+    { 280, 0x1, 0 }, // sm.haze_lost_turn_charging: sm.haze/target_status=cured
+    { 280, 0x1, 0 }, // sm.haze_locked_softlock: sm.haze/target_status=cured
+    { 324, 0x2, 0 }, // sec.tri_attack/type: sec.tri_attack/status=chance_20_percent
+    { 324, 0x2, 0 }, // sec.tri_attack/thaw: sec.tri_attack/status=chance_20_percent
+    { 284, 0x6, 0 }, // movedata.whirlwind/accuracy: sm.roar_whirlwind=force_a_random_switch_but_only/force_a_random_switch_and_never
+    { 22, 0xE, 0 }, // slp.clause_covers_partner: slp.clause=on/rest_counts/rest_does_not_count
+    { 124, 0x2, 1 }, // slp.clause_covers_partner: frz.clause=on
+    { 444, 0xC, 0 }, // ai.remembers_speed_order: ai.move_choice=a_fixed_list_of_priorities/score_from_an_exchange_of_damage
+    { 444, 0x18, 0 }, // ai.predicts_switch: ai.move_choice=score_from_an_exchange_of_damage/score_for_every_move_of_every
+    { 444, 0x3, 0 }, // ai.class_rule_table: ai.move_choice=points_per_move_from_up/the_same_system_with_a_fourth
+    { 444, 0x1C, 0 }, // ai.super_fang_estimate: ai.move_choice=a_fixed_list_of_priorities/score_from_an_exchange_of_damage/score_for_every_move_of_every
+    { 444, 0x3, 0 }, // ai.better_move_scan_overrun: ai.move_choice=points_per_move_from_up/the_same_system_with_a_fourth
+    { 449, 0x2, 0 }, // ai.wrong_move_accuracy_index: ai.trainer_specific_picks=by_match_up_with_special_rules
+    { 444, 0x4, 0 }, // crit.received_crit_ai: ai.move_choice=a_fixed_list_of_priorities
+    { 444, 0x3, 0 }, // ai.dewgong_type_blind: ai.move_choice=points_per_move_from_up/the_same_system_with_a_fourth
+    { 22, 0xE, 0 }, // slp.clause_blocked_message: slp.clause=on/rest_counts/rest_does_not_count
+    { 124, 0x2, 1 }, // slp.clause_blocked_message: frz.clause=on
     { 19, 0x3, 0 }, // msg.evade_text_1_256: acc.one_in_256_miss=yes/almost_never
-    { 90, 0x2, 0 }, // msg.zero_damage_stale_flag: type.zero_damage_after_resist=counts_as_a_miss_but_says
+    { 89, 0x2, 0 }, // msg.zero_damage_stale_flag: type.zero_damage_after_resist=counts_as_a_miss_but_says
     { 23, 0x1, 0 }, // rng.chances_confusion: rng.chances=x_of_256
 };
 const Rule kRules[] = { // id, title, question, level, chapter, options (first, count), conditions (first, count)
@@ -1298,9 +1293,8 @@ const Rule kRules[] = { // id, title, question, level, chapter, options (first, 
     { "acc.one_in_256_miss", "Miss chance of sure moves", "Can a move with 100% accuracy miss?", RuleLevel::Top, 7, 48, 3, 0, 0 },
     { "slp.duration", "Sleep duration", "How many turns does a sleep move cost?", RuleLevel::Top, 8, 51, 3, 0, 0 },
     { "slp.act_on_wake", "Acting on the turn of waking up", "Can a Pokémon use a move on the turn it wakes up?", RuleLevel::Top, 8, 54, 2, 0, 0 },
-    { "slp.clause", "Sleep Clause", "Does a sleep move fail if a teammate of the target is already asleep?", RuleLevel::Top, 8, 56, 2, 0, 0 },
-    { "rng.chances", "How chances are rounded", "What are 10%, 25% and other chances really?", RuleLevel::Common, 9, 58, 3, 0, 0 },
-    { "stat.badge_boosts", "Gym badge stat boosts", "Do gym badges raise the player's stats in battle?", RuleLevel::Common, 2, 61, 2, 0, 0 },
+    { "slp.clause", "Sleep Clause", "Does a sleep move fail if a teammate of the target is already asleep, and does Rest count?", RuleLevel::Top, 8, 56, 4, 0, 0 },
+    { "rng.chances", "How chances are rounded", "What are 10%, 25% and other chances really?", RuleLevel::Common, 9, 60, 3, 0, 0 },
     { "stat.base_stat_revisions/alakazam", "Alakazam base stat buff", "Does Alakazam have its original or its buffed base stats?", RuleLevel::Uncommon, 2, 63, 2, 0, 1 },
     { "stat.base_stat_revisions/arbok", "Arbok base stat buff", "Does Arbok have its original or its buffed base stats?", RuleLevel::Uncommon, 2, 65, 2, 1, 0 },
     { "stat.base_stat_revisions/beedrill", "Beedrill base stat buff", "Does Beedrill have its original or its buffed base stats?", RuleLevel::Uncommon, 2, 67, 2, 1, 0 },
@@ -1326,13 +1320,13 @@ const Rule kRules[] = { // id, title, question, level, chapter, options (first, 
     { "stat.min_after_status_cut", "Minimum stat after burn or paralysis", "Can the burn or paralysis cut reduce a stat to 0?", RuleLevel::Edgecase, 2, 108, 2, 7, 0 },
     { "stat.stage_table", "Multipliers of the stat stages", "Which factors do the stages of Attack, Defense, Speed and Special use?", RuleLevel::Edgecase, 2, 110, 2, 7, 0 },
     { "stat.cap_999", "Stat cap of 999", "Are battle stats limited to 999?", RuleLevel::Edgecase, 2, 112, 3, 7, 0 },
-    { "type.ghost_vs_psychic", "Ghost moves against Psychic", "How much damage do Ghost moves deal to Psychic types?", RuleLevel::Common, 0, 115, 2, 7, 0 },
+    { "type.ghost_vs_psychic", "Ghost moves against Psychic", "How much damage do Ghost moves deal to Psychic types?", RuleLevel::Top, 0, 115, 2, 7, 0 },
     { "type.ice_vs_fire", "Ice moves against Fire", "How much damage do Ice moves deal to Fire types?", RuleLevel::Common, 0, 117, 2, 7, 0 },
     { "type.bite", "Type of Bite", "Is Bite a Normal or a Dark move?", RuleLevel::Common, 0, 119, 2, 7, 0 },
     { "type.jigglypuff_line", "Type of Jigglypuff and Wigglytuff", "Do Jigglypuff and Wigglytuff have the Fairy type?", RuleLevel::Common, 0, 121, 2, 7, 0 },
     { "type.other_move_retypes/karate_chop", "Type of Karate Chop", "Is Karate Chop a Normal or a Fighting move?", RuleLevel::Common, 0, 123, 2, 7, 0 },
     { "type.mr_mime", "Type of Mr. Mime", "Does Mr. Mime have the Fairy type?", RuleLevel::Common, 0, 125, 2, 7, 0 },
-    { "type.bug_vs_poison", "Bug moves against Poison", "How much damage do Bug moves deal to Poison types?", RuleLevel::Uncommon, 0, 127, 2, 7, 0 },
+    { "type.bug_vs_poison", "Bug moves against Poison", "How much damage do Bug moves deal to Poison types?", RuleLevel::Top, 0, 127, 2, 7, 0 },
     { "type.steel_broad_resistances/bug", "Bug moves against Steel", "How much damage do Bug moves deal to Steel types?", RuleLevel::Uncommon, 0, 129, 3, 7, 1 },
     { "type.dark_vs_dark", "Dark moves against Dark", "How much damage do Dark moves deal to Dark types?", RuleLevel::Uncommon, 0, 132, 3, 8, 2 },
     { "type.dark_chart/dark_to_fighting", "Dark moves against Fighting", "How much damage do Dark moves deal to Fighting types?", RuleLevel::Uncommon, 0, 135, 3, 10, 1 },
@@ -1351,8 +1345,8 @@ const Rule kRules[] = { // id, title, question, level, chapter, options (first, 
     { "type.steel_broad_resistances/ice", "Ice moves against Steel", "How much damage do Ice moves deal to Steel types?", RuleLevel::Uncommon, 0, 174, 3, 28, 1 },
     { "type.normal_vs_dark/normal_to_dark", "Normal moves against Dark", "How much damage do Normal moves deal to Dark types?", RuleLevel::Uncommon, 0, 177, 3, 29, 1 },
     { "type.steel_broad_resistances/normal", "Normal moves against Steel", "How much damage do Normal moves deal to Steel types?", RuleLevel::Uncommon, 0, 180, 3, 30, 1 },
-    { "type.new_type_category", "Physical or special Dark moves", "Is a Dark move such as Bite physical or special?", RuleLevel::Uncommon, 0, 183, 3, 31, 2 },
-    { "type.poison_vs_bug", "Poison moves against Bug", "How much damage do Poison moves deal to Bug types?", RuleLevel::Uncommon, 0, 186, 2, 33, 0 },
+    { "type.new_type_category", "Physical or special Dark moves", "Is a Dark move such as Bite physical or special?", RuleLevel::Top, 0, 183, 3, 31, 2 },
+    { "type.poison_vs_bug", "Poison moves against Bug", "How much damage do Poison moves deal to Bug types?", RuleLevel::Top, 0, 186, 2, 33, 0 },
     { "type.poison_vs_fairy/poison_to_fairy", "Poison moves against Fairy", "How much damage do Poison moves deal to Fairy types?", RuleLevel::Uncommon, 0, 188, 3, 33, 3 },
     { "type.poison_vs_steel", "Poison moves against Steel", "How much damage do Poison moves deal to Steel types?", RuleLevel::Uncommon, 0, 191, 3, 36, 1 },
     { "type.psychic_vs_dark", "Psychic moves against Dark", "How much damage do Psychic moves deal to Dark types?", RuleLevel::Uncommon, 0, 194, 3, 37, 1 },
@@ -1716,76 +1710,75 @@ const Rule kRules[] = { // id, title, question, level, chapter, options (first, 
     { "rng.generator", "Random number generator", "Which random number generator does the battle use?", RuleLevel::Edgecase, 9, 1021, 5, 72, 0 },
     { "rng.com_separate", "Random numbers for the COM's decisions", "Do the choices of the computer use the same random numbers as the battle?", RuleLevel::Edgecase, 9, 1026, 2, 72, 0 },
     { "rng.crit_vs_accuracy_streams", "Separate random numbers for accuracy", "Do accuracy rolls use their own random stream?", RuleLevel::Edgecase, 9, 1028, 2, 72, 0 },
-    { "rule.sleep_clause_rest", "Does Rest count for the Sleep Clause", "If a Pokémon is asleep from Rest, may one of its teammates still be put to sleep?", RuleLevel::Common, 31, 1030, 4, 72, 1 },
-    { "rule.shift_set", "Free switch after a knockout", "May you switch for free when the opponent sends out its next Pokémon?", RuleLevel::Common, 31, 1034, 2, 73, 0 },
-    { "order.double_ko", "Winner when both last Pokémon faint", "Who wins if the last Pokémon of both sides faint together, for example through Explosion?", RuleLevel::Common, 31, 1036, 2, 73, 0 },
-    { "rule.ohko_evasion_clause", "Ban on one-hit KO and evasion moves", "Are one-hit KO moves and evasion-raising moves forbidden?", RuleLevel::Uncommon, 31, 1038, 2, 73, 0 },
-    { "slp.clause_covers_partner", "Clauses in tag battles", "Do Sleep and Freeze Clause also count the Pokémon of the tag partner?", RuleLevel::Edgecase, 31, 1040, 3, 73, 2 },
-    { "ai.reaction_to_player_switch", "COM sees the player's choice first", "Does the COM choose its move after it has seen the player's switch or item?", RuleLevel::Common, 32, 1043, 2, 75, 0 },
-    { "ai.move_choice", "How the COM chooses a move", "By what method does the COM pick its move?", RuleLevel::Common, 32, 1045, 5, 75, 0 },
-    { "rule.trainer_sendout_order", "Order of the COM's Pokémon", "Which Pokémon does the COM send out after a faint?", RuleLevel::Common, 32, 1050, 4, 75, 0 },
-    { "ai.switch", "When the COM switches by choice", "In which situations does the COM withdraw its Pokémon?", RuleLevel::Common, 32, 1054, 5, 75, 0 },
-    { "ai.remembers_speed_order", "COM learns who is faster", "Does the COM learn from play which Pokémon is faster?", RuleLevel::Uncommon, 32, 1059, 3, 75, 1 },
-    { "ai.predicts_switch", "COM predicts the player's switch", "Can the COM choose its move for the Pokémon it expects to come in?", RuleLevel::Uncommon, 32, 1062, 3, 76, 1 },
-    { "ai.trainer_specific_picks", "How the COM picks its team for a battle", "Does the COM choose which Pokémon to bring, and do some trainers have special rules?", RuleLevel::Uncommon, 32, 1065, 4, 77, 0 },
-    { "ai.class_rule_table", "Which trainer classes use which AI rules", "Which table decides the scoring rules of each trainer class?", RuleLevel::Uncommon, 32, 1069, 4, 77, 1 },
-    { "ai.super_fang_estimate", "COM estimate for Super Fang", "Whose HP does the COM halve to estimate the damage of Super Fang?", RuleLevel::Edgecase, 32, 1073, 3, 78, 1 },
-    { "ai.better_move_scan_overrun", "COM reads past its four moves", "When the COM looks for a better damaging move, how many move slots does it read?", RuleLevel::Edgecase, 32, 1076, 2, 79, 1 },
-    { "ai.wrong_move_accuracy_index", "COM reads the wrong move's accuracy", "Which move's accuracy does the COM use when it picks its team?", RuleLevel::Edgecase, 32, 1078, 3, 80, 1 },
-    { "crit.received_crit_ai", "COM and critical hits it took", "Does the computer count damage from a critical hit only at half when it remembers it?", RuleLevel::Edgecase, 32, 1081, 3, 81, 1 },
-    { "ai.dewgong_type_blind", "Lorelei's Dewgong sometimes ignores types", "Does one particular trainer Pokémon skip the type check at random?", RuleLevel::Edgecase, 32, 1084, 2, 82, 1 },
-    { "type.effectiveness_message", "Effectiveness text against two types", "What do \"super effective\" and \"not very effective\" refer to?", RuleLevel::Common, 33, 1086, 2, 83, 0 },
-    { "type.immune_text_dual", "Text when the target is immune", "Which text appears when a damaging move hits an immune target?", RuleLevel::Common, 33, 1088, 3, 83, 0 },
-    { "msg.disabled_move_menu", "Disabled move in the move menu", "How does the move menu show a disabled move?", RuleLevel::Uncommon, 33, 1091, 3, 83, 0 },
-    { "ui.hp_display", "How HP is shown", "What does the player see of the opponent's HP?", RuleLevel::Uncommon, 33, 1094, 3, 83, 0 },
-    { "ui.charge_turn_substitute", "Charging a move behind a Substitute", "Does the real Pokémon appear for the charge animation when it has a Substitute?", RuleLevel::Edgecase, 33, 1097, 2, 83, 0 },
-    { "crit.stale_flag_on_counter", "False critical hit message on Counter", "Can Counter show a critical hit message although its damage is not raised?", RuleLevel::Edgecase, 33, 1099, 2, 83, 0 },
-    { "sub.break_message_multihit", "Hit count shown after breaking a Substitute", "Which number of hits is announced when a multi-hit move breaks a Substitute?", RuleLevel::Edgecase, 33, 1101, 2, 83, 0 },
-    { "multi.count_includes_ko", "Hit count shown on a knockout", "Is the number of hits announced when a strike knocks out the target?", RuleLevel::Edgecase, 33, 1103, 3, 83, 0 },
-    { "ui.jp_mirror_move_buffer", "Leftover text after a failed Mirror Move", "Is the queued \"used\" text removed when Mirror Move fails?", RuleLevel::Edgecase, 33, 1106, 3, 83, 0 },
-    { "slp.clause_blocked_message", "Message when a clause blocks a move", "Does the game say that a clause stopped the move?", RuleLevel::Edgecase, 33, 1109, 3, 83, 2 },
-    { "rampage.confusion/message", "Message when a rampage confuses its user", "Is the player told that the user became confused by its rampage?", RuleLevel::Edgecase, 33, 1112, 2, 85, 0 },
-    { "ui.metronome_confusion_name", "Move name when a confused Metronome user hits itself", "Is a called move named when a confused Pokémon that chose Metronome hits itself?", RuleLevel::Edgecase, 33, 1114, 2, 85, 0 },
-    { "ui.starter_pikachu", "Partner Pikachu from Yellow", "Does the player's Pikachu from Yellow get special treatment in battle?", RuleLevel::Edgecase, 33, 1116, 2, 85, 0 },
-    { "ui.side_status_shake_player", "Shake when an attack burns, freezes or paralyzes", "Does the screen shake when the player's Pokémon gets a status from an attack's side effect?", RuleLevel::Edgecase, 33, 1118, 3, 85, 0 },
-    { "msg.evade_text_1_256", "Text for the 1 in 256 miss", "Does a miss caused by the unlucky roll of 255 have its own text?", RuleLevel::Edgecase, 33, 1121, 3, 85, 1 },
-    { "msg.leech_seed_failure", "Text when Leech Seed fails", "What is printed when Leech Seed does not work?", RuleLevel::Edgecase, 33, 1124, 3, 86, 0 },
-    { "ui.sub_took_damage_text", "Text when a Substitute breaks", "Is \"The Substitute took damage\" also printed when the hit breaks the Substitute?", RuleLevel::Edgecase, 33, 1127, 2, 86, 0 },
-    { "slp.status_vs_miss_message", "Which reason a failed sleep move gives", "If a sleep move would both fail and miss, which is checked first?", RuleLevel::Edgecase, 33, 1129, 2, 86, 0 },
-    { "msg.evade_stale_flag", "Wrong \"evaded\" text on a later miss", "Can a later, ordinary miss wrongly say that the target evaded the attack?", RuleLevel::Edgecase, 33, 1131, 2, 86, 0 },
-    { "msg.zero_damage_stale_flag", "Wrong \"scratch\" text on a later miss", "Can a later miss wrongly say that the attack did not leave a scratch?", RuleLevel::Edgecase, 33, 1133, 2, 86, 1 },
-    { "rng.chances_confusion", "Confusion's and Psybeam's 10%", "Is the 10% chance to confuse rounded down although the others are rounded up?", RuleLevel::Edgecase, 9, 1135, 2, 87, 1 },
+    { "rule.shift_set", "Free switch after a knockout", "May you switch for free when the opponent sends out its next Pokémon?", RuleLevel::Common, 31, 1030, 2, 72, 0 },
+    { "order.double_ko", "Winner when both last Pokémon faint", "Who wins if the last Pokémon of both sides faint together, for example through Explosion?", RuleLevel::Common, 31, 1032, 2, 72, 0 },
+    { "rule.ohko_evasion_clause", "Ban on one-hit KO and evasion moves", "Are one-hit KO moves and evasion-raising moves forbidden?", RuleLevel::Uncommon, 31, 1034, 2, 72, 0 },
+    { "slp.clause_covers_partner", "Clauses in tag battles", "Do Sleep and Freeze Clause also count the Pokémon of the tag partner?", RuleLevel::Edgecase, 31, 1036, 3, 72, 2 },
+    { "ai.reaction_to_player_switch", "COM sees the player's choice first", "Does the COM choose its move after it has seen the player's switch or item?", RuleLevel::Common, 32, 1039, 2, 74, 0 },
+    { "ai.move_choice", "How the COM chooses a move", "By what method does the COM pick its move?", RuleLevel::Common, 32, 1041, 5, 74, 0 },
+    { "rule.trainer_sendout_order", "Order of the COM's Pokémon", "Which Pokémon does the COM send out after a faint?", RuleLevel::Common, 32, 1046, 4, 74, 0 },
+    { "ai.switch", "When the COM switches by choice", "In which situations does the COM withdraw its Pokémon?", RuleLevel::Common, 32, 1050, 5, 74, 0 },
+    { "ai.remembers_speed_order", "COM learns who is faster", "Does the COM learn from play which Pokémon is faster?", RuleLevel::Uncommon, 32, 1055, 3, 74, 1 },
+    { "ai.predicts_switch", "COM predicts the player's switch", "Can the COM choose its move for the Pokémon it expects to come in?", RuleLevel::Uncommon, 32, 1058, 3, 75, 1 },
+    { "ai.trainer_specific_picks", "How the COM picks its team for a battle", "Does the COM choose which Pokémon to bring, and do some trainers have special rules?", RuleLevel::Uncommon, 32, 1061, 4, 76, 0 },
+    { "ai.class_rule_table", "Which trainer classes use which AI rules", "Which table decides the scoring rules of each trainer class?", RuleLevel::Uncommon, 32, 1065, 4, 76, 1 },
+    { "ai.super_fang_estimate", "COM estimate for Super Fang", "Whose HP does the COM halve to estimate the damage of Super Fang?", RuleLevel::Edgecase, 32, 1069, 3, 77, 1 },
+    { "ai.better_move_scan_overrun", "COM reads past its four moves", "When the COM looks for a better damaging move, how many move slots does it read?", RuleLevel::Edgecase, 32, 1072, 2, 78, 1 },
+    { "ai.wrong_move_accuracy_index", "COM reads the wrong move's accuracy", "Which move's accuracy does the COM use when it picks its team?", RuleLevel::Edgecase, 32, 1074, 3, 79, 1 },
+    { "crit.received_crit_ai", "COM and critical hits it took", "Does the computer count damage from a critical hit only at half when it remembers it?", RuleLevel::Edgecase, 32, 1077, 3, 80, 1 },
+    { "ai.dewgong_type_blind", "Lorelei's Dewgong sometimes ignores types", "Does one particular trainer Pokémon skip the type check at random?", RuleLevel::Edgecase, 32, 1080, 2, 81, 1 },
+    { "type.effectiveness_message", "Effectiveness text against two types", "What do \"super effective\" and \"not very effective\" refer to?", RuleLevel::Common, 33, 1082, 2, 82, 0 },
+    { "type.immune_text_dual", "Text when the target is immune", "Which text appears when a damaging move hits an immune target?", RuleLevel::Common, 33, 1084, 3, 82, 0 },
+    { "msg.disabled_move_menu", "Disabled move in the move menu", "How does the move menu show a disabled move?", RuleLevel::Uncommon, 33, 1087, 3, 82, 0 },
+    { "ui.hp_display", "How HP is shown", "What does the player see of the opponent's HP?", RuleLevel::Uncommon, 33, 1090, 3, 82, 0 },
+    { "ui.charge_turn_substitute", "Charging a move behind a Substitute", "Does the real Pokémon appear for the charge animation when it has a Substitute?", RuleLevel::Edgecase, 33, 1093, 2, 82, 0 },
+    { "crit.stale_flag_on_counter", "False critical hit message on Counter", "Can Counter show a critical hit message although its damage is not raised?", RuleLevel::Edgecase, 33, 1095, 2, 82, 0 },
+    { "sub.break_message_multihit", "Hit count shown after breaking a Substitute", "Which number of hits is announced when a multi-hit move breaks a Substitute?", RuleLevel::Edgecase, 33, 1097, 2, 82, 0 },
+    { "multi.count_includes_ko", "Hit count shown on a knockout", "Is the number of hits announced when a strike knocks out the target?", RuleLevel::Edgecase, 33, 1099, 3, 82, 0 },
+    { "ui.jp_mirror_move_buffer", "Leftover text after a failed Mirror Move", "Is the queued \"used\" text removed when Mirror Move fails?", RuleLevel::Edgecase, 33, 1102, 3, 82, 0 },
+    { "slp.clause_blocked_message", "Message when a clause blocks a move", "Does the game say that a clause stopped the move?", RuleLevel::Edgecase, 33, 1105, 3, 82, 2 },
+    { "rampage.confusion/message", "Message when a rampage confuses its user", "Is the player told that the user became confused by its rampage?", RuleLevel::Edgecase, 33, 1108, 2, 84, 0 },
+    { "ui.metronome_confusion_name", "Move name when a confused Metronome user hits itself", "Is a called move named when a confused Pokémon that chose Metronome hits itself?", RuleLevel::Edgecase, 33, 1110, 2, 84, 0 },
+    { "ui.starter_pikachu", "Partner Pikachu from Yellow", "Does the player's Pikachu from Yellow get special treatment in battle?", RuleLevel::Edgecase, 33, 1112, 2, 84, 0 },
+    { "ui.side_status_shake_player", "Shake when an attack burns, freezes or paralyzes", "Does the screen shake when the player's Pokémon gets a status from an attack's side effect?", RuleLevel::Edgecase, 33, 1114, 3, 84, 0 },
+    { "msg.evade_text_1_256", "Text for the 1 in 256 miss", "Does a miss caused by the unlucky roll of 255 have its own text?", RuleLevel::Edgecase, 33, 1117, 3, 84, 1 },
+    { "msg.leech_seed_failure", "Text when Leech Seed fails", "What is printed when Leech Seed does not work?", RuleLevel::Edgecase, 33, 1120, 3, 85, 0 },
+    { "ui.sub_took_damage_text", "Text when a Substitute breaks", "Is \"The Substitute took damage\" also printed when the hit breaks the Substitute?", RuleLevel::Edgecase, 33, 1123, 2, 85, 0 },
+    { "slp.status_vs_miss_message", "Which reason a failed sleep move gives", "If a sleep move would both fail and miss, which is checked first?", RuleLevel::Edgecase, 33, 1125, 2, 85, 0 },
+    { "msg.evade_stale_flag", "Wrong \"evaded\" text on a later miss", "Can a later, ordinary miss wrongly say that the target evaded the attack?", RuleLevel::Edgecase, 33, 1127, 2, 85, 0 },
+    { "msg.zero_damage_stale_flag", "Wrong \"scratch\" text on a later miss", "Can a later miss wrongly say that the attack did not leave a scratch?", RuleLevel::Edgecase, 33, 1129, 2, 85, 1 },
+    { "rng.chances_confusion", "Confusion's and Psybeam's 10%", "Is the 10% chance to confuse rounded down although the others are rounded up?", RuleLevel::Edgecase, 9, 1131, 2, 86, 1 },
 };
 const RuleAnswer kReplayAnswers[] = {
     { 6, 0 }, // hb.recharge_on_ko: no
     { 7, 0 }, // hb.recharge_on_miss: no
     { 8, 0 }, // hb.recharge_on_sub_break: no
-    { 195, 0 }, // multi.sub_break_mid: strikes_go_on
-    { 405, 0 }, // explosion.on_miss: survives_breaking_substitute
-    { 109, 0 }, // stat.stage_table_accuracy: general_table
-    { 169, 0 }, // sub.blocks_status/sleep: works
-    { 167, 0 }, // sub.blocks_status/paralysis: works
-    { 165, 0 }, // sub.blocks_leech_seed: works
-    { 290, 0 }, // sm.disable_blocked_by_sub: works
-    { 110, 1 }, // acc.swift_always_hits/accuracy: normal_roll
-    { 425, 0 }, // type.typeless_damage/struggle: normal
+    { 194, 0 }, // multi.sub_break_mid: strikes_go_on
+    { 404, 0 }, // explosion.on_miss: survives_breaking_substitute
+    { 108, 0 }, // stat.stage_table_accuracy: general_table
+    { 168, 0 }, // sub.blocks_status/sleep: works
+    { 166, 0 }, // sub.blocks_status/paralysis: works
+    { 164, 0 }, // sub.blocks_leech_seed: works
+    { 289, 0 }, // sm.disable_blocked_by_sub: works
+    { 109, 1 }, // acc.swift_always_hits/accuracy: normal_roll
+    { 424, 0 }, // type.typeless_damage/struggle: normal
     { 17, 0 }, // crit.rate_formula: half_speed
     { 16, 0 }, // crit.focus_energy: quarters
-    { 96, 0 }, // dmg.last_damage_cleared_by_status_moves: few_moves
-    { 228, 0 }, // bide.vs_fly_dig_sub: hits
-    { 219, 0 }, // rampage.accuracy/thrash: compounds
-    { 210, 0 }, // rampage.accuracy/rage: compounds
+    { 95, 0 }, // dmg.last_damage_cleared_by_status_moves: few_moves
+    { 227, 0 }, // bide.vs_fly_dig_sub: hits
+    { 218, 0 }, // rampage.accuracy/thrash: compounds
+    { 209, 0 }, // rampage.accuracy/rage: compounds
     { 22, 0 }, // slp.clause: off
-    { 123, 0 }, // slp.recharge_cleared_by_sleep: always_cancelled
+    { 122, 0 }, // slp.recharge_cleared_by_sleep: always_cancelled
     { 20, 0 }, // slp.duration: one_to_seven
-    { 320, 0 }, // sec.blizzard: chance_30_percent
-    { 134, 1 }, // stat.stage_recalc_reapplies_status/paralysis: any_change_repeats
-    { 142, 1 }, // stat.stage_recalc_reapplies_status/burn: any_change_repeats
-    { 46, 1 }, // stat.accuracy_drop_recuts_status: changed_pokemon
-    { 156, 0 }, // fln.clears_recharge: every_hit
+    { 319, 0 }, // sec.blizzard: chance_30_percent
+    { 133, 1 }, // stat.stage_recalc_reapplies_status/paralysis: any_change_repeats
+    { 141, 1 }, // stat.stage_recalc_reapplies_status/burn: any_change_repeats
+    { 45, 1 }, // stat.accuracy_drop_recuts_status: changed_pokemon
+    { 155, 0 }, // fln.clears_recharge: every_hit
     { 13, 1 }, // type.immunity_applies_to_trapping: not_held
-    { 294, 0 }, // sm.haze_cures_user: no
-    { 146, 0 }, // psn.toxic_rest: counter_survives
-    { 275, 0 }, // heal.rest_no_stat_fix: cut_stays
-    { 403, 0 }, // sm.transform_ditto_block: allowed
+    { 293, 0 }, // sm.haze_cures_user: no
+    { 145, 0 }, // psn.toxic_rest: counter_survives
+    { 274, 0 }, // heal.rest_no_stat_fix: cut_stays
+    { 402, 0 }, // sm.transform_ditto_block: allowed
 };

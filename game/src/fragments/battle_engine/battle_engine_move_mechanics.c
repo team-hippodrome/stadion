@@ -205,7 +205,6 @@ block_9:
         sBattleTarget->pendingStatusCondition = PortRule_SleepCounter(sBattleTarget, sleep_turns); // PORT: battle rules
         PortRule_SleptByMove(sBattleTarget, sActivePokemon[!sBattleScene.scene->actingSide]->state.rosterIndex + // PORT: battle rules
                                                 sActivePokemon[!sBattleScene.scene->actingSide]->state.teamMemberIndex * 3);
-        PortEnh_SleepClauseSleepLanded(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: (sleep_clause.c)
         PortRule_SleepClauseSleepLanded(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: battle rules
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x7E, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
@@ -486,7 +485,7 @@ void BattleEffect_ApplyStatBoost(void) {
         if (PortRule_RaiseRepeatsBurnCut(attack_modified, move_effect_index, 1)) { // PORT: battle rules
             ApplyBurnAttackCut(sActivePokemon[!sBattleScene.scene->actingSide]);
         }
-        PortRule_StatRaised(sActivePokemon[!sBattleScene.scene->actingSide], sActivePokemon[sBattleScene.scene->actingSide], move_effect_index, 1); // PORT: battle rules
+        PortRule_StatRaised(sActivePokemon[sBattleScene.scene->actingSide], move_effect_index, 1); // PORT: battle rules
     } else {
     nothing_happens:
         // Nothing Happened!
@@ -592,7 +591,7 @@ void BattleEffect_RaiseOwnStat(void) {
         if (PortRule_RaiseRepeatsBurnCut(attack_modified, move_effect_index, 0)) { // PORT: battle rules
             ApplyBurnAttackCut(sActivePokemon[sBattleScene.scene->actingSide]);
         }
-        PortRule_StatRaised(sActivePokemon[sBattleScene.scene->actingSide], sActivePokemon[!sBattleScene.scene->actingSide], move_effect_index, 0); // PORT: battle rules
+        PortRule_StatRaised(sActivePokemon[!sBattleScene.scene->actingSide], move_effect_index, 0); // PORT: battle rules
     } else {
     nothing_happened:
         sStatCanBeChangedFurther = 0;
@@ -713,7 +712,6 @@ void BattleEffect_LowerStat(void) {
                 BATTLE_QUEUE_OFFSET_MESSAGE1(sBattleMessageQueues->buffer[7], move_effect_index, 0xA0, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
             }
 
-            PortRule_StatLowered(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: battle rules
             if (PortRule_DropRepeatsParalysisCut(speed_modified, move_effect_index)) { // PORT: battle rules
                 ApplyParalysisSpeedCut(sActivePokemon[!sBattleScene.scene->actingSide]);
             }

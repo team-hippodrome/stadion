@@ -113,16 +113,6 @@ extern "C" void Port_Enh_SetBetterRentalNavigationEnabled(int on) {
     SetSetting("gEnhancements.BetterRentalNavigation", on);
 }
 
-// ---- Sleep Clause ignores Rest ----
-
-extern "C" int Port_Enh_SleepClauseIgnoresRestEnabled(void) {
-    return Setting("PORT_SLEEP_CLAUSE_IGNORES_REST", "gEnhancements.SleepClauseIgnoresRest");
-}
-
-extern "C" void Port_Enh_SetSleepClauseIgnoresRestEnabled(int on) {
-    SetSetting("gEnhancements.SleepClauseIgnoresRest", on);
-}
-
 // ---- the gags ----
 
 extern "C" int Port_Enh_BaldtresEnabled(void) {

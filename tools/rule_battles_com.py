@@ -3,7 +3,7 @@ from rule_battle_kit import *  # noqa: F403
 from rule_battles_stadium0 import BIG, STAYS, com, first_choice, BATTLES as STADIUM0
 
 SPLASH, TACKLE, TOXIC_MOVE, PSYCHIC_MOVE, THUNDER_WAVE, THUNDERBOLT, FLAMETHROWER, SURF = 150, 33, 92, 94, 86, 85, 53, 57
-SWORDS_DANCE, HARDEN, AMNESIA, ICE_BEAM, MEGA_PUNCH, STUN_SPORE, VINE_WHIP, LEECH_SEED, FISSURE, REST = 14, 106, 133, 58, 5, 78, 22, 73, 90, 156
+SWORDS_DANCE, HARDEN, AMNESIA, ICE_BEAM, MEGA_PUNCH, STUN_SPORE, VINE_WHIP, LEECH_SEED, FISSURE = 14, 106, 133, 58, 5, 78, 22, 73, 90
 BULBASAUR, VENUSAUR, BLASTOISE, GEODUDE, DEWGONG, GENGAR, GYARADOS, DRAGONITE = 1, 3, 9, 74, 87, 94, 130, 149
 CHANSEY, SNORLAX, MEWTWO, CATERPIE, SPORE, SLASH = 113, 143, 150, 10, 147, 163
 SLEEP = 0x07
@@ -101,13 +101,6 @@ BATTLES = {
                        {"yes_with_the_shift_battle_style": True, "never": False}),
     "rule.ohko_evasion_clause": (Battle(mon(MEWTWO, FISSURE, TACKLE), mon(CHANSEY, SPLASH), "m0", "m0"),
                                  lambda s: s["1.rt.hp"] == 0, {"no_ban": True, "banned_in_smogon_formats_allowed": False}),
-    # Snorlax sleeps from Rest on the bench when a puts Chansey to sleep. (Stadium 1's answer here is the port's
-    # enhancement that skips every such sleeper, which is on in a scripted battle)
-    "rule.sleep_clause_rest": (Battle(mon(MEWTWO, SPORE, SPLASH, **FAST),
-                                      [mon(SNORLAX, REST, hp=100), mon(CHANSEY, SPLASH)], "m1 m1 m0", "m0 s1 m0", turns=3,
-                                      rules="slp.clause=on"), flag(b("status"), SLEEP),
-                               {"no_unless_the_pokemon_in_battle": True, "no_rest_sleepers_always_count": False,
-                                "yes_only_sleep_caused": True}),
     "msg.evade_text_1_256": (Battle(mon(MEWTWO, MEGA_PUNCH), idle, "m0", "m0", Battle_RandomAccuracy=255),
                              said("evaded", "missed"),
                              {"no_the_ordinary_miss_text": "missed", "yes_evaded_the_attack": "evaded"}),

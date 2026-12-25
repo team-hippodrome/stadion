@@ -187,12 +187,6 @@ int Port_Enh_RivalLookup(uint64_t key); // -1: not known
 int Port_Enh_BetterRentalNavigationEnabled(void);
 void Port_Enh_SetBetterRentalNavigationEnabled(int on);
 
-// Sleep Clause ignores Rest (SLEEP_CLAUSE_IGNORES_REST.md): gEnhancements.SleepClauseIgnoresRest
-// (PORT_SLEEP_CLAUSE_IGNORES_REST=0/1 overrides it). Off: the cartridge's clause, which counts a Pokémon asleep from its
-// own Rest (sleep_clause.c).
-int Port_Enh_SleepClauseIgnoresRestEnabled(void);
-void Port_Enh_SetSleepClauseIgnoresRestEnabled(int on);
-
 // Harder vs Mewtwo (game_specific/1/HARDER_VS_MEWTWO.md, MEWTWO_AI_RULES.md): gEnhancements.HarderMewtwo, one of
 // PORT_MEWTWO_* (PORT_HARDER_MEWTWO=off / easy / medium / hard / lunatic / kaizo or the number overrides it). On by
 // default at Easy (the 10% tier, the spec's requested target).

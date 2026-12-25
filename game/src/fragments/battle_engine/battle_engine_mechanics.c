@@ -904,7 +904,6 @@ void Battle_InitPokemonRuntimeState(ActivePokemon* arg0) {
         ApplyParalysisSpeedCut(arg0);
         ApplyBurnAttackCut(arg0);
     }
-    PortRule_BoostByBadges(arg0); // PORT: battle rules
     PortRule_MonEnters(arg0);     // PORT: battle rules
 
     sp24->unk_36 = gBaseStats[sp24->id].baseHP;

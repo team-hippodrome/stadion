@@ -5,6 +5,9 @@
 #include "StadionPort.h"
 #include "src/text_system.h"
 
+extern unk_D_843C5568 gBattleAI_ActivePokemon[2]; // battle_engine_com_decision_logic.c
+s32 BattleAI_HasCandidateStatusMask(BattleAiTeamState* arg0, u8 arg1);
+
 s32 PortRule_SleepClause(void) {
     return !RULE_IS(SLP_CLAUSE, OFF);
 }
@@ -14,26 +17,55 @@ s32 PortRule_SleepClauseKeepsRecharge(void) {
     return !RULE_IS(SLP_RECHARGE_CLEARED_BY_SLEEP, ALWAYS_CANCELLED);
 }
 
-extern int PortEnh_SleepClauseNotResting(ActivePokemon* active, int slot, int game_slot);
+// The game marks a Pokémon that sleeps from its own Rest: BattleMonRuntime.roster[slot of the team] is not 0 until it
+// wakes up. Its clause means to skip these, but it reads the marker of the Pokémon the move is aimed at.
+static s32 Rests(const ActivePokemon* active, s32 slot) {
+    return slot >= 0 && slot < 6 && active->state.runtime.roster[slot] != 0;
+}
 
 // whether the sleeping Pokémon of a team slot stops a sleep move; game_slot: of the one the move is aimed at
 s32 PortRule_SleepClauseCounts(ActivePokemon* active, s32 slot, s32 game_slot) {
-    if (RULE_IS(RULE_SLEEP_CLAUSE_REST, NO_REST_SLEEPERS_ALWAYS_COUNT)) {
+    if (RULE_IS(SLP_CLAUSE, REST_COUNTS)) {
         return TRUE;
     }
-    if (RULE_IS(RULE_SLEEP_CLAUSE_REST, YES_ONLY_SLEEP_CAUSED)) {
-        return slot < 0 || slot >= 6 || active->state.runtime.roster[slot] == 0;
-    }
-    return PortEnh_SleepClauseNotResting(active, slot, game_slot);
+    return !Rests(active, RULE_IS(SLP_CLAUSE, REST_DOES_NOT_COUNT) ? slot : game_slot);
 }
 
-// a sleep move landed: whatever Rest had left behind for this Pokémon no longer stands
+// for the computer opponents that ask the clause themselves
+s32 Rules_SleeperIsExempt(const ActivePokemon* active, s32 slot) {
+    return RULE_IS(SLP_CLAUSE, REST_DOES_NOT_COUNT) && Rests(active, slot);
+}
+
+// A sleep move landed, so this sleep is not from Rest. Haze can wake a resting Pokémon and leave its marker behind.
 void PortRule_SleepClauseSleepLanded(ActivePokemon* target) {
     s32 slot = target->state.rosterIndex + target->state.teamMemberIndex * 3;
 
-    if (RULE_IS(RULE_SLEEP_CLAUSE_REST, YES_ONLY_SLEEP_CAUSED) && slot >= 0 && slot < 6) {
+    if (RULE_IS(SLP_CLAUSE, REST_DOES_NOT_COUNT) && slot >= 0 && slot < 6) {
         target->state.runtime.roster[slot] = 0;
     }
+}
+
+// The engine's own computer opponent leaves sleep moves out while it sees a Pokémon asleep on the other team. team: its
+// copy of that team, in which the Pokémon of a second member follow those of the first (BattleAI_HasCandidateStatusMask)
+s32 PortRule_ComSeesFoeAsleep(BattleAiTeamState* team) {
+    s32 side, member, i;
+
+    for (side = 0; side < 2 && (u8*)team != (u8*)&gBattleAI_ActivePokemon[side].unk_002; side++) {}
+    if (!RULE_IS(SLP_CLAUSE, REST_DOES_NOT_COUNT) || side == 2 || sActivePokemon[side] == NULL) {
+        return BattleAI_HasCandidateStatusMask(team, 7);
+    }
+    for (member = 0; member < team->unk_00 && member < 2; member++) {
+        s32 first = member ? team->unk_01[0] : 0;
+
+        for (i = 0; i < team->unk_04[member]; i++) {
+            const BattleMonRuntime* mon = &team->unk_14[first + i].unk_12;
+
+            if ((mon->pendingStatusCondition & 7) && mon->displayHp > 0 && !Rests(sActivePokemon[side], member * 3 + i)) {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
 }
 
 // both clauses, in a tag battle

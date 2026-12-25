@@ -661,7 +661,7 @@
       "id": "slp.clause",
       "level": "top",
       "title": "Sleep Clause",
-      "question": "Does a sleep move fail if a teammate of the target is already asleep?",
+      "question": "Does a sleep move fail if a teammate of the target is already asleep, and does Rest count?",
       "category": "Sleep",
       "options": [
         {
@@ -672,13 +672,24 @@
         },
         {
           "id": "on",
-          "label": "Always on: one sleeping Pokémon per side",
-          "sets": ["stadium0", "stadium1", "gen2"],
-          "detail": "A sleep move fails if any Pokémon on the team of the target is asleep. It cannot be switched off. In Stadium 0 and 1 the clause is suspended while the active target still has a Rest counter; in Generation 2 every living sleeper counts, Rest included."
+          "label": "One per side, Rest counts (bug)",
+          "sets": ["stadium0", "stadium1"],
+          "detail": "The clause skips Pokémon asleep from Rest, but it reads the Rest counter of the active Pokémon instead of the sleeper's. A benched Rest sleeper therefore blocks sleep moves, and the exemption applies only while the active Pokémon has a Rest counter above zero."
+        },
+        {
+          "id": "rest_counts",
+          "label": "One per side, Rest counts",
+          "sets": ["gen2"],
+          "detail": "Any living teammate with the sleep status blocks sleep moves, whatever caused it."
+        },
+        {
+          "id": "rest_does_not_count",
+          "label": "One per side, Rest does not count",
+          "sets": [],
+          "detail": "Smogon Sleep Clause Mod. Official rules have no Sleep Clause; Showdown also has a Stadium variant in which Rest counts."
         }
       ],
-      "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect",
-      "note": "The Smogon version could be offered as an extra choice. How Rest counts is a separate switch, rule.sleep_clause_rest."
+      "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect"
     },
     {
       "id": "rng.chances",
@@ -1440,13 +1451,13 @@
           "id": "capped_unless_lowered",
           "label": "Capped at 999, unless it is lowered",
           "sets": ["jp_rg", "intl_rb", "yellow", "kep"],
-          "detail": "The limit applies when a stat is calculated or raised, and to badge boosts. A stat that the opponent lowers is worked out anew without a limit: a Special of 308 is 999 at +6, and 1078 once it is lowered to +5."
+          "detail": "The limit applies when a stat is calculated or raised. A stat that the opponent lowers is worked out anew without a limit: a Special of 308 is 999 at +6, and 1078 once it is lowered to +5."
         },
         {
           "id": "capped_at_999",
           "label": "Capped at 999",
           "sets": ["stadium0", "stadium1", "gen2"],
-          "detail": "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."
+          "detail": "The limit applies whenever a stat is calculated or changed by a stage. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."
         },
         {
           "id": "no_cap",
@@ -2924,7 +2935,7 @@
           "id": "all_of_them_good_and_bad",
           "label": "All of them, good and bad, on both sides",
           "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"],
-          "detail": "Both sides use their unmodified stats, without stages, burn cut and screens (nor badge boosts in the Game Boy games). A critical hit can therefore do less damage than a normal hit after Swords Dance."
+          "detail": "Both sides use their unmodified stats, without stages, burn cut and screens. A critical hit can therefore do less damage than a normal hit after Swords Dance."
         },
         {
           "id": "all_unless_the_attackers_stage",
@@ -6368,10 +6379,10 @@
       "category": "Rampage and Rage",
       "options": [
         {
-          "id": "badge_boosts_and_the_attackers_status",
-          "label": "Badge boosts and the attacker's status cuts",
+          "id": "the_attackers_status_cuts",
+          "label": "The attacker's burn and paralysis cuts",
           "sets": ["jp_rg", "intl_rb", "yellow", "kep"],
-          "detail": "Badge boosts are applied again if the raging Pokémon is the player's. The burn or paralysis cut of the opponent that hit it is applied again."
+          "detail": "The burn or paralysis cut of the opponent that hit the raging Pokémon is applied again."
         },
         {
           "id": "the_raging_pokemons_own_cuts",
@@ -12273,41 +12284,6 @@
       "impl": "battle_engine_mechanics.c:Battle_RandomAccuracy"
     },
     {
-      "id": "rule.sleep_clause_rest",
-      "level": "common",
-      "depends_on": { "slp.clause": "on" },
-      "title": "Does Rest count for the Sleep Clause",
-      "question": "If a Pokémon is asleep from Rest, may one of its teammates still be put to sleep?",
-      "category": "Rules and clauses",
-      "options": [
-        {
-          "id": "no_unless_the_pokemon_in_battle",
-          "label": "No, unless the Pokémon in battle has used Rest itself (bug)",
-          "sets": ["stadium0", "stadium1"],
-          "detail": "The clause skips Pokémon asleep from Rest, but it reads the Rest counter of the active Pokémon instead of the sleeper's. A benched Rest sleeper therefore blocks sleep moves, and the exemption applies only while the active Pokémon has a Rest counter above zero."
-        },
-        {
-          "id": "no_rest_sleepers_always_count",
-          "label": "No, Rest sleepers always count",
-          "sets": ["gen2"],
-          "detail": "Any living teammate with the sleep status blocks sleep moves, whatever caused it."
-        },
-        {
-          "id": "yes_only_sleep_caused",
-          "label": "Yes, only sleep caused by the opponent counts",
-          "sets": ["modern"],
-          "detail": "Smogon Sleep Clause Mod. Official rules have no Sleep Clause; Showdown also has a Stadium variant in which Rest counts."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no Sleep Clause",
-          "sets": ["jp_rg", "intl_rb", "yellow", "kep"],
-          "detail": "Any number of Pokémon can be asleep."
-        }
-      ],
-      "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect"
-    },
-    {
       "id": "rule.shift_set",
       "level": "common",
       "title": "Free switch after a knockout",
@@ -12386,7 +12362,10 @@
     {
       "id": "slp.clause_covers_partner",
       "level": "edgecase",
-      "depends_on": [{ "slp.clause": "on" }, { "frz.clause": "on" }],
+      "depends_on": [
+        { "slp.clause": ["on", "rest_counts", "rest_does_not_count"] },
+        { "frz.clause": "on" }
+      ],
       "title": "Clauses in tag battles",
       "question": "Do Sleep and Freeze Clause also count the Pokémon of the tag partner?",
       "category": "Rules and clauses",
@@ -13099,7 +13078,10 @@
     {
       "id": "slp.clause_blocked_message",
       "level": "edgecase",
-      "depends_on": [{ "slp.clause": "on" }, { "frz.clause": "on" }],
+      "depends_on": [
+        { "slp.clause": ["on", "rest_counts", "rest_does_not_count"] },
+        { "frz.clause": "on" }
+      ],
       "title": "Message when a clause blocks a move",
       "question": "Does the game say that a clause stopped the move?",
       "category": "Messages",

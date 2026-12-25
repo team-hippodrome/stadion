@@ -288,9 +288,6 @@ u16 PortRule_SpDef(BattleMonRuntime* mon, u16 games_own) {
         return PortRule_SpDefUnstaged(mon, games_own);
     }
     value = PortRule_Staged(sSpDef[side], sActivePokemon[side]->state.runtime.statChanges[SP_DEF_STAGE]);
-    if (Rules_BadgesBoost(sActivePokemon[side])) {
-        value += value >> 3;
-    }
     return value;
 }
 

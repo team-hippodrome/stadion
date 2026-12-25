@@ -6,7 +6,7 @@
 #include "src/matrix.h"
 #include "pokemon.h"
 #include "status.h"
-#include "StadionPort.h" // PORT: Sleep Clause ignores Rest (enhancements/sleep_clause.c)
+#include "StadionPort.h" // PORT: battle rules
 
 s32 BattleScene_ByteArrayContains(u8 lookup, u8* array, s32 array_length) {
     while (array_length--) {
@@ -457,7 +457,6 @@ s32 Battle_SleepClauseInEffect(ActivePokemon* active_pokemon) {
 
     for (i = 0; i < BattleScene_GetTeamMemberTeamSize(active_pokemon); i++) {
         pokemon = &active_pokemon->teamRoster->pokemonPicked[i];
-        // PORT: Sleep Clause ignores Rest reads the sleeping Pokémon's own Rest marker (enhancements/sleep_clause.c)
         if ((pokemon->statusCondition & STATUS_SLEEP_MASK) &&
             PortRule_SleepClauseCounts(active_pokemon, i + state->teamMemberIndex * 3, // PORT: battle rules
                                           state->rosterIndex + state->teamMemberIndex * 3)) {

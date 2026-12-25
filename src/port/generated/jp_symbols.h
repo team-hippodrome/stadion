@@ -7050,9 +7050,6 @@
 #define PortEnh_RivalRegisterSource PortEnh_RivalRegisterSource_cp2j
 #define PortEnh_RivalTeamPicked PortEnh_RivalTeamPicked_cp2j
 #define PortEnh_RivalTeamSaved PortEnh_RivalTeamSaved_cp2j
-#define PortEnh_SleepClauseFoeAsleep PortEnh_SleepClauseFoeAsleep_cp2j
-#define PortEnh_SleepClauseNotResting PortEnh_SleepClauseNotResting_cp2j
-#define PortEnh_SleepClauseSleepLanded PortEnh_SleepClauseSleepLanded_cp2j
 #define PortEnh_SpeciesIcon PortEnh_SpeciesIcon_cp2j
 #define PortEnh_StatExpBattleTeams PortEnh_StatExpBattleTeams_cp2j
 #define PortEnh_StatExpRentals PortEnh_StatExpRentals_cp2j
@@ -7112,7 +7109,6 @@
 #define PortRule_BideTurns PortRule_BideTurns_cp2j
 #define PortRule_BlizzardFreezesRarely PortRule_BlizzardFreezesRarely_cp2j
 #define PortRule_BlockedTurnForgets PortRule_BlockedTurnForgets_cp2j
-#define PortRule_BoostByBadges PortRule_BoostByBadges_cp2j
 #define PortRule_BreakCutsStrikes PortRule_BreakCutsStrikes_cp2j
 #define PortRule_BrokenSubstituteEndsMultiHit PortRule_BrokenSubstituteEndsMultiHit_cp2j
 #define PortRule_BrokenSubstituteSavesExploder PortRule_BrokenSubstituteSavesExploder_cp2j
@@ -7142,6 +7138,7 @@
 #define PortRule_ComPicksTeam PortRule_ComPicksTeam_cp2j
 #define PortRule_ComPredictsSwitch PortRule_ComPredictsSwitch_cp2j
 #define PortRule_ComSawMoves PortRule_ComSawMoves_cp2j
+#define PortRule_ComSeesFoeAsleep PortRule_ComSeesFoeAsleep_cp2j
 #define PortRule_ComSharesRandom PortRule_ComSharesRandom_cp2j
 #define PortRule_ComStatDropFails PortRule_ComStatDropFails_cp2j
 #define PortRule_ComStats PortRule_ComStats_cp2j
@@ -7391,7 +7388,6 @@
 #define PortRule_Staged PortRule_Staged_cp2j
 #define PortRule_StagedAccuracy PortRule_StagedAccuracy_cp2j
 #define PortRule_StatLimit PortRule_StatLimit_cp2j
-#define PortRule_StatLowered PortRule_StatLowered_cp2j
 #define PortRule_StatMessage PortRule_StatMessage_cp2j
 #define PortRule_StatRaised PortRule_StatRaised_cp2j
 #define PortRule_StatStuck PortRule_StatStuck_cp2j
@@ -7724,7 +7720,6 @@
 #define RuleWizard_VsMewtwo RuleWizard_VsMewtwo_cp2j
 #define Rules_ApplyTypeData Rules_ApplyTypeData_cp2j
 #define Rules_BadPoisonReset Rules_BadPoisonReset_cp2j
-#define Rules_BadgesBoost Rules_BadgesBoost_cp2j
 #define Rules_BaseOf Rules_BaseOf_cp2j
 #define Rules_BideDrained Rules_BideDrained_cp2j
 #define Rules_BideReceived Rules_BideReceived_cp2j
@@ -7771,6 +7766,7 @@
 #define Rules_ScreensReset Rules_ScreensReset_cp2j
 #define Rules_ScreensTurn Rules_ScreensTurn_cp2j
 #define Rules_SeedFirst Rules_SeedFirst_cp2j
+#define Rules_SleeperIsExempt Rules_SleeperIsExempt_cp2j
 #define Rules_SpecialByMove Rules_SpecialByMove_cp2j
 #define Rules_SpecialIsSplit Rules_SpecialIsSplit_cp2j
 #define Rules_StatStages Rules_StatStages_cp2j

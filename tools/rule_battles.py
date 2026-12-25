@@ -73,8 +73,10 @@ BATTLES = {
     "rampage.accuracy/rage": (Battle(mon(SNORLAX, 99, atk=100), mon(CHANSEY, DOUBLE_TEAM, 156, **FAST), "m0 m0", "m0 m1",
                                      turns=2, Battle_RandomAccuracy=150),
                               b_hurt, {"compounds": False, "fresh": True}),
-    "slp.clause": (Battle(mon(MEWTWO, SPORE), [idle, mon(SNORLAX, SPLASH)], "m0 m0", "m0 s1", turns=2),
-                   lambda s: s["1.rt.species"] == SNORLAX and s["1.rt.status"] != 0, {"off": True, "on": False}),
+    # Snorlax sleeps from Rest on the bench when a puts Chansey to sleep
+    "slp.clause": (Battle(mon(MEWTWO, SPORE, SPLASH, **FAST), [mon(SNORLAX, 156, hp=100), mon(CHANSEY, SPLASH)],
+                          "m1 m1 m0", "m0 s1 m0", turns=3), lambda s: s["1.rt.species"] == CHANSEY and s["1.rt.status"] != 0,
+                   {"off": True, "on": False, "rest_counts": False, "rest_does_not_count": True}),
     # Chansey sleeps on the bench, Snorlax has just used Hyper Beam
     "slp.recharge_cleared_by_sleep": (Battle(mon(MEWTWO, SPORE, SPLASH, hp=700, maxhp=700),
                                              [idle, mon(SNORLAX, HYPER_BEAM, atk=50, **FAST)], "m0 m1 m0", "m0 s1 m0", turns=2),

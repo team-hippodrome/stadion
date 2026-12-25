@@ -573,7 +573,7 @@ s32 PortRule_Grew(BattleMonRuntime* user) {
         user->statChanges[3]++;
         BattleEffect_ApplyStatStageMultiplier(&user->modifiedSpecial, user->unmodifiedSpecial, user->statChanges[3]);
     }
-    PortRule_StatRaised(pokemon, sActivePokemon[!sBattleScene.scene->actingSide], 0, FALSE);
+    PortRule_StatRaised(sActivePokemon[!sBattleScene.scene->actingSide], 0, FALSE);
     Say("PORT_RULE_ATTACK_AND_SPECIAL_ROSE");
     return TRUE;
 }

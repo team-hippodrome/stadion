@@ -279,7 +279,7 @@ BATTLES = {
         Battle(mon(SNORLAX, RAGE, atk=200, status=BURNED, **FAST, **BIG), mon(SNORLAX, TACKLE, atk=160, status=BURNED, **BIG),
                "m0", "m0", rules="stat.stage_recalc_reapplies_status/burn=swords_dance_removes_it_stat_moves"),
         lambda s: (s["0.rt.atk"], s["1.rt.atk"]),
-        {"badge_boosts_and_the_attackers_status": (300, 40), "the_raging_pokemons_own_cuts": (300, 80), "none": (150, 80)}),
+        {"the_attackers_status_cuts": (300, 40), "the_raging_pokemons_own_cuts": (300, 80), "none": (150, 80)}),
     "rage.disable_miss_builds": (rage(DISABLE, Battle_RandomAccuracy="0,255,255,255"), stage,
                                  {"yes_even_if_disable_misses": 8, "no": 7}),
     "rage.boost_on_failed_explosion": (

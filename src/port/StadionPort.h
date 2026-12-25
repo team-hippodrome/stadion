@@ -565,14 +565,6 @@ void PortEnh_RentalNavHoverEnd(void* tray);
 void PortEnh_RivalRegisterSource(int source);
 void PortEnh_RivalTeamSaved(void* team);
 void PortEnh_RivalTeamPicked(void* team);
-// Sleep Clause ignores Rest (sleep_clause.c; hippodrome-utils docs/specs/SLEEP_CLAUSE_IGNORES_REST.md).
-// Battle_SleepClauseInEffect: whether the sleeping Pokémon in roster slot `slot` counts for the clause (the game read
-// `game_slot`, the target's); BattleEffect_Sleep: a sleep move put the target to sleep; the COM's move scoring: whether
-// a Pokémon of `team` (a BattleAiTeamState, the COM's foe) is asleep for the clause.
-struct BattleAiTeamState;
-int PortEnh_SleepClauseNotResting(struct ActivePokemon* active_pokemon, int slot, int game_slot);
-void PortEnh_SleepClauseSleepLanded(struct ActivePokemon* target);
-int PortEnh_SleepClauseFoeAsleep(struct BattleAiTeamState* team);
 // Gags (gags.c; hippodrome-utils docs/specs/GAGS.md), all off by default.
 // Baldtres: DisplayList_InitAnimatedModelTexture leaves out the flame of the species being drawn.
 // Metronome Mode: MetronomeTurn as a turn starts, before its order is worked out (Battle_StartTurn); MetronomeMove as a

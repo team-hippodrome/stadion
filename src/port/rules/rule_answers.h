@@ -35,7 +35,6 @@ static inline s32 SideOf(const BattleMonRuntime* mon) {
 
 // Shared between the files of this directory, not called by the game
 s32 Rules_MinimizeDamage(BattleMonRuntime* user, BattleMonRuntime* target, s32 damage);
-s32 Rules_BadgesBoost(struct ActivePokemon* pokemon);
 s32 Rules_BaseOf(s32 species, s32 special, s32 defending);
 s32 Rules_BurnCounts(struct BattleMonRuntime* user, struct BattleMonRuntime* target, s32 crit);
 u8 Rules_DefendingStage(const struct BattleMonRuntime* mon, s32 special);
@@ -112,5 +111,8 @@ s32 Rules_DamageForBide(s32 damage); // damage.c
 static inline s32 SwitchAlwaysEndsHoldersTurn(void) {
     return !RULE_IS(TRAP_ON_TARGET_SWITCH, IT_LOSES_ITS_ACTION_REPEATS_IF);
 }
+
+// sleep.c: asleep from Rest, and Sleep Clause does not count that
+s32 Rules_SleeperIsExempt(const ActivePokemon* active, s32 slot);
 
 #endif

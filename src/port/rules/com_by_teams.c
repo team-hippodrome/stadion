@@ -105,7 +105,8 @@ static s32 AnyFoeAsleep(void) {
     for (i = 0; i < TEAM; i++) {
         BattleMon* mon = Com_Party(FOE, i);
 
-        if (i != Com_Slot(FOE) && mon != NULL && mon->hp != 0 && (mon->statusCondition & STATUS_SLEEP_MASK)) {
+        if (i != Com_Slot(FOE) && mon != NULL && mon->hp != 0 && (mon->statusCondition & STATUS_SLEEP_MASK) &&
+            !Rules_SleeperIsExempt(Com_Active(FOE), i)) {
             return TRUE;
         }
     }
