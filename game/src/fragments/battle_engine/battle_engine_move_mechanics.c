@@ -490,6 +490,9 @@ void BattleEffect_RaiseOwnStat(void) {
     }
 
     port_stage = sBattleUser->statChanges[move_effect_index]; // PORT: battle rules
+    if (sBattleUser->moveCache.moveId == MINIMIZE) {
+        PortRule_UsedMinimize(sBattleUser, port_stage != 13); // PORT: battle rules
+    }
     if (sBattleUser->statChanges[move_effect_index] != 13) {
         sBattleUser->statChanges[move_effect_index] += increase_amount;
         if (sBattleUser->statChanges[move_effect_index] >= 14) {
@@ -1308,6 +1311,7 @@ void BattleEffect_Transform(void) {
         }
         // PORT: Harder vs Mewtwo: transformed into its Mewtwo, the user gets its vanilla moveset (enhancements)
         PortRule_Transformed(sActivePokemon[sBattleScene.scene->actingSide]); // PORT: battle rules
+        PortRule_TransformCopiesMinimize(sBattleUser); // PORT: battle rules
         PortEnh_MewtwoTransformed(sBattleUser, sActivePokemon[!sBattleScene.scene->actingSide]);
         return;
     }

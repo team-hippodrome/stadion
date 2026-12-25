@@ -4934,8 +4934,8 @@
    "question": "Is Acid a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -4959,8 +4959,8 @@
    "question": "How much power does Blizzard have?",
    "category": "Individual moves",
    "options": [
-    {"id": "120_power", "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "110_power", "label": "110 power", "sets": ["modern"], "detail": ""}
+    {"id": "120_power", "works": true, "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "110_power", "works": true, "label": "110 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -4972,8 +4972,8 @@
    "question": "How much power does Bubble have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_power", "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "40_power", "label": "40 power", "sets": ["modern"], "detail": ""}
+    {"id": "20_power", "works": true, "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "40_power", "works": true, "label": "40 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -4986,8 +4986,8 @@
    "question": "Is Crabhammer a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -4998,8 +4998,8 @@
    "question": "How much power does Crabhammer have?",
    "category": "Individual moves",
    "options": [
-    {"id": "90_power", "label": "90 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "100_power", "label": "100 power", "sets": ["modern"], "detail": ""}
+    {"id": "90_power", "works": true, "label": "90 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "100_power", "works": true, "label": "100 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5011,8 +5011,8 @@
    "question": "How much power does Double-Edge have?",
    "category": "Individual moves",
    "options": [
-    {"id": "100_power", "label": "100 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "120_power", "label": "120 power", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "100_power", "works": true, "label": "100 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "120_power", "works": true, "label": "120 power", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5024,8 +5024,8 @@
    "question": "How much power does Explosion have?",
    "category": "Individual moves",
    "options": [
-    {"id": "170_power", "label": "170 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "250_power", "label": "250 power", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "170_power", "works": true, "label": "170 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "250_power", "works": true, "label": "250 power", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5037,8 +5037,8 @@
    "question": "How much power does Fire Blast have?",
    "category": "Individual moves",
    "options": [
-    {"id": "120_power", "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "110_power", "label": "110 power", "sets": ["modern"], "detail": ""}
+    {"id": "120_power", "works": true, "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "110_power", "works": true, "label": "110 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5051,8 +5051,8 @@
    "question": "Is Fire Punch a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Fire. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Fire. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5063,8 +5063,8 @@
    "question": "How much power does Fire Spin have?",
    "category": "Individual moves",
    "options": [
-    {"id": "15_power", "label": "15 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "35_power", "label": "35 power", "sets": ["modern"], "detail": ""}
+    {"id": "15_power", "works": true, "label": "15 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "35_power", "works": true, "label": "35 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5076,8 +5076,8 @@
    "question": "How much power does Flamethrower have?",
    "category": "Individual moves",
    "options": [
-    {"id": "95_power", "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "90_power", "label": "90 power", "sets": ["modern"], "detail": ""}
+    {"id": "95_power", "works": true, "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "90_power", "works": true, "label": "90 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5089,23 +5089,11 @@
    "question": "How much power does High Jump Kick have?",
    "category": "Individual moves",
    "options": [
-    {"id": "85_power", "label": "85 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "130_power", "label": "130 power", "sets": ["modern"], "detail": ""}
+    {"id": "85_power", "works": true, "label": "85 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "130_power", "works": true, "label": "130 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.rage_multiplier",
-   "level": "common",
-   "title": "How Rage builds up",
-   "question": "What does Rage gain when its user is hit?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "attack_rises_by_one_stage_per", "label": "Attack rises by one stage per hit, up to +6", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Each strike of a multi-hit move counts. The stages stay after Rage ends and are lost by Haze or switching. On the Game Boy and both Stadiums Rage locks the user in; in modern it lasts until the user's next move."},
-    {"id": "damage_is_multiplied_by_hits_taken", "label": "Damage is multiplied by hits taken plus one", "sets": ["gen2"], "detail": "A counter of up to 255 rises for each successful hit, on a Substitute as well. Damage is multiplied after the type chart and before the random factor, with a cap of 65535. Any other move or a locked turn resets the counter."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ApplyRageContinuation"
   },
   {
    "id": "movedata.hydro_pump/power",
@@ -5114,8 +5102,8 @@
    "question": "How much power does Hydro Pump have?",
    "category": "Individual moves",
    "options": [
-    {"id": "120_power", "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "110_power", "label": "110 power", "sets": ["modern"], "detail": ""}
+    {"id": "120_power", "works": true, "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "110_power", "works": true, "label": "110 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5127,8 +5115,8 @@
    "question": "How much power does Ice Beam have?",
    "category": "Individual moves",
    "options": [
-    {"id": "95_power", "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "90_power", "label": "90 power", "sets": ["modern"], "detail": ""}
+    {"id": "95_power", "works": true, "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "90_power", "works": true, "label": "90 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5141,8 +5129,8 @@
    "question": "Is Ice Punch a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Ice. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Ice. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5153,8 +5141,8 @@
    "question": "How much power does Jump Kick have?",
    "category": "Individual moves",
    "options": [
-    {"id": "70_power", "label": "70 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "100_power", "label": "100 power", "sets": ["modern"], "detail": ""}
+    {"id": "70_power", "works": true, "label": "70 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "100_power", "works": true, "label": "100 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5166,8 +5154,8 @@
    "question": "How much power does Leech Life have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_power", "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "80_power", "label": "80 power", "sets": ["modern"], "detail": ""}
+    {"id": "20_power", "works": true, "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "80_power", "works": true, "label": "80 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5179,8 +5167,8 @@
    "question": "How much power does Lick have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_power", "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "30_power", "label": "30 power", "sets": ["modern"], "detail": ""}
+    {"id": "20_power", "works": true, "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "30_power", "works": true, "label": "30 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5192,8 +5180,8 @@
    "question": "Is Low Kick's power fixed or based on the target's weight?",
    "category": "Individual moves",
    "options": [
-    {"id": "fixed_power_of_50", "label": "Fixed power of 50", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The weight does not matter. Accuracy is 90%."},
-    {"id": "20_to_120_by_the_targets", "label": "20 to 120, by the target's weight", "sets": ["modern"], "detail": "Under 10 kg: 20, under 25: 40, under 50: 60, under 100: 80, under 200: 100, otherwise 120. Accuracy is 100%."}
+    {"id": "fixed_power_of_50", "works": true, "label": "Fixed power of 50", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The weight does not matter."},
+    {"id": "20_to_120_by_the_targets", "works": true, "label": "20 to 120, by the target's weight", "sets": ["modern"], "detail": "Under 10 kg: 20, under 25: 40, under 50: 60, under 100: 80, under 200: 100, otherwise 120."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5218,8 +5206,8 @@
    "question": "How much power does Petal Dance have?",
    "category": "Individual moves",
    "options": [
-    {"id": "70_power", "label": "70 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "120_power", "label": "120 power", "sets": ["modern"], "detail": ""}
+    {"id": "70_power", "works": true, "label": "70 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "120_power", "works": true, "label": "120 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5231,8 +5219,8 @@
    "question": "How much power does Pin Missile have?",
    "category": "Individual moves",
    "options": [
-    {"id": "14_power", "label": "14 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "25_power", "label": "25 power", "sets": ["modern"], "detail": ""}
+    {"id": "14_power", "works": true, "label": "14 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "25_power", "works": true, "label": "25 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5245,8 +5233,8 @@
    "question": "Is Razor Leaf a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Grass. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Grass. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5257,8 +5245,8 @@
    "question": "How much power does Self-Destruct have?",
    "category": "Individual moves",
    "options": [
-    {"id": "130_power", "label": "130 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "200_power", "label": "200 power", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "130_power", "works": true, "label": "130 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "200_power", "works": true, "label": "200 power", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5271,8 +5259,8 @@
    "question": "Is Sludge a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5283,8 +5271,8 @@
    "question": "How much power does Smog have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_power", "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "30_power", "label": "30 power", "sets": ["modern"], "detail": ""}
+    {"id": "20_power", "works": true, "label": "20 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "30_power", "works": true, "label": "30 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5296,8 +5284,8 @@
    "question": "How much power does Surf have?",
    "category": "Individual moves",
    "options": [
-    {"id": "95_power", "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "90_power", "label": "90 power", "sets": ["modern"], "detail": ""}
+    {"id": "95_power", "works": true, "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "90_power", "works": true, "label": "90 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5309,8 +5297,8 @@
    "question": "How much power does Tackle have?",
    "category": "Individual moves",
    "options": [
-    {"id": "35_power", "label": "35 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "40_power", "label": "40 power", "sets": ["modern"], "detail": ""}
+    {"id": "35_power", "works": true, "label": "35 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "40_power", "works": true, "label": "40 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5322,8 +5310,8 @@
    "question": "How much power does Thrash have?",
    "category": "Individual moves",
    "options": [
-    {"id": "90_power", "label": "90 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "120_power", "label": "120 power", "sets": ["modern"], "detail": ""}
+    {"id": "90_power", "works": true, "label": "90 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "120_power", "works": true, "label": "120 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5336,8 +5324,8 @@
    "question": "Is Thunder Punch a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Electric. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Electric. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5348,8 +5336,8 @@
    "question": "How much power does Thunder have?",
    "category": "Individual moves",
    "options": [
-    {"id": "120_power", "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "110_power", "label": "110 power", "sets": ["modern"], "detail": ""}
+    {"id": "120_power", "works": true, "label": "120 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "110_power", "works": true, "label": "110 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5361,8 +5349,8 @@
    "question": "How much power does Thunderbolt have?",
    "category": "Individual moves",
    "options": [
-    {"id": "95_power", "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "90_power", "label": "90 power", "sets": ["modern"], "detail": ""}
+    {"id": "95_power", "works": true, "label": "95 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "90_power", "works": true, "label": "90 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5375,8 +5363,8 @@
    "question": "Is Tri Attack a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters",
    "note": "Hyper Beam also changes category and has its own entry in the Hyper Beam section."
@@ -5389,8 +5377,8 @@
    "question": "Is Vine Whip a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Grass. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Grass. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5401,8 +5389,8 @@
    "question": "How much power does Vine Whip have?",
    "category": "Individual moves",
    "options": [
-    {"id": "35_power", "label": "35 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "45_power", "label": "45 power", "sets": ["modern"], "detail": ""}
+    {"id": "35_power", "works": true, "label": "35 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "45_power", "works": true, "label": "45 power", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5414,8 +5402,8 @@
    "question": "How much power does Wing Attack have?",
    "category": "Individual moves",
    "options": [
-    {"id": "35_power", "label": "35 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "60_power", "label": "60 power", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "35_power", "works": true, "label": "35 power", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "60_power", "works": true, "label": "60 power", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5427,8 +5415,8 @@
    "question": "How much PP does Absorb have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_pp", "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "25_pp", "label": "25 PP", "sets": ["modern"], "detail": ""}
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "25_pp", "works": true, "label": "25 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5440,8 +5428,8 @@
    "question": "How much PP does Acid Armor have?",
    "category": "Individual moves",
    "options": [
-    {"id": "40_pp", "label": "40 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "20_pp", "label": "20 PP", "sets": ["modern"], "detail": ""}
+    {"id": "40_pp", "works": true, "label": "40 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5453,8 +5441,8 @@
    "question": "How much PP does Barrier have?",
    "category": "Individual moves",
    "options": [
-    {"id": "30_pp", "label": "30 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "20_pp", "label": "20 PP", "sets": ["modern"], "detail": ""}
+    {"id": "30_pp", "works": true, "label": "30 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5466,8 +5454,8 @@
    "question": "How accurate is Bind?",
    "category": "Individual moves",
    "options": [
-    {"id": "75_accuracy", "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "85_accuracy", "label": "85% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "75_accuracy", "works": true, "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "85_accuracy", "works": true, "label": "85% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5479,8 +5467,8 @@
    "question": "How accurate is Blizzard?",
    "category": "Individual moves",
    "options": [
-    {"id": "90_accuracy", "label": "90% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "70_accuracy", "label": "70% accuracy", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "90_accuracy", "works": true, "label": "90% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "70_accuracy", "works": true, "label": "70% accuracy", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5492,8 +5480,8 @@
    "question": "Does Body Slam gain Stomp's advantage over a Pokémon that used Minimize?",
    "category": "Individual moves",
    "options": [
-    {"id": "no_advantage", "label": "No advantage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "In Stadium 2 only Stomp has the bonus among the 165 moves."},
-    {"id": "double_damage_and_never_misses", "label": "Double damage and never misses", "sets": ["modern"], "detail": "Body Slam carries the same mark as Stomp."}
+    {"id": "no_advantage", "works": true, "label": "No advantage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "In Stadium 2 only Stomp has the bonus among the 165 moves."},
+    {"id": "double_damage_and_never_misses", "works": true, "label": "Double damage and never misses", "sets": ["modern"], "detail": "Body Slam carries the same mark as Stomp."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CalcDamage, battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -5504,8 +5492,8 @@
    "question": "How much PP does Clamp have?",
    "category": "Individual moves",
    "options": [
-    {"id": "10_pp", "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "15_pp", "label": "15 PP", "sets": ["modern"], "detail": ""}
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "15_pp", "works": true, "label": "15 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5517,8 +5505,8 @@
    "question": "How accurate is Clamp?",
    "category": "Individual moves",
    "options": [
-    {"id": "75_accuracy", "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "85_accuracy", "label": "85% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "75_accuracy", "works": true, "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "85_accuracy", "works": true, "label": "85% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5531,8 +5519,8 @@
    "question": "Is Clamp a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5543,23 +5531,11 @@
    "question": "How accurate is Crabhammer?",
    "category": "Individual moves",
    "options": [
-    {"id": "85_accuracy", "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "90_accuracy", "label": "90% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "85_accuracy", "works": true, "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "90_accuracy", "works": true, "label": "90% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.gust_twister_double_on_fly/earthquake",
-   "level": "uncommon",
-   "title": "Earthquake deals double damage to a digging target",
-   "question": "Does Earthquake deal double damage to a Pokémon using Dig?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "no_it_cannot_hit_the_target", "label": "No, it cannot hit the target there", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Earthquake misses a Pokémon that is underground, and no damage bonus exists."},
-    {"id": "yes_it_hits_for_double_damage", "label": "Yes, it hits for double damage", "sets": ["gen2", "modern"], "detail": "Earthquake reaches a Pokémon that is underground and its damage is doubled. Fissure also reaches the target, but has no damage to double."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags, battle_engine_mechanics.c:Battle_CalcDamage"
   },
   {
    "id": "movedata.fire_spin/accuracy",
@@ -5568,8 +5544,8 @@
    "question": "How accurate is Fire Spin?",
    "category": "Individual moves",
    "options": [
-    {"id": "70_accuracy", "label": "70% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "85_accuracy", "label": "85% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "70_accuracy", "works": true, "label": "70% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "85_accuracy", "works": true, "label": "85% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5581,8 +5557,8 @@
    "question": "How accurate is Glare?",
    "category": "Individual moves",
    "options": [
-    {"id": "75_accuracy", "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "100_accuracy", "label": "100% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "75_accuracy", "works": true, "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "100_accuracy", "works": true, "label": "100% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5594,23 +5570,11 @@
    "question": "How much PP does Growth have?",
    "category": "Individual moves",
    "options": [
-    {"id": "40_pp", "label": "40 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "20_pp", "label": "20 PP", "sets": ["modern"], "detail": ""}
+    {"id": "40_pp", "works": true, "label": "40 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.gust_twister_double_on_fly/gust",
-   "level": "uncommon",
-   "title": "Gust deals double damage to a flying target",
-   "question": "Does Gust deal double damage to a Pokémon using Fly?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "no_it_cannot_hit_the_target", "label": "No, it cannot hit the target there", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Gust misses a Pokémon that is in the air, and no damage bonus exists."},
-    {"id": "yes_it_hits_for_double_damage", "label": "Yes, it hits for double damage", "sets": ["gen2", "modern"], "detail": "Gust reaches a Pokémon that is in the air and its damage is doubled. Thunder also hits a flying target, but without the bonus."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags, battle_engine_mechanics.c:Battle_CalcDamage"
   },
   {
    "id": "move.hyper_beam_split_users/gust",
@@ -5620,8 +5584,8 @@
    "question": "Is Gust a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Flying or Normal. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Flying or Normal. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5632,8 +5596,8 @@
    "question": "How much PP does High Jump Kick have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_pp", "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "10_pp", "label": "10 PP", "sets": ["modern"], "detail": ""}
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5645,8 +5609,8 @@
    "question": "How much PP does Jump Kick have?",
    "category": "Individual moves",
    "options": [
-    {"id": "25_pp", "label": "25 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "10_pp", "label": "10 PP", "sets": ["modern"], "detail": ""}
+    {"id": "25_pp", "works": true, "label": "25 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5658,9 +5622,9 @@
    "question": "Which move counts as the last one used after Metronome or Mirror Move calls another move?",
    "category": "Individual moves",
    "options": [
-    {"id": "the_move_that_was_called", "label": "The move that was called", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Mirror Move and similar effects see the move that was actually executed. A called two-turn move is recorded in Stadium 1 already on its charge turn, on the Game Boy only on its attack turn."},
-    {"id": "no_move_at_all", "label": "No move at all", "sets": ["gen2"], "detail": "The user's last move is erased and the called move is not recorded. Mirror Move, Mimic, Disable and Counter against it fail."},
-    {"id": "metronome_or_mirror_move_itself", "label": "Metronome or Mirror Move itself", "sets": ["modern"], "detail": "Only the chosen move is recorded. Disable then hits Metronome, while Mirror Move and Mimic fail because they cannot copy it."}
+    {"id": "the_move_that_was_called", "works": true, "label": "The move that was called", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Mirror Move and similar effects see the move that was actually executed. A called two-turn move is recorded in Stadium 1 already on its charge turn, on the Game Boy only on its attack turn."},
+    {"id": "no_move_at_all", "works": true, "label": "No move at all", "sets": ["gen2"], "detail": "The user's last move is erased and the called move is not recorded, so Mirror Move against it fails."},
+    {"id": "metronome_or_mirror_move_itself", "works": true, "label": "Metronome or Mirror Move itself", "sets": ["modern"], "detail": "Only the chosen move is recorded. Mirror Move cannot copy Metronome and fails."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -5671,8 +5635,8 @@
    "question": "How much PP does Leech Life have?",
    "category": "Individual moves",
    "options": [
-    {"id": "15_pp", "label": "15 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "10_pp", "label": "10 PP", "sets": ["modern"], "detail": ""}
+    {"id": "15_pp", "works": true, "label": "15 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5684,8 +5648,8 @@
    "question": "How accurate is Low Kick?",
    "category": "Individual moves",
    "options": [
-    {"id": "90_accuracy", "label": "90% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "100_accuracy", "label": "100% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "90_accuracy", "works": true, "label": "90% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "100_accuracy", "works": true, "label": "100% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5697,8 +5661,8 @@
    "question": "How much PP does Mega Drain have?",
    "category": "Individual moves",
    "options": [
-    {"id": "10_pp", "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "15_pp", "label": "15 PP", "sets": ["modern"], "detail": ""}
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "15_pp", "works": true, "label": "15 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5722,8 +5686,8 @@
    "question": "How much PP does Minimize have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_pp", "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "10_pp", "label": "10 PP", "sets": ["modern"], "detail": ""}
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5735,8 +5699,8 @@
    "question": "How much PP does Petal Dance have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_pp", "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "10_pp", "label": "10 PP", "sets": ["modern"], "detail": ""}
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5748,8 +5712,8 @@
    "question": "How accurate is Pin Missile?",
    "category": "Individual moves",
    "options": [
-    {"id": "85_accuracy", "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "95_accuracy", "label": "95% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "85_accuracy", "works": true, "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "95_accuracy", "works": true, "label": "95% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5761,8 +5725,8 @@
    "question": "How accurate is Poison Gas?",
    "category": "Individual moves",
    "options": [
-    {"id": "55_accuracy", "label": "55% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "90_accuracy", "label": "90% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "55_accuracy", "works": true, "label": "55% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "90_accuracy", "works": true, "label": "90% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5774,8 +5738,8 @@
    "question": "How accurate is Psywave?",
    "category": "Individual moves",
    "options": [
-    {"id": "80_accuracy", "label": "80% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "100_accuracy", "label": "100% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "80_accuracy", "works": true, "label": "80% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "100_accuracy", "works": true, "label": "100% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5787,8 +5751,8 @@
    "question": "How accurate is Razor Wind?",
    "category": "Individual moves",
    "options": [
-    {"id": "75_accuracy", "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "100_accuracy", "label": "100% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "75_accuracy", "works": true, "label": "75% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "100_accuracy", "works": true, "label": "100% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5801,8 +5765,8 @@
    "question": "Is Razor Wind a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5813,8 +5777,8 @@
    "question": "How much PP does Recover have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_pp", "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "5_pp", "label": "5 PP", "sets": ["modern"], "detail": ""}
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "5_pp", "works": true, "label": "5 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5826,8 +5790,8 @@
    "question": "How much PP does Rest have?",
    "category": "Individual moves",
    "options": [
-    {"id": "10_pp", "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "5_pp", "label": "5 PP", "sets": ["modern"], "detail": ""}
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "5_pp", "works": true, "label": "5 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5839,8 +5803,8 @@
    "question": "How accurate is Rock Throw?",
    "category": "Individual moves",
    "options": [
-    {"id": "65_accuracy", "label": "65% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "90_accuracy", "label": "90% accuracy", "sets": ["gen2", "modern"], "detail": ""}
+    {"id": "65_accuracy", "works": true, "label": "65% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "90_accuracy", "works": true, "label": "90% accuracy", "sets": ["gen2", "modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5852,8 +5816,8 @@
    "question": "How much PP does Skull Bash have?",
    "category": "Individual moves",
    "options": [
-    {"id": "15_pp", "label": "15 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "10_pp", "label": "10 PP", "sets": ["modern"], "detail": ""}
+    {"id": "15_pp", "works": true, "label": "15 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5866,8 +5830,8 @@
    "question": "Is Smog a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5878,8 +5842,8 @@
    "question": "How much PP does Soft-Boiled have?",
    "category": "Individual moves",
    "options": [
-    {"id": "10_pp", "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "5_pp", "label": "5 PP", "sets": ["modern"], "detail": ""}
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "5_pp", "works": true, "label": "5 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5891,8 +5855,8 @@
    "question": "Can Stomp miss a Pokémon that used Minimize?",
    "category": "Individual moves",
    "options": [
-    {"id": "normal_accuracy_check", "label": "Normal accuracy check", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The evasion raised by Minimize works against Stomp."},
-    {"id": "never_misses", "label": "Never misses", "sets": ["modern"], "detail": "The accuracy check is skipped while the target is marked by Minimize."}
+    {"id": "normal_accuracy_check", "works": true, "label": "Normal accuracy check", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The evasion raised by Minimize works against Stomp."},
+    {"id": "never_misses", "works": true, "label": "Never misses", "sets": ["modern"], "detail": "The accuracy check is skipped while the target is marked by Minimize."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -5903,9 +5867,9 @@
    "question": "Does Stomp deal double damage to a Pokémon that used Minimize?",
    "category": "Individual moves",
    "options": [
-    {"id": "no_bonus", "label": "No bonus", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Minimize only changes evasion and the picture or model."},
-    {"id": "double_once_minimize_has_raised_evasion", "label": "Double, once Minimize has raised evasion", "sets": ["gen2"], "detail": "The mark is set only when Minimize succeeds, so not when evasion is already at +6. Transform copies the mark; switching clears it. Double Team does not count."},
-    {"id": "double_once_minimize_has_been_used", "label": "Double, once Minimize has been used", "sets": ["modern"], "detail": "The mark lasts until the target leaves and is not copied by Transform. Double Team does not count."}
+    {"id": "no_bonus", "works": true, "label": "No bonus", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Minimize only changes evasion and the picture or model."},
+    {"id": "double_once_minimize_has_raised_evasion", "works": true, "label": "Double, once Minimize has raised evasion", "sets": ["gen2"], "detail": "The mark is set only when Minimize succeeds, so not when evasion is already at +6. Transform copies the mark; switching clears it. Double Team does not count."},
+    {"id": "double_once_minimize_has_been_used", "works": true, "label": "Double, once Minimize has been used", "sets": ["modern"], "detail": "The mark lasts until the target leaves and is not copied by Transform. Double Team does not count."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CalcDamage"
   },
@@ -5916,8 +5880,8 @@
    "question": "How much PP does Submission have?",
    "category": "Individual moves",
    "options": [
-    {"id": "25_pp", "label": "25 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "20_pp", "label": "20 PP", "sets": ["modern"], "detail": ""}
+    {"id": "25_pp", "works": true, "label": "25 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5930,8 +5894,8 @@
    "question": "Is Swift a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -5942,8 +5906,8 @@
    "question": "How much PP does Swords Dance have?",
    "category": "Individual moves",
    "options": [
-    {"id": "30_pp", "label": "30 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "20_pp", "label": "20 PP", "sets": ["modern"], "detail": ""}
+    {"id": "30_pp", "works": true, "label": "30 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5955,8 +5919,8 @@
    "question": "How accurate is Tackle?",
    "category": "Individual moves",
    "options": [
-    {"id": "95_accuracy", "label": "95% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "100_accuracy", "label": "100% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "95_accuracy", "works": true, "label": "95% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "100_accuracy", "works": true, "label": "100% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -5980,8 +5944,8 @@
    "question": "How much PP does Thrash have?",
    "category": "Individual moves",
    "options": [
-    {"id": "20_pp", "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "10_pp", "label": "10 PP", "sets": ["modern"], "detail": ""}
+    {"id": "20_pp", "works": true, "label": "20 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -6030,8 +5994,8 @@
    "question": "How much PP does Vine Whip have?",
    "category": "Individual moves",
    "options": [
-    {"id": "10_pp", "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "25_pp", "label": "25 PP", "sets": ["modern"], "detail": ""}
+    {"id": "10_pp", "works": true, "label": "10 PP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "25_pp", "works": true, "label": "25 PP", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -6044,21 +6008,22 @@
    "question": "Is Waterfall a physical or a special attack?",
    "category": "Individual moves",
    "options": [
-    {"id": "physical", "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
+    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
+    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.whirlwind/accuracy",
    "level": "uncommon",
+   "depends_on": {"sm.roar_whirlwind": ["force_a_random_switch_but_only", "force_a_random_switch_and_never"]},
    "title": "Whirlwind: accuracy",
    "question": "How accurate is Whirlwind?",
    "category": "Individual moves",
    "options": [
-    {"id": "85_accuracy", "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
-    {"id": "100_accuracy", "label": "100% accuracy", "sets": ["gen2"], "detail": ""},
-    {"id": "never_misses", "label": "Never misses", "sets": ["modern"], "detail": ""}
+    {"id": "85_accuracy", "works": true, "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": ""},
+    {"id": "100_accuracy", "works": true, "label": "100% accuracy", "sets": ["gen2"], "detail": ""},
+    {"id": "never_misses", "works": true, "label": "Never misses", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -6070,8 +6035,8 @@
    "question": "How accurate is Wrap?",
    "category": "Individual moves",
    "options": [
-    {"id": "85_accuracy", "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
-    {"id": "90_accuracy", "label": "90% accuracy", "sets": ["modern"], "detail": ""}
+    {"id": "85_accuracy", "works": true, "label": "85% accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": ""},
+    {"id": "90_accuracy", "works": true, "label": "90% accuracy", "sets": ["modern"], "detail": ""}
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
@@ -6083,8 +6048,8 @@
    "question": "Does damage dealt to the user's Substitute count toward the damage Bide returns?",
    "category": "Individual moves",
    "options": [
-    {"id": "yes_the_full_damage_counts", "label": "Yes, the full damage counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Bide adds up the shared last-damage value. A normal hit is trimmed to the HP that was left; a hit on a Substitute is stored in full, even above the doll's HP."},
-    {"id": "no_only_hits_on_the_pokemon", "label": "No, only hits on the Pokémon count", "sets": ["gen2", "modern"], "detail": "Hits taken by a Substitute add nothing. The computed damage is stored before it is trimmed to the remaining HP, which only matters if the user survives through Endure or a held item."}
+    {"id": "yes_the_full_damage_counts", "works": true, "label": "Yes, the full damage counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Bide adds up the shared last-damage value. A normal hit is trimmed to the HP that was left; a hit on a Substitute is stored in full, even above the doll's HP."},
+    {"id": "no_only_hits_on_the_pokemon", "works": true, "label": "No, only hits on the Pokémon count", "sets": ["gen2", "modern"], "detail": "Hits taken by a Substitute add nothing. The computed damage is stored before it is trimmed to the remaining HP, which only matters if the user survives through Endure or a held item."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "The missing cells were filled from the code: Japanese Red/Green uses the same routines as international, and Stadium 0 trims and stores damage exactly like Stadium 1."
@@ -6096,8 +6061,8 @@
    "question": "How reliable is Struggle's accuracy?",
    "category": "Individual moves",
    "options": [
-    {"id": "rolls_accuracy", "label": "Like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
-    {"id": "never_misses", "label": "Never misses", "sets": ["modern"], "detail": "The accuracy check is skipped and stages are ignored. It still fails against Protect."}
+    {"id": "rolls_accuracy", "works": true, "label": "Like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
+    {"id": "never_misses", "works": true, "label": "Never misses", "sets": ["modern"], "detail": "The accuracy check is skipped and stages are ignored. It still fails against Protect."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "Struggle is Normal with a type chart in the Game Boy games and Stadium 0, typeless in Stadium 1, Stadium 2 and modern; type and recoil have toggles in other sections. Power is 50 and no PP is used everywhere."
@@ -6109,9 +6074,8 @@
    "question": "Can the opponent use Counter on the crash damage of a missed Jump Kick or High Jump Kick?",
    "category": "Individual moves",
    "options": [
-    {"id": "yes_and_it_always_returns_2", "label": "Yes, and it always returns 2 damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The miss sets the damage to 0 and the crash then stores 1 as the last damage. The move is still loaded as a Fighting attack, so Counter doubles that 1."},
-    {"id": "yes_it_returns_twice_the_crash", "label": "Yes, it returns twice the crash damage", "sets": ["gen2"], "detail": "The crash is one eighth of the damage the kick would have done, at least 1 and at most the user's HP. It stays stored as the last damage and Counter doubles it."},
-    {"id": "no", "label": "No", "sets": ["modern"], "detail": "Counter only answers damage from an opponent's hit."}
+    {"id": "yes", "works": true, "label": "Yes, it returns twice the crash damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The crash damage stays stored as the last damage and Counter doubles it. Where a crash always costs 1 HP, that is 2. How much a crash costs is another rule."},
+    {"id": "no", "works": true, "label": "No", "sets": ["modern"], "detail": "Counter only answers damage from an opponent's hit."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
   },
@@ -6122,8 +6086,8 @@
    "question": "Is a Pokémon's last used move forgotten when a status stops it from acting?",
    "category": "Individual moves",
    "options": [
-    {"id": "forgotten_on_sleeping_and_frozen_turns", "label": "Forgotten on sleeping and frozen turns only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Every turn spent asleep, the waking turn included, or frozen clears it, so Mirror Move against that Pokémon fails. Paralysis, flinching, recharging, Disable and being held keep it."},
-    {"id": "always_kept", "label": "Always kept", "sets": ["gen2", "modern"], "detail": "The older move is still seen by Disable, Mimic and Mirror Move."}
+    {"id": "forgotten_on_sleeping_and_frozen_turns", "works": true, "label": "Forgotten on sleeping and frozen turns only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Every turn spent asleep, the waking turn included, or frozen clears it, so Mirror Move against that Pokémon fails. Paralysis, flinching, recharging, Disable and being held keep it."},
+    {"id": "always_kept", "works": true, "label": "Always kept", "sets": ["gen2", "modern"], "detail": "The older move is still seen by Disable, Mimic and Mirror Move."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -6140,69 +6104,17 @@
    "impl": "battle_engine_mechanics.c:Battle_Effect_Metronome"
   },
   {
-   "id": "move.hyper_beam_split_users/night_shade",
-   "level": "edgecase",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Night Shade: physical or special",
-   "question": "Is Night Shade a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Ghost. The damage is fixed, so only category checks such as Counter could notice."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. The damage is fixed, so only category checks such as Counter could notice."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
-   "id": "move.fixed_damage_cup_ban",
-   "level": "edgecase",
-   "title": "Sonic Boom and Dragon Rage in Little Cup",
-   "question": "Do Sonic Boom and Dragon Rage fail under Little Cup rules?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "they_work_in_every_battle", "label": "They work in every battle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "No rule check exists. Modern tournament bans are outside the move itself."},
-    {"id": "they_always_fail_in_little_cup", "label": "They always fail in Little Cup", "sets": ["gen2"], "detail": "The Little Cup preset for level 5 switches them off: the damage becomes 0, the move fails and the PP is spent. The other 13 presets allow them."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ResolveMoveDamage"
-  },
-  {
-   "id": "move.hyper_beam_split_users/sonic_boom",
-   "level": "edgecase",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Sonic Boom: physical or special",
-   "question": "Is Sonic Boom a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. The damage is fixed, so only category checks such as Counter could notice."},
-    {"id": "special", "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. The damage is fixed, so only category checks such as Counter could notice."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "move.guillotine_power_zero",
    "level": "edgecase",
    "title": "Stored power of the one-hit knockout moves",
    "question": "What power is stored for Guillotine, Horn Drill and Fissure?",
    "category": "Individual moves",
    "options": [
-    {"id": "1_for_all_three", "label": "1 for all three", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The number is not used for damage, but it lets tests for moves with power treat them as attacks."},
-    {"id": "0_for_guillotine_1", "label": "0 for Guillotine, 1 for the others", "sets": ["gen2"], "detail": "Counter refuses moves with power 0, and the opponent's memory of seen attacks skips them, so Guillotine is treated differently from the other two."},
-    {"id": "0_for_all_three", "label": "0 for all three", "sets": ["modern"], "detail": "Only a placeholder; nothing in the current rules reads it."}
+    {"id": "1_for_all_three", "works": true, "label": "1 for all three", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The number is not used for damage, but it lets tests for moves with power treat them as attacks."},
+    {"id": "0_for_guillotine_1", "works": true, "label": "0 for Guillotine, 1 for the others", "sets": ["gen2"], "detail": "Counter refuses moves with power 0, and the opponent's memory of seen attacks skips them, so Guillotine is treated differently from the other two."},
+    {"id": "0_for_all_three", "works": true, "label": "0 for all three", "sets": ["modern"], "detail": "Only a placeholder; nothing in the current rules reads it."}
    ],
    "impl": "gb_data.c:gMoveData"
-  },
-  {
-   "id": "move.thunder_order",
-   "level": "edgecase",
-   "title": "Thunder: accuracy and immunity order",
-   "question": "Does Thunder check its accuracy before or after the target's type?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "type_first_then_accuracy_both_always", "label": "Type first, then accuracy, both always done", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The accuracy roll is made even if the target is immune. There is no weather."},
-    {"id": "accuracy_first_then_type", "label": "Accuracy first, then type", "sets": ["gen2"], "detail": "Weather sets the accuracy, the hit check follows, and the type chart comes last. Only the order of random numbers can show this."},
-    {"id": "type_first_no_accuracy_roll_if", "label": "Type first, no accuracy roll if immune", "sets": ["modern"], "detail": "Weather sets the accuracy, an immune target ends the move, and only then is accuracy rolled."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
-   "note": "The missing cells for Japanese Red/Green and the Expansion Pak follow from their unchanged move routine."
   },
   {
    "id": "sm.transform_invulnerable_bug",

@@ -51,6 +51,32 @@ int32_t PortRule_SteelStopsPoison(int32_t move, struct BattleMonRuntime* target)
 int32_t PortRule_GlareStopped(int32_t move, struct BattleMonRuntime* target);
 int32_t PortRule_PowderStopped(void);
 
+// move_data.c: single moves' numbers, changed only while a battle runs
+struct MoveData;
+struct BattleMon;
+struct BattleSessionTeams;
+void PortRule_MovesApply(struct MoveData* table);
+void PortRule_MovesRestore(void);
+void PortRule_MovesSetTeamPp(struct BattleSessionTeams* sides);
+void PortRule_MovesSetPickedPp(struct BattleMon* mon);
+
+// single_moves.c
+void PortRule_MonEnters(struct ActivePokemon* pokemon);
+void PortRule_UsedMinimize(struct BattleMonRuntime* user, int32_t evasion_can_rise);
+void PortRule_TransformCopiesMinimize(struct BattleMonRuntime* user);
+int32_t PortRule_MinimizeDamage(struct BattleMonRuntime* user, struct BattleMonRuntime* target, int32_t damage);
+int32_t PortRule_NeverMisses(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+void PortRule_ActionStarts(struct BattleMonRuntime* user);
+void PortRule_CallsMove(struct BattleMonRuntime* user);
+int32_t PortRule_LastMoveRecorded(struct BattleMonRuntime* user, int32_t move);
+int32_t PortRule_CannotMirror(int32_t move);
+int32_t PortRule_LastMoveAfterLostTurn(int32_t last_move);
+void PortRule_DamageLands(const struct BattleMonRuntime* target);
+int32_t PortRule_BideSees(int32_t damage, const struct BattleMonRuntime* bider);
+int32_t PortRule_CrashLeftForCounter(int32_t damage);
+int32_t PortRule_MovePower(int32_t move, int32_t power, const struct BattleMonRuntime* target);
+
+
 // critical_hits.c
 int32_t PortRule_CritChance(int32_t chance, int32_t base_speed, int32_t focus_energy, int32_t high_crit); // of 256
 int32_t PortRule_FocusEnergyHelps(void);

@@ -101,9 +101,9 @@ def ids(data):
     out += [f"    RULE_{constant(r['id'])}," for r in data["rules"]]
     out += ["    RULE_COUNT", "};", "", "// the options that work"]
     for rule in data["rules"]:
-        works = [f"RULE_{constant(rule['id'])}__{constant(o['id'])} = {i}" for i, o in enumerate(rule["options"]) if o.get("works")]
-        if works:
-            out.append("enum { " + ", ".join(works) + " };")
+        # (the unwritten ones too: a function may ask about another chapter's option before that one can be chosen)
+        keys = [f"RULE_{constant(rule['id'])}__{constant(o['id'])} = {i}" for i, o in enumerate(rule["options"])]
+        out.append("enum { " + ", ".join(keys) + " };")
     return "\n".join(out + ["", "#endif", ""])
 
 

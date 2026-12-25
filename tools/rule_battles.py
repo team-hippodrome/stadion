@@ -9,6 +9,7 @@ seconds. A working option without a battle here is reported."""
 import concurrent.futures, json, os, pathlib, sys, tempfile
 
 from rule_battle_kit import *  # noqa: F403
+from rule_battles_movedata import BATTLES as MOVE_DATA, NO_BATTLE as MOVE_DATA_NONE
 from rule_battles_red_blue import BATTLES as RED_BLUE
 from rule_battles_stadium0 import BATTLES as STADIUM0
 from rule_battles_types import BATTLES as TYPES
@@ -110,6 +111,7 @@ BATTLES = {
 BATTLES.update(STADIUM0)
 BATTLES.update(RED_BLUE)
 BATTLES.update(TYPES)
+BATTLES.update(MOVE_DATA)
 
 NO_BATTLE = {
     "psn.toxic_counter_overflow": "it takes 256 turns",
@@ -118,6 +120,7 @@ NO_BATTLE = {
     "ai.trainer_specific_picks": "a scripted battle's teams are fixed",
     "ai.wrong_move_accuracy_index": "a scripted battle's teams are fixed",
     "ui.starter_pikachu": "it can only be heard",
+    **MOVE_DATA_NONE,
 }
 
 

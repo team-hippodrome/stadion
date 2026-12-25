@@ -1527,6 +1527,7 @@ void BattleMenu_AddOrderSelectPanel(s16 x, s16 y, TeamRoster* roster, s32 side_i
             fputc('\n', stderr);
         }
         Pokemon_PrepareBattleMon(pokemon);
+        PortRule_MovesSetPickedPp(pokemon); // PORT: battle rules
         pokemon->type1 = gSpeciesData[pokemon->species.id - 1].type1;
         pokemon->type2 = gSpeciesData[pokemon->species.id - 1].type2;
         PokeIcon_LoadModelTextureForMon(input_state->pokemonIcon[i], 0, pokemon);

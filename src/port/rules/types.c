@@ -235,31 +235,6 @@ void Rules_UndoTypeData(void) {
     sChartBuilt = FALSE;
 }
 
-// Physical or special. Where each move has its own category, these are the special ones; status moves do no damage.
-static const u8 sSpecialMoves[] = {
-    RAZOR_WIND, GUST, SONICBOOM, ACID, EMBER, FLAMETHROWER, WATER_GUN, HYDRO_PUMP, SURF, ICE_BEAM, BLIZZARD,
-    PSYBEAM, BUBBLEBEAM, AURORA_BEAM, HYPER_BEAM, ABSORB, MEGA_DRAIN, SOLARBEAM, PETAL_DANCE, DRAGON_RAGE,
-    FIRE_SPIN, THUNDERSHOCK, THUNDERBOLT, THUNDER, CONFUSION, PSYCHIC_M, NIGHT_SHADE, SMOG, SLUDGE, FIRE_BLAST,
-    SWIFT, DREAM_EATER, BUBBLE, PSYWAVE, TRI_ATTACK,
-};
-
-s32 PortRule_MoveIsSpecial(s32 move, s32 type) {
-    if (RULE_IS(TYPE_PHYSICAL_SPECIAL_SPLIT, BY_MOVE)) {
-        u32 i;
-
-        for (i = 0; i < ARRAY_COUNT(sSpecialMoves); i++) {
-            if (sSpecialMoves[i] == move) {
-                return TRUE;
-            }
-        }
-        return FALSE;
-    }
-    if (type == DARK && (RULE_IS(TYPE_NEW_TYPE_CATEGORY, SPECIAL) || RULE_IS(TYPE_NEW_TYPE_CATEGORY, PHYSICAL))) {
-        return RULE_IS(TYPE_NEW_TYPE_CATEGORY, SPECIAL);
-    }
-    return type >= FIRE;
-}
-
 // the attack that is being calculated
 s32 PortRule_AttackIsSpecial(void) {
     // a confused Pokémon's hit on itself has no move; the one that is loaded doesn't count
