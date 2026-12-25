@@ -75,7 +75,8 @@ s32 Rules_CalledMove(s32 side);      // its last move came from Metronome or Mir
 s32 Rules_DamageSide(void);          // whose attack or self-hit the last damage came from, 2: nobody's yet
 s32 Rules_DamageIsSelfHit(void);
 s32 Rules_DamageSerial(void);        // one up for each new damage
-s32 Rules_FullDamage(s32 damage);    // of a drain move, when the last damage is still its halved value
+s32 Rules_FullDamage(s32 damage);
+s32 Rules_LastStrike(s32 damage);    // of a drain move, when the last damage is still its halved value
 s32 Rules_SubstituteLost(void);      // the HP the last hit took from a Substitute, -1: it hit no Substitute
 
 // bide.c
@@ -93,7 +94,7 @@ s32 Rules_SeedFirst(const BattleMonRuntime* mon);
 void Rules_RecoilReset(void);
 void Rules_RecoilNewAction(void);
 void Rules_TypesChecked(s32 immune);
-s32 Rules_DamageForBide(s32 damage, BattleMonRuntime* foe); // damage.c
+s32 Rules_DamageForBide(s32 damage); // damage.c
 
 // Whether a held Pokémon's switch always ends the turn. Otherwise it does so only if the Pokémon had already lost a
 // turn to the hold, or the player opened its menu; the trapping move then starts anew on the newcomer.

@@ -245,6 +245,11 @@ BATTLES = {
               a=mon(SNORLAX, WRAP, SPLASH, atk=5, status=PARALYZED, **QUICK, **BIG), Battle_Random_at_BattleEffect_Trap=3,
               Battle_Random_at_Battle_CheckMonCanAct="255,0"),
         b("stage_atk"), {"yes_with_the_move_it_had": 9, "no_it_still_loses_that_turn": 7}),
+    # b, slower, is locked into Thrash when a's Wrap of two turns takes hold: what a lost on Wrap's last turn
+    "trap.ends": (
+        Battle(mon(SNORLAX, SPLASH, WRAP, atk=5, **QUICK, **BIG), mon(CHANSEY, THRASH, atk=20, **SLOW, **BIG), "m0 m1 m1",
+               "m0 m0 m0", turns=3, Battle_Random_at_BattleEffect_Trap=0, Battle_Random_at_BattleEffect_Thrash=1),
+        lambda s: times_hurt(0)(s), {"at_the_end_of_that_turn": 1, "right_after_its_last_hit": 2}),
     # the held side's old Quick Attack
     "trap.trapped_side_selected_move": (
         wraps(mon(CHANSEY, QUICK_ATTACK, atk=5, **SLOW, **BIG), "m0 m1", "m0 m0", turns=2,

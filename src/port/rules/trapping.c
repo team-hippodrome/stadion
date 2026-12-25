@@ -134,6 +134,12 @@ s32 PortRule_CannotMove(BattleMonRuntime* mon) {
     return cannot;
 }
 
+// After each action: whether a hold that has dealt its last hit ends here already. A held Pokémon that is locked into a
+// move and still to act then does so; one without a move was marked and can't.
+s32 PortRule_HoldsEndAfterAction(void) {
+    return RULE_IS(TRAP_ENDS, RIGHT_AFTER_ITS_LAST_HIT);
+}
+
 // The user lost its turn to full paralysis or hit itself; reason: its immobilizedReason before
 void PortRule_HoldAfterLostTurn(BattleMonRuntime* user, s32 reason) {
     if (RULE_IS(TRAP_PARALYSIS_INTERRUPT, NO_THE_TRAP_CONTINUES_WHATEVER_HAPPENS)) {

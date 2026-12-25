@@ -172,7 +172,11 @@ BATTLES = {
                                {"after_the_damage": True, "before_the_damage": False}),
     "stat.stage_table": (fight(mewtwo(SPLASH, atk=300), target(GROWL), "m0", "m0"), a("atk"),
                          {"percent_table_25_28_33_40": 198, "exact_fractions_2_8_to_2": 200}),
-    "stat.cap_999": (fight(mewtwo(SWORDS_DANCE, atk=600), idle, "m0", "m0"), a("atk"), {"capped_at_999": 999, "no_cap": 1200}),
+    # doubled; then a stat at +6 that is lowered to +5
+    "stat.cap_999": (fight(mewtwo(SWORDS_DANCE, atk=600), idle, "m0", "m0").also(
+                         fight(mewtwo(SWORDS_DANCE, SPLASH, atk=308, **FAST), target(SPLASH, GROWL), "m0 m0 m0 m1", "m0 m0 m0 m1")),
+                     lambda s: (a("atk")(s), a("atk")(s["also"][0])),
+                     {"capped_unless_lowered": (999, 1078), "capped_at_999": (999, 999), "no_cap": (1200, 1078)}),
     "stat.min_after_status_cut": (fight(mewtwo(SPLASH, spd=3, status=PARALYZED), idle, "m0", "m0"), a("spd"),
                                   {"no_at_least_1": 1, "yes_there_is_no_minimum": 0}),
     "stat.stage_at_limit_behaviour": (fight(mewtwo(SWORDS_DANCE, atk=999), idle, "m0", "m0"),

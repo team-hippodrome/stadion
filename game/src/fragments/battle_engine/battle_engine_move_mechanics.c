@@ -692,7 +692,7 @@ void BattleEffect_LowerStat(void) {
                 }
 
                 if (!PortRule_StatStuck(*modified_stat_value, 1)) { // PORT: battle rules
-                    *modified_stat_value = PortRule_Staged(*unmodified_stat_value, sBattleTarget->statChanges[move_effect_index]); // PORT: battle rules
+                    *modified_stat_value = PortRule_LoweredStat(*unmodified_stat_value, sBattleTarget->statChanges[move_effect_index]); // PORT: battle rules
                     if (*modified_stat_value == 0) {
                         *modified_stat_value = 1;
                     }

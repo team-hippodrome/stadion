@@ -62,10 +62,14 @@ BATTLES = {
     "bide.vs_fly_dig_sub": (Battle(mon(SNORLAX, 117), mon(CHANSEY, 33, 19, **FAST), "m0 m0 m0", "m0 m0 m1", turns=3,
                                    Battle_Random_at_BattleEffect_Bide=0),
                             b_hurt, {"hits": True, "fails": False}),
-    # 191 of 255 on the first turn, 143 on the second
+    # 191 of 255 on the first turn, 143 on the second; then the last of three turns, 107 of 255
     "rampage.accuracy/thrash": (Battle(mon(SNORLAX, 37, atk=100), mon(CHANSEY, DOUBLE_TEAM, 156, **FAST), "m0 m0", "m0 m1",
-                                       turns=2, Battle_RandomAccuracy=150),
-                                b_hurt, {"compounds": False, "fresh": True}),
+                                       turns=2, Battle_RandomAccuracy=150).also(
+                                    Battle(mon(SNORLAX, 37, atk=20), mon(CHANSEY, DOUBLE_TEAM, SPLASH, maxhp=900, hp=900, **FAST),
+                                           "m0 m0 m0", "m0 m1 m1", turns=3, Battle_RandomAccuracy="0,0,150",
+                                           Battle_Random_at_BattleEffect_Thrash=0)),
+                                lambda s: (b_hurt(s), s["also"][0]["1.rt.hp"] < s["also"][0]["all"][-2]["1.rt.hp"]),
+                                {"compounds": (False, False), "fresh": (True, True)}),
     "rampage.accuracy/rage": (Battle(mon(SNORLAX, 99, atk=100), mon(CHANSEY, DOUBLE_TEAM, 156, **FAST), "m0 m0", "m0 m1",
                                      turns=2, Battle_RandomAccuracy=150),
                               b_hurt, {"compounds": False, "fresh": True}),

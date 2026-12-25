@@ -204,11 +204,20 @@ StatStageMultiplier* Rules_StatStages(void) {
     return RULE_IS(STAT_STAGE_TABLE, EXACT_FRACTIONS_2_8_TO_2) ? sExactStages : sStatStageMultipliers;
 }
 
-u16 PortRule_Staged(u16 stat, s32 stage) {
+static u16 StagedUpTo(u16 stat, s32 stage, s32 limit) {
     StatStageMultiplier* factor = &Rules_StatStages()[stage - 1];
     s32 value = stat * factor->multiplier / factor->divisor;
 
-    return value > PortRule_StatLimit() ? PortRule_StatLimit() : value < 1 ? 1 : value;
+    return value > limit ? limit : value < 1 ? 1 : value;
+}
+
+u16 PortRule_Staged(u16 stat, s32 stage) {
+    return StagedUpTo(stat, stage, PortRule_StatLimit());
+}
+
+// after a move of the opponent took a stage away
+u16 PortRule_LoweredStat(u16 stat, s32 stage) {
+    return StagedUpTo(stat, stage, RULE_IS(STAT_CAP_999, CAPPED_UNLESS_LOWERED) ? 0xFFFF : PortRule_StatLimit());
 }
 
 // the highest a stat gets

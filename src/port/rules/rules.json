@@ -668,7 +668,8 @@
    "question": "Are battle stats limited to 999?",
    "category": "Stats",
    "options": [
-    {"id": "capped_at_999", "label": "Capped at 999", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."},
+    {"id": "capped_unless_lowered", "label": "Capped at 999, unless it is lowered", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The limit applies when a stat is calculated or raised, and to badge boosts. A stat that the opponent lowers is worked out anew without a limit: a Special of 308 is 999 at +6, and 1078 once it is lowered to +5."},
+    {"id": "capped_at_999", "label": "Capped at 999", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."},
     {"id": "no_cap", "label": "No cap", "sets": ["modern"], "detail": "Stages are the only limit (+6 is x4). Only effective Speed is limited, to 10000."}
    ],
    "impl": "gb_data.c:CalculateStatValue; battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost"
@@ -2459,6 +2460,20 @@
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance; battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "Japanese Red/Green Rev 1, Japanese Blue and Japanese Yellow behave like the international games."
+  },
+  {
+   "id": "trap.ends",
+   "level": "edgecase",
+   "depends_on": {"trap.immobilizes": "cannot_move", "trap.damage": "the_first_hits_damage_every_turn"},
+   "title": "Moment at which a hold ends",
+   "question": "When does a trapping move let go of its target after the last hit?",
+   "category": "Trapping moves",
+   "options": [
+    {"id": "at_the_end_of_that_turn", "label": "At the end of that turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium1", "kep"], "detail": "The target cannot act in the turn of the last hit, whether it is faster or slower."},
+    {"id": "right_after_its_last_hit", "label": "Right after the last hit", "sets": ["stadium0"], "detail": "A slower target that is locked into Thrash, Bide or a charging move acts in that turn already. Any other target still loses the turn."},
+    {"id": "not_applicable", "label": "Not applicable: the target always acts", "sets": ["gen2", "modern"], "detail": "Trapping does not stop moves."}
+   ],
+   "impl": "battle_engine_mechanics.c:Battle_ResolveMonAction; battle_engine_battle_phases.c:Battle_ClearExpiredTrappingFlags"
   },
   {
    "id": "trap.recharge_clear_needs_hit",

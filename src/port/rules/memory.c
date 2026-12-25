@@ -12,6 +12,8 @@ static struct {
     u8 drained;
     u16 drain_full;
     u16 drain_left;
+    s32 strikes_total; // of a multi-hit move, if that was the last damage
+    s32 last_strike;
 } sDamage;
 
 static s32 sHitTurn[2];
@@ -61,6 +63,11 @@ s32 Rules_FullDamage(s32 damage) {
     return (sDamage.drained && damage == sDamage.drain_left) ? sDamage.drain_full : damage;
 }
 
+// The game remembers the total of a multi-hit move. Counter and Bide may see its last strike instead.
+s32 Rules_LastStrike(s32 damage) {
+    return (damage != 0 && damage == sDamage.strikes_total) ? sDamage.last_strike : damage;
+}
+
 s32 Rules_SubstituteLost(void) {
     return sSubstituteLost;
 }
@@ -101,6 +108,7 @@ void PortRule_HitDone(BattleMonRuntime* user, BattleMonRuntime* target, s32 dama
     }
     sDamage.side = SideOf(user);
     sDamage.self_hit = sDamage.drained = FALSE;
+    sDamage.strikes_total = 0;
     sDamage.serial++;
     sHitTurn[sDamage.side] = sDamage.turn;
     Rules_BideReceived(target, damage);
@@ -111,7 +119,15 @@ void PortRule_SelfHit(BattleMonRuntime* hurt) {
     sDamage.side = SideOf(hurt);
     sDamage.self_hit = TRUE;
     sDamage.drained = FALSE;
+    sDamage.strikes_total = 0;
     sDamage.serial++;
+}
+
+// a multi-hit move has ended: the damage the game remembers
+s32 PortRule_DamageOfStrikes(s32 total, s32 last) {
+    sDamage.strikes_total = total;
+    sDamage.last_strike = last;
+    return total;
 }
 
 // a drain move has taken full and halved the last damage to left

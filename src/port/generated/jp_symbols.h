@@ -7238,6 +7238,7 @@
 #define PortRule_HitDone PortRule_HitDone_cp2j
 #define PortRule_HitsToAnnounce PortRule_HitsToAnnounce_cp2j
 #define PortRule_HoldAfterLostTurn PortRule_HoldAfterLostTurn_cp2j
+#define PortRule_HoldsEndAfterAction PortRule_HoldsEndAfterAction_cp2j
 #define PortRule_HpNumberHidden PortRule_HpNumberHidden_cp2j
 #define PortRule_HudShake PortRule_HudShake_cp2j
 #define PortRule_HyperBeamBrokeSubstitute PortRule_HyperBeamBrokeSubstitute_cp2j
@@ -7258,6 +7259,7 @@
 #define PortRule_LockedReasons PortRule_LockedReasons_cp2j
 #define PortRule_LostAsleepOrFrozen PortRule_LostAsleepOrFrozen_cp2j
 #define PortRule_LowHpAlarmSpills PortRule_LowHpAlarmSpills_cp2j
+#define PortRule_LoweredStat PortRule_LoweredStat_cp2j
 #define PortRule_MatchupStep PortRule_MatchupStep_cp2j
 #define PortRule_MaxPp PortRule_MaxPp_cp2j
 #define PortRule_MayNotSwitch PortRule_MayNotSwitch_cp2j
@@ -7739,6 +7741,7 @@
 #define Rules_Frozen Rules_Frozen_cp2j
 #define Rules_FullDamage Rules_FullDamage_cp2j
 #define Rules_HitThisTurn Rules_HitThisTurn_cp2j
+#define Rules_LastStrike Rules_LastStrike_cp2j
 #define Rules_LostTurn Rules_LostTurn_cp2j
 #define Rules_MemoryAction Rules_MemoryAction_cp2j
 #define Rules_MemoryTurn Rules_MemoryTurn_cp2j

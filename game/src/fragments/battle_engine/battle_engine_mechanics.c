@@ -1380,7 +1380,7 @@ s32 Battle_Effect_Counter(void) {
             return 0;
         }
 
-        sBattleDamage = PortRule_DamageToCounter(sBattleDamage, sBattleTarget); // PORT: battle rules
+        sBattleDamage = PortRule_DamageToCounter(sBattleDamage); // PORT: battle rules
         if (sBattleDamage >= 0x8000) {
             sBattleDamage = 0xFFFF;
         } else {
@@ -1669,7 +1669,7 @@ port_thawed:
 
     if (sBattleUser->immobilizedReason & 1) {
         sBattleUser->moveCache.moveId = 0;
-        sBattleUser->effectCounter += PortRule_BideStores(sBattleUser, sBattleDamage, sBattleTarget); // PORT: battle rules
+        sBattleUser->effectCounter += PortRule_BideStores(sBattleUser, sBattleDamage); // PORT: battle rules
         sBattleUser->effectTurnsLeft -= 1;
         if (sBattleUser->effectTurnsLeft != 0) {
             sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_BIDE;
@@ -2262,6 +2262,7 @@ void Battle_ResolveMonAction(void) {
     if (!PortEnh_MewtwoSkipResidual()) {
         Battle_ApplyResidualEffects();
     }
+    if (PortRule_HoldsEndAfterAction()) { Battle_ClearExpiredTrappingFlags(); } // PORT: battle rules
     PortEnh_MewtwoActionResolved();
     PortReplay_AfterResidual(); // PORT: Showdown replay
 
