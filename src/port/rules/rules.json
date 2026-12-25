@@ -226,9 +226,9 @@
    "question": "Which kind of move can be countered?",
    "category": "Counter",
    "options": [
-    {"id": "normal_and_fighting_moves_only", "label": "Normal and Fighting moves only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Decided by the type of the foe's loaded move, with stored power above 0. Hyper Beam, Swift, Tri Attack, Struggle and a released Bide all count. Steel moves in the Kanto Expansion Pak do not."},
-    {"id": "all_moves_of_physical_types", "label": "All moves of physical types", "sets": ["gen2"], "detail": "Any move whose type is Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost or Steel, with stored power above 0. Hyper Beam, Swift and Tri Attack count."},
-    {"id": "all_physical_moves_by_move_category", "label": "All physical moves, by move category", "sets": ["modern"], "detail": "Fire Punch, Waterfall, Crabhammer and Bite count; Hyper Beam, Swift, Gust, Tri Attack and SonicBoom do not."}
+    {"id": "normal_and_fighting_moves_only", "label": "Normal and Fighting moves only", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Decided by the type of the foe's loaded move, with stored power above 0. Hyper Beam, Swift, Tri Attack, Struggle and a released Bide all count. Steel moves in the Kanto Expansion Pak do not."},
+    {"id": "all_moves_of_physical_types", "label": "All moves of physical types", "sets": ["gen2"], "works": true, "detail": "Any move whose type is Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost or Steel, with stored power above 0. Hyper Beam, Swift and Tri Attack count."},
+    {"id": "all_physical_moves_by_move_category", "label": "All physical moves, by move category", "sets": ["modern"], "works": true, "detail": "Fire Punch, Waterfall, Crabhammer and Bite count; Hyper Beam, Swift, Gust, Tri Attack and SonicBoom do not."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -239,8 +239,8 @@
    "question": "Can Counter miss after its conditions are met?",
    "category": "Counter",
    "options": [
-    {"id": "rolls_accuracy", "label": "Yes, like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "modern"], "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
-    {"id": "never_rolls_ignores_accuracy_evasion", "label": "Never rolls, ignores accuracy, evasion and Protect", "sets": ["gen2"], "detail": "Once the conditions are met Counter always connects."}
+    {"id": "rolls_accuracy", "label": "Yes, like any 100% accurate move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "modern"], "works": true, "detail": "Accuracy and evasion stages count, and so does the general miss chance of sure moves."},
+    {"id": "never_rolls_ignores_accuracy_evasion", "label": "Never rolls, ignores accuracy, evasion and Protect", "sets": ["gen2"], "works": true, "detail": "Once the conditions are met Counter always connects."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -1224,19 +1224,6 @@
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
-   "id": "dmg.last_damage_shared",
-   "level": "uncommon",
-   "title": "One shared last damage value",
-   "question": "Is the last damage kept once for both sides or separately for each Pokémon?",
-   "category": "Damage",
-   "options": [
-    {"id": "shared_kept", "works": true, "label": "One value for both sides, kept between turns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Every attack, confusion self-hit, crash and drain writes the same 16-bit value, and Counter doubles whatever is in it. It can therefore return stale damage from an earlier turn or damage dealt by the Counter user itself."},
-    {"id": "shared_cleared_each_turn", "works": true, "label": "One value for both sides, cleared every turn", "sets": ["gen2"], "detail": "The value is shared but set to 0 at the start of each turn, so Counter cannot use old damage. Bide keeps its own total."},
-    {"id": "per_pokemon", "works": true, "label": "Tracked separately for each Pokémon", "sets": ["modern"], "detail": "Counter only sees physical damage a foe dealt this turn, and Bide keeps its own sum."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_Effect_Counter; battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "dmg.scaling_needs_both",
    "level": "uncommon",
    "title": "Rounding of stats above 255",
@@ -1361,7 +1348,7 @@
   {
    "id": "dmg.last_damage_cleared_by_status_moves",
    "level": "edgecase",
-   "depends_on": {"dmg.last_damage_shared": ["shared_kept", "shared_cleared_each_turn"]},
+   "depends_on": [{"counter.last_move_or_damage/stale_damage": "yes"}, {"bide.damage_accounting/source": "the_last_damage_dealt_in_battle"}],
    "title": "What resets the remembered last damage",
    "question": "Which events set the last damage value, used by Counter, back to 0?",
    "category": "Damage",
@@ -2224,8 +2211,8 @@
    "question": "What share of maximum HP does Leech Seed drain each turn?",
    "category": "Leech Seed",
    "options": [
-    {"id": "1_16_of_maximum_hp", "label": "1/16 of maximum HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "floor(max HP / 16) of the seeded Pokémon, minimum 1, before any Toxic multiplier."},
-    {"id": "1_8_of_maximum_hp", "label": "1/8 of maximum HP", "sets": ["gen2", "modern"], "detail": "floor(max HP / 8). Modern has a minimum of 1; Gen 2 has none, which matters only below 8 maximum HP."}
+    {"id": "1_16_of_maximum_hp", "label": "1/16 of maximum HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "floor(max HP / 16) of the seeded Pokémon, minimum 1, before any Toxic multiplier."},
+    {"id": "1_8_of_maximum_hp", "label": "1/8 of maximum HP", "sets": ["gen2", "modern"], "works": true, "detail": "floor(max HP / 8). Modern has a minimum of 1; Gen 2 has none, which matters only below 8 maximum HP."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyLeechSeedDamage"
   },
@@ -2236,8 +2223,8 @@
    "question": "Is Leech Seed multiplied by the Toxic counter, and does it raise the counter?",
    "category": "Leech Seed",
    "options": [
-    {"id": "yes_it_uses_the_counter", "label": "Yes, it uses the counter and raises it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "If the seeded Pokémon has the Toxic flag, each drain first raises the counter by 1 and then multiplies the base drain by it; the healing grows too. Poison and seed together raise it twice per turn (poison at n, seed at n+1). Burn shares the same counter. It keeps working if the poison itself was replaced by another status."},
-    {"id": "no_leech_seed_always_drains", "label": "No, Leech Seed always drains its fixed share", "sets": ["gen2", "modern"], "detail": "The Toxic counter belongs to the poison alone, rises once per turn, and Leech Seed neither reads nor changes it."}
+    {"id": "yes_it_uses_the_counter", "label": "Yes, it uses the counter and raises it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "If the seeded Pokémon has the Toxic flag, each drain first raises the counter by 1 and then multiplies the base drain by it; the healing grows too. Poison and seed together raise it twice per turn (poison at n, seed at n+1). Burn shares the same counter. It keeps working if the poison itself was replaced by another status."},
+    {"id": "no_leech_seed_always_drains", "label": "No, Leech Seed always drains its fixed share", "sets": ["gen2", "modern"], "works": true, "detail": "The Toxic counter belongs to the poison alone, rises once per turn, and Leech Seed neither reads nor changes it."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyLeechSeedDamage; battle_engine_mechanics.c:Battle_ApplyPoisonOrBurnDamage"
   },
@@ -2248,8 +2235,8 @@
    "question": "Does Haze remove Leech Seed from the Pokémon in battle?",
    "category": "Leech Seed",
    "options": [
-    {"id": "haze_removes_leech_seed_from_both", "label": "Haze removes Leech Seed from both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Haze clears the seed of both active Pokémon. It also ends by switching out, and the seed of a Pokémon that uses Explosion or Self-Destruct is cleared explicitly."},
-    {"id": "haze_leaves_leech_seed_in_place", "label": "Haze leaves Leech Seed in place", "sets": ["gen2", "modern"], "detail": "Only switching out, fainting or the seeded Pokémon using Rapid Spin (not a Gen 1 move) removes it. Gen 2: Rest does not remove it either."}
+    {"id": "haze_removes_leech_seed_from_both", "label": "Haze removes Leech Seed from both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Haze clears the seed of both active Pokémon. It also ends by switching out, and the seed of a Pokémon that uses Explosion or Self-Destruct is cleared explicitly."},
+    {"id": "haze_leaves_leech_seed_in_place", "label": "Haze leaves Leech Seed in place", "sets": ["gen2", "modern"], "works": true, "detail": "Only switching out, fainting or the seeded Pokémon using Rapid Spin (not a Gen 1 move) removes it. Gen 2: Rest does not remove it either."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze; battle_engine_move_mechanics.c:BattleEffect_Explosion"
   },
@@ -2273,8 +2260,8 @@
    "question": "Is Leech Seed handled after the seeded Pokémon's own action or at the end of the turn?",
    "category": "Leech Seed",
    "options": [
-    {"id": "right_after_the_seeded_pokemons_own", "label": "Right after the seeded Pokémon's own action", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The seeder is healed in the seeded Pokémon's step, so whether the healing comes before the seeder's own poison or burn damage depends on who acts first."},
-    {"id": "at_the_end_of_the_turn", "label": "At the end of the turn, for both sides together", "sets": ["modern"], "detail": "All Leech Seed drains run before any poison and burn damage, so the healing can save a seeder at low HP from its own poison."}
+    {"id": "right_after_the_seeded_pokemons_own", "label": "Right after the seeded Pokémon's own action", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "The seeder is healed in the seeded Pokémon's step, so whether the healing comes before the seeder's own poison or burn damage depends on who acts first."},
+    {"id": "at_the_end_of_the_turn", "label": "At the end of the turn, for both sides together", "sets": ["modern"], "works": true, "detail": "All Leech Seed drains run before any poison and burn damage, so the healing can save a seeder at low HP from its own poison."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects"
   },
@@ -2285,8 +2272,8 @@
    "question": "For a Pokémon that is both seeded and poisoned or burned, which damage comes first?",
    "category": "Leech Seed",
    "options": [
-    {"id": "poison_or_burn_first_then_leech", "label": "Poison or burn first, then Leech Seed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Leech Seed works on the HP left after poison or burn and is applied before the faint check."},
-    {"id": "leech_seed_first_then_poison", "label": "Leech Seed first, then poison or burn", "sets": ["modern"], "detail": "End-of-turn order: Leech Seed, then poison, then burn."}
+    {"id": "poison_or_burn_first_then_leech", "label": "Poison or burn first, then Leech Seed", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Leech Seed works on the HP left after poison or burn and is applied before the faint check."},
+    {"id": "leech_seed_first_then_poison", "label": "Leech Seed first, then poison or burn", "sets": ["modern"], "works": true, "detail": "End-of-turn order: Leech Seed, then poison, then burn."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyResidualEffects"
   },
@@ -2661,8 +2648,8 @@
    "question": "Does every strike of a multi-hit move do the same damage?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "yes_one_damage_value_for_all", "label": "Yes, one damage value for all strikes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "One critical roll and one random factor for the whole move. Only a strike that exceeds the remaining HP is cut."},
-    {"id": "no_critical_hit_and_random_factor", "label": "No, critical hit and random factor are rolled per strike", "sets": ["gen2", "modern"], "detail": "Modern also uses the current stats for each strike, for example after a boost between strikes."}
+    {"id": "yes_one_damage_value_for_all", "label": "Yes, one damage value for all strikes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "One critical roll and one random factor for the whole move. Only a strike that exceeds the remaining HP is cut."},
+    {"id": "no_critical_hit_and_random_factor", "label": "No, critical hit and random factor are rolled per strike", "sets": ["gen2", "modern"], "works": true, "detail": "Modern also uses the current stats for each strike, for example after a boost between strikes."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -2673,8 +2660,8 @@
    "question": "How likely are 2, 3, 4 and 5 hits?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "2_or_3_hits_37_5_each", "label": "2 or 3 hits 37.5% each, 4 or 5 hits 12.5% each", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Two random bits; if the result is 2 or 3 they are drawn once more; plus 2."},
-    {"id": "2_or_3_hits_35_each", "label": "2 or 3 hits 35% each, 4 or 5 hits 15% each", "sets": ["modern"], "detail": "One pick from 20 entries (7, 7, 3, 3)."}
+    {"id": "2_or_3_hits_37_5_each", "label": "2 or 3 hits 37.5% each, 4 or 5 hits 12.5% each", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Two random bits; if the result is 2 or 3 they are drawn once more; plus 2."},
+    {"id": "2_or_3_hits_35_each", "label": "2 or 3 hits 35% each, 4 or 5 hits 15% each", "sets": ["modern"], "works": true, "detail": "One pick from 20 entries (7, 7, 3, 3)."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_MultiHit"
   },
@@ -2689,30 +2676,6 @@
     {"id": "twice_the_total_of_all_strikes", "label": "Twice the total of all strikes", "sets": ["stadium1"], "detail": "The sum of all strikes is stored when the move ends.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_Effect_Counter"
-  },
-  {
-   "id": "crit.multi_hit",
-   "level": "uncommon",
-   "title": "Critical hits of multi-hit moves",
-   "question": "Is a critical hit rolled once for a multi-hit move or for each strike?",
-   "category": "Multi-hit moves",
-   "options": [
-    {"id": "once_for_the_whole_move", "works": true, "label": "Once for the whole move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "All strikes share the result. The message appears only after the first strike."},
-    {"id": "for_each_strike", "works": true, "label": "For each strike", "sets": ["gen2", "modern"], "detail": "Every strike can be a critical hit on its own."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_QueueCriticalHitMessage"
-  },
-  {
-   "id": "dmg.multihit_target_state",
-   "level": "uncommon",
-   "title": "Damage of later strikes in a multi-hit move",
-   "question": "Is the damage calculated once for the whole multi-hit move or again for each strike?",
-   "category": "Multi-hit moves",
-   "options": [
-    {"id": "once_every_strike_repeats_the_same", "works": true, "label": "Once, every strike repeats the same damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Critical hit, matchup and random factor are decided before the first strike. Changes between strikes, such as a Rage boost, do not alter the damage; only the state of the Substitute is looked at again."},
-    {"id": "every_strike_is_calculated_again", "works": true, "label": "Every strike is calculated again", "sets": ["gen2", "modern"], "detail": "Each strike has its own critical hit roll and random factor and uses the current stats and state of the target."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
   {
    "id": "multi.sub_break_mid",
@@ -2733,8 +2696,8 @@
    "question": "How often is Twineedle's chance to poison rolled?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "once_per_move_applied_after", "label": "Once per move, applied after the last strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "20%, rolled after the last strike and skipped if the target has fainted. In Gen 2 it is rolled at the start and applied after the last strike."},
-    {"id": "on_each_strike", "label": "On each strike", "sets": ["modern"], "detail": "20% per strike, 36% over both."}
+    {"id": "once_per_move_applied_after", "label": "Once per move, applied after the last strike", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "20%, rolled after the last strike and skipped if the target has fainted. In Gen 2 it is rolled at the start and applied after the last strike."},
+    {"id": "on_each_strike", "label": "On each strike", "sets": ["modern"], "works": true, "detail": "20% per strike, 36% over both."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_MultiHit; battle_engine_move_mechanics.c:BattleEffect_Poison"
   },
@@ -2745,8 +2708,8 @@
    "question": "Can Twineedle still poison if it breaks the target's Substitute?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The break cancels the poison chance. In Gen 2 the chance is lost because it was rolled while the Substitute was still up, even if strike two hits the Pokémon."},
-    {"id": "yes_with_the_strike_after", "label": "Yes, with the strike after the break", "sets": ["modern"], "detail": "If strike one breaks the Substitute, strike two hits the Pokémon and has its own 20% chance."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "The break cancels the poison chance. In Gen 2 the chance is lost because it was rolled while the Substitute was still up, even if strike two hits the Pokémon."},
+    {"id": "yes_with_the_strike_after", "label": "Yes, with the strike after the break", "sets": ["modern"], "works": true, "detail": "If strike one breaks the Substitute, strike two hits the Pokémon and has its own 20% chance."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
   },
@@ -2992,8 +2955,8 @@
    "question": "Can the user of Rage choose other moves or switch afterwards?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "locked", "label": "No, it is locked until it faints", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The lock begins when the first use hits without breaking a Substitute; if the first use misses, the user stays free. Then there is no menu, no switching and no items. COM trainers in Red/Green, Red/Blue and the Expansion Pak can still switch or use items; in Yellow and the Stadium games they cannot."},
-    {"id": "free", "label": "Yes, there is no lock", "sets": ["gen2", "modern"], "detail": "Rage is selected like any other move."}
+    {"id": "locked", "label": "No, it is locked until it faints", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The lock begins when the first use hits without breaking a Substitute; if the first use misses, the user stays free. Then there is no menu, no switching and no items. COM trainers in Red/Green, Red/Blue and the Expansion Pak can still switch or use items; in Yellow and the Stadium games they cannot."},
+    {"id": "free", "label": "Yes, there is no lock", "sets": ["gen2", "modern"], "works": true, "detail": "Rage is selected like any other move."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Rage; battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "The COM difference between Red/Blue and Yellow belongs to the COM behaviour entries."
@@ -3029,8 +2992,8 @@
    "question": "How does a raging Pokémon grow stronger?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "1_attack_stage_for_each_hit", "label": "+1 Attack stage for each hit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Not beyond +6. In Modern only while Rage was the last move used."},
-    {"id": "rages_damage_is_multiplied_by_1", "label": "Rage's damage is multiplied by 1 + hits taken", "sets": ["gen2"], "detail": "A separate counter (up to 255) rises with each hit; Attack does not change."}
+    {"id": "1_attack_stage_for_each_hit", "label": "+1 Attack stage for each hit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "Not beyond +6. In Modern only while Rage was the last move used."},
+    {"id": "rages_damage_is_multiplied_by_1", "label": "Rage's damage is multiplied by 1 + hits taken", "sets": ["gen2"], "works": true, "detail": "A separate counter (up to 255) rises with each hit; Attack does not change."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyRageContinuation; battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "Which events count as a hit is set by the other Rage entries."
@@ -3055,8 +3018,8 @@
    "question": "Does a raging Pokémon grow stronger when a hit is taken by its Substitute?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Every strike that lands counts, whether on the Pokémon or on its Substitute, fixed damage included."},
-    {"id": "no_only_hits_on_the_pokemon", "label": "No, only hits on the Pokémon itself", "sets": ["modern"], "detail": "Any damaging hit counts, fixed damage included."}
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Every strike that lands counts, whether on the Pokémon or on its Substitute, fixed damage included."},
+    {"id": "no_only_hits_on_the_pokemon", "label": "No, only hits on the Pokémon itself", "sets": ["modern"], "works": true, "detail": "Any damaging hit counts, fixed damage included."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3118,8 +3081,8 @@
    "question": "Does Rage keep its own power after the user hurts itself in confusion?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "no_it_has_40_power_from", "label": "No, it has 40 power from then on", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The self-hit writes its power of 40 over the loaded move, and Rage never reloads it. This lasts until Rage ends."},
-    {"id": "yes_always_20_power", "label": "Yes, always 20 power", "sets": ["gen2", "modern"], "detail": "Move data are read fresh every turn."}
+    {"id": "no_it_has_40_power_from", "label": "No, it has 40 power from then on", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The self-hit writes its power of 40 over the loaded move, and Rage never reloads it. This lasts until Rage ends."},
+    {"id": "yes_always_20_power", "label": "Yes, always 20 power", "sets": ["gen2", "modern"], "works": true, "detail": "Move data are read fresh every turn."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3132,7 +3095,7 @@
    "options": [
     {"id": "badge_boosts_and_the_attackers_status", "label": "Badge boosts and the attacker's status cuts", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Badge boosts are applied again if the raging Pokémon is the player's. The burn or paralysis cut of the opponent that hit it is applied again.", "works": true},
     {"id": "the_raging_pokemons_own_cuts", "label": "The raging Pokémon's own burn and paralysis cuts", "sets": ["stadium0", "stadium1"], "detail": "Its Attack is worked out anew and cut again if burned. Whether its Speed is cut again as well is the rule on repeated status cuts.", "works": true},
-    {"id": "none", "label": "None", "sets": ["gen2", "modern"], "detail": "Gen 2 does not change a stat; Modern applies status effects separately."}
+    {"id": "none", "label": "None", "sets": ["gen2", "modern"], "works": true, "detail": "Gen 2 does not change a stat; Modern applies status effects separately."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost"
   },
@@ -3143,8 +3106,8 @@
    "question": "Does using Disable on a raging Pokémon strengthen it?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "yes_even_if_disable_misses", "label": "Yes, even if Disable misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Disable is handled like an attack with 0 power and reaches the Rage step before its own accuracy check. Other status moves do not count."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Only damaging hits count."}
+    {"id": "yes_even_if_disable_misses", "label": "Yes, even if Disable misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Disable is handled like an attack with 0 power and reaches the Rage step before its own accuracy check. Other status moves do not count."},
+    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "works": true, "detail": "Only damaging hits count."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "Stadium 0 was checked in its ROM tables: Disable is in none of the lists that would skip the Rage step."
@@ -3156,8 +3119,8 @@
    "question": "Does a missed Explosion or Self-Destruct strengthen a raging target?",
    "category": "Rampage and Rage",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The miss does not end the move's sequence, so the Rage step still runs. It also applies if the target is immune."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Only a hit that did not fail counts."}
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The miss does not end the move's sequence, so the Rage step still runs. It also applies if the target is immune."},
+    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "works": true, "detail": "Only a hit that did not fail counts."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3192,8 +3155,8 @@
    "question": "How long does Bide store energy before the release?",
    "category": "Bide",
    "options": [
-    {"id": "released_on_the_3rd_or_4th", "label": "Released on the 3rd or 4th turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Counter 2 or 3, equally likely, lowered on each later turn in which the user can act; the release comes on the turn it reaches 0. The turn of use counts as the first."},
-    {"id": "always_released_on_the_3rd_turn", "label": "Always released on the 3rd turn", "sets": ["modern"], "detail": "The turn of use, one storing turn, then the release."}
+    {"id": "released_on_the_3rd_or_4th", "label": "Released on the 3rd or 4th turn", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Counter 2 or 3, equally likely, lowered on each later turn in which the user can act; the release comes on the turn it reaches 0. The turn of use counts as the first."},
+    {"id": "always_released_on_the_3rd_turn", "label": "Always released on the 3rd turn", "sets": ["modern"], "works": true, "detail": "The turn of use, one storing turn, then the release."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Bide; battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3204,8 +3167,8 @@
    "question": "Can the released energy miss?",
    "category": "Bide",
    "options": [
-    {"id": "it_never_misses", "label": "It never misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "There is no accuracy roll."},
-    {"id": "it_rolls_for_accuracy_like", "label": "It rolls for accuracy like a normal move", "sets": ["gen2"], "detail": "Accuracy and evasion stages apply."}
+    {"id": "it_never_misses", "label": "It never misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "There is no accuracy roll."},
+    {"id": "it_rolls_for_accuracy_like", "label": "It rolls for accuracy like a normal move", "sets": ["gen2"], "works": true, "detail": "Accuracy and evasion stages apply."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3230,8 +3193,8 @@
    "question": "Does Bide's release hit Ghost types?",
    "category": "Bide",
    "options": [
-    {"id": "yes_type_is_ignored", "label": "Yes, type is ignored", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The type chart is not consulted at all."},
-    {"id": "no_ghosts_are_immune", "label": "No, Ghosts are immune", "sets": ["gen2", "modern"], "detail": "The release counts as a Normal move for immunity; resistances do not change its damage."}
+    {"id": "yes_type_is_ignored", "label": "Yes, type is ignored", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The type chart is not consulted at all."},
+    {"id": "no_ghosts_are_immune", "label": "No, Ghosts are immune", "sets": ["gen2", "modern"], "works": true, "detail": "The release counts as a Normal move for immunity; resistances do not change its damage."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3242,8 +3205,8 @@
    "question": "What does Bide store on a turn in which the opponent deals no damage?",
    "category": "Bide",
    "options": [
-    {"id": "the_last_damage_again", "label": "The last damage again, unless something reset it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "One hit can be stored several times. What resets the last damage is a rule of its own."},
-    {"id": "nothing", "label": "Nothing", "sets": ["gen2", "modern"], "detail": "Damage is stored only when a hit lands."}
+    {"id": "the_last_damage_again", "label": "The last damage again, unless something reset it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "works": true, "detail": "One hit can be stored several times. What resets the last damage is a rule of its own."},
+    {"id": "nothing", "label": "Nothing", "sets": ["gen2", "modern"], "works": true, "detail": "Damage is stored only when a hit lands."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3254,8 +3217,8 @@
    "question": "Does Bide act before moves with normal priority?",
    "category": "Bide",
    "options": [
-    {"id": "no_normal_priority", "label": "No, normal priority", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Speed decides."},
-    {"id": "yes_priority_1", "label": "Yes, priority +1", "sets": ["modern"], "detail": "On the turn of use, the storing turn and the release."}
+    {"id": "no_normal_priority", "label": "No, normal priority", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Speed decides."},
+    {"id": "yes_priority_1", "label": "Yes, priority +1", "sets": ["modern"], "works": true, "detail": "On the turn of use, the storing turn and the release."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_DetermineMoveOrder"
   },
@@ -3266,8 +3229,8 @@
    "question": "Can the user of Bide switch out while it is storing?",
    "category": "Bide",
    "options": [
-    {"id": "yes_but_it_cannot_choose_another", "label": "Yes, but it cannot choose another move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The battle menu opens and choosing to fight continues Bide. Where items exist they may be used too; the counter waits on such a turn. Switching loses the stored damage. In Yellow a COM trainer can neither switch nor use an item during Bide."},
-    {"id": "no_it_is_locked_in", "label": "No, it is locked in", "sets": ["modern"], "detail": "The user can neither switch nor choose another move."}
+    {"id": "yes_but_it_cannot_choose_another", "label": "Yes, but it cannot choose another move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "The battle menu opens and choosing to fight continues Bide. Where items exist they may be used too; the counter waits on such a turn. Switching loses the stored damage. In Yellow a COM trainer can neither switch nor use an item during Bide."},
+    {"id": "no_it_is_locked_in", "label": "No, it is locked in", "sets": ["modern"], "works": true, "detail": "The user can neither switch nor choose another move."}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3278,8 +3241,8 @@
    "question": "Which lost turns make the user lose its stored energy?",
    "category": "Bide",
    "options": [
-    {"id": "full_paralysis_or_a_confusion_self", "label": "Full paralysis or a confusion self-hit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep, freeze, flinching and being held only pause Bide. Switching out ends it."},
-    {"id": "any_lost_turn_including_sleep_freeze", "label": "Any lost turn, including sleep, freeze and flinching", "sets": ["gen2", "modern"], "detail": "Bide ends and the stored damage is lost. In Gen 2 switching out ends it as well."}
+    {"id": "full_paralysis_or_a_confusion_self", "label": "Full paralysis or a confusion self-hit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Sleep, freeze, flinching and being held only pause Bide. Switching out ends it."},
+    {"id": "any_lost_turn_including_sleep_freeze", "label": "Any lost turn, including sleep, freeze and flinching", "sets": ["gen2", "modern"], "works": true, "detail": "Bide ends and the stored damage is lost. In Gen 2 switching out ends it as well."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3290,8 +3253,8 @@
    "question": "What does Bide add up while it is storing energy?",
    "category": "Bide",
    "options": [
-    {"id": "the_last_damage_dealt_in_battle", "label": "The last damage dealt in battle, by anyone", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "On each of its storing turns the user adds the shared last-damage value, whatever caused it: its own earlier hit or a confusion self-hit can count. The release does twice the total and fails if it is 0."},
-    {"id": "only_damage_from_attacks_it_received", "label": "Only damage from attacks it received", "sets": ["gen2", "modern"], "detail": "The user has its own running total. Poison, burn, recoil and confusion damage do not count. The release does twice the total and fails if it is 0. Gen 2 caps the total at 65535."}
+    {"id": "the_last_damage_dealt_in_battle", "label": "The last damage dealt in battle, by anyone", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "On each of its storing turns the user adds the shared last-damage value, whatever caused it: its own earlier hit or a confusion self-hit can count. The release does twice the total and fails if it is 0."},
+    {"id": "only_damage_from_attacks_it_received", "label": "Only damage from attacks it received", "sets": ["gen2", "modern"], "works": true, "detail": "The user has its own running total. Poison, burn, recoil and confusion damage do not count. The release does twice the total and fails if it is 0. Gen 2 caps the total at 65535."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct",
    "note": "The Game Boy games add in 16 bits without a cap."
@@ -3303,9 +3266,9 @@
    "question": "What happens to the stored damage when the opposing Pokémon faints?",
    "category": "Bide",
    "options": [
-    {"id": "reset_but_the_player_keeps", "label": "Reset, but the player keeps the remainder below 256", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Only the upper byte of the player's total is cleared, so total modulo 256 is still released. For the COM both bytes are cleared."},
-    {"id": "reset_to_0_for_either_side", "label": "Reset to 0 for either side", "sets": ["stadium0", "stadium1"], "detail": "The survivor's whole total is cleared."},
-    {"id": "kept_in_full", "label": "Kept in full", "sets": ["gen2", "modern"], "detail": "The total is kept and can be released on the replacement."}
+    {"id": "reset_but_the_player_keeps", "label": "Reset, but the player keeps the remainder below 256", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "works": true, "detail": "Only the upper byte of the player's total is cleared, so total modulo 256 is still released. For the COM both bytes are cleared."},
+    {"id": "reset_to_0_for_either_side", "label": "Reset to 0 for either side", "sets": ["stadium0", "stadium1"], "works": true, "detail": "The survivor's whole total is cleared."},
+    {"id": "kept_in_full", "label": "Kept in full", "sets": ["gen2", "modern"], "works": true, "detail": "The total is kept and can be released on the replacement."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_HandleFaint"
   },
@@ -3316,8 +3279,8 @@
    "question": "How much of a draining move's damage does Bide store?",
    "category": "Bide",
    "options": [
-    {"id": "half_of_it", "label": "Half of it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The draining step halves the shared damage value (minimum 1) before Bide reads it."},
-    {"id": "all_of_it", "label": "All of it", "sets": ["gen2", "modern"], "detail": "The full damage of the hit is stored."}
+    {"id": "half_of_it", "label": "Half of it", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The draining step halves the shared damage value (minimum 1) before Bide reads it."},
+    {"id": "all_of_it", "label": "All of it", "sets": ["gen2", "modern"], "works": true, "detail": "The full damage of the hit is stored."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_DrainHP; battle_engine_mechanics.c:Battle_CheckMonCanAct"
   },
@@ -3328,9 +3291,9 @@
    "question": "Can the low-HP alarm sound change battle data when the player's Pokémon faints?",
    "category": "Bide",
    "options": [
-    {"id": "yes_bide_total_32896_status_byte", "label": "Yes: Bide total 32896, status byte 128", "sets": ["jp_rg", "intl_rb"], "detail": "If the alarm was sounding, a leftover sound value ($80) is written instead of 0 into both bytes of the enemy's Bide total ($8080) and into the fainted Pokémon's status."},
-    {"id": "yes_bide_total_65535_status_byte", "label": "Yes: Bide total 65535, status byte 255", "sets": ["kep"], "detail": "Same mistake with a different leftover value ($FF)."},
-    {"id": "no", "label": "No", "sets": ["yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "Yellow clears the value first. The other engines keep sound and battle data apart."}
+    {"id": "yes_bide_total_32896_status_byte", "label": "Yes: Bide total 32896, status byte 128", "sets": ["jp_rg", "intl_rb"], "works": true, "detail": "If the alarm was sounding, a leftover sound value ($80) is written instead of 0 into both bytes of the enemy's Bide total ($8080) and into the fainted Pokémon's status."},
+    {"id": "yes_bide_total_65535_status_byte", "label": "Yes: Bide total 65535, status byte 255", "sets": ["kep"], "works": true, "detail": "Same mistake with a different leftover value ($FF)."},
+    {"id": "no", "label": "No", "sets": ["yellow", "stadium0", "stadium1", "gen2", "modern"], "works": true, "detail": "Yellow clears the value first. The other engines keep sound and battle data apart."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_HandleFaint",
    "note": "Fixed only in international Yellow; all four revisions of Japanese Yellow still have the error."
@@ -3366,8 +3329,8 @@
    "question": "Can Counter return the damage a confused foe dealt to itself?",
    "category": "Counter",
    "options": [
-    {"id": "yes_for_twice_the_self_hit", "label": "Yes, for twice the self-hit damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The self-hit leaves power 40, type Normal and its damage in the values Counter reads, so every test passes. It fails only if the foe had chosen Counter itself."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Gen 2 zeroes the damage value after a confusion self-hit. Gen 9 records only hits dealt by a foe."}
+    {"id": "yes_for_twice_the_self_hit", "label": "Yes, for twice the self-hit damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The self-hit leaves power 40, type Normal and its damage in the values Counter reads, so every test passes. It fails only if the foe had chosen Counter itself."},
+    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "works": true, "detail": "Gen 2 zeroes the damage value after a confusion self-hit. Gen 9 records only hits dealt by a foe."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3378,8 +3341,8 @@
    "question": "Does Counter damage Ghost types?",
    "category": "Counter",
    "options": [
-    {"id": "yes_it_ignores_the_type_chart", "label": "Yes, it ignores the type chart", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Damage is twice the recorded value and no type step follows."},
-    {"id": "no_ghost_types_are_immune", "label": "No, Ghost types are immune", "sets": ["gen2", "modern"], "detail": "Gen 2 tests the target against a Normal attack and Foresight lifts the immunity. Gen 9 applies the Fighting immunity."}
+    {"id": "yes_it_ignores_the_type_chart", "label": "Yes, it ignores the type chart", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Damage is twice the recorded value and no type step follows."},
+    {"id": "no_ghost_types_are_immune", "label": "No, Ghost types are immune", "sets": ["gen2", "modern"], "works": true, "detail": "Gen 2 tests the target against a Normal attack and Foresight lifts the immunity. Gen 9 applies the Fighting immunity."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3390,8 +3353,8 @@
    "question": "Can Counter return the damage of Night Shade?",
    "category": "Counter",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Gen 1 stores Night Shade as a Ghost move, and the Game Boy games also give it power 0. In Gen 9 it is a special move."},
-    {"id": "yes", "label": "Yes", "sets": ["gen2"], "detail": "Ghost counts as a physical type and the stored power is 1."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "Gen 1 stores Night Shade as a Ghost move, and the Game Boy games also give it power 0. In Gen 9 it is a special move."},
+    {"id": "yes", "label": "Yes", "sets": ["gen2"], "works": true, "detail": "Ghost counts as a physical type and the stored power is 1."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3402,8 +3365,8 @@
    "question": "Can Counter return the 20 damage of SonicBoom?",
    "category": "Counter",
    "options": [
-    {"id": "yes_for_40_damage", "label": "Yes, for 40 damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "SonicBoom is Normal (a physical type in Gen 2) and has stored power above 0."},
-    {"id": "no", "label": "No", "sets": ["modern"], "detail": "SonicBoom is a special move in Gen 9."}
+    {"id": "yes_for_40_damage", "label": "Yes, for 40 damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "SonicBoom is Normal (a physical type in Gen 2) and has stored power above 0."},
+    {"id": "no", "label": "No", "sets": ["modern"], "works": true, "detail": "SonicBoom is a special move in Gen 9."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3414,8 +3377,8 @@
    "question": "Does Counter accept old damage when the foe did not attack this turn?",
    "category": "Counter",
    "options": [
-    {"id": "yes", "label": "Yes, any leftover damage counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "Counter doubles one damage value shared by both sides and tests the power and type of the foe's loaded move. What resets the last damage is a rule of its own."},
-    {"id": "no_only_damage_taken", "label": "No, only damage taken in the same turn", "sets": ["gen2", "modern"], "detail": "Gen 2 also needs the user to act second and the foe's recorded last move to be a physical move other than Counter. Gen 9 returns twice the last physical hit of the turn, or 1 if that hit did 0."}
+    {"id": "yes", "label": "Yes, any leftover damage counts", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "works": true, "detail": "Counter doubles one damage value shared by both sides and tests the power and type of the foe's loaded move. What resets the last damage is a rule of its own."},
+    {"id": "no_only_damage_taken", "label": "No, only damage taken in the same turn", "sets": ["gen2", "modern"], "works": true, "detail": "Gen 2 also needs the user to act second and the foe's recorded last move to be a physical move other than Counter. Gen 9 returns twice the last physical hit of the turn, or 1 if that hit did 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3426,8 +3389,8 @@
    "question": "Can Counter return damage from a move that Metronome or Mirror Move called?",
    "category": "Counter",
    "options": [
-    {"id": "yes_the_called_move_is_judged", "label": "Yes, the called move is judged", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "The called move replaces the caller in the data Counter reads; in Gen 9 any physical hit counts however it was called."},
-    {"id": "no_counter_fails", "label": "No, Counter fails", "sets": ["gen2"], "detail": "Metronome and Mirror Move clear the user's last-move record and the called move is not recorded."}
+    {"id": "yes_the_called_move_is_judged", "label": "Yes, the called move is judged", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "The called move replaces the caller in the data Counter reads; in Gen 9 any physical hit counts however it was called."},
+    {"id": "no_counter_fails", "label": "No, Counter fails", "sets": ["gen2"], "works": true, "detail": "Metronome and Mirror Move clear the user's last-move record and the called move is not recorded."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3438,8 +3401,8 @@
    "question": "Does Counter miss a target that is in the air or underground?",
    "category": "Counter",
    "options": [
-    {"id": "yes_it_misses", "label": "Yes, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Counter runs the normal hit test. A Substitute absorbs the returned damage."},
-    {"id": "no_it_hits_anyway", "label": "No, it hits anyway", "sets": ["gen2"], "detail": "Counter has no hit test at all. A Substitute still absorbs the damage."}
+    {"id": "yes_it_misses", "label": "Yes, it misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "Counter runs the normal hit test. A Substitute absorbs the returned damage."},
+    {"id": "no_it_hits_anyway", "label": "No, it hits anyway", "sets": ["gen2"], "works": true, "detail": "Counter has no hit test at all. A Substitute still absorbs the damage."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -3450,8 +3413,8 @@
    "question": "When a drain move is countered, is the full or the halved damage doubled?",
    "category": "Counter",
    "options": [
-    {"id": "the_halved_value_so_counter_returns", "label": "The halved value, so Counter returns the damage taken", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The drain halves the shared damage value in place (minimum 1) and Counter doubles that. No drain move is Normal or Fighting, so this shows only if a drain move is retyped or if Counter accepts more types."},
-    {"id": "the_full_hp_lost_doubled", "label": "The full HP lost, doubled", "sets": ["gen2", "modern"], "detail": "Healing does not change the damage value. Leech Life is the drain move that qualifies: Bug is a physical type in Gen 2 and the move is physical in Gen 9."}
+    {"id": "the_halved_value_so_counter_returns", "label": "The halved value, so Counter returns the damage taken", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The drain halves the shared damage value in place (minimum 1) and Counter doubles that. No drain move is Normal or Fighting, so this shows only if a drain move is retyped or if Counter accepts more types."},
+    {"id": "the_full_hp_lost_doubled", "label": "The full HP lost, doubled", "sets": ["gen2", "modern"], "works": true, "detail": "Healing does not change the damage value. Leech Life is the drain move that qualifies: Bug is a physical type in Gen 2 and the move is physical in Gen 9."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_DrainHP; battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3462,8 +3425,8 @@
    "question": "Which one-hit KO moves can be countered by a Pokémon that survives them?",
    "category": "Counter",
    "options": [
-    {"id": "guillotine_and_horn_drill_if", "label": "Guillotine and Horn Drill, if a Substitute took the hit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Both are Normal with stored power 1. The user can only survive behind a Substitute, and the uncapped damage value makes the returned hit lethal. Fissure is Ground and fails."},
-    {"id": "none", "label": "None", "sets": ["gen2", "modern"], "detail": "The user has fainted, and a hit absorbed by a Substitute does not arm Counter."}
+    {"id": "guillotine_and_horn_drill_if", "label": "Guillotine and Horn Drill, if a Substitute took the hit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Both are Normal with stored power 1. The user can only survive behind a Substitute, and the uncapped damage value makes the returned hit lethal. Fissure is Ground and fails."},
+    {"id": "none", "label": "None", "sets": ["gen2", "modern"], "works": true, "detail": "The user has fainted, and a hit absorbed by a Substitute does not arm Counter."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3474,8 +3437,8 @@
    "question": "Can the damage Bide releases be countered?",
    "category": "Counter",
    "options": [
-    {"id": "yes_doubled", "label": "Yes, doubled", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Gen 1 sets Bide to power 1 when it releases and its type is Normal. In Gen 9 the release counts as a physical hit."},
-    {"id": "no", "label": "No", "sets": ["gen2"], "detail": "Counter looks up the stored power of Bide, which is 0."}
+    {"id": "yes_doubled", "label": "Yes, doubled", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "Gen 1 sets Bide to power 1 when it releases and its type is Normal. In Gen 9 the release counts as a physical hit."},
+    {"id": "no", "label": "No", "sets": ["gen2"], "works": true, "detail": "Counter looks up the stored power of Bide, which is 0."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
   },
@@ -3500,8 +3463,8 @@
    "question": "Can Counter double damage that the Counter user itself caused?",
    "category": "Counter",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The damage value is shared, so damage the user dealt on an earlier turn is returned if the foe has not overwritten it and its loaded move qualifies. Poison, burn, Leech Seed and recoil never write the value. In Stadium 1 it survives fewer events."},
-    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "detail": "Gen 2 zeroes the value each turn and Gen 9 records only a foe's hits."}
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The damage value is shared, so damage the user dealt on an earlier turn is returned if the foe has not overwritten it and its loaded move qualifies. Poison, burn, Leech Seed and recoil never write the value. In Stadium 1 it survives fewer events."},
+    {"id": "no", "label": "No", "sets": ["gen2", "modern"], "works": true, "detail": "Gen 2 zeroes the value each turn and Gen 9 records only a foe's hits."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter",
    "note": "Returning the 1 HP crash damage of the foe's Jump Kick is covered by move.crash_then_counter."
@@ -3513,8 +3476,8 @@
    "question": "When in the turn does Counter act?",
    "category": "Counter",
    "options": [
-    {"id": "priority_1", "label": "Priority -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Counter goes after every ordinary move. In Gen 2 Roar and Whirlwind share its bracket, so Speed decides between them."},
-    {"id": "priority_5", "label": "Priority -5", "sets": ["modern"], "detail": "Only Roar, Whirlwind and Teleport (all -6) come later among the first 165 moves."}
+    {"id": "priority_1", "label": "Priority -1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Counter goes after every ordinary move. In Gen 2 Roar and Whirlwind share its bracket, so Speed decides between them."},
+    {"id": "priority_5", "label": "Priority -5", "sets": ["modern"], "works": true, "detail": "Only Roar, Whirlwind and Teleport (all -6) come later among the first 165 moves."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_DetermineMoveOrder",
    "note": "If both sides pick Counter the turn order hardly matters, since Counter cannot counter Counter in Gen 1 and 2."
@@ -3526,23 +3489,11 @@
    "question": "If the COM's Pokémon could not act, which of its moves does the player's Counter look at?",
    "category": "Counter",
    "options": [
-    {"id": "the_last_move_the_com_looked", "label": "The last move the COM looked at while choosing", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The COM copies each move it evaluates into its own current-move data. If sleep, freeze or paralysis then stops it, the real move is never reloaded, so Counter tests the power and type of the last evaluated slot together with the old damage value. In Red/Green, Red/Blue and Yellow the first scoring layer scans only when the player has a status and the third always scans; in the Kanto Expansion Pak the first layer always scans and the third can stop early. Wild Pokémon do not scan."},
-    {"id": "the_last_move_the_foe_really", "label": "The last move the foe really executed", "sets": ["stadium0", "stadium1"], "detail": "The COM evaluates moves in separate copies. A Pokémon that could not act keeps the power and type of its previous executed move, or power 40 Normal after a confusion self-hit."},
-    {"id": "irrelevant_counter_fails_if_the_foe", "label": "Irrelevant: Counter fails if the foe did not hit this turn", "sets": ["gen2", "modern"], "detail": "Gen 2 zeroes the damage value at the start of the turn and on every blocked action. Gen 9 needs a physical hit in the same turn."}
+    {"id": "the_last_move_the_com_looked", "label": "The last move the COM looked at while choosing", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "works": true, "detail": "The COM copies each move it evaluates into its own current-move data. If sleep, freeze or paralysis then stops it, the real move is never reloaded, so Counter tests the power and type of the last evaluated slot together with the old damage value. In Red/Green, Red/Blue and Yellow the first scoring layer scans only when the player has a status and the third always scans; in the Kanto Expansion Pak the first layer always scans and the third can stop early. Wild Pokémon do not scan."},
+    {"id": "the_last_move_the_foe_really", "label": "The last move the foe really executed", "sets": ["stadium0", "stadium1"], "works": true, "detail": "The COM evaluates moves in separate copies. A Pokémon that could not act keeps the power and type of its previous executed move, or power 40 Normal after a confusion self-hit."},
+    {"id": "irrelevant_counter_fails_if_the_foe", "label": "Irrelevant: Counter fails if the foe did not hit this turn", "sets": ["gen2", "modern"], "works": true, "detail": "Gen 2 zeroes the damage value at the start of the turn and on every blocked action. Gen 9 needs a physical hit in the same turn."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter"
-  },
-  {
-   "id": "counter.hover_updates",
-   "level": "edgecase",
-   "title": "Menu cursor changes what Counter sees",
-   "question": "Does highlighting a move without choosing it change what the foe's Counter reads?",
-   "category": "Counter",
-   "options": [
-    {"id": "yes_the_last_highlighted_move", "label": "Yes, the last highlighted move is what Counter reads", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Moving the cursor loads the id, power and type of the highlighted move. If the player then switches or uses an item, the foe's Counter tests that highlighted move together with the old damage value. In link battles this can desynchronise the two consoles."},
-    {"id": "no_only_a_move_that_runs", "label": "No, only a move that runs counts", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The menu changes nothing but the cursor; move data is loaded when the action runs."}
-   ],
-   "impl": "battle_engine_action_selection.c:BattleScene_CommitSelectedMoveAction; battle_engine_mechanics.c:Battle_Effect_Counter"
   },
   {
    "id": "ohko.accuracy",
@@ -3551,9 +3502,9 @@
    "question": "What is the hit chance of Guillotine, Horn Drill and Fissure?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "30_76_in_256_whatever", "label": "30%, whatever the levels", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The accuracy byte is 76, then changed by accuracy and evasion stages. X Accuracy makes the move certain on the Game Boy if the Speed condition is met."},
-    {"id": "76_2_per_level_of_advantage", "label": "30%, more for each level of advantage", "sets": ["gen2"], "detail": "2 more out of 256 per level, up to 255, and then run through the ordinary accuracy routine, stages included."},
-    {"id": "30_1_per_level_of_advantage", "label": "30% + 1% per level of advantage", "sets": ["modern"], "detail": "Accuracy and evasion stages are ignored."}
+    {"id": "30_76_in_256_whatever", "label": "30%, whatever the levels", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The accuracy byte is 76, then changed by accuracy and evasion stages. X Accuracy makes the move certain on the Game Boy if the Speed condition is met."},
+    {"id": "76_2_per_level_of_advantage", "label": "30%, more for each level of advantage", "sets": ["gen2"], "works": true, "detail": "2 more out of 256 per level, up to 255, and then run through the ordinary accuracy routine, stages included."},
+    {"id": "30_1_per_level_of_advantage", "label": "30% + 1% per level of advantage", "sets": ["modern"], "works": true, "detail": "Accuracy and evasion stages are ignored."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
   },
@@ -3564,8 +3515,8 @@
    "question": "When does a one-hit KO move fail outright?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "when_the_user_is_slower_than", "label": "When the user is slower than the target", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Current Speeds are compared, with stages and paralysis included. Equal Speed works and level does not matter. X Accuracy does not bypass this test."},
-    {"id": "when_the_targets_level_is_higher", "label": "When the target's level is higher", "sets": ["gen2", "modern"], "detail": "Speed does not matter and an equal level works."}
+    {"id": "when_the_user_is_slower_than", "label": "When the user is slower than the target", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Current Speeds are compared, with stages and paralysis included. Equal Speed works and level does not matter. X Accuracy does not bypass this test."},
+    {"id": "when_the_targets_level_is_higher", "label": "When the target's level is higher", "sets": ["gen2", "modern"], "works": true, "detail": "Speed does not matter and an equal level works."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_OHKO"
   },
@@ -3666,8 +3617,8 @@
    "question": "Is the damage of a one-hit KO move changed by type bonus, resistance and the random factor?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "yes_65535_is_modified_in_16", "label": "Yes, 65535 is modified in 16 bits", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The same-type bonus wraps 65535 to 32766, then the type chart and the random factor apply. The result is always far above any HP and an immunity still gives 0, so the player cannot see it."},
-    {"id": "no_a_fixed_lethal_amount", "label": "No, a fixed lethal amount", "sets": ["gen2", "modern"], "detail": "Gen 2 deals 65535 and Gen 9 the target's maximum HP, with no modifier."}
+    {"id": "yes_65535_is_modified_in_16", "label": "Yes, 65535 is modified in 16 bits", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The same-type bonus wraps 65535 to 32766, then the type chart and the random factor apply. The result is always far above any HP and an immunity still gives 0, so the player cannot see it."},
+    {"id": "no_a_fixed_lethal_amount", "label": "No, a fixed lethal amount", "sets": ["gen2", "modern"], "works": true, "detail": "Gen 2 deals 65535 and Gen 9 the target's maximum HP, with no modifier."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_OHKO; battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB"
   },
@@ -3693,8 +3644,8 @@
    "question": "How much of the damage does Double-Edge return to its user?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "one_quarter", "label": "One quarter", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "A quarter of the damage dealt."},
-    {"id": "one_third_33", "label": "One third (33%)", "sets": ["modern"], "detail": "33/100 of the damage dealt."}
+    {"id": "one_quarter", "label": "One quarter", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "A quarter of the damage dealt."},
+    {"id": "one_third_33", "label": "One third (33%)", "sets": ["modern"], "works": true, "detail": "33/100 of the damage dealt."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Recoil"
   },
@@ -3705,9 +3656,9 @@
    "question": "How much does a missed Jump Kick or Hi Jump Kick hurt its user?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "always_1_hp", "label": "Always 1 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The code divides the damage by 8, but the miss has already set it to 0, so the minimum of 1 applies."},
-    {"id": "an_eighth_of_the_damage", "label": "An eighth of the damage it would have done", "sets": ["gen2"], "detail": "Rounded down, minimum 1, at most the user's remaining HP. It can knock the user out."},
-    {"id": "half_the_users_maximum_hp", "label": "Half the user's maximum HP", "sets": ["modern"], "detail": "Rounded down, whatever caused the failure."}
+    {"id": "always_1_hp", "label": "Always 1 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The code divides the damage by 8, but the miss has already set it to 0, so the minimum of 1 applies."},
+    {"id": "an_eighth_of_the_damage", "label": "An eighth of the damage it would have done", "sets": ["gen2"], "works": true, "detail": "Rounded down, minimum 1, at most the user's remaining HP. It can knock the user out."},
+    {"id": "half_the_users_maximum_hp", "label": "Half the user's maximum HP", "sets": ["modern"], "works": true, "detail": "Rounded down, whatever caused the failure."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil",
    "note": "Which Substitute takes the crash damage is decided by sub.crash_and_confusion_damage."
@@ -3719,9 +3670,9 @@
    "question": "Is recoil taken when the hit knocks out the target?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "yes_always", "label": "Yes, always", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "detail": "On the Game Boy recoil runs before the faint check, so both Pokémon can go down together. In Gen 9, if both were the last Pokémon, the attacker wins."},
-    {"id": "no_a_knockout_cancels_recoil", "label": "No, a knockout cancels recoil", "sets": ["stadium0", "stadium1"], "detail": "The recoil is computed but only applied in a later step that is skipped when the target has fainted. Struggle is included."},
-    {"id": "yes_except_on_the_knockout", "label": "Yes, except on the knockout that wins the battle", "sets": ["gen2"], "detail": "Recoil is skipped when the target's side has no healthy Pokémon left, which prevents a draw."}
+    {"id": "yes_always", "label": "Yes, always", "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"], "works": true, "detail": "On the Game Boy recoil runs before the faint check, so both Pokémon can go down together. In Gen 9, if both were the last Pokémon, the attacker wins."},
+    {"id": "no_a_knockout_cancels_recoil", "label": "No, a knockout cancels recoil", "sets": ["stadium0", "stadium1"], "works": true, "detail": "The recoil is computed but only applied in a later step that is skipped when the target has fainted. Struggle is included."},
+    {"id": "yes_except_on_the_knockout", "label": "Yes, except on the knockout that wins the battle", "sets": ["gen2"], "works": true, "detail": "Recoil is skipped when the target's side has no healthy Pokémon left, which prevents a draw."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Recoil",
    "note": "Pokémon Crystal always applies recoil, so the last option is specific to Stadium 2."
@@ -3733,9 +3684,9 @@
    "question": "How much HP does Struggle cost its user?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "half_the_damage_dealt", "label": "Half the damage dealt", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Rounded down, minimum 1."},
-    {"id": "a_quarter_of_the_damage_dealt", "label": "A quarter of the damage dealt", "sets": ["gen2"], "detail": "Rounded down, minimum 1."},
-    {"id": "a_quarter_of_the_users_maximum", "label": "A quarter of the user's maximum HP", "sets": ["modern"], "detail": "Rounded to the nearest, whatever the damage was."}
+    {"id": "half_the_damage_dealt", "label": "Half the damage dealt", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Rounded down, minimum 1."},
+    {"id": "a_quarter_of_the_damage_dealt", "label": "A quarter of the damage dealt", "sets": ["gen2"], "works": true, "detail": "Rounded down, minimum 1."},
+    {"id": "a_quarter_of_the_users_maximum", "label": "A quarter of the user's maximum HP", "sets": ["modern"], "works": true, "detail": "Rounded to the nearest, whatever the damage was."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Recoil"
   },
@@ -3746,8 +3697,8 @@
    "question": "Does the user crash when the target is immune to the kick?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "An immune target is treated like any other failure."},
-    {"id": "no", "label": "No", "sets": ["gen2"], "detail": "The crash step requires a type multiplier above 0. Protect, Fly and Dig still cause a crash."}
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "An immune target is treated like any other failure."},
+    {"id": "no", "label": "No", "sets": ["gen2"], "works": true, "detail": "The crash step requires a type multiplier above 0. Protect, Fly and Dig still cause a crash."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
   },
@@ -3758,9 +3709,9 @@
    "question": "How much recoil does the user take when the target has a Substitute?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "from_the_full_computed_damage_none", "label": "From the full computed damage; none if it breaks", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The damage is not cut to the Substitute's HP, so the recoil can exceed the usual fraction of what the Substitute had. A hit that breaks the Substitute gives no recoil."},
-    {"id": "always_1_hp", "label": "Always 1 HP", "sets": ["gen2"], "detail": "A Substitute hit sets the damage value to 0 and recoil has a minimum of 1."},
-    {"id": "from_the_hp_the_substitute_really", "label": "From the HP the Substitute really lost", "sets": ["modern"], "detail": "Capped at the Substitute's remaining HP, and also taken when it breaks. Struggle takes its usual quarter of maximum HP."}
+    {"id": "from_the_full_computed_damage_none", "label": "From the full computed damage; none if it breaks", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The damage is not cut to the Substitute's HP, so the recoil can exceed the usual fraction of what the Substitute had. A hit that breaks the Substitute gives no recoil."},
+    {"id": "always_1_hp", "label": "Always 1 HP", "sets": ["gen2"], "works": true, "detail": "A Substitute hit sets the damage value to 0 and recoil has a minimum of 1."},
+    {"id": "from_the_hp_the_substitute_really", "label": "From the HP the Substitute really lost", "sets": ["modern"], "works": true, "detail": "Capped at the Substitute's remaining HP, and also taken when it breaks. Struggle takes its usual quarter of maximum HP."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage; battle_engine_move_mechanics.c:BattleEffect_Recoil"
   },
@@ -3771,8 +3722,8 @@
    "question": "What does a drain move heal when it did only 1 damage?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "1_hp", "label": "1 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "Gen 1 raises a halved value of 0 to 1 and also stores that 1 as the last damage. In Gen 9 the half rounds up."},
-    {"id": "1_hp_but_nothing_for_dream", "label": "1 HP, but nothing for Dream Eater", "sets": ["gen2"], "detail": "Dream Eater has its own routine without a minimum. The last damage value is not changed."}
+    {"id": "1_hp", "label": "1 HP", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "works": true, "detail": "Gen 1 raises a halved value of 0 to 1 and also stores that 1 as the last damage. In Gen 9 the half rounds up."},
+    {"id": "1_hp_but_nothing_for_dream", "label": "1 HP, but nothing for Dream Eater", "sets": ["gen2"], "works": true, "detail": "Dream Eater has its own routine without a minimum. The last damage value is not changed."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_DrainHP"
   },
@@ -3783,8 +3734,8 @@
    "question": "How much do Absorb, Mega Drain, Leech Life and Dream Eater heal?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "half_the_damage_rounded_down", "label": "Half the damage, rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Capped at maximum HP."},
-    {"id": "half_the_damage_rounded", "label": "Half the damage, rounded to the nearest", "sets": ["modern"], "detail": "An odd amount rounds up, so 5 damage heals 3."}
+    {"id": "half_the_damage_rounded_down", "label": "Half the damage, rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Capped at maximum HP."},
+    {"id": "half_the_damage_rounded", "label": "Half the damage, rounded to the nearest", "sets": ["modern"], "works": true, "detail": "An odd amount rounds up, so 5 damage heals 3."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_DrainHP"
   },
@@ -3795,8 +3746,8 @@
    "question": "How is a fractional recoil amount rounded?",
    "category": "Recoil, crash and drain",
    "options": [
-    {"id": "down_minimum_1", "label": "Down, minimum 1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "floor(damage / 4), raised to 1."},
-    {"id": "to_the_nearest_half_up_minimum", "label": "To the nearest, half up, minimum 1", "sets": ["modern"], "detail": "For example 2.5 becomes 3."}
+    {"id": "down_minimum_1", "label": "Down, minimum 1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "floor(damage / 4), raised to 1."},
+    {"id": "to_the_nearest_half_up_minimum", "label": "To the nearest, half up, minimum 1", "sets": ["modern"], "works": true, "detail": "For example 2.5 becomes 3."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Recoil"
   },
@@ -3807,8 +3758,8 @@
    "question": "When does a Pokémon that used Rest wake up?",
    "category": "Healing",
    "options": [
-    {"id": "awake_on_the_second_turn", "label": "Awake on the second turn, but that turn is lost too", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Sleep counter 2. The first turn is spent asleep, on the second the Pokémon wakes without acting, and it acts on the third. It is no longer asleep for the rest of the second turn, so Dream Eater fails and it can get a new status."},
-    {"id": "asleep_for_two_turns_wakes", "label": "Asleep for two turns, wakes and acts on the third", "sets": ["gen2", "modern"], "detail": "Sleep counter 3. The Pokémon is asleep through both lost turns."}
+    {"id": "awake_on_the_second_turn", "label": "Awake on the second turn, but that turn is lost too", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "Sleep counter 2. The first turn is spent asleep, on the second the Pokémon wakes without acting, and it acts on the third. It is no longer asleep for the rest of the second turn, so Dream Eater fails and it can get a new status."},
+    {"id": "asleep_for_two_turns_wakes", "label": "Asleep for two turns, wakes and acts on the third", "sets": ["gen2", "modern"], "works": true, "detail": "Sleep counter 3. The Pokémon is asleep through both lost turns."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Heal",
    "note": "Usable with any other status, which it replaces. What happens to the Toxic flag (psn.toxic_rest_flag) and to stat cuts (heal.rest_no_stat_fix) are separate toggles."
@@ -3844,8 +3795,8 @@
    "question": "How much do Recover and Softboiled heal?",
    "category": "Healing",
    "options": [
-    {"id": "half_of_maximum_hp_rounded_down", "label": "Half of maximum HP, rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Capped at maximum HP."},
-    {"id": "half_of_maximum_hp_rounded_half", "label": "Half of maximum HP, rounded half up", "sets": ["modern"], "detail": "Capped at maximum HP."}
+    {"id": "half_of_maximum_hp_rounded_down", "label": "Half of maximum HP, rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "works": true, "detail": "Capped at maximum HP."},
+    {"id": "half_of_maximum_hp_rounded_half", "label": "Half of maximum HP, rounded half up", "sets": ["modern"], "works": true, "detail": "Capped at maximum HP."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Heal",
    "note": "Rest restores all HP in every version. The PP cut of Recover, Softboiled and Rest to 5 in Gen 9 belongs to pp.table."
@@ -6420,9 +6371,9 @@
    "question": "Is the number of hits announced when a strike knocks out the target?",
    "category": "Messages",
    "options": [
-    {"id": "no_never", "label": "No, never", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The move ends before the text as soon as the target is at 0 HP."},
-    {"id": "only_if_the_last_planned_strike", "label": "Only if the last planned strike does it", "sets": ["gen2"], "detail": "The text belongs to the last planned strike; a knockout by an earlier strike shows no count."},
-    {"id": "yes_with_the_real_number", "label": "Yes, with the real number of hits", "sets": ["modern"], "detail": "The count is always shown."}
+    {"id": "no_never", "label": "No, never", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "works": true, "detail": "The move ends before the text as soon as the target is at 0 HP."},
+    {"id": "only_if_the_last_planned_strike", "label": "Only if the last planned strike does it", "sets": ["gen2"], "works": true, "detail": "The text belongs to the last planned strike; a knockout by an earlier strike shows no count."},
+    {"id": "yes_with_the_real_number", "label": "Yes, with the real number of hits", "sets": ["modern"], "works": true, "detail": "The count is always shown."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },

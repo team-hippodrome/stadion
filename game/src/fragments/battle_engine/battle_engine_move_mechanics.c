@@ -199,6 +199,8 @@ block_9:
         } while (sleep_turns == 0);
         sBattleMoveFailed = 0;
         sBattleTarget->pendingStatusCondition = PortRule_SleepCounter(sBattleTarget, sleep_turns); // PORT: battle rules
+        PortRule_SleptByMove(sBattleTarget, sActivePokemon[!sBattleScene.scene->actingSide]->state.rosterIndex + // PORT: battle rules
+                                                sActivePokemon[!sBattleScene.scene->actingSide]->state.teamMemberIndex * 3);
         PortEnh_SleepClauseSleepLanded(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: (sleep_clause.c)
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x7E, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
@@ -272,16 +274,17 @@ void BattleEffect_Poison(void) {
 
 /* Restore half the dealt damage, at least one HP, for draining moves and Dream Eater. */
 void BattleEffect_DrainHP(void) {
-    sBattleDamage = PortRule_DrainedDamage(sBattleUser, sBattleDamage); // PORT: battle rules
-    sBattleDamage /= 2;
-    if (sBattleDamage == 0) {
-        sBattleDamage = 1;
-    }
+    s32 port_full = PortRule_DrainedDamage(sBattleUser, sBattleDamage); // PORT: battle rules
+    s32 port_heal;
 
-    if (sBattleUser->maxHp < sBattleUser->displayHp + sBattleDamage) {
+    sBattleDamage = PortRule_DrainHalf(port_full); // PORT: battle rules: half, at least 1
+    PortRule_Drained(sBattleTarget, port_full, sBattleDamage); // PORT: battle rules
+    port_heal = PortRule_DrainHeal(sBattleUser, port_full, sBattleDamage); // PORT: battle rules
+
+    if (sBattleUser->maxHp < sBattleUser->displayHp + port_heal) {
         sBattleUser->displayHp = sBattleUser->maxHp;
     } else {
-        sBattleUser->displayHp += sBattleDamage;
+        sBattleUser->displayHp += port_heal;
     }
 
     if (sBattleUser->moveCache.effect == EFFECT_DREAM_EATER) {
@@ -739,6 +742,7 @@ void BattleEffect_Bide(void) {
     sBattleUser->immobilizedReason |= IMMOBILIZED_BIDING;
     sBattleUser->effectCounter = 0;
     sBattleUser->effectTurnsLeft = (PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 1) + 2; // PORT: Showdown replay
+    sBattleUser->effectTurnsLeft = PortRule_BideTurns(sBattleUser->effectTurnsLeft); // PORT: battle rules
     PortRule_BideStarts(sBattleUser); // PORT: battle rules
     if (PortRule_BideErasesTargetsEffect()) { // PORT: battle rules
         sBattleTarget->moveCache.effect = 0;
@@ -785,6 +789,11 @@ void BattleEffect_MultiHit(void) {
                 break;
 
             default:
+                rng = PortRule_StrikeCount(); // PORT: battle rules
+                if (rng != 0) {
+                    sBattleUser->effectTurnsLeft = sBattleUser->effectCounter = rng;
+                    break;
+                }
                 rng = PortReplay_Roll(PORT_REPLAY_ROLL_HITS, Battle_Random()) & 3; // PORT: Showdown replay
                 if (rng >= 2) {
                     rng = PortReplay_Roll(PORT_REPLAY_ROLL_HITS, Battle_Random()) & 3; // PORT: Showdown replay
@@ -832,7 +841,7 @@ void BattleEffect_Flinch(void) {
 void BattleEffect_OHKO(void) {
     sBattleDamage = 0;
     sBattleCritFlag = 0xFF;
-    if ((sBattleUser->modifiedSpeed < sBattleTarget->modifiedSpeed) && (PortReplay_HitCheck() != 0)) { // PORT: Showdown replay
+    if (PortRule_OhkoFails(sBattleUser, sBattleTarget) && (PortReplay_HitCheck() != 0)) { // PORT: battle rules, replay
         sBattleMoveFailed = 1;
         return;
     }
@@ -940,15 +949,8 @@ void BattleEffect_Recoil(void) {
 
     sBattleUser->currentHp = sBattleUser->displayHp;
 
-    if (sBattleUser->moveCache.moveId == STRUGGLE) {
-        recoil_amount = sBattleDamage >> 1;
-    } else {
-        recoil_amount = sBattleDamage >> 2;
-    }
-
-    if (recoil_amount == 0) {
-        recoil_amount += 1;
-    }
+    recoil_amount = PortRule_RecoilDamage(sBattleUser, sBattleDamage); // PORT: battle rules
+    PortRule_RecoilStaged(sBattleTarget); // PORT: battle rules
 
     if (sBattleUser->currentHp < recoil_amount) {
         sBattleUser->currentHp = 0;
@@ -1206,12 +1208,12 @@ void BattleEffect_Haze(void) {
     pokemon_runtime1->disabledMoveState = pokemon_runtime2->disabledMoveState = 0;
     pokemon_runtime1->disabledMove = pokemon_runtime2->disabledMove = 0;
     pokemon_runtime1->immobilizedReason &= ~IMMOBILIZED_CONFUSED;
-    pokemon_runtime1->volatileStatusFlags &=
-        (0x08 | VOLATILE_STATUS_RECHARGE | VOLATILE_STATUS_SUBSTITUTE | VOLATILE_STATUS_RAGE);
+    pokemon_runtime1->volatileStatusFlags &= // PORT: battle rules
+        (PortRule_HazeKeeps() | 0x08 | VOLATILE_STATUS_RECHARGE | VOLATILE_STATUS_SUBSTITUTE | VOLATILE_STATUS_RAGE);
     pokemon_runtime1->uniqueStatusFlags &= UNIQUE_STATUS_TRANSFORM;
     pokemon_runtime2->immobilizedReason &= ~IMMOBILIZED_CONFUSED;
-    pokemon_runtime2->volatileStatusFlags &=
-        (0x08 | VOLATILE_STATUS_RECHARGE | VOLATILE_STATUS_SUBSTITUTE | VOLATILE_STATUS_RAGE);
+    pokemon_runtime2->volatileStatusFlags &= // PORT: battle rules
+        (PortRule_HazeKeeps() | 0x08 | VOLATILE_STATUS_RECHARGE | VOLATILE_STATUS_SUBSTITUTE | VOLATILE_STATUS_RAGE);
     pokemon_runtime2->uniqueStatusFlags &= UNIQUE_STATUS_TRANSFORM;
     sBattleUser->scaleResize = 0;
     sBattleTarget->scaleResize = 0;
@@ -1234,8 +1236,8 @@ void BattleEffect_Heal(void) {
         if (sBattleUser->moveCache.moveId == REST) {
             pending_status_condition = sBattleUser->pendingStatusCondition;
 
-            sBattleUser->pendingStatusCondition = 2;
-            runtime->roster[state->rosterIndex + state->teamMemberIndex * 3] = 2;
+            sBattleUser->pendingStatusCondition = PortRule_RestTurns(sBattleUser, state->rosterIndex + state->teamMemberIndex * 3); // PORT: battle rules
+            runtime->roster[state->rosterIndex + state->teamMemberIndex * 3] = sBattleUser->pendingStatusCondition; // PORT: battle rules
 
             if (pending_status_condition != 0) {
                 if (PortRule_RestEndsBadPoison()) { // PORT: battle rules
@@ -1255,7 +1257,7 @@ void BattleEffect_Heal(void) {
             }
             sBattleUser->displayHp += sBattleUser->maxHp;
         } else {
-            sBattleUser->displayHp += sBattleUser->maxHp / 2;
+            sBattleUser->displayHp += PortRule_RecoverAmount(sBattleUser, sBattleUser->maxHp / 2); // PORT: battle rules
         }
 
         if (sBattleUser->maxHp < sBattleUser->displayHp) {

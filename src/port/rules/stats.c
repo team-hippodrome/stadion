@@ -137,14 +137,14 @@ static void Revise(BattleMon* out, const BattleMon* mon) {
 
 static u16 sSpDef[2]; // of the Pokémon in battle, without stages
 
-static s32 SideOf(const ActivePokemon* pokemon) {
+static s32 PokemonSide(const ActivePokemon* pokemon) {
     return pokemon == sActivePokemon[1];
 }
 
 // A Pokémon comes in with the party's data: what its stats are under these rules
 BattleMon* PortRule_EnteringMon(ActivePokemon* pokemon, BattleMon* mon) {
     static BattleMon revised[2];
-    s32 side = SideOf(pokemon);
+    s32 side = PokemonSide(pokemon);
 
     if (mon->species.id < 1 || mon->species.id > 151) {
         return mon;
@@ -285,7 +285,7 @@ u8 Rules_DefendingStage(const BattleMonRuntime* mon, s32 special) {
 }
 
 void PortRule_SpDefCopied(ActivePokemon* user, ActivePokemon* target) {
-    sSpDef[SideOf(user)] = sSpDef[SideOf(target)];
+    sSpDef[PokemonSide(user)] = sSpDef[PokemonSide(target)];
 }
 
 // Which of the two a move that changes "Special" means: Sp. Atk, Sp. Def or both

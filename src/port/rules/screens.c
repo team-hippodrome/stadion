@@ -10,10 +10,6 @@ static u8 sSide[2];       // the screens of a side that keeps them
 static u8 sFell[2];        // the side's Pokémon fainted, its screens are stored already
 static s32 sRaised[2][2]; // the turn each was put up: Light Screen, Reflect
 
-static s32 SideOf(const BattleMonRuntime* mon) {
-    return mon == &sActivePokemon[1]->state.runtime;
-}
-
 static s32 Sides(void) {
     return RULE_IS(DMG_SCREENS_DURATION_SIDE, THE_WHOLE_SIDE_KEPT_WHEN_SWITCHING);
 }

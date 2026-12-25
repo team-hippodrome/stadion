@@ -19,10 +19,6 @@ void Rules_StatusBattleBegin(void) {
     sThawedSide = 0;
 }
 
-static s32 SideOf(const BattleMonRuntime* mon) {
-    return mon == &sActivePokemon[1]->state.runtime;
-}
-
 static s32 MemberBit(s32 side) {
     ActivePokemonState* state = &sActivePokemon[side]->state;
 
@@ -46,14 +42,14 @@ s32 PortRule_SleepRoll(s32 roll) {
 }
 
 // whether the chosen move is used on the turn the counter reaches 0
-s32 PortRule_WakerMoves(void) {
+s32 Rules_WakerMoves(void) {
     return RULE_IS(SLP_ACT_ON_WAKE, THE_POKEMON_WAKES_UP_AND_MOVES);
 }
 
 // The counter for this many lost turns. A Pokémon that moves as it wakes counts one more.
 s32 PortRule_SleepCounter(BattleMonRuntime* target, s32 lost) {
     s32 side = SideOf(target);
-    s32 counter = lost + PortRule_WakerMoves();
+    s32 counter = lost + Rules_WakerMoves();
 
     sLongSleep[side] &= ~MemberBit(side);
     if (counter > SLEEP_COUNTER_MAX) {
@@ -246,10 +242,6 @@ s32 PortRule_StatusDamage(BattleMonRuntime* mon) {
         shift = RULE_IS(PSN_DAMAGE, 1_8_OF_MAX_HP) ? 3 : 4;
     }
     return AtLeast1(mon->maxHp >> shift);
-}
-
-s32 PortRule_SeedDamage(BattleMonRuntime* mon) {
-    return AtLeast1(mon->maxHp >> 4);
 }
 
 // Confusion

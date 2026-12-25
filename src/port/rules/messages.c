@@ -4,6 +4,7 @@
 // The effectiveness (5, 10, 20) that the texts go by; 0 is "doesn't affect". games_own: from weaknesses and
 // resistances counted together; last_row: the multiplier of the type chart's last matching row.
 s32 PortRule_EffectivenessShown(s32 games_own, s32 last_row, s32 immune_row) {
+    Rules_TypesChecked(immune_row);
     if (immune_row) {
         if (RULE_IS(TYPE_IMMUNE_TEXT_DUAL, ALWAYS_DOESNT_AFFECT)) {
             return 0;

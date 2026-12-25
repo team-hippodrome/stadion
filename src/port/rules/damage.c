@@ -29,10 +29,16 @@ static s32 LastStrike(s32 damage, BattleMonRuntime* foe) {
 }
 
 s32 PortRule_DamageToCounter(s32 damage, BattleMonRuntime* foe) {
+    if (RULE_IS(COUNTER_RETURNS_DRAIN_HALVED, THE_FULL_HP_LOST_DOUBLED)) {
+        damage = Rules_FullDamage(damage);
+    }
     return RULE_IS(MULTI_COUNTER, TWICE_THE_LAST_STRIKE_ONLY) ? LastStrike(damage, foe) : damage;
 }
 
-s32 PortRule_DamageForBide(s32 damage, BattleMonRuntime* foe) {
+s32 Rules_DamageForBide(s32 damage, BattleMonRuntime* foe) {
+    if (RULE_IS(BIDE_COUNTS_OPPONENT_DRAIN_HALVED, ALL_OF_IT)) {
+        damage = Rules_FullDamage(damage);
+    }
     return RULE_IS(BIDE_DAMAGE_ACCOUNTING_MULTI_HIT, ONLY_THE_LAST_STRIKE) ? LastStrike(damage, foe) : damage;
 }
 
