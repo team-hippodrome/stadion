@@ -20,14 +20,14 @@ struct RuleOption {
     uint32_t ruleSets; // the rule sets that have it, a bit each
     const char* label;
     const char* detail;
-    bool Offered() const; // not the answer of a rule set to which the rule means nothing
+    int firstCondition = 0, conditionCount = 0;
     bool In(int ruleSet) const { return (ruleSets >> ruleSet & 1) != 0; }
 };
 
 // how far up the page a rule stands
 enum class RuleLevel { Top, Common, Uncommon, Edgecase };
 
-// a rule matters only while the player has chosen one of these options of another one
+// a rule matters, or an option is there, only while the player has chosen one of these options of another rule
 struct RuleCondition {
     int rule;
     uint32_t options; // a bit each
@@ -50,7 +50,9 @@ std::span<const RuleOption> RuleOptions(int rule);
 std::span<const char* const> RuleChapters();
 bool RuleActive(int rule); // it matters with what is chosen for the others (rules.json "depends_on")
 
-int RuleChoice(int rule); // the option the player has chosen
+bool RuleOptionThere(int rule, int option); // it can be chosen, with what is chosen for the others
+
+int RuleChoice(int rule); // the option the player has chosen, or what stands in for it while it is not there
 void ChooseRuleOption(int rule, int option);
 
 void ChooseRuleSet(int ruleSet);

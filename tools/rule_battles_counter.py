@@ -178,7 +178,8 @@ def rest():
 
 
 BATTLES = {
-    "counter.types": (battle(slow(SNORLAX, COUNTER), fast(CHANSEY, ROCK_THROW, SWIFT, atk=100), "m0 m0", "m0 m1", turns=2),
+    "counter.types": (battle(slow(SNORLAX, COUNTER), fast(CHANSEY, ROCK_THROW, SWIFT, atk=100), "m0 m0", "m0 m1", turns=2,
+                             rules="type.physical_special_split=by_move"),
                       counter_lands_on, {"normal_and_fighting_moves_only": (False, True), "all_moves_of_physical_types": (True, True),
                                          "all_physical_moves_by_move_category": (True, False)}),
     # Counter's accuracy roll is 255, again and again

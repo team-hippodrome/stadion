@@ -38,10 +38,10 @@ doll = flag(b("unk_4D"), DOLL)
 
 
 # a's move on a slow Snorlax that does nothing
-def side_effect(move, roll, effect, **target):
+def side_effect(move, roll, effect, rules="", **target):
     return Battle(mon(MEWTWO, move, atk=60, spc=60, spd=10, **BIG),
                   mon(SNORLAX, SPLASH, **{**BIG, **FAST, **target}), "m0", "m0",
-                  **{ROLL + effect: roll})
+                  rules=rules, **{ROLL + effect: roll})
 
 
 def lowers(move, stat, options):
@@ -243,9 +243,13 @@ BATTLES = {
         {"the_rolled_count": ["5"], "the_real_number_of_strikes": ["3"]}),
 
     # Side effects
-    "sec.stat_moves/acid": (side_effect(ACID, 50, "BattleEffect_LowerStat"), both(stage(1, "def"), stage(1, "spc")),
-                            {"chance_33_percent": (6, 7), "chance_10_percent": (7, 7),
-                             "chance_10_percent_special_defense": (7, 7)}),
+    # a roll of 50, and one inside 10%: with separate Sp. Def, and without, where the 10% on Defense stand in for the last
+    "sec.stat_moves/acid": (side_effect(ACID, 50, "BattleEffect_LowerStat").also(
+                                side_effect(ACID, 20, "BattleEffect_LowerStat", rules="stat.special_split=sp_atk_sp_def"),
+                                side_effect(ACID, 20, "BattleEffect_LowerStat")),
+                            lambda s: tuple(e["1.rt.stage_def"] for e in (s, *s["also"])),
+                            {"chance_33_percent": (6, 6, 6), "chance_10_percent": (7, 6, 6),
+                             "chance_10_percent_special_defense": (7, 7, 6)}),
     "sec.stat_moves/psychic": lowers(PSYCHIC, "spc", {"chance_33_percent": 6, "chance_10_percent": 7}),
     "sec.stat_moves/aurora_beam": lowers(AURORA_BEAM, "atk", {"chance_33_percent": 6, "chance_10_percent": 7}),
     "sec.stat_moves/bubble_beam": lowers(BUBBLEBEAM, "spd", {"chance_33_percent": 6, "chance_10_percent": 7}),

@@ -15,8 +15,11 @@ rules.json holds every rule the games disagree on, with the answer ("option") of
   "depends_on"  when the rule matters, {rule id: option id}: all of these have to be chosen, or the page hides the rule
                 and a rule set matches whatever it says. A list of option ids means any of them; a list of such objects
                 means any of those.
-  "options"     each with the rule sets that have it. A rule function in src/port/rules acts on each of them.
-"not_applicable" is the answer of a rule set to which the rule means nothing; it is never offered.
+  "options"     each with the rule sets that have it. A rule function in src/port/rules acts on each of them. An option
+                can have a "depends_on" of its own: without it the page leaves that option out. If it was the player's choice,
+                the nearest option above it that is there answers (or else below), until it is there again.
+A rule set to which a rule means nothing has none of its options. The rule then has a "depends_on", or a "note" with the
+reason.
 To add an option, write it there, run this tool and write the function. Its id is in players' settings from then on:
 don't change it any more."""
 import csv, io, json, pathlib, re, sys
@@ -39,10 +42,14 @@ def string(text):
     return json.dumps(text, ensure_ascii=False)
 
 
-def conditions(rule):
-    """depends_on in its long form: a list of {rule id: [option ids]}, one of which has to hold"""
-    found = rule.get("depends_on", [])
+def conditions(entry):
+    """depends_on of a rule or an option in its long form: a list of {rule id: [option ids]}, one of which has to hold"""
+    found = entry.get("depends_on", [])
     return [{r: o if isinstance(o, list) else [o] for r, o in c.items()} for c in (found if isinstance(found, list) else [found])]
+
+
+def answer(rules, name, rule_set):
+    return next((o["id"] for o in rules.get(name, {"options": []})["options"] if rule_set in o["sets"]), None)
 
 
 def load():
@@ -56,14 +63,16 @@ def load():
         seen.add(name)
         names.add(constant(name))
         answered = sorted(s for o in rule["options"] for s in o["sets"])
-        if answered != sorted(sets):
-            errors.append(f"{name}: each rule set needs exactly one option")
+        if len(answered) != len(set(answered)) or not set(answered) <= set(sets):
+            errors.append(f"{name}: a rule set has one option at most, and is one of {', '.join(sets)}")
+        if len(answered) < len(sets) and not ("depends_on" in rule or "note" in rule):
+            errors.append(f"{name}: no option for {', '.join(s for s in sets if s not in answered)}, and no note why")
         if rule.get("level") not in LEVELS:
             errors.append(f"{name}: the level is one of {', '.join(LEVELS)}")
         keys = [o["id"] for o in rule["options"]]
         if len(keys) != len(set(keys)) or any(not re.fullmatch(r"[a-z0-9_]+", k) for k in keys):
             errors.append(f"{name}: option ids are unique, in lower case")
-        if len([k for k in keys if k != "not_applicable"]) < 2:
+        if len(keys) < 2:
             errors.append(f"{name}: one option is no choice")
     rules = {r["id"]: r for r in data["rules"]}
     ids = {name: [o["id"] for o in rule["options"]] for name, rule in rules.items()}
@@ -72,12 +81,20 @@ def load():
             errors.append(f"replay_viewer: {name} has no option {key}")
     needs = {name: set() for name in rules}
     for name, rule in rules.items():
-        for condition in conditions(rule):
-            for other, options in condition.items():
-                needs[name].add(other)
-                for option in options:
-                    if option not in ids.get(other, []):
-                        errors.append(f"{name}: depends on {other}={option}, which does not exist")
+        for entry in (rule, *rule["options"]):
+            for condition in conditions(entry):
+                for other, options in condition.items():
+                    needs[name].add(other)
+                    for option in options:
+                        if option not in ids.get(other, []):
+                            errors.append(f"{name}: depends on {other}={option}, which does not exist")
+        if all("depends_on" in o for o in rule["options"]):
+            errors.append(f"{name}: one option has to be there always")
+        for option in rule["options"]:
+            for s in option["sets"]:
+                if "depends_on" in option and not any(all(answer(rules, other, s) in keys for other, keys in c.items())
+                                                      for c in conditions(option)):
+                    errors.append(f"{name}: {s} has {option['id']}, but not what it depends on")
     for name in rules:  # a rule may not depend on itself through others
         reached, todo = set(), list(needs[name])
         while todo:
@@ -112,31 +129,33 @@ def table(data):
            f"constexpr int kOwnRuleSet = {sets.index(OWN)};", "const RuleSet kRuleSets[] = {"]
     out += [f"    {{ {string(s['id'])}, {string(s['name'])}, {string(s['short'])}, {str(s['preset']).lower()} }}," for s in data["rule_sets"]]
     out += ["};", "const char* const kRuleChapters[] = {"] + [f"    {string(c)}," for c in chapters] + ["};"]
-    out.append("const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail")
+    rows, spans = [], {}  # the conditions, and where those of a rule or an option stand: (first, count)
+    for rule in data["rules"]:
+        for option in (None, *rule["options"]):
+            start, name = len(rows), rule["id"] if option is None else f"{rule['id']}={option['id']}"
+            for alternative, condition in enumerate(conditions(option or rule)):
+                for other, wanted in condition.items():
+                    all_ids = [o["id"] for o in data["rules"][index[other]]["options"]]
+                    bits = sum(1 << all_ids.index(o) for o in wanted)
+                    rows.append(f"    {{ {index[other]}, 0x{bits:X}, {alternative} }}, // {name}: {other}={'/'.join(wanted)}")
+            spans[name] = (start, len(rows) - start) if len(rows) > start else (0, 0)
+    out.append("const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail, conditions (first, count)")
     first, firsts = 0, []
     for rule in data["rules"]:
         firsts.append(first)
         first += len(rule["options"])
         for o in rule["options"]:
             bits = sum(1 << sets.index(s) for s in o["sets"])
-            out.append(f"    {{ {string(o['id'])}, 0x{bits:02X}, {string(o['label'])}, {string(o['detail'])} }},")
+            needs = ", %d, %d" % spans[f"{rule['id']}={o['id']}"] if "depends_on" in o else ""
+            out.append(f"    {{ {string(o['id'])}, 0x{bits:02X}, {string(o['label'])}, {string(o['detail'])}{needs} }},")
     out += ["};", "const RuleCondition kRuleConditions[] = { // rule, options (bits), which of the alternatives"]
-    first_condition, spans = 0, []
-    for rule in data["rules"]:
-        rows = []
-        for alternative, condition in enumerate(conditions(rule)):
-            for other, wanted in condition.items():
-                all_ids = [o["id"] for o in data["rules"][index[other]]["options"]]
-                bits = sum(1 << all_ids.index(o) for o in wanted)
-                rows.append(f"    {{ {index[other]}, 0x{bits:X}, {alternative} }}, // {rule['id']}: {other}={'/'.join(wanted)}")
-        spans.append((first_condition, len(rows)))
-        first_condition += len(rows)
-        out += rows
+    out += rows
     out += ["};", "const Rule kRules[] = { // id, title, question, level, chapter, options (first, count), conditions (first, count)"]
-    for rule, at, span in zip(data["rules"], firsts, spans):
+    for rule, at in zip(data["rules"], firsts):
+        needs = "%d, %d" % spans[rule["id"]]
         out.append(f"    {{ {string(rule['id'])}, {string(rule['title'])}, {string(rule['question'])}, "
                    f"RuleLevel::{rule['level'].capitalize()}, {chapters.index(rule['category'])}, {at}, {len(rule['options'])}, "
-                   f"{span[0]}, {span[1]} }},")
+                   f"{needs} }},")
     out += ["};", "const RuleAnswer kReplayAnswers[] = {"]
     for name, key in data["replay_viewer"].items():
         keys = [o["id"] for o in data["rules"][index[name]]["options"]]
@@ -157,10 +176,9 @@ def texts(data):
         where.setdefault(rule["title"], f"Title of {rule['id']}")
         where.setdefault(rule["question"], "Its question")
         for option in rule["options"]:
-            if option["id"] != "not_applicable":
-                where.setdefault(option["label"], f"Option of {rule['id']} (a button)")
-                if option["detail"]:
-                    where.setdefault(option["detail"], "What that option means")
+            where.setdefault(option["label"], f"Option of {rule['id']} (a button)")
+            if option["detail"]:
+                where.setdefault(option["detail"], "What that option means")
     known = {}
     if TEXTS.exists():
         with open(TEXTS, encoding="utf-8", newline="") as f:

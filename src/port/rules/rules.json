@@ -449,6 +449,7 @@
         },
         {
           "id": "all_physical_moves_by_move_category",
+          "depends_on": { "type.physical_special_split": "by_move" },
           "label": "All physical moves, by move category",
           "sets": ["modern"],
           "detail": "Fire Punch, Waterfall, Crabhammer and Bite count; Hyper Beam, Swift, Gust, Tri Attack and Sonic Boom do not."
@@ -1669,12 +1670,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Bug moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1699,12 +1694,6 @@
           "label": "Double damage (2x)",
           "sets": ["kep"],
           "detail": "Dark moves are super effective against Dark types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Dark type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1729,12 +1718,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Dark moves have no special relation to Fighting types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Dark type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1759,12 +1742,6 @@
           "label": "Half damage (0.5x)",
           "sets": ["kep"],
           "detail": "Dark moves are not very effective against Normal types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Dark type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1792,12 +1769,6 @@
           "label": "Normal damage (1x)",
           "sets": ["modern", "kep"],
           "detail": "Dark moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Dark or Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1822,12 +1793,6 @@
           "label": "Double damage (2x)",
           "sets": ["kep"],
           "detail": "Electric moves are super effective against Steel types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1852,12 +1817,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Fighting moves have no special relation to Dark types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Dark type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1882,12 +1841,6 @@
           "label": "Half damage (0.5x)",
           "sets": ["kep"],
           "detail": "Fighting moves are not very effective against Steel types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1916,19 +1869,6 @@
           "label": "Double damage (2x)",
           "sets": ["kep"],
           "detail": "Fire moves are super effective against Fairy types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": [
-            "jp_rg",
-            "intl_rb",
-            "yellow",
-            "stadium0",
-            "stadium1",
-            "gen2"
-          ],
-          "detail": "The chart has no Fairy type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1953,12 +1893,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Fire moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -1983,12 +1917,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Flying moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2013,12 +1941,6 @@
           "label": "Normal damage (1x)",
           "sets": ["modern", "kep"],
           "detail": "Ghost moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2043,12 +1965,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Grass moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2073,12 +1989,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Ground moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2107,19 +2017,6 @@
           "label": "Double damage (2x)",
           "sets": ["kep"],
           "detail": "Ice moves are super effective against Fairy types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": [
-            "jp_rg",
-            "intl_rb",
-            "yellow",
-            "stadium0",
-            "stadium1",
-            "gen2"
-          ],
-          "detail": "The chart has no Fairy type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2144,12 +2041,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Ice moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2174,12 +2065,6 @@
           "label": "Double damage (2x)",
           "sets": ["kep"],
           "detail": "Normal moves are super effective against Dark types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Dark type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2204,12 +2089,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Normal moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2237,12 +2116,6 @@
           "label": "Physical",
           "sets": ["modern"],
           "detail": "The category belongs to the move, and Bite is physical: Attack against Defense, weakened by Reflect."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "There is no Dark type. The engines treat every type numbered below 20 as physical, so a new type would follow its number."
         }
       ],
       "impl": "battle_engine_mechanics.c:InitBattleParameters",
@@ -2294,19 +2167,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Poison moves have no special relation to Fairy types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": [
-            "jp_rg",
-            "intl_rb",
-            "yellow",
-            "stadium0",
-            "stadium1",
-            "gen2"
-          ],
-          "detail": "The chart has no Fairy type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2331,12 +2191,6 @@
           "label": "Half damage (0.5x)",
           "sets": ["kep"],
           "detail": "Poison moves are not very effective against Steel types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2361,12 +2215,6 @@
           "label": "Half damage (0.5x)",
           "sets": ["kep"],
           "detail": "Psychic moves are not very effective against Dark types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Dark type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2391,12 +2239,6 @@
           "label": "Normal damage (1x)",
           "sets": ["kep"],
           "detail": "Psychic moves have no special relation to Steel types; the chart leaves the damage unchanged."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2444,12 +2286,6 @@
           "label": "Double damage (2x)",
           "sets": ["kep"],
           "detail": "Water moves are super effective against Steel types. The factor multiplies with that of a second type."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "The chart has no Steel type; such a matchup would be neutral."
         }
       ],
       "impl": "battle_engine_mechanics.c:sTypeEffects",
@@ -2702,6 +2538,7 @@
       "title": "Damage remembered after a miss",
       "question": "What is stored as the last damage when a move misses?",
       "category": "Damage",
+      "note": "Modern has no answer: nothing is calculated on a miss, and crash damage is a fraction of the maximum HP.",
       "options": [
         {
           "id": "0_always",
@@ -2714,12 +2551,6 @@
           "label": "0, except for Jump Kick and High Jump Kick",
           "sets": ["gen2"],
           "detail": "These two keep the calculated damage, because the crash takes one eighth of it."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: nothing is calculated on a miss",
-          "sets": ["modern"],
-          "detail": "A missed target is removed before the damage step. Crash damage is a fraction of the maximum HP."
         }
       ],
       "impl": "battle_engine_mechanics.c:MarkAttackFailed"
@@ -2743,12 +2574,6 @@
           "label": "No, the full value is tested",
           "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "kep"],
           "detail": "The quotient keeps its full width until the cap has been applied."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: there is no cap",
-          "sets": ["modern"],
-          "detail": "Only the final damage is cut to 16 bits."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_CalcDamage"
@@ -2800,12 +2625,6 @@
           "label": "No overflow",
           "sets": ["stadium0", "stadium1", "gen2"],
           "detail": "Values keep their full size, so a stat of 999 doubles correctly to 1998 and becomes 499 after one division by 4."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: screens do not touch the stat",
-          "sets": ["modern"],
-          "detail": "Screens reduce the damage and no stat is divided."
         }
       ],
       "impl": "battle_engine_mechanics.c:InitBattleParameters",
@@ -2867,12 +2686,6 @@
           "label": "Start of each turn and every blocked action, not status moves",
           "sets": ["gen2"],
           "detail": "The value is 0 at the start of a turn, when a Pokémon cannot act, after a miss (except Jump Kick and High Jump Kick) and after a hit on a Substitute."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no shared value",
-          "sets": ["modern"],
-          "detail": "Damage is recorded per Pokémon and per hit, so there is nothing to reset."
         }
       ],
       "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_battle_phases.c",
@@ -3094,12 +2907,6 @@
           "label": "Its original species",
           "sets": ["stadium0", "stadium1"],
           "detail": "Transform does not change the species that the critical hit check reads, so a transformed Ditto keeps the base Speed of Ditto."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: Speed does not matter",
-          "sets": ["gen2", "modern"],
-          "detail": "The rate depends on stages only. In Stadium 2 the item check for Chansey and Farfetch'd reads the species copied by Transform."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit; battle_engine_move_mechanics.c:BattleEffect_Transform"
@@ -3755,12 +3562,6 @@
           "label": "Only living Pokémon count",
           "sets": ["stadium1", "gen2", "modern"],
           "detail": "In Stadium 1 the faint clears the status of the Pokémon, except possibly if it faints while airborne."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no Freeze Clause",
-          "sets": ["jp_rg", "intl_rb", "yellow", "kep"],
-          "detail": "The freeze effect never looks at the rest of the party."
         }
       ],
       "impl": "battle_engine_helper.c:Battle_FreezeClauseInEffect",
@@ -3816,12 +3617,6 @@
           "label": "Thaws the foe, which loses its move that turn",
           "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"],
           "detail": "A target that was asleep or frozen and has not acted yet does nothing this turn. In Stadium 1 a charging target is not stopped."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: Haze does not thaw",
-          "sets": ["gen2", "modern"],
-          "detail": "Haze leaves the opponent's status alone in these rule sets."
         }
       ],
       "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
@@ -4317,12 +4112,6 @@
           "label": "Never",
           "sets": ["modern"],
           "detail": "Steel types are immune to poison from every source."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "There is no Steel type."
         }
       ],
       "impl": "battle_engine_move_mechanics.c:BattleEffect_Poison"
@@ -5234,12 +5023,6 @@
           "label": "The opponent's effect is erased",
           "sets": ["stadium0", "stadium1"],
           "detail": "The own Substitute breaks, and the opponent counts as the attacker, so its loaded move effect is erased. If breaking a Substitute ends multi-hit moves, a loaded multi-hit effect first runs once more."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: self-hits never touch a Substitute",
-          "sets": ["gen2", "modern"],
-          "detail": "The damage always goes to HP."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
@@ -5275,12 +5058,6 @@
           "label": "A player's Pokémon loses its turn, the COM chooses freely",
           "sets": ["kep"],
           "detail": "When the enemy switches, the hold ends and the player's move is cancelled, so 0 PP can never wrap. When the player switches out of the COM's hold, the COM selects normally."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: the target cannot switch by choice",
-          "sets": ["gen2", "modern"],
-          "detail": "If it is forced out or escapes, the trap simply ends. There is no repeated attack."
         }
       ],
       "impl": "battle_engine_action_selection.c:BattleScene_CommitPlayerSwitchAction; battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance"
@@ -5360,12 +5137,6 @@
           "label": "No, it still loses that turn",
           "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"],
           "detail": "The held Pokémon was marked as unable to move when moves were selected, and this is not checked again."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: the target always acts",
-          "sets": ["gen2", "modern"],
-          "detail": "Trapping does not stop moves."
         }
       ],
       "impl": "battle_engine_battle_phases.c:BattleScene_CleanupActionAndAdvance; battle_engine_mechanics.c:ProcessBattleTurn",
@@ -5393,12 +5164,6 @@
           "label": "Right after the last hit",
           "sets": ["stadium0"],
           "detail": "A slower target that is locked into Thrash, Bide or a charging move acts in that turn already. Any other target still loses the turn."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: the target always acts",
-          "sets": ["gen2", "modern"],
-          "detail": "Trapping does not stop moves."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_ResolveMonAction; battle_engine_battle_phases.c:Battle_ClearExpiredTrappingFlags"
@@ -5472,12 +5237,6 @@
           "label": "The slot highlighted in the menu that turn",
           "sets": ["stadium0"],
           "detail": "The locked menu can still move the cursor, and the highlighted slot is charged. 0 PP wraps as well."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: the move is never repeated",
-          "sets": ["stadium1", "gen2", "modern", "kep"],
-          "detail": "The switch ends the hold."
         }
       ],
       "impl": "battle_engine_action_selection.c:BattleScene_CommitSelectedMoveAction; battle_engine_mechanics.c:Battle_DecrementPP",
@@ -5541,12 +5300,6 @@
           "label": "None: it is marked as unable to move",
           "sets": ["intl_rb", "yellow", "stadium0", "stadium1", "kep"],
           "detail": "Neutral priority and no action. The mark is not set for a Pokémon that is asleep or frozen, which keeps its previous move."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: it chooses a move normally",
-          "sets": ["gen2", "modern"],
-          "detail": "A trapped Pokémon has its full move choice."
         }
       ],
       "impl": "battle_engine_action_selection.c:BattleScene_CollectPlayerAction; battle_engine_action_selection.c:BattleScene_CollectCpuAction",
@@ -6239,12 +5992,6 @@
           "label": "As soon as its next turn to act begins",
           "sets": ["modern"],
           "detail": "It ends even if the Pokémon is asleep, frozen or cannot move for another reason. Rage starts it again if it hits."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: Rage locks its user in",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"],
-          "detail": "The state lasts until the Pokémon faints or the battle ends."
         }
       ],
       "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
@@ -7374,19 +7121,6 @@
           "label": "No effect on Fairy types",
           "sets": ["modern"],
           "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": [
-            "jp_rg",
-            "intl_rb",
-            "yellow",
-            "stadium0",
-            "stadium1",
-            "gen2"
-          ],
-          "detail": "There is no Fairy type."
         }
       ],
       "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
@@ -7436,12 +7170,6 @@
           "label": "No effect on Dark types",
           "sets": ["gen2", "modern"],
           "detail": "Only an immunity counts; weaknesses and resistances do not change the amount."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"],
-          "detail": "There is no Dark type."
         }
       ],
       "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
@@ -7897,6 +7625,7 @@
         },
         {
           "id": "special_attack_by_1_stage",
+          "depends_on": { "stat.special_split": "sp_atk_sp_def" },
           "label": "Special Attack by 1 stage",
           "sets": ["gen2"],
           "detail": "Special Defense is unchanged."
@@ -8682,12 +8411,6 @@
           "label": "No, it releases the move",
           "sets": ["stadium1"],
           "detail": "The lost turn is applied only when the target is not charging, so the charged move goes off."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: Haze cures nothing",
-          "sets": ["gen2", "modern"],
-          "detail": "There is no cured sleeper."
         }
       ],
       "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
@@ -8712,12 +8435,6 @@
           "label": "It acts again once the opponent switches",
           "sets": ["stadium1"],
           "detail": "It does nothing turn after turn. A switch by the opponent replaces the marker, and the lock then continues with its stored move data."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: Haze cures nothing",
-          "sets": ["gen2", "modern"],
-          "detail": "There is no cured sleeper."
         }
       ],
       "impl": "battle_engine_move_mechanics.c:BattleEffect_Haze",
@@ -8919,6 +8636,7 @@
         },
         {
           "id": "chance_10_percent_special_defense",
+          "depends_on": { "stat.special_split": "sp_atk_sp_def" },
           "label": "10%: Special Defense -1",
           "sets": ["modern"],
           "detail": ""
@@ -9385,12 +9103,6 @@
           "label": "No, each type resists its own status",
           "sets": ["modern"],
           "detail": "Fire types cannot be burned and Ice types cannot be frozen, whatever move is used."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no side effect",
-          "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"],
-          "detail": "Tri Attack has no side effect in these rule sets."
         }
       ],
       "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
@@ -12388,12 +12100,6 @@
           "label": "Only the own team of the target counts",
           "sets": ["modern"],
           "detail": "The optional rule searches the party of the side that owns the target."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no clause and no tag battles",
-          "sets": ["jp_rg", "intl_rb", "yellow", "kep"],
-          "detail": "Battles are always one against one."
         }
       ],
       "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect; battle_engine_helper.c:Battle_FreezeClauseInEffect"
@@ -12560,12 +12266,6 @@
           "label": "Yes",
           "sets": ["stadium0", "stadium1"],
           "detail": "Stadium 0 remembers who went first for each pair of Pokémon. Stadium 1 corrects its Speed estimate, for the trainers whose profile says so. Turns with Quick Attack or Counter are ignored."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no computer opponent",
-          "sets": ["modern"],
-          "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."
         }
       ],
       "impl": "battle_engine_com_decision_logic.c:BattleAI_RecordUsedMove"
@@ -12668,12 +12368,6 @@
           "label": "Expansion Pak table: every class has the first rule",
           "sets": ["kep"],
           "detail": "The type rule is used by Sailor, Pokemaniac, Burglar, Engineer, Fisher, Swimmer, Beauty, Rocker, the Cooltrainers, Giovanni, the gym leaders, the later rivals, the Elite Four, Oak and Chief. Scientists, Cooltrainers, Misty, Erika, Koga, Sabrina, the champion, Lorelei, Agatha, Lance, Oak and Chief also have the fourth rule."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no trainer classes with rule lists",
-          "sets": ["stadium0", "stadium1", "gen2", "modern"],
-          "detail": "The Stadium COMs use profiles or levels instead."
         }
       ],
       "impl": "battle_engine_com_decision_logic.c:BattleAI_LoadConfiguration",
@@ -12704,12 +12398,6 @@
           "label": "Its own HP (bug)",
           "sets": ["stadium1"],
           "detail": "The estimate halves the current HP of the attacker, so it misjudges the move whenever the two HP values differ."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no damage estimate",
-          "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"],
-          "detail": "The Game Boy COM does not estimate damage; it only counts Super Fang as a better choice than a resisted move."
         }
       ],
       "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyMoveEffectDamageOverride"
@@ -12772,12 +12460,6 @@
           "label": "That of the right move",
           "sets": ["stadium1", "gen2"],
           "detail": "Stadium 1 and 2 read the correct entry."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: accuracy is never considered",
-          "sets": ["jp_rg", "intl_rb", "yellow", "modern", "kep"],
-          "detail": "The Game Boy COM does not read accuracy and does not pick a team; Showdown has no COM."
         }
       ],
       "impl": "battle_engine_com_decision_logic.c:func_843831A0"
@@ -12801,12 +12483,6 @@
           "label": "No, critical hits are not discounted",
           "sets": ["stadium1"],
           "detail": "The game stores that the last hit was critical but never reads it again."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: the computer keeps no damage record",
-          "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"],
-          "detail": "The computer does not remember how much damage it took."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_QueueCriticalHitMessage"
@@ -13070,17 +12746,11 @@
           "label": "Not removed",
           "sets": ["stadium0"],
           "detail": "The failure text goes to another place in the queue and the old text stays there. What appears on screen was not tested."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no leftover text can exist",
-          "sets": ["jp_rg", "intl_rb", "yellow", "gen2", "modern", "kep"],
-          "detail": "Texts are printed in order, so Mirror Move is announced and then fails."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_TryLoadFollowupMoveFromTarget",
       "uncertain": ["stadium0"],
-      "note": "The Japanese version of Stadium 1 does not remove it either."
+      "note": "The Japanese version of Stadium 1 does not remove it either. The other games have no answer: they print their texts in order, so none can be left over."
     },
     {
       "id": "slp.clause_blocked_message",
@@ -13104,12 +12774,6 @@
           "label": "The clause is named",
           "sets": ["modern"],
           "detail": "Showdown prints \"Sleep Clause Mod activated.\" when that optional rule blocks a move."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no clause",
-          "sets": ["jp_rg", "intl_rb", "yellow", "kep"],
-          "detail": "Sleep and freeze moves look only at the active target."
         }
       ],
       "impl": "battle_engine_move_mechanics.c:BattleEffect_Sleep"
@@ -13236,12 +12900,6 @@
           "label": "Yes, \"evaded the attack\"",
           "sets": ["kep"],
           "detail": "Printed for any move whose roll is exactly 255, even if its accuracy would have made it miss anyway."
-        },
-        {
-          "id": "not_applicable",
-          "label": "Not applicable: no 1 in 256 miss",
-          "sets": ["gen2", "modern"],
-          "detail": "Moves with full accuracy always hit when no stages have changed."
         }
       ],
       "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"

@@ -107,7 +107,8 @@ BATTLES = {
     "sm.minimize": (versus(two(MINIMIZE), chansey(SPLASH_), "m0", "m0"), a("stage_eva"), {"1_stage": 8, "2_stages": 9}),
     "sm.string_shot": (versus(two(STRING_SHOT), chansey(SPLASH_), "m0", "m0"), b("stage_spd"),
                        {"1_stage": 6, "2_stages": 5}),
-    "sm.growth_special": (versus(two(GROWTH), chansey(SPLASH_), "m0", "m0"), both(a("stage_atk"), a("stage_spc")),
+    "sm.growth_special": (versus(two(GROWTH), chansey(SPLASH_), "m0", "m0", rules="stat.special_split=sp_atk_sp_def"),
+                          both(a("stage_atk"), a("stage_spc")),
                           {"special_by_1_stage_for_attack": (7, 8), "special_attack_by_1_stage": (7, 8),
                            "attack_and_special_attack_by_1": (8, 8)}),
     # the attacker's stage; Sp. Def's is the byte after the evasion stage

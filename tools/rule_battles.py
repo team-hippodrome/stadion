@@ -153,7 +153,7 @@ def main():
 
     failed, jobs = 0, []
     for rule in json.loads((ROOT / "src/port/rules/rules.json").read_text(encoding="utf-8"))["rules"]:
-        keys = [o["id"] for o in rule["options"] if o["id"] != "not_applicable"]
+        keys = [o["id"] for o in rule["options"]]
         if wanted and rule["id"] not in wanted:
             continue
         expected = BATTLES[rule["id"]][2] if rule["id"] in BATTLES else {}

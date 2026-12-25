@@ -3064,7 +3064,7 @@ class LauncherWindow : public Ship::GuiWindow {
         float ry = y;
         ImGui::PushID(rule);
         for (int o = 0; o < (int)options.size(); o++) {
-            if (!options[o].Offered()) continue;
+            if (!Port::RuleOptionThere(rule, o)) continue;
             const bool on = o == chosen;
             if (ColorButton(TrRule(options[o].label), cx, ry, ox - cx - 10, 26, on ? 0x23406B : Theme::button,
                             on ? 0x23406B : Theme::buttonHover)) {
