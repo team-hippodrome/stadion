@@ -105,3 +105,10 @@ s32 PortRule_CrashLandsElsewhere(BattleMonRuntime* hurt, BattleMonRuntime* other
     }
     return FALSE;
 }
+
+// whether the Substitute stays out while its owner starts a move of two turns
+s32 PortRule_DollStaysForCharge(s32 presentation) {
+    return RULE_IS(UI_CHARGE_TURN_SUBSTITUTE, NO_THE_ANIMATION_PLAYS) &&
+           (presentation == MOVE_PRESENTATION_CHARGE || presentation == MOVE_PRESENTATION_FLY_START ||
+            presentation == MOVE_PRESENTATION_DIG_START);
+}

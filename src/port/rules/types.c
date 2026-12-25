@@ -289,14 +289,25 @@ s32 PortRule_ZeroFails(s32 tenths) {
                                             RULE_IS(TYPE_ZERO_DAMAGE_AFTER_RESIST, COUNTS_AS_A_MISS_BUT_SAYS)));
 }
 
+// One game marks a hit on an immune target too, and says so at a later miss.
+static void ForgetScratch(void) {
+    if (!RULE_IS(MSG_ZERO_DAMAGE_STALE_FLAG, YES_AFTER_AN_ATTACK)) {
+        sScratch = FALSE;
+    }
+}
+
 // Same-type bonus, type chart and random factor, in the order of the rules
 void PortRule_ApplyTypeAndRandom(void) {
-    sImmune = sResisted = sScratch = sNet = sRows = 0;
+    sImmune = sResisted = sNet = sRows = 0;
+    ForgetScratch();
     Battle_ApplyTypeEffectAndSTAB();
     if (!PortRule_RandomBeforeBonus()) {
         Battle_ApplyDamageRandomFactor();
     }
 
+    if (sImmune && RULE_IS(MSG_ZERO_DAMAGE_STALE_FLAG, YES_AFTER_AN_ATTACK)) {
+        sScratch = TRUE;
+    }
     if (sImmune || !sResisted || sBattleDamage != 0) {
         return;
     }
@@ -308,14 +319,12 @@ void PortRule_ApplyTypeAndRandom(void) {
     }
 }
 
-// after the failure's message is queued
-void PortRule_SayNoScratch(void) {
-    if (sScratch) {
-        sBattleMessageQueues->buffer[1][0] = 0;
-        strncpy((char*)&sBattleMessageQueues->buffer[1][1], Port_TextPortString("PORT_NO_SCRATCH"), 0x3E);
-        sBattleMessageQueues->buffer[1][0x3F] = 0;
-        sScratch = FALSE;
-    }
+// The text of a miss: whether it says instead that there was no scratch
+s32 Rules_SaysNoScratch(void) {
+    s32 says = sScratch;
+
+    sScratch = FALSE;
+    return says;
 }
 
 // An immune target ends the move before the accuracy roll
@@ -332,7 +341,8 @@ void PortRule_FixedDamageImmunity(u8* effectiveness) {
     if (effect != EFFECT_SUPER_FANG && effect != EFFECT_SPECIAL_DAMAGE) {
         return;
     }
-    sImmune = sResisted = sScratch = FALSE;
+    sImmune = sResisted = FALSE;
+    ForgetScratch();
     switch (sBattleUser->moveCache.moveId) {
         case NIGHT_SHADE:
             stops = RULE_IS(TYPE_IMMUNITY_APPLIES_TO_FIXED_DAMAGE_NIGHT_SHADE, NO_EFFECT_ON_NORMAL_TYPES);

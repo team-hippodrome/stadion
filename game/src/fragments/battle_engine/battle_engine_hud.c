@@ -535,7 +535,9 @@ void BattleHud_DrawMonInfoPanel(ActivePokemon* active_pokemon, BattleMon* pokemo
     BattleHud_DrawLevelNumber(x + 3, y + 16, pokemon_info->level);
     BattleHud_DrawHpBar(x + 2, y + 25, sCurrentPokemonHp[BattleScene_GetParticipantSideIndex(active_pokemon)],
                         pokemon_info->maxHp);
-    BattleHud_DrawHpFractionText(x + 12, y + 31, pokemon_info->hp, pokemon_info->maxHp);
+    if (!PortRule_HpNumberHidden(active_pokemon)) { // PORT: battle rules
+        BattleHud_DrawHpFractionText(x + 12, y + 31, pokemon_info->hp, pokemon_info->maxHp);
+    }
     Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);
 
@@ -569,6 +571,7 @@ void BattleHud_DrawMonInfoPanel(ActivePokemon* active_pokemon, BattleMon* pokemo
     Gfx_SetEnvColor(status_label->color.r, status_label->color.g, status_label->color.b, 0xFF);
     Font_Printf(name_length, y + 14, Text_GetString(NULL, 0, sStatusConditionNameTable, status_label->stringIndex));
 #endif
+    PortRule_DrawHpPercentage(active_pokemon, pokemon_info->hp, pokemon_info->maxHp, x, y); // PORT: battle rules
     Font_EndTexturedTextRendering();
 }
 
@@ -1196,35 +1199,35 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
     }
 
     if ((runtime->uniqueStatusFlags & 8) || PortRule_MenuShowsBattlePp(active_pokemon)) { // PORT: battle rules
-        if ((runtime->moves[0] != 0) && (runtime->moves[0] < (NUMBER_OF_MOVES_IN_GAME))) {
+        if ((runtime->moves[0] != 0) && (runtime->moves[0] < (NUMBER_OF_MOVES_IN_GAME)) && !PortRule_MoveLabelReplaced(runtime, 0)) { // PORT: battle rules
             move_pp[0] = BattleHud_DrawMovePpTextRTL(x + 82, y + 15, runtime->pp[0], moves_max_pp[0]);
         }
 
-        if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME) && !PortRule_MoveLabelReplaced(runtime, 1)) { // PORT: battle rules
             move_pp[1] = BattleHud_DrawMovePpTextLTR(x + 124, y + 28, runtime->pp[1], moves_max_pp[1]);
         }
 
-        if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME) && !PortRule_MoveLabelReplaced(runtime, 2)) { // PORT: battle rules
             move_pp[2] = BattleHud_DrawMovePpTextLTR(x + 112, y + 48, runtime->pp[2], moves_max_pp[2]);
         }
 
-        if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME) && !PortRule_MoveLabelReplaced(runtime, 3)) { // PORT: battle rules
             move_pp[3] = BattleHud_DrawMovePpTextRTL(x + 68, y + 35, runtime->pp[3], moves_max_pp[3]);
         }
     } else {
-        if ((party_pokemon->moves[0] != 0) && (party_pokemon->moves[0] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((party_pokemon->moves[0] != 0) && (party_pokemon->moves[0] < NUMBER_OF_MOVES_IN_GAME) && !PortRule_MoveLabelReplaced(runtime, 0)) { // PORT: battle rules
             move_pp[0] = BattleHud_DrawMovePpTextRTL(x + 82, y + 15, party_pokemon->pp[0], moves_max_pp[0]);
         }
 
-        if ((party_pokemon->moves[1] != 0) && (party_pokemon->moves[1] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((party_pokemon->moves[1] != 0) && (party_pokemon->moves[1] < NUMBER_OF_MOVES_IN_GAME) && !PortRule_MoveLabelReplaced(runtime, 1)) { // PORT: battle rules
             move_pp[1] = BattleHud_DrawMovePpTextLTR(x + 124, y + 28, party_pokemon->pp[1], moves_max_pp[1]);
         }
 
-        if ((party_pokemon->moves[2] != 0) && (party_pokemon->moves[2] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((party_pokemon->moves[2] != 0) && (party_pokemon->moves[2] < NUMBER_OF_MOVES_IN_GAME) && !PortRule_MoveLabelReplaced(runtime, 2)) { // PORT: battle rules
             move_pp[2] = BattleHud_DrawMovePpTextLTR(x + 112, y + 48, party_pokemon->pp[2], moves_max_pp[2]);
         }
 
-        if ((party_pokemon->moves[3] != 0) && (party_pokemon->moves[3] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((party_pokemon->moves[3] != 0) && (party_pokemon->moves[3] < NUMBER_OF_MOVES_IN_GAME) && !PortRule_MoveLabelReplaced(runtime, 3)) { // PORT: battle rules
             move_pp[3] = BattleHud_DrawMovePpTextRTL(x + 68, y + 35, party_pokemon->pp[3], moves_max_pp[3]);
         }
     }
@@ -1240,42 +1243,50 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 
     if (runtime->uniqueStatusFlags & 8) {
-        if ((runtime->moves[0] != 0) && (runtime->moves[0] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[0] != 0) && (runtime->moves[0] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 0)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[0] - 25, y + 14, gMoveData[runtime->moves[0] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[0] - 1].type]); // PORT: type_symbols.h
         }
 
-        if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 1)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[1], y + 27, gMoveData[runtime->moves[1] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[1] - 1].type]); // PORT: type_symbols.h
         }
 
-        if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 2)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[2], y + 47, gMoveData[runtime->moves[2] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[2] - 1].type]); // PORT: type_symbols.h
         }
 
-        if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 3)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[3] - 24, y + 34, gMoveData[runtime->moves[3] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[3] - 1].type]); // PORT: type_symbols.h
         }
     } else {
-        if ((runtime->moves[0] != 0) && (runtime->moves[0] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[0] != 0) && (runtime->moves[0] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 0)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[0] - 25, y + 14, gMoveData[runtime->moves[0] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[0] - 1].type]); // PORT: type_symbols.h
         }
 
-        if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[1] != 0) && (runtime->moves[1] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 1)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[1], y + 27, gMoveData[runtime->moves[1] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[1] - 1].type]); // PORT: type_symbols.h
         }
 
-        if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[2] != 0) && (runtime->moves[2] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 2)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[2], y + 47, gMoveData[runtime->moves[2] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[2] - 1].type]); // PORT: type_symbols.h
         }
 
-        if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME)) {
+        if ((runtime->moves[3] != 0) && (runtime->moves[3] < NUMBER_OF_MOVES_IN_GAME) &&
+            !PortRule_MoveLabelReplaced(runtime, 3)) { // PORT: battle rules
             TypeSymbols_DrawLabel(move_pp[3] - 24, y + 34, gMoveData[runtime->moves[3] - 1].type,
                                   sTypeLabels[gMoveData[runtime->moves[3] - 1].type]); // PORT: type_symbols.h
         }
@@ -1293,6 +1304,7 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 0); // PORT: battle rules
             Battle_DrawRightAlignedText(x + 90, y + 4, BATTLE_HUD_MOVE_NAME(runtime->moves[0]));
         }
 
@@ -1302,6 +1314,7 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 1); // PORT: battle rules
             Font_Printf(x + 124, y + 17, BATTLE_HUD_MOVE_NAME(runtime->moves[1]));
         }
 
@@ -1311,6 +1324,7 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 2); // PORT: battle rules
             Font_Printf(x + 110, y + 37, BATTLE_HUD_MOVE_NAME(runtime->moves[2]));
         }
 
@@ -1320,6 +1334,7 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 3); // PORT: battle rules
             Battle_DrawRightAlignedText(x + 76, y + 24, BATTLE_HUD_MOVE_NAME(runtime->moves[3]));
         }
     } else {
@@ -1329,6 +1344,7 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 0); // PORT: battle rules
             Battle_DrawRightAlignedText(x + 90, y + 4, BATTLE_HUD_MOVE_NAME(runtime->moves[0]));
         }
 
@@ -1338,6 +1354,7 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 1); // PORT: battle rules
             Font_Printf(x + 124, y + 17, BATTLE_HUD_MOVE_NAME(runtime->moves[1]));
         }
 
@@ -1347,6 +1364,7 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 2); // PORT: battle rules
             Font_Printf(x + 110, y + 37, BATTLE_HUD_MOVE_NAME(runtime->moves[2]));
         }
 
@@ -1356,11 +1374,13 @@ void BattleHud_DrawMoveSelectMenu(ActivePokemon* active_pokemon, s16 x, s16 y, s
             } else {
                 Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
             }
+            PortRule_TintDisabledMove(runtime, 3); // PORT: battle rules
             Battle_DrawRightAlignedText(x + 76, y + 24, BATTLE_HUD_MOVE_NAME(runtime->moves[3]));
         }
     }
 
     Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
+    PortRule_DrawDisabledLabel(runtime, x, y); // PORT: battle rules
 
     if (runtime->moves[0] >= NUMBER_OF_MOVES_IN_GAME) {
         Battle_DrawRightAlignedText(x + 90, y + 4, "？？？？？");

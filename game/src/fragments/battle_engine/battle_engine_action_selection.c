@@ -312,7 +312,7 @@ s32 BattleScene_SelectFallbackWhenNoUsableMoves(ActivePokemon* pokemon) {
 s32 BattleScene_IsMoveUnavailable(ActivePokemon* pokemon, s32 move) {
     BattleMonRuntime* runtime = &pokemon->state.runtime;
 
-    if (!(runtime->pp[move] & 0x3F)) {
+    if (!(runtime->pp[move] & 0x3F) || PortRule_MoveBanned(runtime->moves[move])) { // PORT: battle rules
         return 1;
     }
 
@@ -536,8 +536,10 @@ s32 BattleScene_WaitForCpuChoice(ActivePokemon* pokemon1, ActivePokemon* pokemon
     if (state1->replacementState == 0x10) {
         state1->selectedCommand = SELECTED_COMMAND_SWITCH;
         state1->selectedCommandOption = 2;
-        state2->selectedCommandOption = 3;
-        state2->selectedCommand = SELECTED_COMMAND_FIGHT;
+        if (!PortRule_ShiftOffersSwitch(pokemon2, pokemon1)) { // PORT: battle rules
+            state2->selectedCommandOption = 3;
+            state2->selectedCommand = SELECTED_COMMAND_FIGHT;
+        }
 
         if (sElapsedOrderSelectionTime == 20.0f) {
             BattleAnim_PlayMenuConfirmSoundEffect();
@@ -663,11 +665,13 @@ s32 BattleScene_ApplyCpuSwitchChoice(ActivePokemon* pokemon1, ActivePokemon* pok
 void BattleScene_TriggerCpuChoice(UNUSED BattleMonRuntime* arg0, UNUSED BattleMonRuntime* arg1,
                                   UNUSED ActivePokemonState* arg2, UNUSED ActivePokemonState* arg3,
                                   ActivePokemon* arg4) {
-    if ((sElapsedOrderSelectionTime == 1.0f) && (sFallbackToAiChoice == 0)) {
+    if (PortRule_ComChoosesNow(sElapsedOrderSelectionTime) && (sFallbackToAiChoice == 0)) { // PORT: battle rules
         sFallbackToAiChoice = 1;
+        PortRule_ComLooksAtSwitch(arg4); // PORT: battle rules
         sActionChosen = BattleAI_ChooseAction(0);
         // PORT: harder Vs. Mewtwo picks the slot with its own rules (src/port/enhancements/harder_mewtwo.c)
         sActionChosen = PortEnh_MewtwoChooseAction(NULL, sActionChosen);
+        PortRule_ComLooksBack(arg4);                          // PORT: battle rules
         sActionChosen = PortRule_ComAction(sActionChosen, arg4); // PORT: battle rules
     }
 }
@@ -706,6 +710,9 @@ s32 BattleScene_CollectCpuAction(ActivePokemon* pokemon1, ActivePokemon* pokemon
 
             if (sElapsedOrderSelectionTime == 0.0f) {
                 sFallbackToAiChoice = 0;
+                return 0;
+            }
+            if (PortRule_ComWaitsForPlayer(pokemon2)) { // PORT: battle rules
                 return 0;
             }
 
@@ -1063,9 +1070,13 @@ s32 BattleScene_ValidateSelectedMove(ActivePokemon* pokemon) {
         return 1;
     }
 
-    if ((runtime->disabledMoveState & 0xF) && (state->moveIndex == (runtime->disabledMoveState >> 4))) {
+    if (((runtime->disabledMoveState & 0xF) && (state->moveIndex == (runtime->disabledMoveState >> 4))) ||
+        PortRule_MoveBanned(runtime->moves[state->moveIndex])) { // PORT: battle rules
         BattleAnim_PlayMenuErrorSoundEffect();
         BattleScene_ClearParticipantMessageBuffer(pokemon);
+        if (PortRule_DisabledMoveIsGray()) { // PORT: battle rules
+            return 1;
+        }
 #if defined(VERSION_JP)
         BattleScene_BuildParticipantMessage(pokemon, gBattleMessageTexts[2]);
 #else
@@ -1284,6 +1295,29 @@ s32 BattleScene_HandlePlayerForcedActionState(ActivePokemon* pokemon1, ActivePok
         state2->selectedCommand = SELECTED_COMMAND_FIGHT;
         state1->selectedCommandOption = 2;
         state2->selectedCommandOption = 3;
+        BattleScene_HandlePlayerPartySelection(pokemon1);
+        return 1;
+    }
+
+    // PORT: battle rules: the player may change Pokémon while the computer sends in its next; L keeps the one there is
+    if ((state2->replacementState == 0x10) && PortRule_ShiftOffersSwitch(pokemon1, pokemon2)) {
+        if (state1->selectedCommandOption == 3) {
+            return 1;
+        }
+        if (BattleBoot_Decide(pokemon1, 0) != 0) { // PORT: battle boot (src/port/xcheck.cpp)
+            return 1;
+        }
+        if ((BattleScene_IsActionSelectionTimerExpired() != 0) || (state1->controller->buttonPressed & BTN_L)) {
+            BattleScene_ClearParticipantMessageBuffer(pokemon1);
+            state1->showingCommandOptions = 0;
+            state1->selectedCommand = SELECTED_COMMAND_FIGHT;
+            state1->selectedCommandOption = 3;
+            return 1;
+        }
+        state1->selectedCommand = SELECTED_COMMAND_SWITCH;
+        if (state1->selectedCommandOption != 2) {
+            state1->selectedCommandOption = 2;
+        }
         BattleScene_HandlePlayerPartySelection(pokemon1);
         return 1;
     }

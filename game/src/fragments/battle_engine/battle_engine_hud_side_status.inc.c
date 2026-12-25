@@ -1,3 +1,4 @@
+#include "StadionPort.h" // PORT: battle rules
 void BattleHud_DrawOwnSideStatus(ActivePokemon* active_pokemon, ActivePokemonState* state) {
     TeamRoster* roster = active_pokemon->sessionTeams->tagTeamMember[active_pokemon->thumbnail.tagTeam];
     UNUSED s32 pad;
@@ -5,11 +6,11 @@ void BattleHud_DrawOwnSideStatus(ActivePokemon* active_pokemon, ActivePokemonSta
 
     if (gSessionContext.mode != SESSION_MODE_ATTRACT_DEMO_BATTLE) {
         if (state->selectedCommandOption == 3) {
-            BattleHud_DrawMonStatusBoxPlayer(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 2,
+            BattleHud_DrawMonStatusBoxPlayer(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 2 + PortRule_HudShake(0), // PORT: battle rules
                                              active_pokemon->thumbnail.camera->viewport.y - 0x3A,
                                              state->actionDelayTimer, 1);
         } else {
-            BattleHud_DrawMonStatusBoxPlayer(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 2,
+            BattleHud_DrawMonStatusBoxPlayer(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 2 + PortRule_HudShake(0), // PORT: battle rules
                                              active_pokemon->thumbnail.camera->viewport.y - 0x3A,
                                              state->actionDelayTimer, 0);
         }
@@ -71,11 +72,11 @@ void BattleHud_DrawOpponentSideStatus(ActivePokemon* active_pokemon, ActivePokem
 
     if (gSessionContext.mode != SESSION_MODE_ATTRACT_DEMO_BATTLE) {
         if (state->selectedCommandOption == 3) {
-            BattleHud_DrawMonStatusBoxOpponent(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 0x20,
+            BattleHud_DrawMonStatusBoxOpponent(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 0x20 + PortRule_HudShake(1), // PORT: battle rules
                                                active_pokemon->thumbnail.camera->viewport.y - 2,
                                                state->actionDelayTimer, 1);
         } else {
-            BattleHud_DrawMonStatusBoxOpponent(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 0x20,
+            BattleHud_DrawMonStatusBoxOpponent(active_pokemon, active_pokemon->thumbnail.camera->viewport.x - 0x20 + PortRule_HudShake(1), // PORT: battle rules
                                                active_pokemon->thumbnail.camera->viewport.y - 2,
                                                state->actionDelayTimer, 0);
         }

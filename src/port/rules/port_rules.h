@@ -45,7 +45,6 @@ int32_t PortRule_AttackIsSpecial(void);
 int32_t PortRule_MatchupStep(int32_t damage, int32_t tenths);
 int32_t PortRule_ZeroFails(int32_t tenths);
 void PortRule_ApplyTypeAndRandom(void);
-void PortRule_SayNoScratch(void);
 int32_t PortRule_ImmunityEndsMove(void);
 void PortRule_FixedDamageImmunity(uint8_t* effectiveness);
 int32_t PortRule_TypeStopsSideStatus(int32_t effect, int32_t move_type, struct BattleMonRuntime* target);
@@ -346,6 +345,38 @@ void PortRule_HazeDone(void);
 int32_t PortRule_TransformRefusesTransformed(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
 int32_t PortRule_TransformCopiesDvs(void);
 void PortRule_TransformCopied(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+// sleep.c
+struct ActivePokemon;
+int32_t PortRule_SleepClauseCounts(struct ActivePokemon* active, int32_t slot, int32_t game_slot);
+void PortRule_SleepClauseSleepLanded(struct ActivePokemon* target);
+
+// com_by_priority.c, random.c. stream 2: the computer's
+uint32_t PortRule_TimerReading(uint32_t count, int32_t stream);
+int32_t PortRule_ComSharesRandom(int32_t below_or_equal, int32_t* roll);
+
+// moves.c, com.c
+int32_t PortRule_MoveBanned(int32_t move);
+int32_t PortRule_ComUnbanned(int32_t choice);
+
+// com.c
+int32_t PortRule_ComWaitsForPlayer(struct ActivePokemon* player);
+int32_t PortRule_ComChoosesNow(float elapsed);
+void PortRule_ComLooksAtSwitch(struct ActivePokemon* player);
+void PortRule_ComLooksBack(struct ActivePokemon* player);
+int32_t PortRule_ShiftOffersSwitch(struct ActivePokemon* player, struct ActivePokemon* com);
+
+// substitute.c
+int32_t PortRule_DollStaysForCharge(int32_t presentation);
+
+// messages.c: what is on the screen
+int32_t PortRule_MoveLabelReplaced(const struct BattleMonRuntime* mon, int32_t slot);
+void PortRule_TintDisabledMove(const struct BattleMonRuntime* mon, int32_t slot);
+int32_t PortRule_DisabledMoveIsGray(void);
+void PortRule_DrawDisabledLabel(const struct BattleMonRuntime* mon, int32_t x, int32_t y);
+int32_t PortRule_HpNumberHidden(const struct ActivePokemon* pokemon);
+void PortRule_DrawHpPercentage(const struct ActivePokemon* pokemon, int32_t hp, int32_t max_hp, int32_t x, int32_t y);
+void PortRule_SideEffectStatus(int32_t side);
+int32_t PortRule_HudShake(int32_t side);
 
 // random.c. stream 1: accuracy
 int32_t PortRule_RollsByTimer(int32_t stream, int32_t* roll);
@@ -357,6 +388,11 @@ int32_t PortRule_FailedMirrorMoveIsUnannounced(void);
 int32_t PortRule_SelfHitNamesMetronomesMove(void);
 int32_t PortRule_PartnerPikachuSpeaks(void);
 int32_t PortRule_RampageTellsOfConfusion(void);
+void PortRule_AccuracyCheckBegins(void);
+void PortRule_AccuracyRolled(int32_t roll);
+void PortRule_FailureText(int32_t missed);
+void PortRule_LeechSeedFailureText(void);
+void PortRule_SubstituteBrokeAfterHit(int32_t side, int32_t self_hit, int32_t effectiveness);
 
 // status_turns.c: sleep, freeze, paralysis, poison, confusion, flinching
 struct ActivePokemonState;

@@ -52,6 +52,8 @@ void StatusMoves_Reset(void);
 void StatusMoves_Turn(s32 switched);
 void StatusMoves_Action(void);
 void Pp_FillParties(void);
+void Random_Begin(void);
+s32 Rules_SaysNoScratch(void);
 s32 Rules_SpecialIsSplit(void);
 struct StatStageMultiplier* Rules_StatStages(void);
 void Rules_Frozen(struct BattleMonRuntime* mon);

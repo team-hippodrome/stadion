@@ -202,6 +202,7 @@ block_9:
         PortRule_SleptByMove(sBattleTarget, sActivePokemon[!sBattleScene.scene->actingSide]->state.rosterIndex + // PORT: battle rules
                                                 sActivePokemon[!sBattleScene.scene->actingSide]->state.teamMemberIndex * 3);
         PortEnh_SleepClauseSleepLanded(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: (sleep_clause.c)
+        PortRule_SleepClauseSleepLanded(sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: battle rules
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x7E, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
     }
@@ -361,6 +362,7 @@ void BattleEffect_SecondaryStatusChance(void) {
                 ApplyBurnAttackCut(sActivePokemon[!sBattleScene.scene->actingSide]);
                 BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
                 BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[7], -0x76, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
+                PortRule_SideEffectStatus(!sBattleScene.scene->actingSide); // PORT: battle rules
                 break;
 
             case EFFECT_FREEZE_10_PERCENT:
@@ -375,6 +377,7 @@ void BattleEffect_SecondaryStatusChance(void) {
                     sBattleTarget->pendingStatusCondition = STATUS_FREEZE;
                     BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
                     BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[7], -0x75, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
+                    PortRule_SideEffectStatus(!sBattleScene.scene->actingSide); // PORT: battle rules
                 }
                 break;
 
@@ -387,6 +390,7 @@ void BattleEffect_SecondaryStatusChance(void) {
                 ApplyParalysisSpeedCut(sActivePokemon[!sBattleScene.scene->actingSide]);
                 BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
                 BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[7], -0x74, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
+                PortRule_SideEffectStatus(!sBattleScene.scene->actingSide); // PORT: battle rules
                 break;
         }
     }
@@ -1139,6 +1143,7 @@ void BattleEffect_LeechSeed(void) {
     }
     BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
     BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x3D, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
+    PortRule_LeechSeedFailureText(); // PORT: battle rules
 }
 
 /* Select the self-target presentation and queue Splash's no-effect message. */

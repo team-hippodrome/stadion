@@ -95,12 +95,15 @@ __attribute__((noinline)) s32 BattleAI_RandomBelowInclusive(s32 arg0) { // PORT:
     if (arg0 <= 0) {
         return 0;
     }
+    if (PortRule_ComSharesRandom(arg0, &var_v1)) { // PORT: battle rules
+        return var_v1;
+    }
     if (Port_XcheckRandom(2, arg0, &var_v1,
                           __builtin_return_address(0))) { // PORT: battle cross-check against ares (src/port/xcheck.cpp)
         return var_v1;
     }
 
-    var_v1_1 = (osGetCount() & 0xFF0) >> 4;
+    var_v1_1 = (PortRule_TimerReading(osGetCount(), 2) & 0xFF0) >> 4; // PORT: battle rules
     var_v1_2 = var_v1_1;
     while (var_v1_2 > 0) {
         D_843C6150 = (D_843C6150 * 0x49967AD5) + 0x3039;
@@ -5850,7 +5853,7 @@ label1:
     block_44:
         sp44 = BattleAI_SelectRandomUsableMoveSlot(D_843C60B4);
     }
-    return PortRule_ComChooses(sp44); // PORT: battle rules
+    return PortRule_ComUnbanned(PortRule_ComChooses(sp44)); // PORT: battle rules
 }
 
 void BattleAI_InitTrainerRecords(void) {

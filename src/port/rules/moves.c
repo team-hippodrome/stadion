@@ -101,3 +101,9 @@ s32 PortRule_SeedShowsImmunity(const BattleMonRuntime* target) {
             RULE_IS(ACC_LEECH_SEED_ORDER, GRASS_TYPE_THEN_ACCURACY_THEN_ALREADY)) &&
            (target->types[0] == GRASS || target->types[1] == GRASS);
 }
+
+// a move that the clauses keep from being chosen
+s32 PortRule_MoveBanned(s32 move) {
+    return RULE_IS(RULE_OHKO_EVASION_CLAUSE, BANNED_IN_SMOGON_FORMATS_ALLOWED) &&
+           (move == FISSURE || move == GUILLOTINE || move == HORN_DRILL || move == DOUBLE_TEAM || move == MINIMIZE);
+}
