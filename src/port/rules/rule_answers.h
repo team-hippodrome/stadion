@@ -51,6 +51,7 @@ void Rules_MoveChosen(BattleMonRuntime* user);
 void StatusMoves_Reset(void);
 void StatusMoves_Turn(s32 switched);
 void StatusMoves_Action(void);
+void Rules_DisableTurnEnds(void);
 void Pp_FillParties(void);
 void Random_Begin(void);
 s32 Rules_SaysNoScratch(void);
@@ -63,6 +64,8 @@ s32 Rules_WakerMoves(void);
 s32 Rules_CounterFindsNothing(void);
 s32 Rules_BideStoresNothing(const struct BattleMonRuntime* bider);
 s32 Rules_SpecialByMove(s32 move);
+s32 Rules_RampageKeepsConfusion(const BattleMonRuntime* user);
+s32 Rules_HitsHiddenTwice(BattleMonRuntime* user, BattleMonRuntime* target);
 
 // memory.c: what has happened in this battle
 void Rules_Reset(void);
@@ -87,6 +90,14 @@ void Rules_BideDrained(BattleMonRuntime* target, s32 not_counted);
 // rage.c
 void Rules_RageReset(s32 side);
 void Rules_RageMoveBegins(BattleMonRuntime* user);
+void Rules_RageActionBegins(BattleMonRuntime* user);
+s32 Rules_RageDamage(BattleMonRuntime* user, s32 damage);
+
+// bad_poison.c: bad poison of Pokémon that are not in battle
+void Rules_BadPoisonReset(void);
+void Rules_MonInBattle(s32 side, const BattleMon* mon);
+void Rules_PoisonedMonLeaves(ActivePokemon* pokemon);
+void Rules_PoisonedMonEnters(ActivePokemon* pokemon);
 
 // residual.c, recoil.c
 void Rules_ResidualShowBegins(void);

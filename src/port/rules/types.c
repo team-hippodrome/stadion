@@ -150,6 +150,29 @@ static void SetMatchup(s32 attack, s32 defend, s32 tenths) {
     }
 }
 
+// The Generation 2 chart lists what each type meets in one and the same order, except that Ice comes to Fire last. The
+// order only matters between rows of the same attacking type.
+static void OrderAsInGen2(void) {
+    static const u8 order[] = { NORMAL, FIRE,   WATER,   ELECTRIC, GRASS, ICE,   FIGHTING, POISON, GROUND,
+                                FLYING, PSYCHIC, BUG,    ROCK,     GHOST, DRAGON, DARK,    STEEL,  FAIRY };
+    static u8 sorted[sizeof(sChart)];
+    u8* out = sorted;
+    u8* row;
+    s32 i;
+
+    for (i = 0; i <= ARRAY_COUNT(order); i++) {
+        for (row = sChart; row[0] != 0xFF; row += 3) {
+            s32 last = row[0] == ICE && row[1] == FIRE;
+
+            if (i == ARRAY_COUNT(order) ? last : !last && row[1] == order[i]) {
+                memcpy(out, row, 3);
+                out += 3;
+            }
+        }
+    }
+    memcpy(sChart, sorted, out - sorted);
+}
+
 static void BuildChart(void) {
     s32 size;
 
@@ -218,6 +241,9 @@ static void BuildChart(void) {
                RULE_IS(TYPE_FAIRY_VS_FIRE_ICE_ICE_TO_FAIRY, NORMAL_DAMAGE_1X) ? 10 : RULE_IS(TYPE_FAIRY_VS_FIRE_ICE_ICE_TO_FAIRY, DOUBLE_DAMAGE_2X) ? 20 : 10);
     SetMatchup(POISON, FAIRY,
                RULE_IS(TYPE_POISON_VS_FAIRY_POISON_TO_FAIRY, DOUBLE_DAMAGE_2X) ? 20 : RULE_IS(TYPE_POISON_VS_FAIRY_POISON_TO_FAIRY, NORMAL_DAMAGE_1X) ? 10 : 10);
+    if (RULE_IS(TYPE_DUAL_TYPE_MULTIPLICATION, ONE_AFTER_THE_OTHER_IN_GEN2)) {
+        OrderAsInGen2();
+    }
     sChartBuilt = TRUE;
 }
 
@@ -301,6 +327,7 @@ void PortRule_ApplyTypeAndRandom(void) {
     sImmune = sResisted = sNet = sRows = 0;
     ForgetScratch();
     Battle_ApplyTypeEffectAndSTAB();
+    sBattleDamage = Rules_RageDamage(sBattleUser, sBattleDamage);
     if (!PortRule_RandomBeforeBonus()) {
         Battle_ApplyDamageRandomFactor();
     }

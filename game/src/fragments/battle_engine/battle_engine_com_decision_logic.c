@@ -170,9 +170,8 @@ u8 BattleAI_EstimateCriticalHitChance(BattleMonRuntime* arg0, BattleMonRuntime* 
     if (var_v1 <= 0) {
         var_v1 = 1;
     }
-    return PortRule_CritChance(var_v1, // PORT: battle rules
+    return PortRule_CritChance(arg0, var_v1, // PORT: battle rules
                                PortRule_BaseSpeed(arg0->id, gSpeciesData[arg0->id - 1].baseSpeed),
-                               arg0->volatileStatusFlags & 4,
                                // PORT: battle rules
                                PortRule_IsHighCrit(arg2, (arg2 == 2) || (arg2 == 0x4B) || (arg2 == 0x98) || (arg2 == 0xA3)));
 }

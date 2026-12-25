@@ -72,6 +72,9 @@ s32 RuleTrap_EndOfTurn(s32 held_side) {
     BattleMonRuntime* mon = RuntimeOf(held_side);
     s32 damage;
 
+    if ((mon->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) && RULE_IS(TRAP_VS_NEW_SUBSTITUTE, PAUSES)) {
+        return 0;
+    }
     if (!HeldByCount(held_side) || --sHold.turns[held_side] == 0) {
         return 0;
     }
@@ -84,6 +87,16 @@ s32 RuleTrap_EndOfTurn(s32 held_side) {
 
 static s32 StopsMoves(void) {
     return !RULE_IS(TRAP_IMMOBILIZES, MOVES_NORMALLY);
+}
+
+// BattleEffect_Substitute: the user has made one
+void PortRule_SubstituteMade(BattleMonRuntime* user) {
+    s32 side = SideOf(user);
+
+    if (!StopsMoves() && RULE_IS(TRAP_VS_NEW_SUBSTITUTE, ENDS)) {
+        RuleTrap_Release(side);
+        RuntimeOf(!side)->immobilizedReason &= ~IMMOBILIZED_TRAPPING;
+    }
 }
 
 // the mark "cannot move", set as the moves are chosen

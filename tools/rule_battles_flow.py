@@ -7,7 +7,7 @@ from rule_battles_stadium0 import BIG, CONFUSED, SAME_DAMAGE, FREEZE, held, lost
 
 TACKLE, WRAP, THRASH, PETAL_DANCE, FLY, DIG, SKULL_BASH, THUNDER, FISSURE, TOXIC_MOVE = 33, 35, 37, 80, 19, 91, 130, 87, 90, 92
 QUICK_ATTACK, SWORDS_DANCE, DISABLE, SUPERSONIC, STOMP, METRONOME, LEECH_SEED = 98, 14, 50, 48, 23, 118, 73
-EXPLOSION, TAKE_DOWN, RAGE = 153, 36, 99
+EXPLOSION, TAKE_DOWN, RAGE, EARTHQUAKE, GUST = 153, 36, 99, 89, 16
 POISONED, PARALYZED = 0x08, 0x40
 SLOW, QUICK = {"spd": 5}, {"spd": 900}
 
@@ -73,6 +73,11 @@ def damage(move, **more):  # the second turn of a two-turn move, Attack and Defe
 def hidden(move, target_move, attacker=CHANSEY, turns=1, **more):  # the faster target flies or digs first
     return Battle(mon(attacker, move, **SLOW, **BIG), mon(SNORLAX, target_move, **QUICK, **BIG), "m0", "m0", turns=turns,
                   **more)
+
+
+def hidden_hit(move, target_move):  # the same with Attack and Defense 100
+    return Battle(mon(CHANSEY, move, atk=100, **SLOW, **BIG), mon(SNORLAX, target_move, **{"def": 100, **QUICK, **BIG}),
+                  "m0", "m0", **SAME_DAMAGE)
 
 
 def wraps(b=splash, acts_a="m0", acts_b="m0", turns=1, rules="", a=None, **rolls):
@@ -250,6 +255,13 @@ BATTLES = {
         Battle(mon(SNORLAX, SPLASH, WRAP, atk=5, **QUICK, **BIG), mon(CHANSEY, THRASH, atk=20, **SLOW, **BIG), "m0 m1 m1",
                "m0 m0 m0", turns=3, Battle_Random_at_BattleEffect_Trap=0, Battle_Random_at_BattleEffect_Thrash=1),
         lambda s: times_hurt(0)(s), {"at_the_end_of_that_turn": 1, "right_after_its_last_hit": 2}),
+    # Substitute on turn 2, then b wants to leave: (who is in, the least HP of the first: a hit of 5, a step of 56, the
+    # Substitute's 225)
+    "trap.vs_new_substitute": (
+        wraps([mon(CHANSEY, SPLASH, SUBSTITUTE, **SLOW, **BIG), mon(SNORLAX, SPLASH, **BIG)], "m0 m1 m1", "m0 m1 s1", turns=3,
+              rules="trap.immobilizes=moves_normally trap.damage=1_16_of_maximum_hp_every trap.can_switch=target_may_not",
+              Battle_Random_at_BattleEffect_Trap=3),
+        both(species(1), lambda s: min(e["1.rt.hp"] for e in s["all"])), {"pauses": (CHANSEY, 614), "ends": (SNORLAX, 614)}),
     # the held side's old Quick Attack
     "trap.trapped_side_selected_move": (
         wraps(mon(CHANSEY, QUICK_ATTACK, atk=5, **SLOW, **BIG), "m0 m1", "m0 m0", turns=2,
@@ -277,6 +289,11 @@ BATTLES = {
         b_hurt, {"full_paralysis_confusion_self_hit": True, "any_lost_turn_including_sleep_freeze": False}),
     "charge.toxic_hits_dig_fly/thunder": (hidden(THUNDER, FLY), b_hurt,
                                           {"no_it_misses": False, "yes_with_normal_damage": True}),
+    # 42 * power / 50 + 2 with equal stats, twice; Gust is a Normal move here, like its user
+    "charge.toxic_hits_dig_fly/earthquake": (hidden_hit(EARTHQUAKE, DIG), lambda s: lost(s, 1),
+                                             {"no_it_misses": 0, "yes_with_double_damage": 172}),
+    "charge.toxic_hits_dig_fly/gust": (hidden_hit(GUST, FLY), lambda s: lost(s, 1),
+                                       {"no_it_misses": 0, "yes_with_double_damage": 104}),
     # a is the faster, so it has to wait a turn for b to be underground
     "charge.toxic_hits_dig_fly/fissure": (
         Battle(mon(CHANSEY, FISSURE, SPLASH, **QUICK), mon(SNORLAX, DIG, **SLOW, **BIG), "m1 m0", "m0 m0", turns=2),
@@ -287,6 +304,17 @@ BATTLES = {
         Battle(mon(SNORLAX, THRASH, SPLASH, atk=20), splash, "m0 m1 m1 m1", "m0 " * 4, turns=4,
                Battle_Random_at_BattleEffect_Thrash=0, Battle_Random_at_Battle_CheckMonCanAct=0),
         times_hurt(1), {"3_4_turns": 3, "2_3_turns": 2}),
+    # the highest counter that shows once Thrash has ended, on a roll of 3
+    "rampage.confusion/length": (
+        Battle(mon(SNORLAX, THRASH, SPLASH, atk=20), splash, "m0 m1 m1 m1", "m0 " * 4, turns=4,
+               Battle_Random_at_BattleEffect_Thrash=0, Battle_Random_at_Battle_CheckMonCanAct=3),
+        lambda s: max(e["0.rt.unk_50"] for e in s["all"]), {"counter_2_5": 5, "counter_2_3": 3}),
+    # confused on turn 1 with a counter of 5, which is 3 when Thrash of three turns ends; or it is rolled again, 2
+    "rampage.confused_overwrites": (
+        Battle(mon(SNORLAX, THRASH, SPLASH, atk=20, **QUICK, **BIG), mon(CHANSEY, SUPERSONIC, SPLASH, **SLOW, **BIG),
+               "m0 m1 m1", "m0 m1 m1", turns=3, Battle_Random_at_BattleEffect_Thrash=0,
+               Battle_Random_at_Battle_CheckMonCanAct="0,0,252", Battle_Random_at_BattleEffect_Confuse=3),
+        a("unk_50"), {"yes_the_confusion_counter_is_rolled": 2, "no_the_old_confusion_keeps": 3}),
     # flinched on its last attack: (confused, attacks) after four turns
     "rampage.interrupt/lost_turn": (
         flinched(3), rampage_after_flinch,

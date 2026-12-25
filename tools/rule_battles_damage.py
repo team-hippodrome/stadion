@@ -108,6 +108,9 @@ BATTLES = {
                                         Battle_Random_at_Battle_CheckCriticalHit="180,200"), crits(150),
                                   {"eight_times_the_normal_rate_up": (True, True), "two_stages_up_64_out": (True, False),
                                    "one_stage_up_1_in_8": (False, False)}),
+    "crit.chansey_farfetchd": (
+        fight(mon(CHANSEY, SLASH, atk=200, **BIG), target(), "m0", "m0", Battle_Random_at_Battle_CheckCriticalHit=100),
+        b("unk_5B"), {"like_for_any_other": 1, "never_raised": 0}),
     "crit.high_crit_moves/razor_wind": (fight(mewtwo(RAZOR_WIND), target(), "m0 m0", "m0 m0",
                                               Battle_Random_at_Battle_CheckCriticalHit=100),
                                         b("unk_5B"), {"normal_rate": 0, "raised_rate": 1}),

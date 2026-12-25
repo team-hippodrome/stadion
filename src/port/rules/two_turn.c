@@ -68,8 +68,8 @@ void PortRule_TurnLost(BattleMonRuntime* user, s32 reason, s32 slept) {
     user->immobilizedReason &= ~IMMOBILIZED_THRASHING;
     if (RULE_IS(RAMPAGE_INTERRUPT_LOST_TURN, ANY_LOST_TURN_ENDS_IT_THE_LAST_STILL_CONFUSES) && !slept &&
         user->effectTurnsLeft == 1 && !(user->immobilizedReason & IMMOBILIZED_CONFUSED)) {
+        user->confusionTurnsLeft = PortRule_RampageConfusion(user, Battle_Random());
         user->immobilizedReason |= IMMOBILIZED_CONFUSED;
-        user->confusionTurnsLeft = (Battle_Random() & 3) + 2;
     }
 }
 
@@ -86,6 +86,20 @@ s32 PortRule_RampageTurns(s32 games_own) {
     return RULE_IS(RAMPAGE_DURATION, 2_3_TURNS) ? games_own - 1 : games_own;
 }
 
+// a rampage ends, and its user is still confused from something else
+s32 Rules_RampageKeepsConfusion(const BattleMonRuntime* user) {
+    return (user->immobilizedReason & IMMOBILIZED_CONFUSED) &&
+           RULE_IS(RAMPAGE_CONFUSED_OVERWRITES, NO_THE_OLD_CONFUSION_KEEPS);
+}
+
+// The counter of the confusion that ends a rampage, from a random byte. user: before that confusion is set
+s32 PortRule_RampageConfusion(const BattleMonRuntime* user, s32 roll) {
+    if (Rules_RampageKeepsConfusion(user)) {
+        return user->confusionTurnsLeft;
+    }
+    return (roll & (RULE_IS(RAMPAGE_CONFUSION_LENGTH, COUNTER_2_3) ? 1 : 3)) + 2;
+}
+
 // Battle_CheckMonCanAct: the move number of a continuing rampage
 s32 PortRule_RampageMove(BattleMonRuntime* user) {
     return RULE_IS(RAMPAGE_NAME_SHOWN, PETAL_DANCE) ? user->usedMove : THRASH;
@@ -99,7 +113,19 @@ s32 PortRule_ReachesHidden(BattleMonRuntime* user, BattleMonRuntime* target) {
     if (user->moveCache.moveId == FISSURE) {
         return target->usedMove == DIG && RULE_IS(CHARGE_TOXIC_HITS_DIG_FLY_FISSURE, YES);
     }
-    return PortRule_AlwaysHits(user);
+    return Rules_HitsHiddenTwice(user, target) || PortRule_AlwaysHits(user);
+}
+
+// Earthquake on a Pokémon underground and Gust on one in the air do twice the damage, where they reach it
+s32 Rules_HitsHiddenTwice(BattleMonRuntime* user, BattleMonRuntime* target) {
+    if (!(target->immobilizedReason & IMMOBILIZED_SEMI_INVULNERABLE)) {
+        return FALSE;
+    }
+    if (user->moveCache.moveId == EARTHQUAKE) {
+        return target->usedMove == DIG && RULE_IS(CHARGE_TOXIC_HITS_DIG_FLY_EARTHQUAKE, YES_WITH_DOUBLE_DAMAGE);
+    }
+    return user->moveCache.moveId == GUST && target->usedMove == FLY &&
+           RULE_IS(CHARGE_TOXIC_HITS_DIG_FLY_GUST, YES_WITH_DOUBLE_DAMAGE);
 }
 
 s32 PortRule_AlwaysHits(BattleMonRuntime* user) {

@@ -1076,6 +1076,7 @@ void BattleEffect_Substitute(void) {
     sBattleUser->substituteHp = substitute_health;
     sBattleUser->displayHp -= substitute_health;
     sBattleUser->volatileStatusFlags |= VOLATILE_STATUS_SUBSTITUTE;
+    PortRule_SubstituteMade(sBattleUser); // PORT: battle rules
     BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
     BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], BATTLE_MSG_SUBSTITUTE_CREATED, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
 }

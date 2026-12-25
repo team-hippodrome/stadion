@@ -76,6 +76,7 @@ void RuleTurn_CannotMove(s32 side) {
 // BeginBattleForEntity: a Pokémon comes in. No damage step is on screen any more, and no hold lasts.
 void PortRule_EntersBattle(ActivePokemon* pokemon) {
     sTurn.in_step = 0;
+    Rules_PoisonedMonLeaves(pokemon);
     RuleTrap_Release(pokemon == sActivePokemon[1]);
     RuleTrap_Release(pokemon != sActivePokemon[1]);
 }
@@ -298,6 +299,7 @@ s32 PortRule_EndOfTurnStep(void) {
     if (sTurn.running) {
         sTurn.running = 0;
         sTurn.ending = 1;
+        Rules_DisableTurnEnds();
         QueueTurnEnd();
     }
     while (sTurn.next < sTurn.count) {

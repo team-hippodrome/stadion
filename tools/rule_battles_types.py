@@ -11,7 +11,7 @@ THUNDERBOLT, EARTHQUAKE, TOXIC_MOVE, CONFUSION, NIGHT_SHADE, LICK, GLARE, LEECH_
     85, 89, 92, 93, 101, 122, 137, 141, 149, 162)
 # types
 NORMAL, FIGHTING, FLYING, POISON, GROUND, BUG, GHOST, STEEL = 0, 1, 2, 3, 4, 7, 8, 9
-FIRE, WATER, GRASS, ELECTRIC, PSYCHIC, DARK, FAIRY = 20, 21, 22, 23, 24, 27, 28
+FIRE, WATER, GRASS, ELECTRIC, PSYCHIC, ICE, DARK, FAIRY = 20, 21, 22, 23, 24, 25, 27, 28
 # species
 CLEFAIRY, RATTATA, MAGNEMITE, JIGGLYPUFF, MR_MIME = 35, 19, 81, 39, 122
 
@@ -122,9 +122,12 @@ BATTLES = {
                                       {"the_move_counts_as_a_miss": (0, True, False), "counts_as_a_miss_but_says": (0, False, True),
                                        "hits_for_0_damage": (0, False, False), "deals_at_least_1_damage": (1, False, False)}),
     # 44 with a roll of 217: 66 x 217 / 255, or 37 and half of it
-    # 35, halved and then doubled
-    "type.dual_type_multiplication": (strike(ACID, target(GROUND, BUG)), b_lost,
-                                      {"one_after_the_other_in_chart": 34, "net_effect_first_then_doubled": 35}),
+    # 35, halved and then doubled; Ember does it the other way round in the games' own chart
+    "type.dual_type_multiplication": (
+        strike(ACID, target(GROUND, BUG)).also(strike(EMBER, target(WATER, ICE))),
+        lambda s: (b_lost(s), b_lost(s["also"][0])),
+        {"one_after_the_other_in_chart": (34, 35), "one_after_the_other_in_gen2": (34, 34),
+         "net_effect_first_then_doubled": (35, 35)}),
     # Wrap into a Ghost type that it holds all the same
     "type.zero_damage_still_rolls_accuracy": (Battle(mon(MEWTWO, WRAP), mon(GENGAR, DOUBLE_TEAM), "m0 m0", "m0 m0",
                                                      turns=2, rules="type.immunity_applies_to_trapping=held"),

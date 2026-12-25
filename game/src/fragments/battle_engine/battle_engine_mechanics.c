@@ -1456,7 +1456,7 @@ s32 Battle_CheckCriticalHit(void) {
 
     port_speed = PortRule_BaseSpeed(PortRule_CritSpecies(sBattleUser), gBaseStats[PortRule_CritSpecies(sBattleUser)].baseDefense); // PORT: battle rules
     port_high = PortRule_IsHighCrit(sBattleUser->moveCache.moveId, IsByteInArray(sBattleUser->moveCache.moveId, sHighCritMoves, 4)); // PORT: battle rules
-    sp18 = PortRule_CritChance(sp18, port_speed, sBattleUser->volatileStatusFlags & 4, port_high); // PORT: battle rules
+    sp18 = PortRule_CritChance(sBattleUser, sp18, port_speed, port_high); // PORT: battle rules
     D_843C4DA2 = PortReplay_Roll(PORT_REPLAY_ROLL_CRIT, Battle_Random()); // PORT: Showdown replay
     if (!PortRule_CritHits(D_843C4DA2, sp18)) { // PORT: battle rules
         return 0;
@@ -1708,8 +1708,8 @@ port_thawed:
             BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[5], -0x45);
         }
         sBattleUser->immobilizedReason &= 0xFFFD;
+        sBattleUser->confusionTurnsLeft = PortRule_RampageConfusion(sBattleUser, Battle_Random()); // PORT: battle rules
         sBattleUser->immobilizedReason |= 0x80;
-        sBattleUser->confusionTurnsLeft = (Battle_Random() & 3) + 2;
         return 4;
     }
 
@@ -1840,7 +1840,6 @@ void ProcessBattleTurn(void) {
                         if (Battle_CalcDamage() == 0) {
                             goto block_29;
                         }
-                        sBattleDamage = PortRule_RageDamage(sBattleUser, sBattleDamage); // PORT: battle rules
                         PortRule_ApplyTypeAndRandom(); // PORT: battle rules
                         sBattleDamage = PortRule_FinalDamage(sBattleDamage, sBattleUser, sBattleTarget, sBattleCritFlag); // PORT: battle rules
                         PortRule_OhkoDamage(sBattleUser, &sBattleDamage, &D_843C4DB3); // PORT: battle rules

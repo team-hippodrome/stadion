@@ -13,7 +13,14 @@ void Rules_RageMoveBegins(BattleMonRuntime* user) {
         return;
     }
     Rules_RageReset(SideOf(user));
-    if (RULE_IS(RAGE_LOCK, FREE)) {
+    if (RULE_IS(RAGE_LOCK, FREE) && RULE_IS(RAGE_ENDS, WHEN_ANOTHER_MOVE_IS_CHOSEN)) {
+        user->volatileStatusFlags &= ~VOLATILE_STATUS_RAGE;
+    }
+}
+
+// the user's action begins, whatever comes of it
+void Rules_RageActionBegins(BattleMonRuntime* user) {
+    if (RULE_IS(RAGE_LOCK, FREE) && RULE_IS(RAGE_ENDS, AT_ITS_NEXT_TURN)) {
         user->volatileStatusFlags &= ~VOLATILE_STATUS_RAGE;
     }
 }
@@ -46,7 +53,8 @@ s32 PortRule_RageGrows(BattleMonRuntime* target, BattleMonRuntime* user) {
     return 2;
 }
 
-s32 PortRule_RageDamage(BattleMonRuntime* user, s32 damage) {
+// after the bonus and the matchup, before the random factor
+s32 Rules_RageDamage(BattleMonRuntime* user, s32 damage) {
     if (user->moveCache.moveId != RAGE || !RULE_IS(RAGE_ATTACK_BOOST_CONDITION, RAGES_DAMAGE_IS_MULTIPLIED_BY_1)) {
         return damage;
     }

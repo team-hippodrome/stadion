@@ -64,6 +64,17 @@ def disable(a_moves, b, acts_a, acts_b, roll="0,7", **more):
     return versus(two(*a_moves, **QUICK), b, acts_a, acts_b, Battle_Random_at_BattleEffect_Disable=roll, **more)
 
 
+# b has moved when a's Disable of four turns takes hold: is a move blocked as each of six turns begins?
+def disable_of_four(rules):
+    return versus(two(DISABLE, SPLASH_, **SLOW), chansey(SPLASH_, TACKLE, atk=5, **QUICK), "m0 m1 m1 m1 m1 m1",
+                  "m1 m1 m1 m1 m1 m1", rules="sm.disable/duration=always_4_of_the_targets_turns " + rules,
+                  Battle_Random_at_BattleEffect_Disable=0)
+
+
+def blocked_at_the_start(s):
+    return [int(e["1.rt.unk_52"] != 0) for e in s["turns"]]
+
+
 def haze_after(move, look_side="0", **more):  # turn 1: the move, turn 2: Haze
     return versus(two(move, HAZE, **QUICK), chansey(SPLASH_, **SLOW), "m0 m1", "m0 m0", **more)
 
@@ -117,9 +128,11 @@ BATTLES = {
                             {"0_to_7_of_the_targets": 0, "1_to_7_of_the_targets": 3, "always_4_of_the_targets_turns": 4}),
     # a disables, then puts b to sleep
     "sm.disable_counts_blocked_turns": (disable([DISABLE, SPORE], chansey(SPLASH_, **SLOW), "m0 m1", "m0 m0",
-                                                Battle_Random_at_BattleEffect_Sleep=3),
-                                        lambda s: s["1.rt.unk_52"] & 15,
-                                        {"no_for_sleep_freeze_trapping_flinching": 7, "yes_it_ticks_at_the_end": 6}),
+                                                Battle_Random_at_BattleEffect_Sleep=3)
+                                        .also(disable_of_four("sm.disable/move_choice=a_random_move_the_target_knows")),
+                                        lambda s: (s["1.rt.unk_52"] & 15, blocked_at_the_start(s["also"][0])),
+                                        {"no_for_sleep_freeze_trapping_flinching": (7, [0, 1, 1, 1, 1, 1]),
+                                         "yes_it_ticks_at_the_end": (6, [0, 1, 1, 1, 1, 0])}),
     "sm.disabled_lock_softlock": (disable([SPLASH_, DISABLE], lax(THRASH, atk=20, **SLOW), "m0 m1", "m0 m0"),
                                   flag(b("unk_4C"), THRASHING),
                                   {"turns_are_lost_and_the_lock": True, "the_turn_is_lost": False}),
@@ -200,6 +213,11 @@ BATTLES = {
                          a("unk_24"), {"yes": 0x7777, "no": 0x1111}),
     "sm.transform/focus_energy": (versus(mon(DITTO, TRANSFORM, **SLOW, **BIG), lax(FOCUS_ENERGY, **QUICK), "m0", "m0"),
                                   flag(a("unk_4D"), 0x04), {"no": False, "yes": True}),
+    # Tackle is disabled in the user's first slot; the target has it in its second: (the blocked slot, the move)
+    "sm.transform/disable": (versus(mon(DITTO, TACKLE, TRANSFORM, **SLOW, **BIG), lax(DISABLE, TACKLE, **QUICK), "m1", "m0",
+                                    Battle_Random_at_BattleEffect_Disable="0,7"),
+                             lambda s: (s["0.rt.unk_52"] and s["0.rt.unk_52"] >> 4, s["0.rt.unk_57"]),
+                             {"its_slot_stays_blocked": (0, TACKLE), "disable_ends": (0, 0), "only_the_same_move": (1, TACKLE)}),
     # Turn 1: Chansey transforms first, and the user copies a transformed target. Then two untransformed Pokémon come in.
     "sm.transform_twice": (versus(mon(DITTO, TRANSFORM, spd=10, **BIG),
                                   [chansey(TRANSFORM, spd=950), lax(SPLASH_, TRANSFORM, spd=10),

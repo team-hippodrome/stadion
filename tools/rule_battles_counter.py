@@ -256,6 +256,12 @@ BATTLES = {
         {"no_never": (False, 0), "only_if_the_last_planned_strike": (True, 1), "yes_with_the_real_number": (True, 2)}),
     "rage.lock": (battle(fast(SNORLAX, RAGE, SPLASH, atk=100), slow(SNORLAX, SPLASH), "m0 m1", "m0 m0", turns=2), times_fell(1),
                   {"locked": 2, "free": 1}),
+    # turn 1: a rages, b's Spore. Turn 2: b hits the sleeping a
+    "rage.ends": (
+        battle(fast(SNORLAX, RAGE), slow(SNORLAX, SPORE, TACKLE, atk=50), "m0 m0", "m0 m1", turns=2,
+               rules="rage.lock=free rage.boost_from_sub_or_status=no_only_hits_on_the_pokemon",
+               Battle_Random_at_BattleEffect_Sleep=3),
+        stage, {"when_another_move_is_chosen": 8, "at_its_next_turn": 7}),
     # turn 1: 27. Turn 2: 40 with one stage, or 27 twice
     "rage.attack_boost_condition": (rage(TACKLE, turns=2), lambda s: (stage(s), falls(s, 1)[-1]),
                                     {"1_attack_stage_for_each_hit": (9, 40), "rages_damage_is_multiplied_by_1": (7, 54)}),

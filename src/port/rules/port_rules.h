@@ -74,7 +74,7 @@ int32_t PortRule_MovePower(int32_t move, int32_t power, const struct BattleMonRu
 
 
 // critical_hits.c
-int32_t PortRule_CritChance(int32_t chance, int32_t base_speed, int32_t focus_energy, int32_t high_crit); // of 256
+int32_t PortRule_CritChance(const struct BattleMonRuntime* user, int32_t chance, int32_t base_speed, int32_t high_move); // of 256
 int32_t PortRule_CritHits(int32_t roll, int32_t chance);
 int32_t PortRule_IsHighCrit(int32_t move, int32_t games_own);
 int32_t PortRule_FocusEnergyHelps(void);
@@ -253,6 +253,7 @@ int32_t PortRule_HeldSkipsMenu(struct BattleMonRuntime* mon);
 int32_t PortRule_HeldMove(struct BattleMonRuntime* mon);
 int32_t PortRule_CannotMove(struct BattleMonRuntime* mon);
 int32_t PortRule_HoldsEndAfterAction(void);
+void PortRule_SubstituteMade(struct BattleMonRuntime* user);
 void PortRule_HoldAfterLostTurn(struct BattleMonRuntime* user, int32_t reason);
 int32_t PortRule_HeldGoesSecond(struct BattleMonRuntime* mon);
 int32_t PortRule_MayNotSwitch(struct BattleMonRuntime* mon);
@@ -279,6 +280,7 @@ void PortRule_DisabledChargeEnds(struct BattleMonRuntime* user);
 void PortRule_TurnLost(struct BattleMonRuntime* user, int32_t reason, int32_t slept);
 void PortRule_MoveFailed(struct BattleMonRuntime* user);
 int32_t PortRule_RampageTurns(int32_t games_own);
+int32_t PortRule_RampageConfusion(const struct BattleMonRuntime* user, int32_t roll);
 int32_t PortRule_RampageMove(struct BattleMonRuntime* user);
 int32_t PortRule_ReachesHidden(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
 int32_t PortRule_AlwaysHits(struct BattleMonRuntime* user);
@@ -470,7 +472,6 @@ int32_t PortRule_LockedReasons(void); // immobilizedReason bits without a menu
 // rage.c
 int32_t PortRule_LockedFlags(void); // volatileStatusFlags bits without a menu
 int32_t PortRule_RageGrows(struct BattleMonRuntime* target, struct BattleMonRuntime* user);
-int32_t PortRule_RageDamage(struct BattleMonRuntime* user, int32_t damage);
 void PortRule_RageContinues(struct BattleMonRuntime* user);
 
 // residual.c. kind: 1 Leech Seed, 2 poison or burn

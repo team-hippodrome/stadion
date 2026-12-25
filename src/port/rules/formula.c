@@ -60,29 +60,34 @@ static s32 Halved(s32 damage) {
     return damage >= 2 ? damage / 2 : damage;
 }
 
-static s32 Finish(s32 damage, BattleMonRuntime* user, BattleMonRuntime* target, s32 special, s32 crit, s32 self_hit) {
+static s32 Finish(s32 damage, BattleMonRuntime* user, BattleMonRuntime* target, s32 special, s32 crit, s32 self_hit,
+                  s32 doubled) {
     if (!special && !self_hit && !PortRule_BurnCutsTheStat() && Rules_BurnCounts(user, target, crit == 1)) {
         damage = Halved(damage);
     }
     if (!Rules_ScreensDouble() && Rules_ScreenCounts(user, target, special, crit == 1) &&
         (ScreensAgainst(user, target, self_hit) & (special ? UNIQUE_STATUS_LIGHT_SCREEN : UNIQUE_STATUS_REFLECT))) {
+        if (doubled) { // twice and half are one step
+            return damage;
+        }
         damage = Halved(damage);
     }
-    return damage;
+    return doubled ? damage * 2 : damage;
 }
 
 s32 PortRule_FinalDamage(s32 damage, BattleMonRuntime* user, BattleMonRuntime* target, s32 crit) {
     if (user->moveCache.effect == 0x26) { // a one-hit KO
         return damage;
     }
-    damage = Finish(damage, user, target, PortRule_AttackIsSpecial(), crit, IsSelfHit());
+    damage = Finish(damage, user, target, PortRule_AttackIsSpecial(), crit, IsSelfHit(),
+                    !IsSelfHit() && Rules_HitsHiddenTwice(user, target));
     damage = Rules_MinimizeDamage(user, target, damage);
     return damage > 0xFFFF ? 0xFFFF : damage;
 }
 
 // the computer's estimate
 s32 PortRule_ComFinalDamage(s32 damage, BattleMonRuntime* user, BattleMonRuntime* target, s32 special, s32 crit) {
-    return Finish(damage, user, target, special, crit, FALSE);
+    return Finish(damage, user, target, special, crit, FALSE, FALSE);
 }
 
 // The random factor

@@ -146,6 +146,7 @@ BattleMon* PortRule_EnteringMon(ActivePokemon* pokemon, BattleMon* mon) {
     static BattleMon revised[2];
     s32 side = PokemonSide(pokemon);
 
+    Rules_MonInBattle(side, mon);
     if (mon->species.id < 1 || mon->species.id > 151) {
         return mon;
     }
