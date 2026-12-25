@@ -250,7 +250,11 @@ BATTLES = {
                             lambda s: tuple(e["1.rt.stage_def"] for e in (s, *s["also"])),
                             {"chance_33_percent": (6, 6, 6), "chance_10_percent": (7, 6, 6),
                              "chance_10_percent_special_defense": (7, 7, 6)}),
-    "sec.stat_moves/psychic": lowers(PSYCHIC, "spc", {"chance_33_percent": 6, "chance_10_percent": 7}),
+    # with separate Sp. Def, and without, where the 33% stand in for the 10%
+    "sec.stat_moves/psychic": (side_effect(PSYCHIC, 50, "BattleEffect_LowerStat", rules="stat.special_split=sp_atk_sp_def").also(
+                                   side_effect(PSYCHIC, 50, "BattleEffect_LowerStat")),
+                               lambda s: (s["1.rt.stage_spc"], s["also"][0]["1.rt.stage_spc"]),
+                               {"chance_33_percent": (6, 6), "chance_10_percent": (7, 6)}),
     "sec.stat_moves/aurora_beam": lowers(AURORA_BEAM, "atk", {"chance_33_percent": 6, "chance_10_percent": 7}),
     "sec.stat_moves/bubble_beam": lowers(BUBBLEBEAM, "spd", {"chance_33_percent": 6, "chance_10_percent": 7}),
     "sec.stat_moves/bubble": lowers(BUBBLE, "spd", {"chance_33_percent": 6, "chance_10_percent": 7}),
