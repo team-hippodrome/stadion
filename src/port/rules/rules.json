@@ -5568,8 +5568,8 @@
    "question": "Do the same seed and the same choices always give the same battle?",
    "category": "Random numbers",
    "options": [
-    {"id": "no_the_hardware_timer_enters_every", "label": "No, the hardware timer enters every roll", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The result depends on the exact moment of each roll. Only Game Boy link battles are repeatable, because they use the exchanged list."},
-    {"id": "yes_seed_and_choices_decide_everything", "label": "Yes, seed and choices decide everything", "sets": ["gen2", "modern"], "detail": "Stadium 2 stores the seed and up to 103 choices for its replays. Gen 9 battles in the simulator can be repeated from seed and input log."}
+    {"id": "no_the_hardware_timer_enters_every", "label": "No, the hardware timer enters every roll", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The result depends on the exact moment of each roll. Only Game Boy link battles are repeatable, because they use the exchanged list.", "works": true},
+    {"id": "yes_seed_and_choices_decide_everything", "label": "Yes, seed and choices decide everything", "sets": ["gen2", "modern"], "detail": "Stadium 2 stores the seed and up to 103 choices for its replays. Gen 9 battles in the simulator can be repeated from seed and input log.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Random",
    "note": "A port with replays or online play needs the repeatable variant, whatever generator is chosen."
@@ -5594,11 +5594,11 @@
    "question": "Which random number generator does the battle use?",
    "category": "Random numbers",
    "options": [
-    {"id": "game_boy_timer_mix", "label": "Game Boy timer mix, or a shared list in link battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Alone: the hardware divider is added with carry to one byte, which is the result, and subtracted from another. Link: 9 of 10 exchanged bytes are used in turn, then each becomes 5n + 1 mod 256."},
+    {"id": "game_boy_timer_mix", "label": "Game Boy timer mix, or a shared list in link battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Alone: the hardware divider is added with carry to one byte, which is the result, and subtracted from another. Link: 9 of 10 exchanged bytes are used in turn, then each becomes 5n + 1 mod 256.", "works": true},
     {"id": "timer_accumulator", "label": "Timer accumulator", "sets": ["stadium0"], "detail": "Each call adds (CPU counter / 5577) mod 65536 * 255 / 65535 to an 8-bit value. The step changes only about every 30 ms, so rolls within one action are related. All values can occur, but an even spread is not proven.", "works": true},
     {"id": "two_generators_combined_advanced", "label": "Two generators combined, advanced by the CPU timer", "sets": ["stadium1"], "detail": "x * 0x41C64E6D + 0x303B combined by exclusive or with a 16-bit shift register, both advanced 0 to 255 steps per call. The low byte is the result and is evenly spread.", "works": true},
-    {"id": "ten_bytes_each_stepping_by_5n", "label": "Ten bytes, each stepping by 5n + 1", "sets": ["gen2"], "detail": "Ten bytes from 0 to 254 are made from a seed and used in turn; after ten calls each becomes 5n + 1 mod 256. Every tenth roll is therefore related."},
-    {"id": "modern_high_quality_generator", "label": "Modern high quality generator", "sets": ["modern"], "detail": "32-bit outputs scaled to the needed range, with no noticeable bias."}
+    {"id": "ten_bytes_each_stepping_by_5n", "label": "Ten bytes, each stepping by 5n + 1", "sets": ["gen2"], "detail": "Ten bytes from 0 to 254 are made from a seed and used in turn; after ten calls each becomes 5n + 1 mod 256. Every tenth roll is therefore related.", "works": true},
+    {"id": "high_quality_generator", "label": "Modern high quality generator", "sets": ["modern"], "detail": "32-bit outputs scaled to the needed range, with no noticeable bias.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Random; battle_engine_mechanics.c:Battle_RandomAccuracy",
    "uncertain": ["stadium0"],
@@ -5611,8 +5611,8 @@
    "question": "Do the choices of the computer use the same random numbers as the battle?",
    "category": "Random numbers",
    "options": [
-    {"id": "yes_one_shared_generator", "label": "Yes, one shared generator", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Every choice of the opponent advances the sequence used for hits and damage."},
-    {"id": "no_the_computer_has_its_own", "label": "No, the computer has its own generator", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Battle rolls are not disturbed by the decisions. In Stadium 2 this keeps replays in step."}
+    {"id": "yes_one_shared_generator", "label": "Yes, one shared generator", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Every choice of the opponent advances the sequence used for hits and damage.", "works": true},
+    {"id": "no_the_computer_has_its_own", "label": "No, the computer has its own generator", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Battle rolls are not disturbed by the decisions. In Stadium 2 this keeps replays in step.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_RandomBelowInclusive"
   },
@@ -5636,9 +5636,9 @@
    "question": "If a Pokémon is asleep from Rest, may one of its teammates still be put to sleep?",
    "category": "Rules and clauses",
    "options": [
-    {"id": "no_unless_the_pokemon_in_battle", "label": "No, unless the Pokémon in battle has used Rest itself (bug)", "sets": ["stadium0", "stadium1"], "detail": "The clause skips Pokémon asleep from Rest, but it reads the Rest counter of the active Pokémon instead of the sleeper's. A benched Rest sleeper therefore blocks sleep moves, and the exemption applies only while the active Pokémon has a Rest counter above zero."},
-    {"id": "no_rest_sleepers_always_count", "label": "No, Rest sleepers always count", "sets": ["gen2"], "detail": "Any living teammate with the sleep status blocks sleep moves, whatever caused it."},
-    {"id": "yes_only_sleep_caused", "label": "Yes, only sleep caused by the opponent counts", "sets": ["modern"], "detail": "Smogon Sleep Clause Mod. Official rules have no Sleep Clause; Showdown also has a Stadium variant in which Rest counts."},
+    {"id": "no_unless_the_pokemon_in_battle", "label": "No, unless the Pokémon in battle has used Rest itself (bug)", "sets": ["stadium0", "stadium1"], "detail": "The clause skips Pokémon asleep from Rest, but it reads the Rest counter of the active Pokémon instead of the sleeper's. A benched Rest sleeper therefore blocks sleep moves, and the exemption applies only while the active Pokémon has a Rest counter above zero.", "works": true},
+    {"id": "no_rest_sleepers_always_count", "label": "No, Rest sleepers always count", "sets": ["gen2"], "detail": "Any living teammate with the sleep status blocks sleep moves, whatever caused it.", "works": true},
+    {"id": "yes_only_sleep_caused", "label": "Yes, only sleep caused by the opponent counts", "sets": ["modern"], "detail": "Smogon Sleep Clause Mod. Official rules have no Sleep Clause; Showdown also has a Stadium variant in which Rest counts.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no Sleep Clause", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Any number of Pokémon can be asleep."}
    ],
    "impl": "battle_engine_helper.c:Battle_SleepClauseInEffect"
@@ -5650,8 +5650,8 @@
    "question": "May you switch for free when the opponent sends out its next Pokémon?",
    "category": "Rules and clauses",
    "options": [
-    {"id": "yes_with_the_shift_battle_style", "label": "Yes with the Shift battle style, never in link battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Single player only: with Shift chosen in the options the game asks whether you want to change Pokémon. It needs more than one Pokémon in the party."},
-    {"id": "never", "label": "Never", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Only the side whose Pokémon fainted chooses; the other side gets no menu."}
+    {"id": "yes_with_the_shift_battle_style", "label": "Yes with the Shift battle style, never in link battles", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Single player only: with Shift chosen in the options the game asks whether you want to change Pokémon. It needs more than one Pokémon in the party.", "works": true},
+    {"id": "never", "label": "Never", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Only the side whose Pokémon fainted chooses; the other side gets no menu.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_PhaseSendOutAfterFaint"
   },
@@ -5676,8 +5676,8 @@
    "question": "Are one-hit KO moves and evasion-raising moves forbidden?",
    "category": "Rules and clauses",
    "options": [
-    {"id": "no_ban", "label": "No ban", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Neither the battle code nor the entry checks look at these moves."},
-    {"id": "banned_in_smogon_formats_allowed", "label": "Banned in Smogon formats, allowed in official ones", "sets": ["modern"], "detail": "The OHKO Clause bans Fissure, Guillotine and Horn Drill; the Evasion Moves Clause bans Double Team and Minimize. Official tournament rules ban neither."}
+    {"id": "no_ban", "label": "No ban", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Neither the battle code nor the entry checks look at these moves.", "works": true},
+    {"id": "banned_in_smogon_formats_allowed", "label": "Banned in Smogon formats, allowed in official ones", "sets": ["modern"], "detail": "A banned move cannot be chosen in battle. The OHKO Clause bans Fissure, Guillotine and Horn Drill; the Evasion Moves Clause bans Double Team and Minimize. Official tournament rules ban neither.", "works": true}
    ],
    "impl": "event_battle.c:EventBattle_CheckPartyEligibility"
   },
@@ -5716,9 +5716,8 @@
    "question": "Does the COM choose its move after it has seen the player's switch or item?",
    "category": "COM behaviour",
    "options": [
-    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The COM move is selected after the player's menu action, so it already sees the types and status of the new Pokémon."},
-    {"id": "no_it_decides_at_the_same", "label": "No, it decides at the same time as the player", "sets": ["stadium0", "stadium1", "gen2"], "detail": "The decision is made when the menu opens, before the player's choice is final."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
+    {"id": "yes", "label": "Yes", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The COM move is selected after the player's menu action, so it already sees the types and status of the new Pokémon.", "works": true},
+    {"id": "no_it_decides_at_the_same", "label": "No, it decides at the same time as the player", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The decision is made when the menu opens, before the player's choice is final.", "works": true}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_TriggerCpuChoice"
   },
@@ -5729,12 +5728,11 @@
    "question": "By what method does the COM pick its move?",
    "category": "COM behaviour",
    "options": [
-    {"id": "points_per_move_from_up", "label": "Points per move from up to three simple rules, random among the best", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Every move starts at 10 points and the lowest number wins: +5 for status moves on a target with a status, -1 for set-up moves at one moment, -1 super effective, +1 not very effective if another kind of move exists. The disabled move is ruled out. The rules used depend on the trainer class."},
-    {"id": "the_same_system_with_a_fourth", "label": "The same system with a fourth rule and many more checks", "sets": ["kep"], "detail": "It also avoids moves that would fail and favours healing below half HP, status moves and Dream Eater on a sleeping target. Neutral attacks get the same bonus as super effective ones because of a wrong comparison."},
+    {"id": "points_per_move_from_up", "label": "Points per move from up to three simple rules, random among the best", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Every move starts at 10 points and the lowest number wins: +5 for status moves on a target with a status, -1 for set-up moves at one moment, -1 super effective, +1 not very effective if another kind of move exists. The disabled move is ruled out. The rules used depend on the trainer class, told by the trainer's name; any other name judges status moves and types.", "works": true},
+    {"id": "the_same_system_with_a_fourth", "label": "The same system with a fourth rule and many more checks", "sets": ["kep"], "detail": "It also avoids moves that would fail and favours healing below half HP, status moves and Dream Eater on a sleeping target. Neutral attacks get the same bonus as super effective ones because of a wrong comparison.", "works": true},
     {"id": "a_fixed_list_of_priorities", "label": "A fixed list of priorities", "sets": ["stadium0"], "detail": "It heals, sets up, uses Toxic or Leech Seed, paralyses, puts to sleep, lowers a stat, then attacks: a move that does more than half of the opponent's HP, a stat raise, an explosion when nearly beaten, or the strongest move. It knows the player's moves once it has seen them and guesses the stats from the species. In Free Battle on Easy, and by a smaller amount on Normal, luck decides more of its team.", "works": true},
-    {"id": "score_from_an_exchange_of_damage", "label": "Score from an exchange of damage, weighted by trainer", "sets": ["stadium1"], "detail": "Own damage, expected damage in return, accuracy and side effects are added up with the weights of the profile. Ties are random, and some profiles take the second-best move at times. There are 80 profiles, one per trainer; Hard, Normal and Easy in Free Battle are three of them.", "works": true},
-    {"id": "score_for_every_move_of_every", "label": "Score for every move of every Pokémon in the team", "sets": ["gen2"], "detail": "All 24 combinations of Pokémon and move are scored with the trainer's weights and the best is played, so switching is part of the same decision. Ties are random; some profiles use a random or the first move."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
+    {"id": "score_from_an_exchange_of_damage", "label": "Score from an exchange of damage, weighted by trainer", "sets": ["stadium1", "modern"], "detail": "Own damage, expected damage in return, accuracy and side effects are added up with the weights of the profile. Ties are random, and some profiles take the second-best move at times. There are 80 profiles, one per trainer; Hard, Normal and Easy in Free Battle are three of them.", "works": true},
+    {"id": "score_for_every_move_of_every", "label": "Score for every move of every Pokémon in the team", "sets": ["gen2"], "detail": "Stadium 2's method, reduced to the moves and effects of Gen 1: every move of the Pokémon in battle and every switch to a teammate is scored by the damage dealt and taken and by the side effect, and the best is played. Every trainer has the same, neutral profile. Ties are random.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseAction; battle_engine_com_decision_logic.c:BattleAI_BuildMoveCandidateScores",
    "note": "Yellow uses another class table; see the separate switch for it."
@@ -5746,11 +5744,10 @@
    "question": "Which Pokémon does the COM send out after a faint?",
    "category": "COM behaviour",
    "options": [
-    {"id": "the_next_living_pokemon_in_party", "label": "The next living Pokémon in party order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The scan starts at slot 1 and skips fainted Pokémon and the active one. Voluntary switches use the same order."},
+    {"id": "the_next_living_pokemon_in_party", "label": "The next living Pokémon in party order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The scan starts at slot 1 and skips fainted Pokémon and the active one. Voluntary switches use the same order.", "works": true},
     {"id": "the_best_match_up_relaxing", "label": "By a list of demands, relaxed until one fits", "sets": ["stadium0"], "detail": "First it wants a better match-up, no sleep or Toxic, Explosion or Selfdestruct, the higher Speed, at least 55% HP and no freeze. The demands are dropped one by one, the match-up first, until a living Pokémon passes. Of several, the last in the party comes in.", "works": true},
-    {"id": "best_match_up_or_a_random", "label": "Best match-up or a random one, depending on the trainer", "sets": ["stadium1"], "detail": "Trainer profiles with flag 0x80 score every candidate; the others take a random living Pokémon. If both active Pokémon fainted, a bug can return the wrong slot, and a random living Pokémon is taken if that one has fainted.", "works": true},
-    {"id": "the_best_scoring_pokemon_and_move", "label": "The best-scoring Pokémon and move together", "sets": ["gen2"], "detail": "Every living Pokémon is scored with each of its moves. Some trainer profiles pick at random or take the first slot."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot."}
+    {"id": "best_match_up_or_a_random", "label": "Best match-up or a random one, depending on the trainer", "sets": ["stadium1", "modern"], "detail": "Trainer profiles with flag 0x80 score every candidate; the others take a random living Pokémon. If both active Pokémon fainted, a bug can return the wrong slot, and a random living Pokémon is taken if that one has fainted.", "works": true},
+    {"id": "the_best_scoring_pokemon_and_move", "label": "The best-scoring Pokémon and move together", "sets": ["gen2"], "detail": "Every living Pokémon is scored with each of its moves, and the best comes in. Stadium 2's trainer profiles are left out.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseAction; battle_engine_com_decision_logic.c:BattleAI_SelectRandomUsableCandidate"
   },
@@ -5761,12 +5758,11 @@
    "question": "In which situations does the COM withdraw its Pokémon?",
    "category": "COM behaviour",
    "options": [
-    {"id": "only_juggler_agatha_and_cooltrainer_f", "label": "Only Juggler, Agatha and Cooltrainer F", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Juggler 25% per turn, Agatha 8% per turn, Cooltrainer F whenever HP is below 1/5. The next living Pokémon comes in, without regard to the match-up. Red and Blue allow it also while the Pokémon is locked in a move."},
-    {"id": "the_same_three_with_other_chances", "label": "The same three, with other chances", "sets": ["kep"], "detail": "Juggler 25%, Agatha 10%, Cooltrainer F 25% when HP is below 1/5. The next living Pokémon comes in."},
+    {"id": "only_juggler_agatha_and_cooltrainer_f", "label": "Only Juggler, Agatha and Cooltrainer F", "sets": ["jp_rg", "intl_rb", "yellow"], "detail": "Juggler 25% per turn, Agatha 8% per turn, Cooltrainer F whenever HP is below 1/5. The next living Pokémon comes in, without regard to the match-up. Red and Blue allow it also while the Pokémon is locked in a move.", "works": true},
+    {"id": "the_same_three_with_other_chances", "label": "The same three, with other chances", "sets": ["kep"], "detail": "Juggler 25%, Agatha 10%, Cooltrainer F 25% when HP is below 1/5. The next living Pokémon comes in.", "works": true},
     {"id": "when_frozen_badly_poisoned_asleep", "label": "When frozen, badly poisoned, asleep, or for a better match-up", "sets": ["stadium0"], "detail": "Freeze and Toxic force a search for a replacement; sleep does so while evasion is below +3. Otherwise a teammate with 40% HP or more must beat the damage ratio by 0.5, or by 10 on Easy. That falls by 0.05 per turn and returns to 10 after a switch.", "works": true},
-    {"id": "by_a_probability_from_comparing_match", "label": "By a probability from comparing match-ups", "sets": ["stadium1"], "detail": "The best teammate is compared with staying in, and the score is the chance out of 255 to switch. Trainers without profile flag 0x40 never switch by choice.", "works": true},
-    {"id": "when_a_switch_scores_higher_than", "label": "When a switch scores higher than every move", "sets": ["gen2"], "detail": "Switches are scored together with moves. Profile flag 2 forbids voluntary switches."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
+    {"id": "by_a_probability_from_comparing_match", "label": "By a probability from comparing match-ups", "sets": ["stadium1", "modern"], "detail": "The best teammate is compared with staying in, and the score is the chance out of 255 to switch. Trainers without profile flag 0x40 never switch by choice.", "works": true},
+    {"id": "when_a_switch_scores_higher_than", "label": "When a switch scores higher than every move", "sets": ["gen2"], "detail": "Switches are scored together with moves, for Gen 1 and one neutral trainer profile.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ScoreAttackVsSwitch",
    "note": "Yellow forbids the switch while the Pokémon is charging, rampaging, in Bide or in Rage."
@@ -5794,9 +5790,8 @@
    "category": "COM behaviour",
    "options": [
     {"id": "no_it_judges_the_pokemon", "label": "No, it judges the Pokémon in battle", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "The Game Boy COM does not need to guess, because it chooses after the player has switched.", "works": true},
-    {"id": "yes_for_trainers_whose_profile_allows", "label": "Yes, for trainers whose profile allows it", "sets": ["stadium1"], "detail": "With profile flag 4 it works out the player's best switch, rolls whether the player will make it, and then may aim at that Pokémon.", "works": true},
-    {"id": "yes_unless_the_trainers_profile_forbids", "label": "Yes, unless the trainer's profile forbids it", "sets": ["gen2"], "detail": "Profile flag 4 turns the prediction off."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
+    {"id": "yes_for_trainers_whose_profile_allows", "label": "Yes, for trainers whose profile allows it", "sets": ["stadium1", "modern"], "detail": "With profile flag 4 it works out the player's best switch, rolls whether the player will make it, and then may aim at that Pokémon.", "works": true},
+    {"id": "yes_unless_the_trainers_profile_forbids", "label": "Yes, unless the trainer's profile forbids it", "sets": ["gen2"], "detail": "In Stadium 2 profile flag 4 turns the prediction off. The one neutral profile used here does not have it, so the computer always expects switches.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseAction"
   },
@@ -5807,25 +5802,24 @@
    "question": "Does the COM choose which Pokémon to bring, and do some trainers have special rules?",
    "category": "COM behaviour",
    "options": [
-    {"id": "no_choice_a_fixed_party", "label": "No choice: a fixed party in a fixed order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The first living Pokémon is always sent."},
+    {"id": "no_choice_a_fixed_party", "label": "No choice: a fixed party in a fixed order", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The first living Pokémon is always sent.", "works": true},
     {"id": "by_match_up_with_special_rules", "label": "By match-up, with some luck", "sets": ["stadium0"], "detail": "Every Pokémon is scored against all of the player's, by type, accuracy, Speed and healing moves. Then the one with the best damage ratio leads half of the time. Stadium 0's special rules for a dozen of its own trainers are left out.", "works": true},
-    {"id": "by_match_up_only_the_trainer", "label": "By match-up; only the trainer profile changes the choice", "sets": ["stadium1"], "detail": "Three of six Pokémon are scored against the player's team. No trainer is named in the code.", "works": true},
-    {"id": "by_match_up_with_nine_profile", "label": "By match-up, with nine profile flags", "sets": ["gen2"], "detail": "Flags cover random scores, a random lead, holding back the strongest, choosing among the best 8 trios instead of 4, always bringing the first or last slot, keeping the order, leaving out one of the two best, and one Pokémon from each group of slots."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
+    {"id": "by_match_up_only_the_trainer", "label": "By match-up; only the trainer profile changes the choice", "sets": ["stadium1", "modern"], "detail": "Three of six Pokémon are scored against the player's team. No trainer is named in the code.", "works": true},
+    {"id": "by_match_up_with_nine_profile", "label": "By match-up, with nine profile flags", "sets": ["gen2"], "detail": "Each Pokémon is scored against the player's, teams whose members resist the same types score lower, one of the best four teams of three is taken and its best scorer leads. Stadium 2's nine profile flags are left out.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:func_843831A0; battle_engine_main.c:Battle_SelectComRoster"
   },
   {
-   "id": "ai.yellow_changes",
+   "id": "ai.class_rule_table",
    "level": "uncommon",
    "depends_on": {"ai.move_choice": ["points_per_move_from_up", "the_same_system_with_a_fourth"]},
    "title": "Which trainer classes use which AI rules",
    "question": "Which table decides the scoring rules of each trainer class?",
    "category": "COM behaviour",
    "options": [
-    {"id": "red_and_blue_table", "label": "Red and Blue table", "sets": ["jp_rg", "intl_rb"], "detail": "Rocker, Lt. Surge, Blaine and Sabrina judge moves by type like the other strong classes."},
-    {"id": "yellow_table_four_classes_ignore_types", "label": "Yellow table: four classes ignore types", "sets": ["yellow"], "detail": "Rocker, Lt. Surge, Blaine and Sabrina use only the rule about status moves. Their items also changed; those are separate switches."},
-    {"id": "expansion_pak_table_every_class_has", "label": "Expansion Pak table: every class has the first rule", "sets": ["kep"], "detail": "The type rule is used by Sailor, Pokemaniac, Burglar, Engineer, Fisher, Swimmer, Beauty, Rocker, the Cooltrainers, Giovanni, the gym leaders, the later rivals, the Elite Four, Oak and Chief. Scientists, Cooltrainers, Misty, Erika, Koga, Sabrina, the champion, Lorelei, Agatha, Lance, Oak and Chief also have the fourth rule."},
+    {"id": "the_first_table", "label": "Red and Blue table", "sets": ["jp_rg", "intl_rb"], "detail": "Rocker, Lt. Surge, Blaine and Sabrina judge moves by type like the other strong classes.", "works": true},
+    {"id": "four_classes_ignore_types", "label": "Yellow table: four classes ignore types", "sets": ["yellow"], "detail": "Rocker, Lt. Surge, Blaine and Sabrina use only the rule about status moves. Their items also changed; those are separate switches.", "works": true},
+    {"id": "every_class_has_the_type_rule", "label": "Expansion Pak table: every class has the first rule", "sets": ["kep"], "detail": "The type rule is used by Sailor, Pokemaniac, Burglar, Engineer, Fisher, Swimmer, Beauty, Rocker, the Cooltrainers, Giovanni, the gym leaders, the later rivals, the Elite Four, Oak and Chief. Scientists, Cooltrainers, Misty, Erika, Koga, Sabrina, the champion, Lorelei, Agatha, Lance, Oak and Chief also have the fourth rule.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no trainer classes with rule lists", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "The Stadium COMs use profiles or levels instead."}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_LoadConfiguration",
@@ -5868,9 +5862,8 @@
    "question": "When the COM looks for a better damaging move, how many move slots does it read?",
    "category": "COM behaviour",
    "options": [
-    {"id": "at_most_four", "label": "At most four", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2"], "detail": "The Game Boy loop stops at the first empty slot or after four. All move loops in the Stadium COMs are bounded as well."},
-    {"id": "up_to_255_bytes_far_beyond", "label": "Up to 255 bytes, far beyond the four moves (bug)", "sets": ["kep"], "detail": "The loop counter is loaded into the wrong register, so the scan ends only at a zero byte or at a suitable \"move\". With four moves it reads the data behind them as move numbers and may wrongly find a better move."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
+    {"id": "at_most_four", "label": "At most four", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "The Game Boy loop stops at the first empty slot or after four. All move loops in the Stadium COMs are bounded as well.", "works": true},
+    {"id": "up_to_255_bytes_far_beyond", "label": "Up to 255 bytes, far beyond the four moves (bug)", "sets": ["kep"], "detail": "The loop counter is loaded into the wrong register, so the scan ends only at a zero byte or at a suitable \"move\". With four moves it reads the data behind them as move numbers and may wrongly find a better move.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance",
    "note": "Reading past the list in this way should be imitated, not reproduced as a real memory overrun."
@@ -5912,9 +5905,8 @@
    "question": "Does one particular trainer Pokémon skip the type check at random?",
    "category": "COM behaviour",
    "options": [
-    {"id": "yes_40_of_the_time", "label": "Yes, 40% of the time for each move", "sets": ["yellow"], "detail": "If the trainer is Lorelei and the Pokémon is Dewgong, each move that has a matching row in the type table is treated as neutral with a chance of 102/256. Real damage is not affected."},
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "stadium0", "stadium1", "gen2", "kep"], "detail": "No trainer or species has such a rule. The Stadium games may give trainers a profile that ignores types, but not for a single species."},
-    {"id": "not_applicable", "label": "Not applicable: no computer opponent", "sets": ["modern"], "detail": "Showdown contains only a test bot that picks random legal moves, so there is no COM behaviour to copy."}
+    {"id": "yes_40_of_the_time", "label": "Yes, 40% of the time for each move", "sets": ["yellow"], "detail": "If the trainer is Lorelei and the Pokémon is Dewgong, each move that has a matching row in the type table is treated as neutral with a chance of 102/256. Real damage is not affected.", "works": true},
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "stadium0", "stadium1", "gen2", "kep", "modern"], "detail": "No trainer or species has such a rule. The Stadium games may give trainers a profile that ignores types, but not for a single species.", "works": true}
    ],
    "impl": "battle_engine_com_decision_logic.c:BattleAI_ApplyTypeResistance",
    "note": "Japanese Yellow lacks this rule."
@@ -5953,9 +5945,9 @@
    "question": "How does the move menu show a disabled move?",
    "category": "Messages",
    "options": [
-    {"id": "disabled_replaces_its_type_and_pp", "label": "\"Disabled!\" replaces its type and PP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Shown in the side box while the cursor is on the move. Red/Blue writes it in lower case, Yellow and the Expansion Pak with a capital letter, Japanese Red/Green with a word meaning \"sealed\"."},
-    {"id": "no_label_choosing_it_shows", "label": "No label; choosing it shows an error", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Type and PP are shown as usual. Choosing the move prints a refusal and the menu stays open."},
-    {"id": "grayed_out", "label": "Grayed out", "sets": ["modern"], "detail": "The move cannot be selected."}
+    {"id": "disabled_replaces_its_type_and_pp", "label": "\"Disabled!\" replaces its type and PP", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "Shown in the side box while the cursor is on the move. Red/Blue writes it in lower case, Yellow and the Expansion Pak with a capital letter, Japanese Red/Green with a word meaning \"sealed\".", "works": true},
+    {"id": "no_label_choosing_it_shows", "label": "No label; choosing it shows an error", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Type and PP are shown as usual. Choosing the move prints a refusal and the menu stays open.", "works": true},
+    {"id": "grayed_out", "label": "Grayed out", "sets": ["modern"], "detail": "The move cannot be selected.", "works": true}
    ],
    "impl": "battle_engine_action_selection.c:BattleScene_ValidateSelectedMove"
   },
@@ -5966,9 +5958,9 @@
    "question": "What does the player see of the opponent's HP?",
    "category": "Messages",
    "options": [
-    {"id": "only_a_bar_for_the_opponent", "label": "Only a bar for the opponent", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The bar is 48 pixels wide. The player's own HP is shown in numbers and as a bar."},
-    {"id": "exact_numbers_for_both_sides", "label": "Exact numbers for both sides", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Current HP is shown next to a colored bar for either side."},
-    {"id": "a_percentage_for_the_opponent", "label": "A percentage for the opponent", "sets": ["modern"], "detail": "Rounded up, but 99% if a damaged Pokémon would show 100%. The player's own HP is exact."}
+    {"id": "only_a_bar_for_the_opponent", "label": "Only a bar for the opponent", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "The bar is 48 pixels wide. The player's own HP is shown in numbers and as a bar.", "works": true},
+    {"id": "exact_numbers_for_both_sides", "label": "Exact numbers for both sides", "sets": ["stadium0", "stadium1", "gen2"], "detail": "Current HP is shown next to a colored bar for either side.", "works": true},
+    {"id": "a_percentage_for_the_opponent", "label": "A percentage for the opponent", "sets": ["modern"], "detail": "Rounded up, but 99% if a damaged Pokémon would show 100%. The player's own HP is exact.", "works": true}
    ],
    "impl": "battle_engine_hud.c"
   },
@@ -5979,9 +5971,8 @@
    "question": "Does the real Pokémon appear for the charge animation when it has a Substitute?",
    "category": "Messages",
    "options": [
-    {"id": "no_the_animation_plays", "label": "No, the animation plays on the doll", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "The charge animation ignores the Substitute."},
-    {"id": "yes_the_doll_is_hidden", "label": "Yes, the doll is hidden for a moment", "sets": ["yellow", "stadium0", "stadium1", "gen2"], "detail": "The doll is removed before the animation and comes back afterward. Yellow does this around the animation; both Stadiums and Stadium 2 swap the model before the user acts."},
-    {"id": "not_applicable", "label": "Not applicable: no animations in the rules", "sets": ["modern"], "detail": "The simulator has no animations."}
+    {"id": "no_the_animation_plays", "label": "No, the animation plays on the doll", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "The charge animation ignores the Substitute.", "works": true},
+    {"id": "yes_the_doll_is_hidden", "label": "Yes, the doll is hidden for a moment", "sets": ["yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "The doll is removed before the animation and comes back afterward. Yellow does this around the animation; both Stadiums and Stadium 2 swap the model before the user acts.", "works": true}
    ],
    "impl": "battle_engine_battle_phases.c:BattleScene_RevealSubstituteForAction",
    "uncertain": ["stadium0"],
@@ -6100,9 +6091,9 @@
    "question": "Does the screen shake when the player's Pokémon gets a status from an attack's side effect?",
    "category": "Messages",
    "options": [
-    {"id": "no_only_the_opponents_side_has", "label": "No, only the opponent's side has an animation", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "The opponent's HP display shakes when the player causes the status. The other way round only the text is printed."},
-    {"id": "yes_the_screen_shakes", "label": "Yes, the screen shakes", "sets": ["yellow"], "detail": "The opponent's side keeps its own shake. Japanese Yellow does the same."},
-    {"id": "not_applicable", "label": "Not applicable: no difference between the sides", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "One routine handles both sides, and the Game Boy shake does not exist."}
+    {"id": "no_only_the_opponents_side_has", "label": "No, only the opponent's side has an animation", "sets": ["jp_rg", "intl_rb", "kep"], "detail": "The opponent's HP display shakes when the player causes the status. The other way round only the text is printed.", "works": true},
+    {"id": "yes_the_screen_shakes", "label": "Yes, the screen shakes", "sets": ["yellow"], "detail": "The opponent's side keeps its own shake. Japanese Yellow does the same.", "works": true},
+    {"id": "neither_side_shakes", "label": "No, neither display shakes", "sets": ["stadium0", "stadium1", "gen2", "modern"], "detail": "Both Stadiums and Stadium 2 treat the two sides alike and have no such shake.", "works": true}
    ]
   },
   {
@@ -6113,8 +6104,8 @@
    "question": "Does a miss caused by the unlucky roll of 255 have its own text?",
    "category": "Messages",
    "options": [
-    {"id": "no_the_ordinary_miss_text", "label": "No, the ordinary miss text", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The reason for a miss is not recorded. In Stadium 1 a roll of 255 is rolled again, so this miss is far rarer for moves with full accuracy."},
-    {"id": "yes_evaded_the_attack", "label": "Yes, \"evaded the attack\"", "sets": ["kep"], "detail": "Printed for any move whose roll is exactly 255, even if its accuracy would have made it miss anyway."},
+    {"id": "no_the_ordinary_miss_text", "label": "No, the ordinary miss text", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "The reason for a miss is not recorded. In Stadium 1 a roll of 255 is rolled again, so this miss is far rarer for moves with full accuracy.", "works": true},
+    {"id": "yes_evaded_the_attack", "label": "Yes, \"evaded the attack\"", "sets": ["kep"], "detail": "Printed for any move whose roll is exactly 255, even if its accuracy would have made it miss anyway.", "works": true},
     {"id": "not_applicable", "label": "Not applicable: no 1 in 256 miss", "sets": ["gen2", "modern"], "detail": "Moves with full accuracy always hit when no stages have changed."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
@@ -6126,9 +6117,9 @@
    "question": "What is printed when Leech Seed does not work?",
    "category": "Messages",
    "options": [
-    {"id": "evaded_the_attack_for_every_reason", "label": "\"Evaded the attack\" for every reason", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "A miss, a Grass type and a target already seeded share one text. In Stadium 1 a Substitute gives the same text."},
-    {"id": "but_it_failed_for_every_reason", "label": "\"But, it failed!\" for every reason", "sets": ["kep"], "detail": "All causes share this text."},
-    {"id": "different_texts_for_a_miss_grass", "label": "Different texts for a miss, Grass types and other failures", "sets": ["gen2", "modern"], "detail": "Grass types: \"doesn't affect\". Already seeded or behind a Substitute: a general failure text. Otherwise the text for a miss."}
+    {"id": "evaded_the_attack_for_every_reason", "label": "\"Evaded the attack\" for every reason", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "A miss, a Grass type and a target already seeded share one text. In Stadium 1 a Substitute gives the same text.", "works": true},
+    {"id": "but_it_failed_for_every_reason", "label": "\"But, it failed!\" for every reason", "sets": ["kep"], "detail": "All causes share this text.", "works": true},
+    {"id": "different_texts_for_a_miss_grass", "label": "Different texts for a miss, Grass types and other failures", "sets": ["gen2", "modern"], "detail": "Grass types: \"doesn't affect\". Already seeded or behind a Substitute: a general failure text. Otherwise the text for a miss.", "works": true}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LeechSeed"
   },
@@ -6139,25 +6130,11 @@
    "question": "Is \"The Substitute took damage\" also printed when the hit breaks the Substitute?",
    "category": "Messages",
    "options": [
-    {"id": "yes_followed_by_the_text", "label": "Yes, followed by the text for breaking", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Both texts are printed one after the other."},
-    {"id": "no_only_the_text_for_breaking", "label": "No, only the text for breaking", "sets": ["modern"], "detail": "The damage text appears only if the Substitute survives."}
+    {"id": "yes_followed_by_the_text", "label": "Yes, followed by the text for breaking", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "gen2", "kep"], "detail": "Both texts are shown.", "works": true},
+    {"id": "no_only_the_text_for_breaking", "label": "No, only the text for breaking", "sets": ["stadium1", "modern"], "detail": "The damage text appears only if the Substitute survives. In Stadium 1 the second text takes the place of the first in the message box.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage",
    "note": "The missing cells for Stadium 0 and Stadium 2 were filled from the code."
-  },
-  {
-   "id": "msg.zero_damage_text",
-   "level": "edgecase",
-   "title": "Text when resistances leave no damage",
-   "question": "What is printed when resistances reduce the damage to 0?",
-   "category": "Messages",
-   "options": [
-    {"id": "the_ordinary_miss_text", "label": "The ordinary miss text", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1"], "detail": "Damage of 0 counts as a miss."},
-    {"id": "it_didnt_leave_a_scratch", "label": "\"It didn't leave a scratch!\"", "sets": ["kep"], "detail": "It still counts as a miss in every other way."},
-    {"id": "a_normal_hit_not_very_effective", "label": "A normal hit, \"not very effective\"", "sets": ["gen2"], "detail": "The attack counts as a hit for 0 damage."},
-    {"id": "not_applicable", "label": "Not applicable: damage is at least 1", "sets": ["modern"], "detail": "Resistances cannot reduce damage to 0."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
   },
   {
    "id": "slp.status_vs_miss_message",
@@ -6178,8 +6155,8 @@
    "question": "Can a later, ordinary miss wrongly say that the target evaded the attack?",
    "category": "Messages",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "Nothing is remembered from one attack to the next."},
-    {"id": "yes_after_a_status_move_missed", "label": "Yes, after a status move missed on a roll of 255", "sets": ["kep"], "detail": "Status moves print their own text and leave the mark set, as does an attack on an immune target. The next attack that fails for any reason then says \"evaded\"."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "Nothing is remembered from one attack to the next.", "works": true},
+    {"id": "yes_after_a_status_move_missed", "label": "Yes, after a status move missed on a roll of 255", "sets": ["kep"], "detail": "Status moves print their own text and leave the mark set, as does an attack on an immune target. The next attack that fails for any reason then says \"evaded\".", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
   },
@@ -6190,10 +6167,11 @@
    "question": "Can a later miss wrongly say that the attack did not leave a scratch?",
    "category": "Messages",
    "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "Nothing is remembered from one attack to the next."},
-    {"id": "yes_after_an_attack", "label": "Yes, after an attack on an immune target", "sets": ["kep"], "detail": "The mark for zero damage stays set after an immunity until the next failed attack, by either side and even in a later battle. That failure then prints \"It didn't leave a scratch!\"."}
+    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "modern"], "detail": "Nothing is remembered from one attack to the next.", "works": true},
+    {"id": "yes_after_an_attack", "label": "Yes, after an attack on an immune target", "sets": ["kep"], "detail": "The mark for zero damage stays set after an immunity until the next failed attack, by either side and even in a later battle. That failure then prints \"It didn't leave a scratch!\".", "works": true}
    ],
-   "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil"
+   "impl": "battle_engine_mechanics.c:Battle_QueueMoveFailureAndApplyRecoil",
+   "depends_on": {"type.zero_damage_after_resist": "counts_as_a_miss_but_says"}
   },
   {
    "id": "rng.chances_confusion",

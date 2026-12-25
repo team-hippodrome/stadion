@@ -3,6 +3,8 @@
 #include "StadionPort.h"
 #include "flow.h"
 
+extern void Random_Begin(void);
+
 void PortRule_BattleBegin(void) {
     Port_FreezeRules(PortReplay_Active());
     Rules_ScreensReset();
@@ -13,6 +15,7 @@ void PortRule_BattleBegin(void) {
     RuleTrap_Reset();
     Rules_ApplyTypeData();
     Pp_FillParties();
+    Random_Begin();
 }
 
 // A turn begins, with moves or, if switched, with a switch. Whoever remembers something by turns learns it here.

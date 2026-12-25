@@ -34,9 +34,14 @@ s32 PortRule_PpSlot(BattleMonRuntime* user, s32 selected) {
     return selected;
 }
 
+extern s32 PortRule_MoveBanned(s32 move);
+
 // whether a slot's PP count when the game looks for a usable move. Transform leaves the old PP in the slots that get
 // no move.
 s32 PortRule_SlotHasPp(s32 move) {
+    if (PortRule_MoveBanned(move)) {
+        return FALSE;
+    }
     return move != 0 || RULE_IS(PP_TRANSFORM_BLANK_SLOTS, OLD_PP_STAYS_AND_CAN_BLOCK);
 }
 

@@ -200,6 +200,10 @@ s32 BattleScene_RevealSubstituteForAction(ActivePokemon* pokemon) {
         return 0;
     }
 
+    if (PortRule_DollStaysForCharge(sBattleScene.scene->moveEffectKind)) { // PORT: battle rules
+        return 0;
+    }
+
     switch (sBattleScene.scene->modelReloadStep) {
         case 0:
             BattleScene_DestroySubstitute(pokemon);

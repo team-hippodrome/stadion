@@ -162,7 +162,7 @@ __attribute__((noinline)) u8 Battle_Random(void) { // PORT: noinline: the cross-
     if (PortRule_RollsByTimer(0, &ret)) { // PORT: battle rules
         return ret;
     }
-    var_v1 = (osGetCount() & 0xFF0) >> 4;
+    var_v1 = (PortRule_TimerReading(osGetCount(), 0) & 0xFF0) >> 4; // PORT: battle rules
 
     while (var_v1 > 0) {
         D_8438AE3C = (D_8438AE3C * 0x41C64E6D) + 0x303B;
@@ -192,7 +192,7 @@ __attribute__((noinline)) u8 Battle_RandomAccuracy(void) { // PORT: (as Battle_R
     if (PortRule_RollsByTimer(1, &ret)) { // PORT: battle rules
         return ret;
     }
-    var_v1 = (osGetCount() & 0xFF0) >> 4;
+    var_v1 = (PortRule_TimerReading(osGetCount(), 1) & 0xFF0) >> 4; // PORT: battle rules
 
     while (var_v1 > 0) {
         D_8438AE44 = (D_8438AE44 * 0x41C64E6D) + 0x303B;
@@ -599,6 +599,7 @@ void Battle_ApplyDamage(void) {
                 sBattleTarget->volatileStatusFlags &= 0xFFEF;
                 BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
                 BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[7], 0x2C, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
+                PortRule_SubstituteBrokeAfterHit(sBattleScene.scene->actingSide, 1, D_843C4DB3); // PORT: battle rules
 
                 if (PortRule_BrokenSubstituteEndsMultiHit() && (sBattleUser->moveCache.effect == 0x1D)) { // PORT: battle rules
                     BattleEffect_ExecuteMoveEffect();
@@ -620,6 +621,7 @@ void Battle_ApplyDamage(void) {
                 sBattleTarget->volatileStatusFlags &= 0xFFEF;
                 BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
                 BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[7], 0x2C, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
+                PortRule_SubstituteBrokeAfterHit(!sBattleScene.scene->actingSide, 0, D_843C4DB3); // PORT: battle rules
 
                 if (PortRule_BreakCutsStrikes(sBattleUser)) { // PORT: battle rules
                     BattleEffect_ExecuteMoveEffect();
@@ -719,6 +721,7 @@ void MarkAttackFailed(void) {
 
 /* Check recharge, Dream Eater, Substitute, semi-invulnerability, Mist and accuracy. */
 void HandleMoveEffectFlags(void) {
+    PortRule_AccuracyCheckBegins(); // PORT: battle rules
     if (PortReplay_HitCheck() >= 0) { // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
         if (PortReplay_HitCheck() != 0) {
             MarkAttackFailed();
@@ -793,6 +796,7 @@ void HandleMoveEffectFlags(void) {
                 D_843C4DA2 = Battle_RandomAccuracy();
             }
 
+            PortRule_AccuracyRolled(D_843C4DA2); // PORT: battle rules
             if (PortRule_AccuracyMisses(D_843C4DA2, sBattleUser->moveCache.accuracy)) { // PORT: battle rules
                 MarkAttackFailed();
             }
@@ -1086,7 +1090,7 @@ void Battle_QueueMoveFailureAndApplyRecoil(void) {
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 0x1B, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
     }
 
-    PortRule_SayNoScratch(); // PORT: battle rules
+    PortRule_FailureText((D_843C4DB3 & 0x7F) && sBattleCritFlag != 0xFF); // PORT: battle rules
     sBattleCritFlag = 0;
 
     if (sBattleUser->moveCache.effect == 0x2D && PortRule_CrashHappens()) { // PORT: battle rules

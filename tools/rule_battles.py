@@ -18,6 +18,7 @@ from rule_battles_smoves import BATTLES as STATUS_MOVES
 from rule_battles_stadium0 import BATTLES as STADIUM0
 from rule_battles_types import BATTLES as TYPES
 from rule_battles_status import BATTLES as STATUS
+from rule_battles_com import BATTLES as COM, NO_BATTLE as NO_BATTLE_COM
 
 # rule: (the battle, what to look at, {option: what it should be})
 BATTLES = {
@@ -132,6 +133,8 @@ NO_BATTLE = {
     **MOVE_DATA_NONE,
     "pp.struggle_counts_ppup_bits": "it is in the player's move menu, which a scripted battle skips",
 }
+BATTLES.update(COM)
+NO_BATTLE.update(NO_BATTLE_COM)
 
 
 def main():

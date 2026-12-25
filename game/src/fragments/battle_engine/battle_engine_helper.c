@@ -459,7 +459,7 @@ s32 Battle_SleepClauseInEffect(ActivePokemon* active_pokemon) {
         pokemon = &active_pokemon->teamRoster->pokemonPicked[i];
         // PORT: Sleep Clause ignores Rest reads the sleeping Pokémon's own Rest marker (enhancements/sleep_clause.c)
         if ((pokemon->statusCondition & STATUS_SLEEP_MASK) &&
-            PortEnh_SleepClauseNotResting(active_pokemon, i + state->teamMemberIndex * 3,
+            PortRule_SleepClauseCounts(active_pokemon, i + state->teamMemberIndex * 3, // PORT: battle rules
                                           state->rosterIndex + state->teamMemberIndex * 3)) {
             return 1;
         }
@@ -469,7 +469,7 @@ s32 Battle_SleepClauseInEffect(ActivePokemon* active_pokemon) {
         for (i = 0; i < BattleScene_GetPartnerTeamSize(active_pokemon); i++) {
             pokemon = &active_pokemon->sessionTeams->tagTeamMember[state->teamMemberIndex == 0]->pokemonPicked[i];
             if ((pokemon->statusCondition & STATUS_SLEEP_MASK) &&
-                PortEnh_SleepClauseNotResting(active_pokemon, i + (state->teamMemberIndex == 0) * 3,
+                PortRule_SleepClauseCounts(active_pokemon, i + (state->teamMemberIndex == 0) * 3, // PORT: battle rules
                                               state->rosterIndex + (state->teamMemberIndex == 0) * 3)) {
                 return 1;
             }
