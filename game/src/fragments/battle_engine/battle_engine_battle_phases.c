@@ -3686,7 +3686,9 @@ void BattleScene_PhaseVoluntarySwitch(CameraNode* camera) {
                 camera->perspective.verticalFieldOfView = 40.0f;
                 BattleBox_Open(0xC);
                 Battle_TriggerTrainerPresentationCue(acting_pokemon);
-                sBattleDamage = 0;
+                if (PortRule_LastDamageResetsOften()) { // PORT: battle rules
+                    sBattleDamage = 0;
+                }
                 sBattleScene.scene->phaseStep += 1;
             }
             break;
@@ -3796,7 +3798,9 @@ void BattleScene_PhaseSendOutAfterFaint(CameraNode* camera) {
                 BattleAnim_QueueEffectList3(3, acting_pokemon, acting_pokemon, 0xFF, 0xFF);
                 camera->perspective.verticalFieldOfView = 40.0f;
                 Battle_TriggerTrainerPresentationCue(acting_pokemon);
-                sBattleDamage = 0;
+                if (PortRule_LastDamageResetsOften()) { // PORT: battle rules
+                    sBattleDamage = 0;
+                }
                 sBattleScene.scene->phaseStep += 1;
             }
             break;

@@ -1,6 +1,6 @@
 // Plays a Pokémon Showdown Gen 1 battle (showdown_replay.h) in the battle engine. Compiled with the game code.
 //
-// The engine runs with sBattleMechanicsSetting 2, its rules closest to the Game Boy's (sleep lasts up to 7 turns and has
+// The engine runs with rules close to the Game Boy's (rules.json "replay_viewer"; sleep lasts up to 7 turns and has
 // no clause, a critical hit depends on Speed / 512, no recharge after a Hyper Beam that knocks out ...). Both sides are
 // "players" whose orders come from the log (PortReplay_CollectAction), every random roll gives what the log shows
 // (PortReplay_Roll, PortReplay_HitCheck), and damage is what leaves the HP the log shows (PortReplay_Damage).
@@ -74,14 +74,12 @@ void PortReplay_Begin(const SdBattle* battle) {
     bzero(&sReplay, sizeof(sReplay));
     sReplay.battle = battle;
     sReplay.turn = -1;
-    sBattleMechanicsSetting[0] = 2;
 }
 
 void PortReplay_End(void) {
     REPLAY_LOG("over at turn %d of %d, %d corrections%s\n", sReplay.turn + 1,
                sReplay.battle != NULL ? sReplay.battle->turnCount : 0, sReplay.corrections, sReplay.quit ? ", stopped" : "");
     sReplay.battle = NULL;
-    sBattleMechanicsSetting[0] = 1;
 }
 
 int PortReplay_Active(void) {

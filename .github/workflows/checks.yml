@@ -16,3 +16,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check_port_decls.py
+      - run: python3 tools/check_rules.py # the battle rules (src/port/rules)
