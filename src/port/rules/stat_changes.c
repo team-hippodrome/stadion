@@ -65,18 +65,23 @@ s32 PortRule_RaiseRepeatsBurnCut(s32 attack_changed, s32 stat, s32 rage) {
 }
 
 static void Boost(u16* stat) {
-    *stat += *stat >> 3;
-    if (*stat > 999) {
-        *stat = 999;
-    }
+    s32 value = *stat + (*stat >> 3);
+
+    *stat = value > PortRule_StatLimit() ? PortRule_StatLimit() : value;
 }
 
 // The four badges that raise a stat each count as won. Only against the computer, and only for the player.
-void PortRule_BoostByBadges(ActivePokemon* pokemon) {
-    BattleMonRuntime* mon = &pokemon->state.runtime;
+s32 Rules_BadgesBoost(ActivePokemon* pokemon) {
     ActivePokemon* other = sActivePokemon[pokemon == sActivePokemon[0]];
 
-    if (!RULE_IS(STAT_BADGE_BOOSTS, YES_1_8_PER_BADGE) || IsCom(mon) || !IsCom(&other->state.runtime)) {
+    return RULE_IS(STAT_BADGE_BOOSTS, YES_1_8_PER_BADGE) && !IsCom(&pokemon->state.runtime) &&
+           IsCom(&other->state.runtime);
+}
+
+void PortRule_BoostByBadges(ActivePokemon* pokemon) {
+    BattleMonRuntime* mon = &pokemon->state.runtime;
+
+    if (!Rules_BadgesBoost(pokemon)) {
         return;
     }
     Boost(&mon->modifiedAttack);

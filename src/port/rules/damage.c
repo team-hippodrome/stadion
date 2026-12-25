@@ -7,7 +7,8 @@ s32 PortRule_StruggleHasNoType(void) {
 
 // whether status moves, charge turns, full paralysis, recharging and sending out a Pokémon forget the last damage
 s32 PortRule_LastDamageResetsOften(void) {
-    return !RULE_IS(DMG_LAST_DAMAGE_CLEARED_BY_STATUS_MOVES, FEW_MOVES);
+    return !RULE_IS(DMG_LAST_DAMAGE_CLEARED_BY_STATUS_MOVES, FEW_MOVES) &&
+           !RULE_IS(DMG_LAST_DAMAGE_CLEARED_BY_STATUS_MOVES, START_OF_EACH_TURN_AND_EVERY);
 }
 
 // After a multi-hit move the game remembers the total. Counter and Bide may see the last strike instead.

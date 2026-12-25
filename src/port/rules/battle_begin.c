@@ -4,6 +4,8 @@
 
 void PortRule_BattleBegin(void) {
     Port_FreezeRules(PortReplay_Active());
+    Rules_ScreensReset();
+    Rules_DamageReset();
     Rules_ApplyTypeData();
 }
 

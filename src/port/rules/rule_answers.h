@@ -29,4 +29,19 @@ static inline s32 IsCom(const BattleMonRuntime* mon) {
     return (sActivePokemon[side]->teamRoster->isHuman & 2) != 0;
 }
 
+// Shared between the files of this directory, not called by the game
+s32 Rules_MinimizeDamage(BattleMonRuntime* user, BattleMonRuntime* target, s32 damage);
+s32 Rules_BadgesBoost(struct ActivePokemon* pokemon);
+s32 Rules_BaseOf(s32 species, s32 special, s32 defending);
+s32 Rules_BurnCounts(struct BattleMonRuntime* user, struct BattleMonRuntime* target, s32 crit);
+void Rules_DamageReset(void);
+u8 Rules_DefendingStage(const struct BattleMonRuntime* mon, s32 special);
+u16 Rules_PartyStat(const struct BattleMon* mon, s32 special, s32 defending);
+s32 Rules_ScreenCounts(struct BattleMonRuntime* user, struct BattleMonRuntime* target, s32 special,
+                              s32 crit);
+s32 Rules_ScreensDouble(void);
+void Rules_ScreensReset(void);
+s32 Rules_SpecialIsSplit(void);
+struct StatStageMultiplier* Rules_StatStages(void);
+
 #endif
