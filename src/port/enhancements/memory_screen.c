@@ -178,7 +178,7 @@ static void Publish(s32 hint) {
         t = hu_tm_find(tm, sKeys[i]);
         v.reached[i] = (t != NULL && (t->flags & HU_TM_REACHED)) ? 1 : 0;
         if (v.reached[i]) {
-            Utf8((const char*)t->name, v.rowNames[i], sizeof v.rowNames[i]);
+            Utf8(PortEnh_TmName(t), v.rowNames[i], sizeof v.rowNames[i]);
         }
     }
     t = hu_tm_find(tm, sKeys[sCursor]);

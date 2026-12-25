@@ -313,13 +313,13 @@ static void DrawMoveDescription(ActivePokemon* a, s32 s, s32 slot, const hu_wind
     Font_SetActive(1, 0);
     // TYPE/<type>  POWER/<power>  ACCURACY/<accuracy>%: the Lab's labels, in three columns
     type = PokemonType_ToDisplayIndex(gMoveData[move - 1].type);
-    type_info = &D_80071D88[(type >= 0 && type < 16) ? type : 0];
+    type_info = &D_80071D88[type];
     tx = x + 6;
     Gfx_SetEnvColor(0xFF, 0xC8, 0xC8, alpha);
     Font_Printf(tx, y + 4, Text_GetString(NULL, 0, sDetailText, 0x12));
     tx += Font_MeasureTextExtent(1, 0, Text_GetString(NULL, 0, sDetailText, 0x12));
     Gfx_SetEnvColor(type_info->color.r, type_info->color.g, type_info->color.b, alpha);
-    Font_Printf(tx, y + 4, Text_GetString(NULL, 0, sTypeText, (type >= 0 && type < 16) ? type : 0));
+    Font_Printf(tx, y + 4, Text_GetString(NULL, 0, sTypeText, type));
     tx = x + w * 2 / 5;
     Gfx_SetEnvColor(0xFF, 0xC8, 0xC8, alpha);
     Font_Printf(tx, y + 4, Text_GetString(NULL, 0, sDetailText, 0x13));

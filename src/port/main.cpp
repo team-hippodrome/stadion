@@ -535,6 +535,7 @@ static int RunGame(int argc, char** argv) {
     Port::EnsureGameFonts(); // (the launcher loads them when it shows)
     // the other releases the player provided beside it (restored content: Gallery, Nidoqueen, Jynx)
     Port::LoadRestoredContent();
+    Port::UpdateGameFonts(); // (the Nintendo Cups' names too, now that their ROM is known)
 #if defined(__EMSCRIPTEN__)
     Port::BeginShaderWarmup();
     emscripten_set_main_loop(WebLoopPass, 0, true); // does not return
