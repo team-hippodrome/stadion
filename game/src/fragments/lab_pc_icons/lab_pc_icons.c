@@ -4,6 +4,7 @@
 #include "src/poke_icon.h"
 #include "src/graphics_textures.h"
 #include "src/ui_graphics.h"
+#include "src/type_symbols.h" // PORT
 #include "src/gb_data.h"
 #include "src/table_view.h"
 #include "src/text_system.h"
@@ -329,21 +330,27 @@ s32 LabPC_DrawMoveNameWidget(unk_func_88205880_0098_008_040_03C* arg0, s32 arg1,
         unk_D_88400138* sp68 = ((func884000C4)Memmap_GetFragmentVaddr(LabPC_GetTypeColor))(sp6C->unk_00[1]);
         s32 temp_v0_2 = Move_NormalizeDisplayIndex(sp6C->unk_00[1]);
 
-        gDPPipeSync(gDisplayListHead++);
+        // PORT: the port's own tile where the ROM's does not do (type_symbols.h)
+        gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
+        if (TypeSymbols_DrawOwnTile(arg1, arg2, sp6C->unk_00[1])) {
+            gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
+        } else {
+            gDPPipeSync(gDisplayListHead++);
 
-        gDPSetCycleType(gDisplayListHead++, G_CYC_COPY);
-        gDPSetRenderMode(gDisplayListHead++, G_RM_NOOP, G_RM_NOOP2);
-        gDPSetAlphaCompare(gDisplayListHead++, G_AC_THRESHOLD);
-        gDPSetTexturePersp(gDisplayListHead++, G_TP_NONE);
+            gDPSetCycleType(gDisplayListHead++, G_CYC_COPY);
+            gDPSetRenderMode(gDisplayListHead++, G_RM_NOOP, G_RM_NOOP2);
+            gDPSetAlphaCompare(gDisplayListHead++, G_AC_THRESHOLD);
+            gDPSetTexturePersp(gDisplayListHead++, G_TP_NONE);
 
-        gDPLoadTextureBlock(gDisplayListHead++, LabPC_GetTypeNameIcon(temp_v0_2), G_IM_FMT_RGBA, G_IM_SIZ_16b, 20, 20, 0,
-                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD,
-                            G_TX_NOLOD);
-        gSPTextureRectangle(gDisplayListHead++, arg1 << 2, arg2 << 2, (arg1 + 0x13) << 2, (arg2 + 0x13) << 2,
-                            G_TX_RENDERTILE, 0, 0, 0x1000, 0x0400);
+            gDPLoadTextureBlock(gDisplayListHead++, LabPC_GetTypeNameIcon(temp_v0_2), G_IM_FMT_RGBA, G_IM_SIZ_16b, 20, 20, 0,
+                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD,
+                                G_TX_NOLOD);
+            gSPTextureRectangle(gDisplayListHead++, arg1 << 2, arg2 << 2, (arg1 + 0x13) << 2, (arg2 + 0x13) << 2,
+                                G_TX_RENDERTILE, 0, 0, 0x1000, 0x0400);
 
-        gDPPipeSync(gDisplayListHead++);
-        gDPSetAlphaCompare(gDisplayListHead++, G_AC_NONE);
+            gDPPipeSync(gDisplayListHead++);
+            gDPSetAlphaCompare(gDisplayListHead++, G_AC_NONE);
+        }
 
         Font_BeginTranslucentTextRendering();
         Gfx_SetEnvColor(sp68->unk_04.r, sp68->unk_04.g, sp68->unk_04.b, sp68->unk_04.a);

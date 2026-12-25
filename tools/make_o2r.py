@@ -48,9 +48,9 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     # the announcer's subtitles: transcriptions of each dub's voice lines and their translations (src/port/announcer.cpp)
     if (root / "translation/subtitles.csv").exists():
         z.write(root / "translation/subtitles.csv", "translation/subtitles.csv")
-    # the Japanese ROM's COM nicknames and its text in kanji, for the Nintendo Cups taken from a Japanese ROM beside a
-    # western one (src/port/nintendo_cup.cpp) and for the Japanese ROM itself (src/port/text_lookup.cpp)
-    for name in ("jp_localized", "kanji"):
+    # each source ROM's COM nicknames, for Korean and Portuguese (src/port/text_lookup.cpp) and, the Japanese ROM's, for
+    # the Nintendo Cups taken from it beside a western one (src/port/nintendo_cup.cpp); the Japanese ROM's text in kanji
+    for name in ("en_localized", "es_localized", "fr_localized", "de_localized", "it_localized", "jp_localized", "kanji"):
         if (root / f"translation/{name}.csv").exists():
             z.write(root / f"translation/{name}.csv", f"translation/{name}.csv")
     fonts = root / "hippodrome-utils/assets/font"

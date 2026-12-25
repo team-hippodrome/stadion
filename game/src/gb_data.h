@@ -356,6 +356,11 @@ s8* Text_CopyString(s8* arg0, s8* arg1);
 char* Text_CopyString(char* arg0, char* arg1);
 #endif
 char* Text_CopySpeciesName(char* arg0, s32 arg1);
+#if defined(VERSION_JP)
+#define Text_CopyRomSpeciesName Text_CopySpeciesName
+#else
+char* Text_CopyRomSpeciesName(char* out, s32 species); // PORT (ui_graphics.c)
+#endif
 char* Text_GetTmHmName(s32 arg0, char* arg1);
 void Pokemon_FromGbRecord(BattleMon* arg0, GbPokemonRecord* arg1);
 void Pokemon_FromGbRecordExt(BattleMon* arg0, GbPokemonRecordExt* arg1);

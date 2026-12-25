@@ -2,6 +2,7 @@
 #include "StadionPort.h"
 #include "include/string.h"
 #include "src/gb_data.h"
+#include "src/type_symbols.h" // PORT
 #include "src/save_data.h"
 #include "src/text_system.h"
 #include "src/gb_tower.h"
@@ -652,7 +653,7 @@ ColoredString D_80071D88[17] = {
     { (char*)sTypeNames[13], { 0xF0, 0x8C, 0xB4, 0xFF } }, // #F08CB4
     { (char*)sTypeNames[14], { 0xB4, 0xF0, 0xF0, 0xFF } }, // #B4F0F0
     { (char*)sTypeNames[15], { 0x64, 0xDC, 0xC8, 0xFF } }, // #64DCC8
-    { NULL, { 0x00, 0x00, 0x00, 0x00 } },
+    { NULL, { 0xC0, 0x9A, 0xB0, 0xFF } }, // #C09AB0 PORT: Dark (type_symbols.h); was empty
 };
 
 char sMoveComments[165][8] = {
@@ -1149,6 +1150,8 @@ void Port_JpGbDataInit(void) {
 
     GbDataJp_ReadColoredStrings(sStatusDisplayInfo, 8, 0x800723E8);
     GbDataJp_ReadColoredStrings(D_80071D88, 17, 0x80072428);
+    D_80071D88[PORT_TYPE_INDEX_DARK].type_name = "あく"; // the ROM's last entry is empty
+    D_80071D88[PORT_TYPE_INDEX_DARK].color = (Color_RGBA8){ 0xC0, 0x9A, 0xB0, 0xFF };
     for (i = 0; i < 166; i++) {
         u32 at = 0x800762E4 + i * 12;
 

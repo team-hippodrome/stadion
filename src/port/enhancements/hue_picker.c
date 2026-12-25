@@ -90,7 +90,7 @@ static s32 ReplayHue(BattleMon* mon, hu_hue_id id, s16* out) {
     if (mode == PORT_REPLAY_HUES_OFF || mon->species.id > 151) {
         return 0;
     }
-    Text_CopySpeciesName(species_name, mon->species.id);
+    Text_CopyRomSpeciesName(species_name, mon->species.id);
     if (mode == PORT_REPLAY_HUES_NOT_NICKNAMED && HAL_Strcmp((char*)mon->nickname, species_name) != 0) {
         return 0; // the game colours it by its nickname
     }

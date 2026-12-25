@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "text_system.h"
+#include "src/type_symbols.h" // PORT
 #include "src/jpeg_stream.h"
 #include "src/memory.h"
 #include "StadionPort.h"
@@ -23,7 +24,7 @@ void Text_InitStringTables(void) {
     // the battle command menu
     sJpTextFile[0x1E][0x9E] = "たたかう";
     sJpTextFile[0x1E][0x9F] = "ポケモン";
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i <= PORT_TYPE_INDEX_DARK; i++) {
         sJpTextFile[0x26][i] = D_80071D88[i].type_name;
     }
     for (i = 0; i < 165; i++) {
@@ -158,7 +159,7 @@ void Text_SubstituteTokens(char* text, u32 text_length, s8* token) {
 
                     if ((current_char >= 0x14) && (current_char < 0x2A)) {
                         if (gTextTokenTable[current_char] != NULL) {
-                            replacement = gTextTokenTable[current_char];
+                            replacement = (s8*)Port_NameText(gTextTokenTable[current_char]); // PORT
                             in_replace_mode = 1;
                         }
                         continue;
@@ -187,6 +188,13 @@ end:
     *text++ = '\x00';
 }
 
+char* Text_GetRomString(char** string_array, u32 index) {
+    if (string_array == NULL || index >= ((u32*)string_array)[0]) {
+        return "";
+    }
+    return (char*)string_array + ((u32*)string_array)[index + 1];
+}
+
 char* Text_GetString(char* text, s32 text_length, char** string_array, u32 file_number) {
     char* string;
     if (string_array == NULL) {
@@ -195,6 +203,15 @@ char* Text_GetString(char* text, s32 text_length, char** string_array, u32 file_
     if (string_array == sTextTables[0x25] && file_number == PORT_MOVE_HEAL_BELL - 1) {
         // PORT: Heal Bell, the move harder Vs. Mewtwo adds after the ROM's 165 (src/port/enhancements/heal_bell.c)
         const char* name = Port_TextPortString("PORT_MOVE_HEAL_BELL");
+        if (text == NULL) {
+            return (char*)name;
+        }
+        Text_SubstituteTokens(text, text_length, (s8*)name);
+        return text;
+    }
+    if (string_array == sTextTables[0x26] && file_number == PORT_TYPE_INDEX_DARK) {
+        // PORT: the Dark type, which the ROM's type names lack (type_symbols.h)
+        const char* name = Port_TextPortString("PORT_TYPE_DARK");
         if (text == NULL) {
             return (char*)name;
         }

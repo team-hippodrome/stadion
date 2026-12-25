@@ -7038,6 +7038,7 @@
 #define PortEnh_TmKey PortEnh_TmKey_cp2j
 #define PortEnh_TmKeyForSession PortEnh_TmKeyForSession_cp2j
 #define PortEnh_TmLoadPortraits PortEnh_TmLoadPortraits_cp2j
+#define PortEnh_TmName PortEnh_TmName_cp2j
 #define PortEnh_TmScreenKeys PortEnh_TmScreenKeys_cp2j
 #define PortEnh_TmTrainerLoaded PortEnh_TmTrainerLoaded_cp2j
 #define PortEnh_TurnOrder PortEnh_TurnOrder_cp2j
@@ -8093,6 +8094,10 @@
 #define TransferPak_ShowRulesPrompt TransferPak_ShowRulesPrompt_cp2j
 #define TransferPak_UpdatePulseAlpha TransferPak_UpdatePulseAlpha_cp2j
 #define TriAttackRadial_EmitVariantA TriAttackRadial_EmitVariantA_cp2j
+#define TypeSymbols_DrawLabel TypeSymbols_DrawLabel_cp2j
+#define TypeSymbols_DrawOwnTile TypeSymbols_DrawOwnTile_cp2j
+#define TypeSymbols_DrawStatus TypeSymbols_DrawStatus_cp2j
+#define TypeSymbols_DrawTile TypeSymbols_DrawTile_cp2j
 #define UI_DrawAlphaQuad UI_DrawAlphaQuad_cp2j
 #define UI_DrawClippedTextureRect UI_DrawClippedTextureRect_cp2j
 #define UI_DrawGradientTexture UI_DrawGradientTexture_cp2j
