@@ -133,16 +133,7 @@ static MoveEffectCallback sMoveEffectHandlers[] = {
 
 /* Rebuild one modified stat from its base value and 1-based stage, clamped to 1-999. */
 u16 BattleEffect_ApplyStatStageMultiplier(u16* stat_ptr, u16 base_stat, u8 stat_stage) {
-    *stat_ptr =
-        (base_stat * sStatStageMultipliers[stat_stage - 1].multiplier) / sStatStageMultipliers[stat_stage - 1].divisor;
-
-    if (*stat_ptr == 0) {
-        *stat_ptr = 1;
-    }
-
-    if (*stat_ptr > 999) {
-        *stat_ptr = 999;
-    }
+    *stat_ptr = PortRule_Staged(base_stat, stat_stage); // PORT: battle rules (the stage table and the limit)
 
     return *stat_ptr;
 }
@@ -425,12 +416,10 @@ void BattleEffect_ApplyStatBoost(void) {
                     break;
             }
 
-            if (*stat_value != 999) {
-                *stat_value = (*unmodified_stat_value *
-                               sStatStageMultipliers[sBattleUser->statChanges[move_effect_index] - 1].multiplier) /
-                              sStatStageMultipliers[sBattleUser->statChanges[move_effect_index] - 1].divisor;
-                if (*stat_value >= 1000) {
-                    *stat_value = 999;
+            if (!PortRule_StatStuck(*stat_value, 999)) { // PORT: battle rules
+                *stat_value = PortRule_Staged(*unmodified_stat_value, sBattleUser->statChanges[move_effect_index]); // PORT: battle rules
+                if (*stat_value > PortRule_StatLimit()) { // PORT: battle rules
+                    *stat_value = PortRule_StatLimit();
                 }
             } else {
                 sBattleUser->statChanges[move_effect_index] =
@@ -489,6 +478,7 @@ void BattleEffect_RaiseOwnStat(void) {
         move_effect_index -= (EFFECT_ATTACK_UP2 - EFFECT_ATTACK_UP1);
     }
 
+    move_effect_index = PortRule_ChangedStat(sBattleUser, move_effect_index, sBattleUser->moveCache.moveId, 13); // PORT: battle rules
     port_stage = sBattleUser->statChanges[move_effect_index]; // PORT: battle rules
     if (sBattleUser->moveCache.moveId == MINIMIZE) {
         PortRule_UsedMinimize(sBattleUser, port_stage != 13); // PORT: battle rules
@@ -527,13 +517,10 @@ void BattleEffect_RaiseOwnStat(void) {
                     break;
             }
 
-            if (*modified_stat_value != 999) {
-                *modified_stat_value =
-                    (*unmodified_stat_value *
-                     sStatStageMultipliers[sBattleUser->statChanges[move_effect_index] - 1].multiplier) /
-                    sStatStageMultipliers[sBattleUser->statChanges[move_effect_index] - 1].divisor;
-                if (*modified_stat_value >= 1000) {
-                    *modified_stat_value = 999;
+            if (!PortRule_StatStuck(*modified_stat_value, 999)) { // PORT: battle rules
+                *modified_stat_value = PortRule_Staged(*unmodified_stat_value, sBattleUser->statChanges[move_effect_index]); // PORT: battle rules
+                if (*modified_stat_value > PortRule_StatLimit()) { // PORT: battle rules
+                    *modified_stat_value = PortRule_StatLimit();
                 }
             } else {
                 sBattleUser->statChanges[move_effect_index] =
@@ -541,6 +528,9 @@ void BattleEffect_RaiseOwnStat(void) {
                 goto nothing_happened;
             }
         }
+
+        PortRule_SpDefFollows(sBattleUser, move_effect_index, sBattleUser->moveCache.moveId, port_stage); // PORT: battle rules
+        move_effect_index = PortRule_StatMessage(move_effect_index); // PORT: battle rules
 
         if (sBattleUser->moveCache.moveId == MINIMIZE) {
             sBattleUser->scaleResize = 1;
@@ -620,6 +610,7 @@ void BattleEffect_LowerStat(void) {
         }
 
     side_effect:
+        move_effect_index = PortRule_ChangedStat(sBattleTarget, move_effect_index, sBattleUser->moveCache.moveId, 1); // PORT: battle rules
         port_stage = sBattleTarget->statChanges[move_effect_index]; // PORT: battle rules
         if (sBattleTarget->statChanges[move_effect_index] != 1) {
             sBattleTarget->statChanges[move_effect_index] -= amount;
@@ -655,11 +646,8 @@ void BattleEffect_LowerStat(void) {
                         break;
                 }
 
-                if (*modified_stat_value != 1) {
-                    *modified_stat_value =
-                        (*unmodified_stat_value *
-                         sStatStageMultipliers[sBattleTarget->statChanges[move_effect_index] - 1].multiplier) /
-                        sStatStageMultipliers[sBattleTarget->statChanges[move_effect_index] - 1].divisor;
+                if (!PortRule_StatStuck(*modified_stat_value, 1)) { // PORT: battle rules
+                    *modified_stat_value = PortRule_Staged(*unmodified_stat_value, sBattleTarget->statChanges[move_effect_index]); // PORT: battle rules
                     if (*modified_stat_value == 0) {
                         *modified_stat_value = 1;
                     }
@@ -670,6 +658,8 @@ void BattleEffect_LowerStat(void) {
                 }
             }
 
+            PortRule_SpDefFollows(sBattleTarget, move_effect_index, sBattleUser->moveCache.moveId, port_stage); // PORT: battle rules
+            move_effect_index = PortRule_StatMessage(move_effect_index); // PORT: battle rules
             if (amount == 2) {
                 BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
                 BATTLE_QUEUE_OFFSET_MESSAGE1(sBattleMessageQueues->buffer[7], move_effect_index, 0x9A, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
@@ -719,6 +709,7 @@ void BattleEffect_Bide(void) {
     sBattleUser->immobilizedReason |= IMMOBILIZED_BIDING;
     sBattleUser->effectCounter = 0;
     sBattleUser->effectTurnsLeft = (PortReplay_Roll(PORT_REPLAY_ROLL_LONG, Battle_Random()) & 1) + 2; // PORT: Showdown replay
+    PortRule_BideStarts(sBattleUser); // PORT: battle rules
     if (PortRule_BideErasesTargetsEffect()) { // PORT: battle rules
         sBattleTarget->moveCache.effect = 0;
     }
@@ -978,7 +969,7 @@ void BattleEffect_Paralyze(void) {
     if (PortRule_PowderStopped()) { return; } // PORT: battle rules
 
     sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_TARGET_STATUS;
-    if (sBattleTarget->pendingStatusCondition == 0) {
+    if (sBattleTarget->pendingStatusCondition == 0 || PortRule_GroundBeforeStatus(sBattleUser, sBattleTarget)) { // PORT: battle rules
         if (((sBattleUser->moveCache.type != ELECTRIC) ||
              ((sBattleTarget->types[0] != GROUND) && (sBattleTarget->types[1] != GROUND))) &&
             !PortRule_GlareStopped(sBattleUser->moveCache.moveId, sBattleTarget)) { // PORT: battle rules
@@ -1082,6 +1073,10 @@ void BattleEffect_LeechSeed(void) {
     }
 
     sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_FAILED;
+    if (PortRule_SeedShowsImmunity(sBattleTarget)) { // PORT: battle rules
+        BATTLE_QUEUE_MESSAGE0(sBattleMessageQueues->buffer[1], -0x42);
+        return;
+    }
     BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
     BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], -0x3D, Battle_GetActiveMonNickname(sActivePokemon[!sBattleScene.scene->actingSide]));
 }
@@ -1312,6 +1307,7 @@ void BattleEffect_Transform(void) {
         // PORT: Harder vs Mewtwo: transformed into its Mewtwo, the user gets its vanilla moveset (enhancements)
         PortRule_Transformed(sActivePokemon[sBattleScene.scene->actingSide]); // PORT: battle rules
         PortRule_TransformCopiesMinimize(sBattleUser); // PORT: battle rules
+        PortRule_SpDefCopied(sActivePokemon[sBattleScene.scene->actingSide], sActivePokemon[!sBattleScene.scene->actingSide]); // PORT: battle rules
         PortEnh_MewtwoTransformed(sBattleUser, sActivePokemon[!sBattleScene.scene->actingSide]);
         return;
     }
@@ -1326,6 +1322,7 @@ void BattleEffect_ReflectLightScreen(void) {
     if (sBattleUser->moveCache.effect == EFFECT_LIGHT_SCREEN) {
         if (!(sBattleUser->uniqueStatusFlags & UNIQUE_STATUS_LIGHT_SCREEN)) {
             sBattleUser->uniqueStatusFlags |= UNIQUE_STATUS_LIGHT_SCREEN;
+            PortRule_ScreenRaised(sBattleUser, UNIQUE_STATUS_LIGHT_SCREEN); // PORT: battle rules
             BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
             BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], BATTLE_MSG_LIGHT_SCREEN_SET, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
         } else {
@@ -1333,6 +1330,7 @@ void BattleEffect_ReflectLightScreen(void) {
         }
     } else if (!(sBattleUser->uniqueStatusFlags & UNIQUE_STATUS_REFLECT)) {
         sBattleUser->uniqueStatusFlags |= UNIQUE_STATUS_REFLECT;
+        PortRule_ScreenRaised(sBattleUser, UNIQUE_STATUS_REFLECT); // PORT: battle rules
         BATTLE_SET_MESSAGE_TOKEN(0x19, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], BATTLE_MSG_REFLECT_SET, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
     } else {

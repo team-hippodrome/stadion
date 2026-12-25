@@ -102,8 +102,8 @@
    "question": "Is there one Special stat, or separate Sp. Atk and Sp. Def?",
    "category": "Stats",
    "options": [
-    {"id": "one_special", "label": "One Special stat", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Special is used to attack and to defend and has one stage, so Amnesia and Growth raise both sides at once."},
-    {"id": "sp_atk_sp_def", "label": "Sp. Atk and Sp. Def", "sets": ["gen2", "modern"], "detail": "Separate base stats and separate stages. In Gen 2 the DV and the training value are still shared."}
+    {"id": "one_special", "works": true, "label": "One Special stat", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Special is used to attack and to defend and has one stage, so Amnesia and Growth raise both sides at once."},
+    {"id": "sp_atk_sp_def", "works": true, "label": "Sp. Atk and Sp. Def", "sets": ["gen2", "modern"], "detail": "Separate base stats and separate stages. In Gen 2 the DV and the training value are still shared."}
    ],
    "impl": "gb_data.c:gSpeciesData; gb_data.c:CalculateStatValue; battle_engine_mechanics.c:InitBattleParameters; battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat"
   },
@@ -115,7 +115,7 @@
    "category": "Types and matchups",
    "options": [
     {"id": "by_type", "label": "The type of the move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost and Steel are physical. Fire, Water, Grass, Electric, Psychic, Ice, Dragon and Dark are special, as is Fairy in the Expansion Pak.", "works": true},
-    {"id": "by_move", "label": "Each move has its own category", "sets": ["modern"], "detail": "Of the 165 moves, 75 are physical, 35 special and 55 status moves. Fixed-damage moves have a category too, which matters for Counter.", "works": true}
+    {"id": "by_move", "label": "Each move has its own category", "sets": ["modern"], "detail": "Of the 165 moves, 75 are physical, 35 special and 55 status moves. Razor Wind, Gust, Acid, Hyper Beam, Smog, Sludge, Swift and Tri Attack turn special; Fire Punch, Ice Punch, Thunder Punch, Vine Whip, Razor Leaf, Waterfall, Clamp and Crabhammer turn physical. Fixed-damage moves have a category too, which matters for Counter.", "works": true}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -253,8 +253,8 @@
    "options": [
     {"id": "quarters", "works": true, "label": "Bug: divides the rate by 4", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Normal moves crit when a random byte is below floor(base Speed / 8). High critical moves use 4 * floor(base Speed / 4), capped at 255."},
     {"id": "raises", "works": true, "label": "Greatly raises it, near certain for high critical moves", "sets": ["stadium1"], "detail": "Normal moves use 2 * floor((base Speed + 76) / 4) + 80 out of 256, so base Speed 100 goes from 44 to 168. High critical moves reach 255 out of 256. It lasts until a switch or Haze."},
-    {"id": "one_stage_up_32_out", "label": "One stage up: 32 out of 256", "sets": ["gen2"], "detail": "High critical moves reach 85 out of 256. It fails if already active, lasts until a switch and is not removed by Haze."},
-    {"id": "two_stages_up_1_in_2", "label": "Two stages up: 1 in 2, certain for high critical moves", "sets": ["modern"], "detail": "Using it again fails. It lasts until the user switches out and is not removed by Haze."}
+    {"id": "one_stage_up_32_out", "works": true, "label": "One stage up: 32 out of 256", "sets": ["gen2"], "detail": "High critical moves reach 85 out of 256. It fails if already active and lasts until a switch."},
+    {"id": "two_stages_up_1_in_2", "works": true, "label": "Two stages up: 1 in 2, certain for high critical moves", "sets": ["modern"], "detail": "Using it again fails. It lasts until the user switches out."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit; battle_engine_move_mechanics.c:BattleEffect_FocusEnergy"
   },
@@ -267,8 +267,8 @@
    "options": [
     {"id": "half_speed", "works": true, "label": "Half of base Speed, out of 256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "A random byte must be below floor(base Speed / 2). Base Speed 130 gives 65 out of 256. The species value counts, not the current Speed."},
     {"id": "speed_plus_76", "works": true, "label": "(Base Speed + 76) / 4, out of 256", "sets": ["stadium1"], "detail": "A random byte must be below floor((base Speed + 76) / 4). Base Speed 100 gives 44 and base Speed 5 gives 20, so slow Pokémon crit far more often and fast ones a little less."},
-    {"id": "fixed_stages_from_17_out", "label": "Fixed stages from 17 out of 256", "sets": ["gen2"], "detail": "Thresholds by stage: 17, 32, 64, 85, 128 out of 256. Speed does not matter."},
-    {"id": "fixed_stages_from_1_in_24", "label": "Fixed stages from 1 in 24", "sets": ["modern"], "detail": "Stage 0 is 1/24, stage 1 is 1/8, stage 2 is 1/2, stage 3 and up always. Speed does not matter."}
+    {"id": "fixed_stages_from_17_out", "works": true, "label": "Fixed stages from 17 out of 256", "sets": ["gen2"], "detail": "Thresholds by stage: 17, 32, 64, 85, 128 out of 256. Speed does not matter."},
+    {"id": "fixed_stages_from_1_in_24", "works": true, "label": "Fixed stages from 1 in 24", "sets": ["modern"], "detail": "Stage 0 is 1/24, stage 1 is 1/8, stage 2 is 1/2, stage 3 and up always. Speed does not matter."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit",
    "note": "Stadium 1 still contains the Game Boy formula behind an internal rule setting that is never switched on."
@@ -280,9 +280,9 @@
    "question": "How much stronger is a critical hit?",
    "category": "Critical hits",
    "options": [
-    {"id": "level_doubled", "label": "Level is doubled in the formula, up to about x1.95", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The level is doubled before floor(2L/5) + 2, and nothing else is multiplied. The ratio is (4L/5 + 2) / (2L/5 + 2) before rounding: 1.5 at level 5, 1.8 at level 20, 1.91 at level 50, 1.95 at level 100."},
-    {"id": "damage_x2", "label": "x2 before the +2", "sets": ["gen2"], "detail": "The base damage is doubled after the division by 50 and the held item bonus, before the cap and the +2, so the result is slightly less than double."},
-    {"id": "damage_x1_5", "label": "x1.5", "sets": ["modern"], "detail": "floor(damage * 1.5) after the +2 and weather, before the random factor. Sniper raises it to x2.25."}
+    {"id": "level_doubled", "works": true, "label": "Level is doubled in the formula, up to about x1.95", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The level is doubled before floor(2L/5) + 2, and nothing else is multiplied. The ratio is (4L/5 + 2) / (2L/5 + 2) before rounding: 1.5 at level 5, 1.8 at level 20, 1.91 at level 50, 1.95 at level 100."},
+    {"id": "damage_x2", "works": true, "label": "x2 before the +2", "sets": ["gen2"], "detail": "The base damage is doubled after the division by 50 and the held item bonus, before the cap and the +2, so the result is slightly less than double."},
+    {"id": "damage_x1_5", "works": true, "label": "x1.5", "sets": ["modern"], "detail": "floor(damage * 1.5) after the +2 and weather, before the random factor. Sniper raises it to x2.25."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters; battle_engine_mechanics.c:Battle_CalcDamage"
   },
@@ -355,20 +355,6 @@
    "note": "One rule for every roll (Julius). Whether a sure move can miss is acc.one_in_256_miss."
   },
   {
-   "id": "stat.base_stat_revisions/table",
-   "level": "common",
-   "title": "Base stat table",
-   "question": "Which generation of base stats do the 151 species use?",
-   "category": "Stats",
-   "options": [
-    {"id": "original_gen_1_base_stats", "label": "Original Gen 1 base stats", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "All 151 species are identical in these games, with one Special value."},
-    {"id": "gen_2_base_stats", "label": "Gen 2 base stats", "sets": ["gen2"], "detail": "HP, Attack, Defense and Speed equal Gen 1 for all 151. Only Special is divided into Sp. Atk and Sp. Def, and one of the two always equals the old Special."},
-    {"id": "gen_9_base_stats", "label": "Gen 9 base stats", "sets": ["modern"], "detail": "The Gen 2 values plus buffs to 20 species: 14 in Gen 6 and 6 in Gen 7."}
-   ],
-   "impl": "gb_data.c:gSpeciesData; gb_data.c:CalculateStatValue",
-   "note": "Preset over the separate buff switches of the 20 species."
-  },
-  {
    "id": "stat.badge_boosts",
    "level": "common",
    "title": "Gym badge stat boosts",
@@ -389,8 +375,8 @@
    "question": "Does Alakazam have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_sp_def_85", "label": "Original: Sp. Def 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Def 85. With a single Special stat the value is Special 135."},
-    {"id": "buffed_sp_def_95", "label": "Buffed: Sp. Def 95", "sets": ["modern"], "detail": "Base Sp. Def 95. All other base stats of Alakazam are unchanged from Gen 2."}
+    {"id": "original_sp_def_85", "works": true, "label": "Original: Sp. Def 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Def 85. With a single Special stat the value is Special 135."},
+    {"id": "buffed_sp_def_95", "works": true, "label": "Buffed: Sp. Def 95", "sets": ["modern"], "detail": "Base Sp. Def 95. All other base stats of Alakazam are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
@@ -402,8 +388,8 @@
    "question": "Does Arbok have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_85", "label": "Original: Attack 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 85."},
-    {"id": "buffed_attack_95", "label": "Buffed: Attack 95", "sets": ["modern"], "detail": "Base Attack 95. All other base stats of Arbok are unchanged from Gen 2."}
+    {"id": "original_attack_85", "works": true, "label": "Original: Attack 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 85."},
+    {"id": "buffed_attack_95", "works": true, "label": "Buffed: Attack 95", "sets": ["modern"], "detail": "Base Attack 95. All other base stats of Arbok are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -414,8 +400,8 @@
    "question": "Does Beedrill have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_80", "label": "Original: Attack 80", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 80."},
-    {"id": "buffed_attack_90", "label": "Buffed: Attack 90", "sets": ["modern"], "detail": "Base Attack 90. All other base stats of Beedrill are unchanged from Gen 2."}
+    {"id": "original_attack_80", "works": true, "label": "Original: Attack 80", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 80."},
+    {"id": "buffed_attack_90", "works": true, "label": "Buffed: Attack 90", "sets": ["modern"], "detail": "Base Attack 90. All other base stats of Beedrill are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -427,8 +413,8 @@
    "question": "Does Butterfree have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_sp_atk_80", "label": "Original: Sp. Atk 80", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 80. With a single Special stat the value is Special 80."},
-    {"id": "buffed_sp_atk_90", "label": "Buffed: Sp. Atk 90", "sets": ["modern"], "detail": "Base Sp. Atk 90. All other base stats of Butterfree are unchanged from Gen 2."}
+    {"id": "original_sp_atk_80", "works": true, "label": "Original: Sp. Atk 80", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 80. With a single Special stat the value is Special 80."},
+    {"id": "buffed_sp_atk_90", "works": true, "label": "Buffed: Sp. Atk 90", "sets": ["modern"], "detail": "Base Sp. Atk 90. All other base stats of Butterfree are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
@@ -441,8 +427,8 @@
    "question": "Does Clefable have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_sp_atk_85", "label": "Original: Sp. Atk 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 85. With a single Special stat the value is Special 85."},
-    {"id": "buffed_sp_atk_95", "label": "Buffed: Sp. Atk 95", "sets": ["modern"], "detail": "Base Sp. Atk 95. All other base stats of Clefable are unchanged from Gen 2."}
+    {"id": "original_sp_atk_85", "works": true, "label": "Original: Sp. Atk 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 85. With a single Special stat the value is Special 85."},
+    {"id": "buffed_sp_atk_95", "works": true, "label": "Buffed: Sp. Atk 95", "sets": ["modern"], "detail": "Base Sp. Atk 95. All other base stats of Clefable are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
@@ -454,8 +440,8 @@
    "question": "Does Dodrio have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_speed_100", "label": "Original: Speed 100", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 100."},
-    {"id": "buffed_speed_110", "label": "Buffed: Speed 110", "sets": ["modern"], "detail": "Base Speed 110. All other base stats of Dodrio are unchanged from Gen 2."}
+    {"id": "original_speed_100", "works": true, "label": "Original: Speed 100", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 100."},
+    {"id": "buffed_speed_110", "works": true, "label": "Buffed: Speed 110", "sets": ["modern"], "detail": "Base Speed 110. All other base stats of Dodrio are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -466,8 +452,8 @@
    "question": "Does Dugtrio have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_80", "label": "Original: Attack 80", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 80."},
-    {"id": "buffed_attack_100", "label": "Buffed: Attack 100", "sets": ["modern"], "detail": "Base Attack 100. All other base stats of Dugtrio are unchanged from Gen 2."}
+    {"id": "original_attack_80", "works": true, "label": "Original: Attack 80", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 80."},
+    {"id": "buffed_attack_100", "works": true, "label": "Buffed: Attack 100", "sets": ["modern"], "detail": "Base Attack 100. All other base stats of Dugtrio are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -478,8 +464,8 @@
    "question": "Does Electrode have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_speed_140", "label": "Original: Speed 140", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 140."},
-    {"id": "buffed_speed_150", "label": "Buffed: Speed 150", "sets": ["modern"], "detail": "Base Speed 150. All other base stats of Electrode are unchanged from Gen 2."}
+    {"id": "original_speed_140", "works": true, "label": "Original: Speed 140", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 140."},
+    {"id": "buffed_speed_150", "works": true, "label": "Buffed: Speed 150", "sets": ["modern"], "detail": "Base Speed 150. All other base stats of Electrode are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -491,8 +477,8 @@
    "question": "Does Exeggutor have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_sp_def_65", "label": "Original: Sp. Def 65", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Def 65. With a single Special stat the value is Special 125."},
-    {"id": "buffed_sp_def_75", "label": "Buffed: Sp. Def 75", "sets": ["modern"], "detail": "Base Sp. Def 75. All other base stats of Exeggutor are unchanged from Gen 2."}
+    {"id": "original_sp_def_65", "works": true, "label": "Original: Sp. Def 65", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Def 65. With a single Special stat the value is Special 125."},
+    {"id": "buffed_sp_def_75", "works": true, "label": "Buffed: Sp. Def 75", "sets": ["modern"], "detail": "Base Sp. Def 75. All other base stats of Exeggutor are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
@@ -504,8 +490,8 @@
    "question": "Does Farfetch'd have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_65", "label": "Original: Attack 65", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 65."},
-    {"id": "buffed_attack_90", "label": "Buffed: Attack 90", "sets": ["modern"], "detail": "Base Attack 90. All other base stats of Farfetch'd are unchanged from Gen 2."}
+    {"id": "original_attack_65", "works": true, "label": "Original: Attack 65", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 65."},
+    {"id": "buffed_attack_90", "works": true, "label": "Buffed: Attack 90", "sets": ["modern"], "detail": "Base Attack 90. All other base stats of Farfetch'd are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -516,8 +502,8 @@
    "question": "Does Golem have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_110", "label": "Original: Attack 110", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 110."},
-    {"id": "buffed_attack_120", "label": "Buffed: Attack 120", "sets": ["modern"], "detail": "Base Attack 120. All other base stats of Golem are unchanged from Gen 2."}
+    {"id": "original_attack_110", "works": true, "label": "Original: Attack 110", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 110."},
+    {"id": "buffed_attack_120", "works": true, "label": "Buffed: Attack 120", "sets": ["modern"], "detail": "Base Attack 120. All other base stats of Golem are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -528,8 +514,8 @@
    "question": "Does Nidoking have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_92", "label": "Original: Attack 92", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 92."},
-    {"id": "buffed_attack_102", "label": "Buffed: Attack 102", "sets": ["modern"], "detail": "Base Attack 102. All other base stats of Nidoking are unchanged from Gen 2."}
+    {"id": "original_attack_92", "works": true, "label": "Original: Attack 92", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 92."},
+    {"id": "buffed_attack_102", "works": true, "label": "Buffed: Attack 102", "sets": ["modern"], "detail": "Base Attack 102. All other base stats of Nidoking are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -540,8 +526,8 @@
    "question": "Does Nidoqueen have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_82", "label": "Original: Attack 82", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 82."},
-    {"id": "buffed_attack_92", "label": "Buffed: Attack 92", "sets": ["modern"], "detail": "Base Attack 92. All other base stats of Nidoqueen are unchanged from Gen 2."}
+    {"id": "original_attack_82", "works": true, "label": "Original: Attack 82", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 82."},
+    {"id": "buffed_attack_92", "works": true, "label": "Buffed: Attack 92", "sets": ["modern"], "detail": "Base Attack 92. All other base stats of Nidoqueen are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -552,8 +538,8 @@
    "question": "Does Pidgeot have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_speed_91", "label": "Original: Speed 91", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 91."},
-    {"id": "buffed_speed_101", "label": "Buffed: Speed 101", "sets": ["modern"], "detail": "Base Speed 101. All other base stats of Pidgeot are unchanged from Gen 2."}
+    {"id": "original_speed_91", "works": true, "label": "Original: Speed 91", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 91."},
+    {"id": "buffed_speed_101", "works": true, "label": "Buffed: Speed 101", "sets": ["modern"], "detail": "Base Speed 101. All other base stats of Pidgeot are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -564,8 +550,8 @@
    "question": "Does Pikachu have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_defense_30_sp_def_40", "label": "Original: Defense 30, Sp. Def 40", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Defense 30, Sp. Def 40. With a single Special stat the value is Special 50."},
-    {"id": "buffed_defense_40_sp_def_50", "label": "Buffed: Defense 40, Sp. Def 50", "sets": ["modern"], "detail": "Base Defense 40, Sp. Def 50. All other base stats of Pikachu are unchanged from Gen 2."}
+    {"id": "original_defense_30_sp_def_40", "works": true, "label": "Original: Defense 30, Sp. Def 40", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Defense 30, Sp. Def 40. With a single Special stat the value is Special 50."},
+    {"id": "buffed_defense_40_sp_def_50", "works": true, "label": "Buffed: Defense 40, Sp. Def 50", "sets": ["modern"], "detail": "Base Defense 40, Sp. Def 50. All other base stats of Pikachu are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
@@ -577,8 +563,8 @@
    "question": "Does Poliwrath have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_attack_85", "label": "Original: Attack 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 85."},
-    {"id": "buffed_attack_95", "label": "Buffed: Attack 95", "sets": ["modern"], "detail": "Base Attack 95. All other base stats of Poliwrath are unchanged from Gen 2."}
+    {"id": "original_attack_85", "works": true, "label": "Original: Attack 85", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Attack 85."},
+    {"id": "buffed_attack_95", "works": true, "label": "Buffed: Attack 95", "sets": ["modern"], "detail": "Base Attack 95. All other base stats of Poliwrath are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -589,8 +575,8 @@
    "question": "Does Raichu have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_speed_100", "label": "Original: Speed 100", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 100."},
-    {"id": "buffed_speed_110", "label": "Buffed: Speed 110", "sets": ["modern"], "detail": "Base Speed 110. All other base stats of Raichu are unchanged from Gen 2."}
+    {"id": "original_speed_100", "works": true, "label": "Original: Speed 100", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Speed 100."},
+    {"id": "buffed_speed_110", "works": true, "label": "Buffed: Speed 110", "sets": ["modern"], "detail": "Base Speed 110. All other base stats of Raichu are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData"
   },
@@ -615,8 +601,8 @@
    "question": "Does Victreebel have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_sp_def_60", "label": "Original: Sp. Def 60", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Def 60. With a single Special stat the value is Special 100."},
-    {"id": "buffed_sp_def_70", "label": "Buffed: Sp. Def 70", "sets": ["modern"], "detail": "Base Sp. Def 70. All other base stats of Victreebel are unchanged from Gen 2."}
+    {"id": "original_sp_def_60", "works": true, "label": "Original: Sp. Def 60", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Def 60. With a single Special stat the value is Special 100."},
+    {"id": "buffed_sp_def_70", "works": true, "label": "Buffed: Sp. Def 70", "sets": ["modern"], "detail": "Base Sp. Def 70. All other base stats of Victreebel are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
@@ -629,24 +615,11 @@
    "question": "Does Vileplume have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_sp_atk_100", "label": "Original: Sp. Atk 100", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 100. With a single Special stat the value is Special 100."},
-    {"id": "buffed_sp_atk_110", "label": "Buffed: Sp. Atk 110", "sets": ["modern"], "detail": "Base Sp. Atk 110. All other base stats of Vileplume are unchanged from Gen 2."}
+    {"id": "original_sp_atk_100", "works": true, "label": "Original: Sp. Atk 100", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 100. With a single Special stat the value is Special 100."},
+    {"id": "buffed_sp_atk_110", "works": true, "label": "Buffed: Sp. Atk 110", "sets": ["modern"], "detail": "Base Sp. Atk 110. All other base stats of Vileplume are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
-  },
-  {
-   "id": "stat.modifiers_in_stat_or_damage",
-   "level": "uncommon",
-   "title": "Where burn and paralysis cuts are stored",
-   "question": "Do burn and paralysis change the stored stat, or are they evaluated each time?",
-   "category": "Stats",
-   "options": [
-    {"id": "stored", "label": "They change the stored battle stat", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Attack is halved and Speed quartered once, on infliction and on entry, so later recalculations can lose or repeat the cut. Reflect and Light Screen double the defending stat only while damage is calculated."},
-    {"id": "on_use", "label": "They are evaluated on use", "sets": ["modern"], "detail": "Paralysis halves Speed whenever Speed is read. Burn and screens halve the damage at the end of the damage formula. Stored stats never change, so nothing can stack or get lost."}
-   ],
-   "impl": "battle_engine_mechanics.c:ApplyParalysisSpeedCut; battle_engine_mechanics.c:ApplyBurnAttackCut; battle_engine_mechanics.c:InitBattleParameters",
-   "note": "The root of all stacking bugs: with evaluation on use, the switches for repeated cuts have no effect."
   },
   {
    "id": "stat.base_stat_revisions/wigglytuff",
@@ -656,8 +629,8 @@
    "question": "Does Wigglytuff have its original or its buffed base stats?",
    "category": "Stats",
    "options": [
-    {"id": "original_sp_atk_75", "label": "Original: Sp. Atk 75", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 75. With a single Special stat the value is Special 50."},
-    {"id": "buffed_sp_atk_85", "label": "Buffed: Sp. Atk 85", "sets": ["modern"], "detail": "Base Sp. Atk 85. All other base stats of Wigglytuff are unchanged from Gen 2."}
+    {"id": "original_sp_atk_75", "works": true, "label": "Original: Sp. Atk 75", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Base Sp. Atk 75. With a single Special stat the value is Special 50."},
+    {"id": "buffed_sp_atk_85", "works": true, "label": "Buffed: Sp. Atk 85", "sets": ["modern"], "detail": "Base Sp. Atk 85. All other base stats of Wigglytuff are unchanged from Gen 2."}
    ],
    "impl": "gb_data.c:gSpeciesData",
    "note": "With one Special stat the port must decide whether this buff counts."
@@ -665,7 +638,7 @@
   {
    "id": "stat.accuracy_drop_recuts_status",
    "level": "edgecase",
-   "depends_on": {"stat.modifiers_in_stat_or_damage": "stored"},
+   "depends_on": [{"dmg.burn_halving/where": "halves_the_stored_attack_stat"}, {"par.speed_cut": ["speed_4_at_least_1", "speed_4_can_become_0"]}],
    "title": "Accuracy and evasion moves repeat status cuts",
    "question": "Do Sand-Attack, Double Team and similar moves apply the paralysis and burn stat cuts again?",
    "category": "Stats",
@@ -684,8 +657,8 @@
    "question": "Can the burn or paralysis cut reduce a stat to 0?",
    "category": "Stats",
    "options": [
-    {"id": "no_at_least_1", "label": "No, at least 1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Speed divided by 4 and Attack divided by 2 are raised to 1 if the result is 0."},
-    {"id": "yes_there_is_no_minimum", "label": "Yes, there is no minimum", "sets": ["gen2", "modern"], "detail": "In Gen 2, Speed 1 to 3 and Attack 1 become 0. In modern games paralysis can halve an effective Speed of 1 to 0, which only affects turn order, and burn never touches the stat."}
+    {"id": "no_at_least_1", "works": true, "label": "No, at least 1", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Speed divided by 4 and Attack divided by 2 are raised to 1 if the result is 0."},
+    {"id": "yes_there_is_no_minimum", "works": true, "label": "Yes, there is no minimum", "sets": ["gen2", "modern"], "detail": "In Gen 2, Speed 1 to 3 and Attack 1 become 0. In modern games paralysis can halve an effective Speed of 1 to 0, which only affects turn order, and burn never touches the stat."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyParalysisSpeedCut; battle_engine_mechanics.c:ApplyBurnAttackCut",
    "note": "Stadium 2 differs from Gold, Silver and Crystal, which keep a minimum of 1."
@@ -697,8 +670,8 @@
    "question": "Which factors do the stages of Attack, Defense, Speed and Special use?",
    "category": "Stats",
    "options": [
-    {"id": "percent_table_25_28_33_40", "label": "Percent table: 25, 28, 33, 40, 50, 66 below neutral", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Stages -6 to +6: 25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400 percent of the unmodified stat, rounded down."},
-    {"id": "exact_fractions_2_8_to_2", "label": "Exact fractions: 2/8 to 2/3 below neutral", "sets": ["modern"], "detail": "Raises use (2 + n) / 2, drops 2 / (2 + n), rounded down. Only -1, -4 and -5 differ from the table: 2/3 instead of 0.66, 2/6 instead of 0.33 and 2/7 instead of 0.28."}
+    {"id": "percent_table_25_28_33_40", "works": true, "label": "Percent table: 25, 28, 33, 40, 50, 66 below neutral", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Stages -6 to +6: 25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400 percent of the unmodified stat, rounded down."},
+    {"id": "exact_fractions_2_8_to_2", "works": true, "label": "Exact fractions: 2/8 to 2/3 below neutral", "sets": ["modern"], "detail": "Raises use (2 + n) / 2, drops 2 / (2 + n), rounded down. Only -1, -4 and -5 differ from the table: 2/3 instead of 0.66, 2/6 instead of 0.33 and 2/7 instead of 0.28."}
    ],
    "impl": "battle_engine_mechanics.c:sStatStageMultipliers"
   },
@@ -709,8 +682,8 @@
    "question": "Are battle stats limited to 999?",
    "category": "Stats",
    "options": [
-    {"id": "capped_at_999", "label": "Capped at 999", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."},
-    {"id": "no_cap", "label": "No cap", "sets": ["modern"], "detail": "Stages are the only limit (+6 is x4). Only effective Speed is limited, to 10000."}
+    {"id": "capped_at_999", "works": true, "label": "Capped at 999", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The limit applies whenever a stat is calculated or changed by a stage, and to badge boosts where they exist. Later doublings such as Reflect, Light Screen, Thick Club and Light Ball are not limited."},
+    {"id": "no_cap", "works": true, "label": "No cap", "sets": ["modern"], "detail": "Stages are the only limit (+6 is x4). Only effective Speed is limited, to 10000."}
    ],
    "impl": "gb_data.c:CalculateStatValue; battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost"
   },
@@ -1223,8 +1196,8 @@
    "question": "Is the target's Defense halved when Explosion or Self-Destruct hits?",
    "category": "Damage",
    "options": [
-    {"id": "yes_defense_is_halved", "label": "Yes, Defense is halved", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Defense used in the formula becomes floor(Defense / 2), minimum 1. It is done last: after screens, after the choice of critical hit stats and after the division by 4. It applies to critical hits too."},
-    {"id": "no_full_defense", "label": "No, full Defense", "sets": ["modern"], "detail": "Self-Destruct and Explosion simply use their power of 200 and 250."}
+    {"id": "yes_defense_is_halved", "works": true, "label": "Yes, Defense is halved", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Defense used in the formula becomes floor(Defense / 2), minimum 1. It is done last: after screens, after the choice of critical hit stats and after the division by 4. It applies to critical hits too."},
+    {"id": "no_full_defense", "works": true, "label": "No, full Defense", "sets": ["modern"], "detail": "Self-Destruct and Explosion simply use their power of 200 and 250."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CalcDamage"
   },
@@ -1235,8 +1208,8 @@
    "question": "How far does damage vary at random?",
    "category": "Damage",
    "options": [
-    {"id": "217_255_to_255_255_39", "label": "217/255 to 255/255, 39 equally likely values", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "floor(damage * r / 255) with r from 217 to 255; random bytes below 217 are drawn again. It is skipped when damage is 0 or 1 and never gives 0."},
-    {"id": "85_to_100_16_equally_likely", "label": "85% to 100%, 16 equally likely values", "sets": ["modern"], "detail": "floor(damage * (100 - r) / 100) with r from 0 to 15, one draw. It applies at 1 damage too, with the minimum of 1 restored at the end."}
+    {"id": "217_255_to_255_255_39", "works": true, "label": "217/255 to 255/255, 39 equally likely values", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "floor(damage * r / 255) with r from 217 to 255; random bytes below 217 are drawn again. It is skipped when damage is 0 or 1 and never gives 0."},
+    {"id": "85_to_100_16_equally_likely", "works": true, "label": "85% to 100%, 16 equally likely values", "sets": ["modern"], "detail": "floor(damage * (100 - r) / 100) with r from 0 to 15, one draw. It applies at 1 damage too, with the minimum of 1 restored at the end."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamageRandomFactor"
   },
@@ -1247,23 +1220,10 @@
    "question": "Do screens double the defending stat or halve the damage?",
    "category": "Damage",
    "options": [
-    {"id": "double_defense", "label": "Double the defending stat", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Reflect doubles Defense against physical types and Light Screen doubles Special (Special Defense in Stadium 2) against special types, before large stats are divided by 4. Light Screen does not raise special attacks."},
-    {"id": "halve_damage", "label": "Halve the final damage", "sets": ["modern"], "detail": "x0.5 as one of the last steps, after type matchup; 2732/4096 in double battles. It follows the category of the move. Fixed damage is not reduced."}
+    {"id": "double_defense", "works": true, "label": "Double the defending stat", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Reflect doubles Defense against physical types and Light Screen doubles Special (Special Defense in Stadium 2) against special types, before large stats are divided by 4. Light Screen does not raise special attacks."},
+    {"id": "halve_damage", "works": true, "label": "Halve the final damage", "sets": ["modern"], "detail": "x0.5 as one of the last steps, after type matchup; 2732/4096 in double battles. It follows the category of the move. Fixed damage is not reduced."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
-   "id": "dmg.min_damage",
-   "level": "uncommon",
-   "title": "Minimum damage",
-   "question": "What is the least damage a successful attack can do?",
-   "category": "Damage",
-   "options": [
-    {"id": "2_before_matchups_and_resistances_can", "label": "2 before matchups, and resistances can bring it to 0", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The +2 guarantees 2 before same-type bonus and matchup. Two resistances can round it down to 0, and that counts as a failed move in all but Stadium 2. The random factor is skipped below 2 damage and never gives 0."},
-    {"id": "always_at_least_1", "label": "Always at least 1", "sets": ["modern"], "detail": "A result of 0 is raised to 1 at the very end, after all modifiers."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB; battle_engine_mechanics.c:Battle_ApplyDamageRandomFactor",
-   "note": "What a rounded 0 does and shows is decided by a separate toggle for matchups."
   },
   {
    "id": "dmg.last_damage_shared",
@@ -1272,9 +1232,9 @@
    "question": "Is the last damage kept once for both sides or separately for each Pokémon?",
    "category": "Damage",
    "options": [
-    {"id": "shared_kept", "label": "One value for both sides, kept between turns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Every attack, confusion self-hit, crash and drain writes the same 16-bit value, and Counter doubles whatever is in it. It can therefore return stale damage from an earlier turn or damage dealt by the Counter user itself."},
-    {"id": "shared_cleared_each_turn", "label": "One value for both sides, cleared every turn", "sets": ["gen2"], "detail": "The value is shared but set to 0 at the start of each turn, so Counter cannot use old damage. Bide keeps its own total."},
-    {"id": "per_pokemon", "label": "Tracked separately for each Pokémon", "sets": ["modern"], "detail": "Counter only sees physical damage a foe dealt this turn, and Bide keeps its own sum."}
+    {"id": "shared_kept", "works": true, "label": "One value for both sides, kept between turns", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Every attack, confusion self-hit, crash and drain writes the same 16-bit value, and Counter doubles whatever is in it. It can therefore return stale damage from an earlier turn or damage dealt by the Counter user itself."},
+    {"id": "shared_cleared_each_turn", "works": true, "label": "One value for both sides, cleared every turn", "sets": ["gen2"], "detail": "The value is shared but set to 0 at the start of each turn, so Counter cannot use old damage. Bide keeps its own total."},
+    {"id": "per_pokemon", "works": true, "label": "Tracked separately for each Pokémon", "sets": ["modern"], "detail": "Counter only sees physical damage a foe dealt this turn, and Bide keeps its own sum."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_Effect_Counter; battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -1298,8 +1258,8 @@
    "question": "Does burn halve the stored Attack stat or the final damage?",
    "category": "Damage",
    "options": [
-    {"id": "halves_the_stored_attack_stat", "label": "Halves the stored Attack stat", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Attack stat in battle becomes floor(Attack / 2), minimum 1. This also weakens the confusion self-hit, and it can be lost when something recalculates Attack: in Stadium 2 any Attack stage change drops the cut, in the Game Boy games and the Expansion Pak raising its own Attack does."},
-    {"id": "halves_the_final_damage_of_physical", "label": "Halves the final damage of physical moves", "sets": ["modern"], "detail": "Damage is multiplied by 0.5 after type effectiveness, for moves of the Physical category only. The Attack stat is untouched, so fixed damage and the confusion self-hit are not reduced. Guts and Facade are exempt."}
+    {"id": "halves_the_stored_attack_stat", "works": true, "label": "Halves the stored Attack stat", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The Attack stat in battle becomes floor(Attack / 2), minimum 1. This also weakens the confusion self-hit, and it can be lost when something recalculates Attack: in Stadium 2 any Attack stage change drops the cut, in the Game Boy games and the Expansion Pak raising its own Attack does."},
+    {"id": "halves_the_final_damage_of_physical", "works": true, "label": "Halves the final damage of physical moves", "sets": ["modern"], "detail": "Damage is multiplied by 0.5 after type effectiveness, for moves of the Physical category only. The Attack stat is untouched, so fixed damage and the confusion self-hit are not reduced. Guts and Facade are exempt."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyBurnAttackCut; battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -1340,8 +1300,8 @@
    "question": "What is stored as the last damage when a move misses?",
    "category": "Damage",
    "options": [
-    {"id": "0_always", "label": "0, always", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The damage is calculated and then set to 0 on a miss, so Counter fails and Bide adds nothing. A missed trapping move also ends its trap. Crash damage works from this 0, too."},
-    {"id": "0_except_for_jump_kick", "label": "0, except for Jump Kick and Hi Jump Kick", "sets": ["gen2"], "detail": "These two keep the calculated damage, because the crash takes one eighth of it."},
+    {"id": "0_always", "works": true, "label": "0, always", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The damage is calculated and then set to 0 on a miss, so Counter fails and Bide adds nothing. A missed trapping move also ends its trap. Crash damage works from this 0, too."},
+    {"id": "0_except_for_jump_kick", "works": true, "label": "0, except for Jump Kick and Hi Jump Kick", "sets": ["gen2"], "detail": "These two keep the calculated damage, because the crash takes one eighth of it."},
     {"id": "not_applicable", "label": "Not applicable: nothing is calculated on a miss", "sets": ["modern"], "detail": "A missed target is removed before the damage step. Crash damage is a fraction of the maximum HP."}
    ],
    "impl": "battle_engine_mechanics.c:MarkAttackFailed"
@@ -1367,24 +1327,11 @@
    "question": "Does the last damage value hold the calculated damage or the HP really lost?",
    "category": "Damage",
    "options": [
-    {"id": "hp_really_lost_but_full_damage", "label": "HP really lost, but full damage against a Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "When the damage is at least the remaining HP, the value is overwritten with those HP before recoil, drain and Counter use it. Damage to a Substitute is not trimmed to the Substitute's HP."},
-    {"id": "hp_really_lost_and_0_after", "label": "HP really lost, and 0 after hitting a Substitute", "sets": ["gen2"], "detail": "Trimmed to the remaining HP. A hit on a Substitute stores 0. Bide adds the untrimmed damage."},
-    {"id": "hp_really_lost_also_against", "label": "HP really lost, also against a Substitute", "sets": ["modern"], "detail": "Recoil and drain use the HP really removed; damage to a Substitute is limited to the Substitute's remaining HP."}
+    {"id": "hp_really_lost_but_full_damage", "works": true, "label": "HP really lost, but full damage against a Substitute", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "When the damage is at least the remaining HP, the value is overwritten with those HP before recoil, drain and Counter use it. Damage to a Substitute is not trimmed to the Substitute's HP."},
+    {"id": "hp_really_lost_and_0_after", "works": true, "label": "HP really lost, and 0 after hitting a Substitute", "sets": ["gen2"], "detail": "Trimmed to the remaining HP. A hit on a Substitute stores 0. Bide adds the untrimmed damage."},
+    {"id": "hp_really_lost_also_against", "works": true, "label": "HP really lost, also against a Substitute", "sets": ["modern"], "detail": "Recoil and drain use the HP really removed; damage to a Substitute is limited to the Substitute's remaining HP."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_ApplyDamage"
-  },
-  {
-   "id": "type.stab_vs_weather_order",
-   "level": "edgecase",
-   "title": "Order of the damage multipliers",
-   "question": "In which order are same-type bonus, type chart, critical hit and random factor applied?",
-   "category": "Damage",
-   "options": [
-    {"id": "same_type_bonus_type_chart_random", "label": "Same-type bonus, type chart, random", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep", "gen2"], "detail": "Critical hits come earlier, in the base damage. Each step rounds down.", "works": true},
-    {"id": "critical_hit_random_same_type_bonus", "label": "Critical hit, random, same-type bonus, type chart", "sets": ["modern"], "detail": "Burn and the other final modifiers, such as screens, follow after the type chart.", "works": true}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB; battle_engine_mechanics.c:ProcessBattleTurn",
-   "note": "Changes results by a few HP at most."
   },
   {
    "id": "dmg.reflect_overflow",
@@ -1414,18 +1361,6 @@
    "impl": "battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB"
   },
   {
-   "id": "stat.rounding_order_modifiers",
-   "level": "edgecase",
-   "title": "Rounding of chained modifiers",
-   "question": "How are successive multipliers such as same-type bonus and stages rounded?",
-   "category": "Damage",
-   "options": [
-    {"id": "whole_numbers_rounded_down_after_every", "label": "Whole numbers, rounded down after every step", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Stages, status cuts, same-type bonus, each chart row and the random factor are separate integer steps."},
-    {"id": "fractions_of_4096_halves_rounded_down", "label": "Fractions of 4096, halves rounded down", "sets": ["modern"], "detail": "A modifier m gives floor((value x m + 2047) / 4096). Modifiers of one group are first multiplied together, rounded to the nearest 4096th. Critical hits, the random factor and type matchups round down instead."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_CalcDamage; battle_engine_mechanics.c:Battle_ApplyTypeEffectAndSTAB"
-  },
-  {
    "id": "dmg.last_damage_cleared_by_status_moves",
    "level": "edgecase",
    "depends_on": {"dmg.last_damage_shared": ["shared_kept", "shared_cleared_each_turn"]},
@@ -1435,7 +1370,7 @@
    "options": [
     {"id": "few_moves", "works": true, "label": "Stat, sleep, Bide and Disable moves only, besides misses", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Moves that go through the damage routine with power 0 clear it: stat changes, sleep moves, Bide, Disable, Mirror Move and Metronome. Conversion, Haze, Roar, Whirlwind, Teleport, Mist, Focus Energy, confusion, healing, Transform, screens, poison, paralysis, Substitute, Mimic, Leech Seed and Splash leave it alone unless their accuracy roll misses. Lost turns and switches also leave it."},
     {"id": "often", "works": true, "label": "All status moves, charge turns, full paralysis, recharge and send-outs", "sets": ["stadium1"], "detail": "Every one of these stores 0. Turns lost to sleep, freeze or flinching leave the old value, so it can still be countered a turn later."},
-    {"id": "start_of_each_turn_and_every", "label": "Start of each turn and every blocked action, not status moves", "sets": ["gen2"], "detail": "The value is 0 at the start of a turn, when a Pokémon cannot act, after a miss (except Jump Kick and Hi Jump Kick) and after a hit on a Substitute."},
+    {"id": "start_of_each_turn_and_every", "works": true, "label": "Start of each turn and every blocked action, not status moves", "sets": ["gen2"], "detail": "The value is 0 at the start of a turn, when a Pokémon cannot act, after a miss (except Jump Kick and Hi Jump Kick) and after a hit on a Substitute."},
     {"id": "not_applicable", "label": "Not applicable: no shared value", "sets": ["modern"], "detail": "Damage is recorded per Pokémon and per hit, so there is nothing to reset."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_battle_phases.c",
@@ -1448,8 +1383,8 @@
    "question": "Does the user of Explosion or Self-Destruct lose its HP before or after the damage is dealt?",
    "category": "Damage",
    "options": [
-    {"id": "after_the_damage", "label": "After the damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The damage step comes first, then the effect sets the HP of the user to 0, also after a miss."},
-    {"id": "before_the_damage", "label": "Before the damage", "sets": ["gen2", "modern"], "detail": "The user's HP is already 0 when the target is hit. In Stadium 2 this step follows the accuracy check and also clears its status and Leech Seed; in Gen 9 it comes before the move is resolved, so the user is first in the fainting queue."}
+    {"id": "after_the_damage", "works": true, "label": "After the damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The damage step comes first, then the effect sets the HP of the user to 0, also after a miss."},
+    {"id": "before_the_damage", "works": true, "label": "Before the damage", "sets": ["gen2", "modern"], "detail": "The user's HP is already 0 when the target is hit. In Stadium 2 this step follows the accuracy check and also clears its status and Leech Seed; in Gen 9 it comes before the move is resolved, so the user is first in the fainting queue."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_move_mechanics.c:BattleEffect_Explosion"
   },
@@ -1460,8 +1395,8 @@
    "question": "Is the random factor applied before or after the same-type bonus and type matchup?",
    "category": "Damage",
    "options": [
-    {"id": "last_after_same_type_bonus", "label": "Last, after same-type bonus and matchup", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The random factor is the final step of the calculation. In Stadium 2 weather also comes before it."},
-    {"id": "before_same_type_bonus_and_matchup", "label": "Before same-type bonus and matchup", "sets": ["modern"], "detail": "Order: critical hit, random factor, same-type bonus, matchup, burn, screens. A 4x hit therefore always deals a multiple of 4 before later modifiers."}
+    {"id": "last_after_same_type_bonus", "works": true, "label": "Last, after same-type bonus and matchup", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The random factor is the final step of the calculation. In Stadium 2 weather also comes before it."},
+    {"id": "before_same_type_bonus_and_matchup", "works": true, "label": "Before same-type bonus and matchup", "sets": ["modern"], "detail": "Order: critical hit, random factor, same-type bonus, matchup, burn, screens. A 4x hit therefore always deals a multiple of 4 before later modifiers."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -1472,9 +1407,9 @@
    "question": "Which stat changes does a critical hit ignore?",
    "category": "Critical hits",
    "options": [
-    {"id": "all_of_them_good_and_bad", "label": "All of them, good and bad, on both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Both sides use their unmodified stats, without stages, burn cut and screens (nor badge boosts in the Game Boy games). A critical hit can therefore do less damage than a normal hit after Swords Dance."},
-    {"id": "all_unless_the_attackers_stage", "label": "All, unless the attacker's stage is higher than the target's", "sets": ["gen2"], "detail": "If the attacker's stage is lower than or equal to the target's, both use unmodified stats without burn cut and screens. If it is higher, all modified values count, including burn cut and screens."},
-    {"id": "only_the_attackers_drops", "label": "Only the attacker's drops and the target's boosts", "sets": ["modern"], "detail": "Negative attacking stages and positive defending stages count as 0; helpful ones are kept. Attacker and target are judged separately."}
+    {"id": "all_of_them_good_and_bad", "works": true, "label": "All of them, good and bad, on both sides", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Both sides use their unmodified stats, without stages, burn cut and screens (nor badge boosts in the Game Boy games). A critical hit can therefore do less damage than a normal hit after Swords Dance."},
+    {"id": "all_unless_the_attackers_stage", "works": true, "label": "All, unless the attacker's stage is higher than the target's", "sets": ["gen2"], "detail": "If the attacker's stage is lower than or equal to the target's, both use unmodified stats without burn cut and screens. If it is higher, all modified values count, including burn cut and screens."},
+    {"id": "only_the_attackers_drops", "works": true, "label": "Only the attacker's drops and the target's boosts", "sets": ["modern"], "detail": "Negative attacking stages and positive defending stages count as 0; helpful ones are kept. Attacker and target are judged separately."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -1485,9 +1420,9 @@
    "question": "How much do moves like Slash raise the critical hit rate?",
    "category": "Critical hits",
    "options": [
-    {"id": "eight_times_the_normal_rate_up", "label": "Eight times the normal rate, up to 255/256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "With the Game Boy base rate this reaches the maximum from base Speed 64 on, with the Stadium 1 base rate from base Speed 52 on."},
-    {"id": "two_stages_up_64_out", "label": "Two stages up: 64 out of 256", "sets": ["gen2"], "detail": "With Focus Energy it becomes 85 out of 256."},
-    {"id": "one_stage_up_1_in_8", "label": "One stage up: 1 in 8", "sets": ["modern"], "detail": "With Focus Energy a critical hit is certain."}
+    {"id": "eight_times_the_normal_rate_up", "works": true, "label": "Eight times the normal rate, up to 255/256", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "With the Game Boy base rate this reaches the maximum from base Speed 64 on, with the Stadium 1 base rate from base Speed 52 on."},
+    {"id": "two_stages_up_64_out", "works": true, "label": "Two stages up: 64 out of 256", "sets": ["gen2"], "detail": "With Focus Energy it becomes 85 out of 256."},
+    {"id": "one_stage_up_1_in_8", "works": true, "label": "One stage up: 1 in 8", "sets": ["modern"], "detail": "With Focus Energy a critical hit is certain."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit"
   },
@@ -1498,9 +1433,9 @@
    "question": "Does a critical hit by a burned Pokémon ignore the burn penalty?",
    "category": "Critical hits",
    "options": [
-    {"id": "critical_hits_always_ignore_the_burn", "label": "Critical hits always ignore the burn penalty", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A critical hit reads the unmodified Attack, which has no burn cut."},
-    {"id": "ignored_unless_the_attackers_stage_beats", "label": "Ignored unless the attacker's stage beats the target's", "sets": ["gen2"], "detail": "If the attacker's Attack stage is higher than the target's Defense stage, the critical hit uses the modified stats including the burn cut. On a tie or a lower stage the cut is ignored."},
-    {"id": "critical_hits_are_still_halved", "label": "Critical hits are still halved", "sets": ["modern"], "detail": "The halving only looks at the status and the move category, so it applies on critical hits as well."}
+    {"id": "critical_hits_always_ignore_the_burn", "works": true, "label": "Critical hits always ignore the burn penalty", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A critical hit reads the unmodified Attack, which has no burn cut."},
+    {"id": "ignored_unless_the_attackers_stage_beats", "works": true, "label": "Ignored unless the attacker's stage beats the target's", "sets": ["gen2"], "detail": "If the attacker's Attack stage is higher than the target's Defense stage, the critical hit uses the modified stats including the burn cut. On a tie or a lower stage the cut is ignored."},
+    {"id": "critical_hits_are_still_halved", "works": true, "label": "Critical hits are still halved", "sets": ["modern"], "detail": "The halving only looks at the status and the move category, so it applies on critical hits as well."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters",
    "note": "With the stored-Attack rule this follows from which stats a critical hit reads, so a separate switch needs an explicit extra step."
@@ -1512,8 +1447,8 @@
    "question": "Do critical hits ignore screens?",
    "category": "Critical hits",
    "options": [
-    {"id": "critical_hits_ignore_screens", "label": "Critical hits ignore screens", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In the older games a critical hit reads the unmodified stat, without the doubling. In Gen 9 it skips the damage reduction."},
-    {"id": "ignored_unless_the_attackers_stage_beats", "label": "Ignored unless the attacker's stage beats the target's", "sets": ["gen2"], "detail": "If the attacker's stage is higher than the target's defending stage, the critical hit uses modified stats and the screen counts."}
+    {"id": "critical_hits_ignore_screens", "works": true, "label": "Critical hits ignore screens", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "In the older games a critical hit reads the unmodified stat, without the doubling. In Gen 9 it skips the damage reduction."},
+    {"id": "ignored_unless_the_attackers_stage_beats", "works": true, "label": "Ignored unless the attacker's stage beats the target's", "sets": ["gen2"], "detail": "If the attacker's stage is higher than the target's defending stage, the critical hit uses modified stats and the screen counts."}
    ],
    "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
@@ -1562,8 +1497,8 @@
    "question": "Does Razor Wind have a raised critical hit rate?",
    "category": "Critical hits",
    "options": [
-    {"id": "normal_rate", "label": "Normal rate", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Razor Wind is not in the list of high critical moves."},
-    {"id": "raised_rate", "label": "Raised rate", "sets": ["gen2", "modern"], "detail": "Razor Wind counts as a high critical move."}
+    {"id": "normal_rate", "works": true, "label": "Normal rate", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Razor Wind is not in the list of high critical moves."},
+    {"id": "raised_rate", "works": true, "label": "Raised rate", "sets": ["gen2", "modern"], "detail": "Razor Wind counts as a high critical move."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit"
   },
@@ -1574,8 +1509,8 @@
    "question": "Does Sky Attack have a raised critical hit rate?",
    "category": "Critical hits",
    "options": [
-    {"id": "normal_rate", "label": "Normal rate", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Sky Attack is not in the list of high critical moves."},
-    {"id": "raised_rate", "label": "Raised rate", "sets": ["modern"], "detail": "Sky Attack counts as a high critical move."}
+    {"id": "normal_rate", "works": true, "label": "Normal rate", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Sky Attack is not in the list of high critical moves."},
+    {"id": "raised_rate", "works": true, "label": "Raised rate", "sets": ["modern"], "detail": "Sky Attack counts as a high critical move."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckCriticalHit"
   },
@@ -1588,8 +1523,8 @@
    "options": [
     {"id": "general_table", "works": true, "label": "The general stat table, 25% to 400%", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep"], "detail": "Stages -6 to +6: 25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400 percent. Evasion uses the mirrored stage."},
     {"id": "accuracy_table", "works": true, "label": "Stadium 1 table, 33% to 300%, with 66% at -2", "sets": ["stadium1"], "detail": "Stages -6 to +6: 1/3, then 36, 43, 50, 66, 75, 100, 133, 166, 200, 233, 266, 300 percent. Evasion uses the mirrored stage."},
-    {"id": "gen_2_table_33_to_300", "label": "Gen 2 table, 33% to 300%, with 60% at -2", "sets": ["gen2"], "detail": "Stages -6 to +6: 33, 36, 43, 50, 60, 75, 100, 133, 166, 200, 233, 266, 300 percent. Evasion uses the mirrored stage."},
-    {"id": "exact_thirds_one_combined_stage", "label": "Exact thirds, one combined stage", "sets": ["modern"], "detail": "Net stage n = accuracy minus evasion, limited to -6 to +6. The factor is (3 + n) / 3 for raises and 3 / (3 + n) for drops, so 75, 60, 50, 42, 37 and 33 percent below neutral."}
+    {"id": "table_33_to_300_with_60", "works": true, "label": "Gen 2 table, 33% to 300%, with 60% at -2", "sets": ["gen2"], "detail": "Stages -6 to +6: 33, 36, 43, 50, 60, 75, 100, 133, 166, 200, 233, 266, 300 percent. Evasion uses the mirrored stage."},
+    {"id": "exact_thirds_one_combined_stage", "works": true, "label": "Exact thirds", "sets": ["modern"], "detail": "Stage n has the factor (3 + n) / 3 for raises and 3 / (3 + n) for drops, so 75, 60, 50, 42, 37 and 33 percent below neutral."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers; battle_engine_mechanics.c:D_8438ACD4",
    "note": "One Double Team lowers a 100% move to about 66% with the general table and to 75% with the others."
@@ -1615,61 +1550,10 @@
    "question": "How are accuracy and evasion changes combined?",
    "category": "Accuracy and evasion",
    "options": [
-    {"id": "one_after_the_other", "label": "One after the other, each rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "accuracy = floor(accuracy * ratio of the user's accuracy stage), minimum 1; then the same with the inverse of the target's evasion stage, minimum 1; then limited to 255. In Stadium 2 Bright Powder is subtracted at the end."},
-    {"id": "one_combined_stage", "label": "Added into a single stage from -6 to +6", "sets": ["modern"], "detail": "stage = accuracy stage minus evasion stage, limited to -6 to +6. The accuracy is multiplied by (3 + stage) / 3 or 3 / (3 - stage) and rounded down once. There is no minimum of 1."}
+    {"id": "one_after_the_other", "works": true, "label": "One after the other, each rounded down", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "accuracy = floor(accuracy * ratio of the user's accuracy stage), minimum 1; then the same with the inverse of the target's evasion stage, minimum 1; then limited to 255. In Stadium 2 Bright Powder is subtracted at the end."},
+    {"id": "one_combined_stage", "works": true, "label": "Added into a single stage from -6 to +6", "sets": ["modern"], "detail": "stage = accuracy stage minus evasion stage, limited to -6 to +6. The accuracy is multiplied by the factor of that stage, from the chosen table, and rounded down once. There is no minimum of 1."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers"
-  },
-  {
-   "id": "acc.minimize_bypass",
-   "level": "uncommon",
-   "title": "Moves that never miss a minimized target",
-   "question": "Do some moves always hit a Pokémon that has used Minimize?",
-   "category": "Accuracy and evasion",
-   "options": [
-    {"id": "no", "label": "No", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The accuracy check never looks at Minimize. Stomp only gets double damage in Stadium 2."},
-    {"id": "yes_stomp_and_body_slam", "label": "Yes, Stomp and Body Slam", "sets": ["modern"], "detail": "Both skip accuracy and evasion and deal double damage. This lasts even after Haze resets the evasion stage, but does not reach a target in Fly or Dig."}
-   ],
-   "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags"
-  },
-  {
-   "id": "stat.accuracy_stage_from_mixed",
-   "level": "edgecase",
-   "title": "Accuracy and evasion boosts cancelling out",
-   "question": "Does an accuracy boost exactly cancel an equal evasion boost?",
-   "category": "Accuracy and evasion",
-   "options": [
-    {"id": "two_rounded_steps", "label": "Two rounded steps", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1", "gen2"], "detail": "Accuracy is multiplied by the accuracy factor, then by the mirrored evasion factor, rounding down each time. With the general table a 100% move at equal boosts of 1 to 6 ends at 252, 255, 254, 252, 249 and 255 of 255."},
-    {"id": "exact_the_evasion_stage_is_subtracted", "label": "Exact: the evasion stage is subtracted from the accuracy stage", "sets": ["modern"], "detail": "One net stage, limited to -6 to +6, is used, so equal boosts give the unchanged accuracy. +6 accuracy against -6 evasion still counts as only +6."}
-   ],
-   "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers"
-  },
-  {
-   "id": "acc.check_order",
-   "level": "edgecase",
-   "title": "Accuracy check before or after damage",
-   "question": "Is a move checked for a hit before or after its damage is calculated?",
-   "category": "Accuracy and evasion",
-   "options": [
-    {"id": "damage_first_accuracy_last", "label": "Damage first, accuracy last", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Order: critical hit, damage, same-type bonus and matchup, random factor, accuracy. A move without effect still makes its accuracy roll. In Stadium 2, Thunder, trapping, rampage, multi-hit and one-hit KO moves check accuracy earlier."},
-    {"id": "accuracy_first_damage_only", "label": "Accuracy first, damage only for a hit", "sets": ["modern"], "detail": "Order: Fly and Dig, Protect and abilities, type immunity, powder immunity, accuracy, then Substitute, critical hit and damage for each strike. Immune targets need no accuracy roll."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:HandleMoveEffectFlags",
-   "note": "The result of a move is the same in most cases; it shows in the use of random numbers and in stored damage."
-  },
-  {
-   "id": "acc.formula/overflow",
-   "level": "edgecase",
-   "depends_on": {"acc.formula/combination": "one_after_the_other"},
-   "title": "Accuracy overflow with extreme stages",
-   "question": "Can raised accuracy against lowered evasion overflow and make a move miss?",
-   "category": "Accuracy and evasion",
-   "options": [
-    {"id": "yes_the_value_wraps_at_65536", "label": "Yes, the value wraps at 65536", "sets": ["gen2"], "detail": "It needs a raised accuracy stage and a lowered evasion stage together. A 100% move at accuracy +3 against evasion -1 drops to 22 out of 256, and at +2 against -2 to 46 out of 256."},
-    {"id": "no_it_is_limited", "label": "No, it is limited to the maximum", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "The product is kept in full. The older games limit it to 255 at the end; Gen 9 limits the combined stage first."}
-   ],
-   "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers",
-   "note": "No move among the first 251 raises accuracy, so the overflow stays hidden in normal play."
   },
   {
    "id": "order.residual_skipped_on_ko",
@@ -2057,7 +1941,7 @@
   {
    "id": "stat.stage_recalc_reapplies_status/paralysis",
    "level": "common",
-   "depends_on": {"stat.modifiers_in_stat_or_damage": "stored"},
+   "depends_on": {"par.speed_cut": ["speed_4_at_least_1", "speed_4_can_become_0"]},
    "title": "Paralysis Speed cut after stat changes",
    "question": "What happens to the Speed cut of a paralyzed Pokémon when a stat stage changes?",
    "category": "Paralysis",
@@ -2155,9 +2039,9 @@
    "question": "In which order does Thunder Wave check status, Ground types and accuracy?",
    "category": "Paralysis",
    "options": [
-    {"id": "existing_status_then_ground_type_then", "label": "Existing status, then Ground type, then accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A target with a status fails first and gets the same text as a miss; a Ground type gets the text for no effect. Neither uses an accuracy roll."},
-    {"id": "accuracy_is_rolled_first_but_ground", "label": "Accuracy is rolled first, but Ground type and status are shown first", "sets": ["gen2"], "detail": "The roll is always made. The message then reports immunity, an existing paralysis, a protecting item, another status or a Substitute, and a plain miss last."},
-    {"id": "ground_type_then_accuracy_then_existing", "label": "Ground type, then accuracy, then existing status", "sets": ["modern"], "detail": "An immune target needs no roll. An existing status is only noticed after a hit."}
+    {"id": "existing_status_then_ground_type_then", "works": true, "label": "Existing status, then Ground type, then accuracy", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "A target with a status fails first and gets the same text as a miss; a Ground type gets the text for no effect. Neither uses an accuracy roll."},
+    {"id": "accuracy_is_rolled_first_but_ground", "works": true, "label": "Accuracy is rolled first, but Ground type and status are shown first", "sets": ["gen2"], "detail": "The roll is always made. The message then reports immunity, an existing paralysis, a protecting item, another status or a Substitute, and a plain miss last."},
+    {"id": "ground_type_then_accuracy_then_existing", "works": true, "label": "Ground type, then accuracy, then existing status", "sets": ["modern"], "detail": "An immune target needs no roll. An existing status is only noticed after a hit."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Paralyze"
   },
@@ -2177,7 +2061,7 @@
   {
    "id": "stat.stage_recalc_reapplies_status/burn",
    "level": "common",
-   "depends_on": {"stat.modifiers_in_stat_or_damage": "stored"},
+   "depends_on": {"dmg.burn_halving/where": "halves_the_stored_attack_stat"},
    "title": "Burn Attack cut after stat changes",
    "question": "What happens to the Attack cut of a burned Pokémon when a stat stage changes?",
    "category": "Burn",
@@ -2414,9 +2298,9 @@
    "question": "Whose Reflect weakens the damage a confused Pokémon does to itself?",
    "category": "Confusion",
    "options": [
-    {"id": "the_opponents_reflect", "label": "The opponent's Reflect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The self-hit uses the user's own Defense but checks the opponent's Reflect. The user's own Reflect does nothing."},
-    {"id": "the_users_own_reflect", "label": "The user's own Reflect", "sets": ["gen2"], "detail": "The user's own side screen doubles its Defense for the self-hit."},
-    {"id": "neither", "label": "Neither", "sets": ["modern"], "detail": "Screens never affect the self-hit."}
+    {"id": "the_opponents_reflect", "works": true, "label": "The opponent's Reflect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The self-hit uses the user's own Defense but checks the opponent's Reflect. The user's own Reflect does nothing."},
+    {"id": "the_users_own_reflect", "works": true, "label": "The user's own Reflect", "sets": ["gen2"], "detail": "The user's own side screen doubles its Defense for the self-hit."},
+    {"id": "neither", "works": true, "label": "Neither", "sets": ["modern"], "detail": "Screens never affect the self-hit."}
    ],
    "impl": "battle_engine_mechanics.c:Battle_CheckMonCanAct; battle_engine_mechanics.c:InitBattleParameters",
    "note": "The Japanese cartridge of Stadium 2 still checks the opponent's Reflect; US and European ones check the user's."
@@ -2542,9 +2426,9 @@
    "question": "In which order does Leech Seed check accuracy, Grass types and seeded targets?",
    "category": "Leech Seed",
    "options": [
-    {"id": "accuracy_then_grass_type_then_already", "label": "Accuracy, then Grass type, then already seeded; one message", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "All three failures show the same text. The Expansion Pak changes that text to \"But, it failed!\"."},
-    {"id": "accuracy_is_rolled_first", "label": "Accuracy is rolled first, but the reason shown is Grass or seeded", "sets": ["gen2"], "detail": "The roll is always made. The message then reports a Grass type first, next a Substitute or an already seeded target, and a plain miss last."},
-    {"id": "grass_type_then_accuracy_then_already", "label": "Grass type, then accuracy, then already seeded", "sets": ["modern"], "detail": "A Grass type is immune and needs no accuracy roll. An already seeded target is only noticed after a hit."}
+    {"id": "accuracy_then_grass_type_then_already", "works": true, "label": "Accuracy, then Grass type, then already seeded; one message", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "All three failures show the same text. The Expansion Pak changes that text to \"But, it failed!\"."},
+    {"id": "accuracy_is_rolled_first", "works": true, "label": "Accuracy is rolled first, but the reason shown is Grass or seeded", "sets": ["gen2"], "detail": "The roll is always made. The message then reports a Grass type first, next a Substitute or an already seeded target, and a plain miss last."},
+    {"id": "grass_type_then_accuracy_then_already", "works": true, "label": "Grass type, then accuracy, then already seeded", "sets": ["modern"], "detail": "A Grass type is immune and needs no accuracy roll. An already seeded target is only noticed after a hit."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_LeechSeed"
   },
@@ -2798,19 +2682,6 @@
    "impl": "battle_engine_move_mechanics.c:BattleEffect_Substitute"
   },
   {
-   "id": "hb.category",
-   "level": "uncommon",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Hyper Beam is physical or special",
-   "question": "Which stats does Hyper Beam use?",
-   "category": "Hyper Beam",
-   "options": [
-    {"id": "physical_attack_against_defense", "label": "Physical (Attack against Defense)", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "Physical because its type is Normal. Power 150, accuracy byte 229 (90%), 5 PP."},
-    {"id": "special_special_attack_against_special", "label": "Special (Special Attack against Special Defense)", "sets": ["modern"], "detail": "Its category is set per move. Power 150, accuracy 90%, 5 PP."}
-   ],
-   "impl": "gb_data.c:gMoveData"
-  },
-  {
    "id": "trap.on_target_switch",
    "level": "common",
    "depends_on": {"trap.can_switch": "both_may_switch"},
@@ -2979,8 +2850,8 @@
    "question": "Is a critical hit rolled once for a multi-hit move or for each strike?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "once_for_the_whole_move", "label": "Once for the whole move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "All strikes share the result. The message appears only after the first strike."},
-    {"id": "for_each_strike", "label": "For each strike", "sets": ["gen2", "modern"], "detail": "Every strike can be a critical hit on its own."}
+    {"id": "once_for_the_whole_move", "works": true, "label": "Once for the whole move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "All strikes share the result. The message appears only after the first strike."},
+    {"id": "for_each_strike", "works": true, "label": "For each strike", "sets": ["gen2", "modern"], "detail": "Every strike can be a critical hit on its own."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_QueueCriticalHitMessage"
   },
@@ -2991,8 +2862,8 @@
    "question": "Is the damage calculated once for the whole multi-hit move or again for each strike?",
    "category": "Multi-hit moves",
    "options": [
-    {"id": "once_every_strike_repeats_the_same", "label": "Once, every strike repeats the same damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Critical hit, matchup and random factor are decided before the first strike. Changes between strikes, such as a Rage boost, do not alter the damage; only the state of the Substitute is looked at again."},
-    {"id": "every_strike_is_calculated_again", "label": "Every strike is calculated again", "sets": ["gen2", "modern"], "detail": "Each strike has its own critical hit roll and random factor and uses the current stats and state of the target."}
+    {"id": "once_every_strike_repeats_the_same", "works": true, "label": "Once, every strike repeats the same damage", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Critical hit, matchup and random factor are decided before the first strike. Changes between strikes, such as a Rage boost, do not alter the damage; only the state of the Substitute is looked at again."},
+    {"id": "every_strike_is_calculated_again", "works": true, "label": "Every strike is calculated again", "sets": ["gen2", "modern"], "detail": "Each strike has its own critical hit roll and random factor and uses the current stats and state of the target."}
    ],
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
@@ -3054,7 +2925,7 @@
    "options": [
     {"id": "yes_always", "label": "Yes, always", "sets": ["intl_rb", "yellow", "stadium1", "kep"], "detail": "Fly and Dig give no protection from Swift.", "works": true},
     {"id": "only_if_the_target_has", "label": "Only if the target has a Substitute", "sets": ["jp_rg", "stadium0"], "detail": "The test for a Substitute comes first and lets Swift through; without one Swift misses.", "works": true},
-    {"id": "no_swift_misses", "label": "No, Swift misses", "sets": ["gen2", "modern"], "detail": "Fly and Dig are checked before the rule that Swift always hits."}
+    {"id": "no_swift_misses", "works": true, "label": "No, Swift misses", "sets": ["gen2", "modern"], "detail": "Fly and Dig are checked before the rule that Swift always hits."}
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags",
    "note": "The Japanese version of Stadium 1 behaves like Stadium 0 here: Swift misses unless the target has a Substitute."
@@ -3858,8 +3729,8 @@
    "question": "Do accuracy and evasion changes affect one-hit KO moves?",
    "category": "Fixed damage and one-hit KO",
    "options": [
-    {"id": "yes_like_any_other_move", "label": "Yes, like any other move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The base accuracy of 76 out of 256 is changed by accuracy and evasion stages, and by Bright Powder in Stadium 2."},
-    {"id": "no_stages_are_ignored", "label": "No, stages are ignored", "sets": ["modern"], "detail": "The chance is 30% plus the level difference, whatever the stages."}
+    {"id": "yes_like_any_other_move", "works": true, "label": "Yes, like any other move", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The base accuracy of 76 out of 256 is changed by accuracy and evasion stages, and by Bright Powder in Stadium 2."},
+    {"id": "no_stages_are_ignored", "works": true, "label": "No, stages are ignored", "sets": ["modern"], "detail": "The move keeps its own chance, whatever the stages."}
    ],
    "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers"
   },
@@ -4203,8 +4074,8 @@
    "question": "Do Reflect and Light Screen run out after some turns?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "no_turn_limit", "label": "No turn limit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "They stay until something removes them, such as a switch, fainting or Haze."},
-    {"id": "5_turns", "label": "5 turns", "sets": ["gen2", "modern"], "detail": "The turn of use counts as the first. Using the move again while it is active fails. Light Clay extends it to 8 turns in Gen 9."}
+    {"id": "no_turn_limit", "works": true, "label": "No turn limit", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "They stay until something removes them, such as a switch, fainting or Haze."},
+    {"id": "5_turns", "works": true, "label": "5 turns", "sets": ["gen2", "modern"], "detail": "The turn of use counts as the first. Using the move again while it is active fails. Light Clay extends it to 8 turns in Gen 9."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ReflectLightScreen"
   },
@@ -4278,8 +4149,8 @@
    "question": "Do the screens belong to one Pokémon or to the whole side?",
    "category": "Status and stat moves",
    "options": [
-    {"id": "only_the_user_lost_when", "label": "Only the user, lost when it switches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The screen is a condition of the Pokémon that used it and is not passed on."},
-    {"id": "the_whole_side_kept_when_switching", "label": "The whole side, kept when switching", "sets": ["gen2", "modern"], "detail": "Teammates sent in later are protected too."}
+    {"id": "only_the_user_lost_when", "works": true, "label": "Only the user, lost when it switches", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "The screen is a condition of the Pokémon that used it and is not passed on."},
+    {"id": "the_whole_side_kept_when_switching", "works": true, "label": "The whole side, kept when switching", "sets": ["gen2", "modern"], "detail": "Teammates sent in later are protected too."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_ReflectLightScreen"
   },
@@ -4649,7 +4520,7 @@
     {"id": "refused_at_999_or_1", "label": "Refused at 999 or 1, but two-stage moves still gain one", "sets": ["jp_rg", "intl_rb", "yellow", "kep"], "detail": "At +6 or -6 nothing changes. If the current stat is exactly 999 (raise) or 1 (drop), the stage change is taken back by one step and \"Nothing happened!\" appears, so a two-stage move still moves the stage by one. Status cuts are not applied again.", "works": true},
     {"id": "the_message_says_nothing_happened", "label": "The message says nothing happened, but the stage moves", "sets": ["stadium0", "stadium1"], "detail": "At +6 or -6 nothing changes. If the current stat is exactly 999 or 1, the stage still changes in full although the message denies it; the stat is not recalculated. Later changes start from that hidden stage.", "works": true},
     {"id": "refused_before_anything_changes", "label": "Refused before anything changes", "sets": ["gen2"], "detail": "A raise is refused at +6 or if the current stat is 999, a drop at -6 or if it is below 2. The test uses the current stat, including burn and paralysis cuts.", "works": true},
-    {"id": "only_the_stage_limit_counts", "label": "Only the stage limit counts", "sets": ["modern"], "detail": "A change is refused only at +6 or -6. There is no test of the stat value."}
+    {"id": "only_the_stage_limit_counts", "works": true, "label": "Only the stage limit counts", "sets": ["modern"], "detail": "A change is refused only at +6 or -6. There is no test of the stat value."}
    ],
    "impl": "battle_engine_move_mechanics.c:BattleEffect_RaiseOwnStat; battle_engine_move_mechanics.c:BattleEffect_LowerStat; battle_engine_move_mechanics.c:BattleEffect_ApplyStatBoost",
    "note": "The move uses PP in every rule set."
@@ -4915,44 +4786,6 @@
    "impl": "battle_engine_mechanics.c:ProcessBattleTurn"
   },
   {
-   "id": "acc.reroll_effect_before_damage",
-   "level": "edgecase",
-   "title": "When side effects are rolled",
-   "question": "Is the chance of a side effect rolled before or after the damage?",
-   "category": "Secondary effects",
-   "options": [
-    {"id": "after_the_damage_a_broken_substitute", "label": "After the damage; a broken Substitute stops the effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "The effect is decided after the HP are removed. A hit that breaks a Substitute never applies its side effect."},
-    {"id": "before_the_damage_a_standing_substitute", "label": "Before the damage; a standing Substitute stops the effect", "sets": ["gen2"], "detail": "If a Substitute is up at the time of the roll the effect fails, even if the hit breaks it. Tri Attack rolls after the damage, and Acid rolls a second time then, so Acid can lower Defense through a Substitute it has just broken."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn; battle_engine_mechanics.c:Battle_ApplyDamage"
-  },
-  {
-   "id": "move.hyper_beam_split_users/acid",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Acid: physical or special",
-   "question": "Is Acid a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
-   "id": "move.hyper_beam_split_users/bite",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Bite: physical or special",
-   "question": "Is Bite a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "modern", "kep"], "detail": "The category follows the type, Normal. In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "label": "Special", "sets": ["gen2"], "detail": "The category follows the type, Dark. Uses the special stats. Bite is Dark in Stadium 2, and Dark is a special type."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "movedata.blizzard/power",
    "level": "common",
    "title": "Blizzard: power",
@@ -4977,19 +4810,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/crabhammer",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Crabhammer: physical or special",
-   "question": "Is Crabhammer a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.crabhammer/power",
@@ -5042,19 +4862,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/fire_punch",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Fire Punch: physical or special",
-   "question": "Is Fire Punch a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Fire. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.fire_spin/power",
@@ -5120,19 +4927,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/ice_punch",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Ice Punch: physical or special",
-   "question": "Is Ice Punch a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Ice. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.jump_kick/power",
@@ -5226,19 +5020,6 @@
    "note": "Read from each game's move table."
   },
   {
-   "id": "move.hyper_beam_split_users/razor_leaf",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Razor Leaf: physical or special",
-   "question": "Is Razor Leaf a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Grass. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "movedata.self_destruct/power",
    "level": "common",
    "title": "Self-Destruct: power",
@@ -5250,19 +5031,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/sludge",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Sludge: physical or special",
-   "question": "Is Sludge a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.smog/power",
@@ -5317,19 +5085,6 @@
    "note": "Read from each game's move table."
   },
   {
-   "id": "move.hyper_beam_split_users/thunder_punch",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Thunder Punch: physical or special",
-   "question": "Is Thunder Punch a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Electric. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "movedata.thunder/power",
    "level": "common",
    "title": "Thunder: power",
@@ -5354,33 +5109,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/tri_attack",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Tri Attack: physical or special",
-   "question": "Is Tri Attack a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters",
-   "note": "Hyper Beam also changes category and has its own entry in the Hyper Beam section."
-  },
-  {
-   "id": "move.hyper_beam_split_users/vine_whip",
-   "level": "common",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Vine Whip: physical or special",
-   "question": "Is Vine Whip a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Grass. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.vine_whip/power",
@@ -5512,19 +5240,6 @@
    "note": "Read from each game's move table."
   },
   {
-   "id": "move.hyper_beam_split_users/clamp",
-   "level": "uncommon",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Clamp: physical or special",
-   "question": "Is Clamp a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "movedata.crabhammer/accuracy",
    "level": "uncommon",
    "title": "Crabhammer: accuracy",
@@ -5575,19 +5290,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/gust",
-   "level": "uncommon",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Gust: physical or special",
-   "question": "Is Gust a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Flying or Normal. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.high_jump_kick/pp",
@@ -5758,19 +5460,6 @@
    "note": "Read from each game's move table."
   },
   {
-   "id": "move.hyper_beam_split_users/razor_wind",
-   "level": "uncommon",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Razor Wind: physical or special",
-   "question": "Is Razor Wind a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "movedata.recover/pp",
    "level": "uncommon",
    "title": "Recover: PP",
@@ -5823,19 +5512,6 @@
    "note": "Read from each game's move table."
   },
   {
-   "id": "move.hyper_beam_split_users/smog",
-   "level": "uncommon",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Smog: physical or special",
-   "question": "Is Smog a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Poison. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
-  },
-  {
    "id": "movedata.soft_boiled/pp",
    "level": "uncommon",
    "title": "Soft-Boiled: PP",
@@ -5885,19 +5561,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/swift",
-   "level": "uncommon",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Swift: physical or special",
-   "question": "Is Swift a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Normal. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays special whatever its type. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.swords_dance/pp",
@@ -5999,19 +5662,6 @@
    ],
    "impl": "gb_data.c:gMoveData",
    "note": "Read from each game's move table."
-  },
-  {
-   "id": "move.hyper_beam_split_users/waterfall",
-   "level": "uncommon",
-   "depends_on": {"type.physical_special_split": "by_move"},
-   "title": "Waterfall: physical or special",
-   "question": "Is Waterfall a physical or a special attack?",
-   "category": "Individual moves",
-   "options": [
-    {"id": "physical", "works": true, "label": "Physical", "sets": ["modern"], "detail": "In modern rules the category belongs to the move and stays physical whatever its type. Uses Attack and Defense."},
-    {"id": "special", "works": true, "label": "Special", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "gen2", "kep"], "detail": "The category follows the type, Water. Uses the special stats."}
-   ],
-   "impl": "battle_engine_mechanics.c:InitBattleParameters"
   },
   {
    "id": "movedata.whirlwind/accuracy",
@@ -6369,19 +6019,6 @@
    "impl": "battle_engine_mechanics.c:Battle_ResetTransientRuntimeState"
   },
   {
-   "id": "stat.reset_on_switch",
-   "level": "common",
-   "title": "What is reset when a Pokémon switches out",
-   "question": "Which temporary effects end when a Pokémon leaves the field?",
-   "category": "Switching",
-   "options": [
-    {"id": "gen_1_all_stages_and_volatile", "label": "Gen 1: all stages and volatile effects, screens included", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "stadium1", "kep"], "detail": "Clears stages, confusion, Leech Seed, Substitute, Reflect, Light Screen, Mist, Focus Energy, Disable, Minimize and Transform; Toxic becomes ordinary poison. The last move of both sides and the hold of a trapping opponent are cleared too. Status, sleep counter, the last damage and some leftover counters stay. In the Game Boy games a returning COM Pokémon also gets full PP."},
-    {"id": "gen_2_team_screens_stay", "label": "Gen 2: team screens stay", "sets": ["gen2"], "detail": "Clears stages and all volatile effects, and on the opponent the trap counter, last move, Mean Look and attraction. Toxic becomes ordinary poison. Reflect, Light Screen, Safeguard and Spikes belong to the team and stay; status and sleep counter stay."},
-    {"id": "modern_team_screens_and_bad_poison", "label": "Modern: team screens and bad poison stay", "sets": ["modern"], "detail": "Clears stages, volatile effects, type changes, Mimic and Transform. Reflect, Light Screen and Mist belong to the team and stay. Bad poison stays, but its damage starts again at the lowest step."}
-   ],
-   "impl": "battle_engine_mechanics.c:Battle_ResetTransientRuntimeState; battle_engine_mechanics.c:Battle_InitPokemonRuntimeState"
-  },
-  {
    "id": "sw.roar_random_target",
    "level": "common",
    "title": "When Roar and Whirlwind work",
@@ -6529,20 +6166,6 @@
    ],
    "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags; battle_engine_mechanics.c:ProcessBattleTurn",
    "note": "Matters for the random number sequence and, in Gen 1, for whether an immune target is held by a trapping move."
-  },
-  {
-   "id": "acc.random_order_within_move",
-   "level": "edgecase",
-   "title": "Order of random rolls in a move",
-   "question": "In which order does a move make its random rolls?",
-   "category": "Random numbers",
-   "options": [
-    {"id": "length_critical_damage_accuracy_hits", "label": "Length, critical, damage, accuracy, hits, effect", "sets": ["jp_rg", "intl_rb", "yellow", "stadium0", "kep", "stadium1"], "detail": "The length of a rampage is drawn before everything else, that of a trapping move when its hold begins. The number of hits is drawn after the first strike has landed. Misses still use the critical hit and damage rolls."},
-    {"id": "critical_damage_accuracy_effect_chance", "label": "Critical, damage, accuracy, effect chance", "sets": ["gen2"], "detail": "The effect chance is drawn before the damage is dealt. Thunder, rampage, trapping and multi-hit moves roll accuracy first."},
-    {"id": "accuracy_hits_then_critical_damage", "label": "Accuracy, hits, then critical, damage and effect per strike", "sets": ["modern"], "detail": "A miss uses no further rolls. 100% accuracy and a certain critical hit still use up a roll."}
-   ],
-   "impl": "battle_engine_mechanics.c:ProcessBattleTurn",
-   "note": "This matters for repeating an exact random sequence, not for the odds."
   },
   {
    "id": "rng.generator",

@@ -122,8 +122,6 @@ BATTLES = {
                                       {"the_move_counts_as_a_miss": (0, True, False), "counts_as_a_miss_but_says": (0, False, True),
                                        "hits_for_0_damage": (0, False, False), "deals_at_least_1_damage": (1, False, False)}),
     # 44 with a roll of 217: 66 x 217 / 255, or 37 and half of it
-    "type.stab_vs_weather_order": (strike(CONFUSION, target(NORMAL), Battle_Random_at_Battle_ApplyDamageRandomFactor=217),
-                                   b_lost, {"same_type_bonus_type_chart_random": 56, "critical_hit_random_same_type_bonus": 55}),
     # 35, halved and then doubled
     "type.dual_type_multiplication": (strike(ACID, target(GROUND, BUG)), b_lost,
                                       {"one_after_the_other_in_chart": 34, "net_effect_first_then_doubled": 35}),

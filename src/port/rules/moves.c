@@ -78,3 +78,31 @@ void PortRule_Transformed(ActivePokemon* user) {
         user->state.selectedMoveIndex = 0;
     }
 }
+
+// the user of Self-Destruct or Explosion is down before its target is hit
+s32 PortRule_ExplosionUserFaintsFirst(void) {
+    return RULE_IS(DMG_EXPLOSION_KO_ORDER, BEFORE_THE_DAMAGE);
+}
+
+s32 PortRule_CritPerStrike(void) {
+    return RULE_IS(CRIT_MULTI_HIT, FOR_EACH_STRIKE);
+}
+
+// whether the damage of a later strike is worked out again
+s32 PortRule_StrikesAnew(void) {
+    return PortRule_CritPerStrike() || RULE_IS(DMG_MULTIHIT_TARGET_STATE, EVERY_STRIKE_IS_CALCULATED_AGAIN);
+}
+
+// Thunder Wave looks for a Ground type before an existing status
+s32 PortRule_GroundBeforeStatus(const BattleMonRuntime* user, const BattleMonRuntime* target) {
+    return (RULE_IS(ACC_THUNDER_WAVE_IMMUNE_BEFORE_ROLL, ACCURACY_IS_ROLLED_FIRST_BUT_GROUND) ||
+            RULE_IS(ACC_THUNDER_WAVE_IMMUNE_BEFORE_ROLL, GROUND_TYPE_THEN_ACCURACY_THEN_EXISTING)) &&
+           user->moveCache.type == ELECTRIC && (target->types[0] == GROUND || target->types[1] == GROUND);
+}
+
+// Leech Seed tells a Grass type that it is immune
+s32 PortRule_SeedShowsImmunity(const BattleMonRuntime* target) {
+    return (RULE_IS(ACC_LEECH_SEED_ORDER, ACCURACY_IS_ROLLED_FIRST) ||
+            RULE_IS(ACC_LEECH_SEED_ORDER, GRASS_TYPE_THEN_ACCURACY_THEN_ALREADY)) &&
+           (target->types[0] == GRASS || target->types[1] == GRASS);
+}

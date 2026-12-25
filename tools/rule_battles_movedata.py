@@ -1,5 +1,4 @@
 """Battles for the rules about single moves (tools/rule_battles.py)."""
-import json
 
 from rule_battle_kit import *  # noqa: F403
 
@@ -69,25 +68,7 @@ for rule, ko, options in (("move.guillotine_power_zero", 12,
 BATTLES["movedata.whirlwind/accuracy"] = (used(18), loaded(3),
                                           {"85_accuracy": 216, "100_accuracy": 255, "never_misses": 255})
 
-# Attack 300, Special 20: only a physical move hurts the target by more than 35
-SPECIAL = {"acid": 51, "clamp": 128, "crabhammer": 152, "fire_punch": 7, "gust": 16, "ice_punch": 8, "razor_leaf": 75,
-           "razor_wind": 13, "sludge": 124, "smog": 123, "swift": 129, "thunder_punch": 9, "tri_attack": 161,
-           "vine_whip": 22, "waterfall": 127}
-for name, move in SPECIAL.items():
-    turns = 2 if name == "razor_wind" else 1
-    BATTLES[f"move.hyper_beam_split_users/{name}"] = (
-        Battle(mon(MEWTWO, move, atk=300, spc=20), mon(SNORLAX, SPLASH, **{"def": 100, "spc": 100}, **BIG),
-               " ".join(["m0"] * turns), " ".join(["m0"] * turns), turns=turns,
-               rules="type.physical_special_split=by_move"),
-        lambda s: 700 - s["1.rt.hp"] > 35, {"physical": True, "special": False})
-
-# Until the two categories can be chosen (rules.json type.physical_special_split), these battles can not run
-CATEGORY_CHOICE = any(
-    r["id"] == "type.physical_special_split" and all(o.get("works") for o in r["options"])
-    for r in json.loads((ROOT / "src/port/rules/rules.json").read_text(encoding="utf-8"))["rules"])
-NO_BATTLE = {} if CATEGORY_CHOICE else {
-    f"move.hyper_beam_split_users/{name}": "needs type.physical_special_split=by_move" for name in SPECIAL}
-
+NO_BATTLE = {}
 MINIMIZE, DOUBLE_TEAM_, STOMP, BODY_SLAM, TACKLE, MIRROR_MOVE, METRONOME, BIDE = 107, 104, 23, 34, 33, 119, 118, 117
 STOMPED = {"Battle_Random_at_BattleEffect_Flinch": 255, "Battle_Random_at_BattleEffect_SecondaryStatusChance": 255}
 

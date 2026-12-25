@@ -408,6 +408,8 @@ void Battle_StartTurn(void) {
     BattleMonRuntime* runtime;
 
     Port_XcheckBattleEvent("turn"); // PORT: battle cross-check against ares (src/port/xcheck.cpp)
+    PortRule_ScreensTurn(); // PORT: battle rules
+    PortRule_DamageTurn();  // PORT: battle rules
     state1 = &sActivePokemon[0]->state;
     state2 = &sActivePokemon[1]->state;
     BattleScene_SetCameraSubstate(1, 1);
@@ -455,6 +457,8 @@ void BattleScene_InitializeSwitchActions(void) {
     state2 = &sActivePokemon[1]->state;
     BattleScene_SetCameraSubstate(1, 1);
 
+    PortRule_ScreensTurn(); // PORT: battle rules
+    PortRule_DamageTurn();  // PORT: battle rules
     side = sBattleScene.scene->actingSide;
     PortEnh_TurnOrder(-1); // PORT: a switch turn: the other side's move, no speed estimate (enhancements)
 

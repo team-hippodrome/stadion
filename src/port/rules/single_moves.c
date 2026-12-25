@@ -40,7 +40,7 @@ static s32 Minimized(const BattleMonRuntime* mon, s32 mark) {
 }
 
 // Stomp's and Body Slam's damage against a minimized target
-s32 PortRule_MinimizeDamage(BattleMonRuntime* user, BattleMonRuntime* target, s32 damage) {
+s32 Rules_MinimizeDamage(BattleMonRuntime* user, BattleMonRuntime* target, s32 damage) {
     s32 move = user->moveCache.moveId;
     s32 doubled = FALSE;
 
@@ -112,8 +112,8 @@ void PortRule_DamageLands(const BattleMonRuntime* target) {
     sDollTook = (target->volatileStatusFlags & VOLATILE_STATUS_SUBSTITUTE) ? target : NULL;
 }
 
-// damage: the last one dealt, which Bide adds up
-s32 PortRule_BideSees(s32 damage, const BattleMonRuntime* bider) {
+// damage: what a storing Bide would add
+s32 PortRule_BideWithoutDoll(s32 damage, const BattleMonRuntime* bider) {
     return (RULE_IS(MOVE_BIDE_OVERKILL, NO_ONLY_HITS_ON_THE_POKEMON) && sDollTook == bider) ? 0 : damage;
 }
 

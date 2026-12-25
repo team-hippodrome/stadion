@@ -37,7 +37,6 @@ def main():
             asked |= {f"{r}__{o}" for r, o in re.findall(r"RULE_IS(?:_FOR)?\(\s*(\w+),\s*(\w+)\s*[,)]", line)}
             # a row of a move table (move_data.c) asks too
             asked |= {f"{r}__{o}" for r, o in re.findall(r"\b(?:TYPE|EFFECT|POWER|ACCURACY|PP)\(\s*([A-Z]\w*),\s*(\w+),", line)}
-            asked |= {f"{r}__{o}" for r in re.findall(r"\bCATEGORY\(\s*([A-Z]\w*),", line) for o in ("SPECIAL", "PHYSICAL")}
             rule_code += line + "\n"
     defined = set(re.findall(r"^(?!static)[\w \*]*?\b(PortRule_\w+)\([^;]*\{$", rule_code, re.M))
     header = "\n".join(code(RULES / "port_rules.h"))

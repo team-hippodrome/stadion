@@ -292,11 +292,8 @@ s32 PortRule_ZeroFails(s32 tenths) {
 // Same-type bonus, type chart and random factor, in the order of the rules
 void PortRule_ApplyTypeAndRandom(void) {
     sImmune = sResisted = sScratch = sNet = sRows = 0;
-    if (RULE_IS(TYPE_STAB_VS_WEATHER_ORDER, CRITICAL_HIT_RANDOM_SAME_TYPE_BONUS)) {
-        Battle_ApplyDamageRandomFactor();
-        Battle_ApplyTypeEffectAndSTAB();
-    } else {
-        Battle_ApplyTypeEffectAndSTAB();
+    Battle_ApplyTypeEffectAndSTAB();
+    if (!PortRule_RandomBeforeBonus()) {
         Battle_ApplyDamageRandomFactor();
     }
 
