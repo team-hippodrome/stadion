@@ -127,7 +127,7 @@ def table(data):
     index = {r["id"]: i for i, r in enumerate(data["rules"])}
     out = ["// Written by tools/gen_rules.py from src/port/rules/rules.json. Do not edit.",
            f"constexpr int kOwnRuleSet = {sets.index(OWN)};", "const RuleSet kRuleSets[] = {"]
-    out += [f"    {{ {string(s['id'])}, {string(s['name'])}, {string(s['short'])}, {str(s['preset']).lower()} }}," for s in data["rule_sets"]]
+    out += [f"    {{ {string(s['id'])}, {string(s['name'])}, {string(s['short'])}, {str(s['preset']).lower()}, {string(s['about'])} }}," for s in data["rule_sets"]]
     out += ["};", "const char* const kRuleChapters[] = {"] + [f"    {string(c)}," for c in chapters] + ["};"]
     rows, spans = [], {}  # the conditions, and where those of a rule or an option stand: (first, count)
     for rule in data["rules"]:
@@ -147,7 +147,7 @@ def table(data):
         for o in rule["options"]:
             bits = sum(1 << sets.index(s) for s in o["sets"])
             needs = ", %d, %d" % spans[f"{rule['id']}={o['id']}"] if "depends_on" in o else ""
-            out.append(f"    {{ {string(o['id'])}, 0x{bits:02X}, {string(o['label'])}, {string(o['detail'])}{needs} }},")
+            out.append(f"    {{ {string(o['id'])}, 0x{bits:03X}, {string(o['label'])}, {string(o['detail'])}{needs} }},")
     out += ["};", "const RuleCondition kRuleConditions[] = { // rule, options (bits), which of the alternatives"]
     out += rows
     out += ["};", "const Rule kRules[] = { // id, title, question, level, chapter, options (first, count), conditions (first, count)"]
@@ -170,6 +170,8 @@ def texts(data):
         where.setdefault(s["name"], "A rule set")
     for s in data["rule_sets"]:
         where.setdefault(s["short"], "A rule set, short (190 px hold several of them)")
+    for s in data["rule_sets"]:
+        where.setdefault(s["about"], "What that rule set is")
     for rule in data["rules"]:
         where.setdefault(rule["category"], "Heading")
     for rule in data["rules"]:

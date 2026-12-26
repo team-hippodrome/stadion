@@ -73,6 +73,11 @@ MINIMIZE, DOUBLE_TEAM_, STOMP, BODY_SLAM, TACKLE, MIRROR_MOVE, METRONOME, BIDE =
 STOMPED = {"Battle_Random_at_BattleEffect_Flinch": 255, "Battle_Random_at_BattleEffect_SecondaryStatusChance": 255}
 
 
+def low_kicks(s):
+    return [BIG["hp"] - next(e for e in reversed(s["all"]) if e["1.rt.species"] == species)["1.rt.hp"]
+            for species in (11, SNORLAX, 152)]
+
+
 def lost(s):
     return s["1.rt.max_hp"] - s["1.rt.hp"]
 
@@ -127,11 +132,10 @@ BATTLES.update({
     "move.crash_then_counter": (
         Battle(mon(SNORLAX, 68), mon(CHANSEY, 26, **FAST, **BIG), "m0", "m0", Battle_RandomAccuracy="255,255,0"),
         lost, {"yes": 3, "no": 1}),
-    # Pikachu weighs 6 kg, Snorlax 460: about 18 and 100 damage with 20 and 120 power, 44 with 50
+    # Metapod weighs 9.9 kg, Snorlax 460, MissingNo. 1590.8: 20, 120 and 120 power
     "move.low_kick": (
         Battle(mon(MEWTWO, SPLASH, 67, atk=100, **FAST),
-               [mon(25, SPLASH, **{"def": 100}, **BIG), mon(SNORLAX, SPLASH, **{"def": 100}, **BIG)],
-               "m1 m1", "m0 s1", turns=2),
-        lambda s: (BIG["hp"] - s["all"][0]["1.rt.hp"] > 30, BIG["hp"] - s["1.rt.hp"] > 120),
-        {"fixed_power_of_50": (True, False), "20_to_120_by_the_targets": (False, True)}),
+               [mon(species, SPLASH, **{"def": 100}, **BIG) for species in (11, SNORLAX, 152)],
+               "m1 m1 m1", "m0 s1 s2", turns=3),
+        low_kicks, {"fixed_power_of_50": [20, 75, 18], "20_to_120_by_the_targets": [8, 175, 43]}),
 })

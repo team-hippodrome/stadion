@@ -325,7 +325,7 @@ void BattleAI_CalcDamage(BattleMonRuntime* arg0, BattleMonRuntime* arg1) {
     }
 
     port_damage = D_843C613A + (((((D_843C6142 * 2) / 5) + 2) * D_843C613C * D_843C613E) / D_843C6140) / 50; // PORT: battle rules
-    port_damage = PortRule_CritRaw(port_damage, D_843C6144); // PORT: battle rules
+    port_damage = PortRule_RawDamage(port_damage, arg0, arg1, PortRule_MoveIsSpecial(D_843C6148.unk_00, D_843C6148.unk_03), D_843C6144); // PORT: battle rules
     D_843C613A = port_damage;
 
     if (D_843C613A >= 0x3E5) {

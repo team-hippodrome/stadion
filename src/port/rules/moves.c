@@ -91,6 +91,7 @@ s32 PortRule_StrikesAnew(void) {
 // Thunder Wave looks for a Ground type before an existing status
 s32 PortRule_GroundBeforeStatus(const BattleMonRuntime* user, const BattleMonRuntime* target) {
     return (RULE_IS(ACC_THUNDER_WAVE_IMMUNE_BEFORE_ROLL, ACCURACY_IS_ROLLED_FIRST_BUT_GROUND) ||
+            RULE_IS(ACC_THUNDER_WAVE_IMMUNE_BEFORE_ROLL, GROUND_TYPE_THEN_EXISTING_STATUS_THEN) ||
             RULE_IS(ACC_THUNDER_WAVE_IMMUNE_BEFORE_ROLL, GROUND_TYPE_THEN_ACCURACY_THEN_EXISTING)) &&
            user->moveCache.type == ELECTRIC && (target->types[0] == GROUND || target->types[1] == GROUND);
 }

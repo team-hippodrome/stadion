@@ -38,6 +38,9 @@ s32 PortRule_SleepRoll(s32 roll) {
         }
         return (turns <= 3) ? turns : 0;
     }
+    if (RULE_IS(SLP_DURATION, ONE_TO_FOUR)) {
+        return (roll & 3) + 1;
+    }
     return roll & (RULE_IS(SLP_DURATION, ONE_TO_SEVEN) ? 7 : 3);
 }
 
@@ -104,7 +107,8 @@ void PortRule_MoveOnWaking(ActivePokemonState* state) {
 }
 
 s32 PortRule_SleepKeepsRecharge(void) {
-    return RULE_IS(SLP_RECHARGE_CLEARED_BY_SLEEP, THE_RECHARGE_IS_STILL_OWED);
+    return RULE_IS(SLP_RECHARGE_CLEARED_BY_SLEEP, THE_RECHARGE_IS_STILL_OWED) ||
+           RULE_IS(SLP_RECHARGE_CLEARED_BY_SLEEP, THE_RECHARGE_RUNS_OUT_ASLEEP);
 }
 
 s32 PortRule_SleepAlwaysHitsRecharging(void) {
@@ -121,9 +125,10 @@ s32 PortRule_RechargeComesFirst(BattleMonRuntime* mon) {
         return FALSE;
     }
     if (mon->pendingStatusCondition & STATUS_SLEEP_MASK) {
-        return PortRule_SleepKeepsRecharge();
+        return RULE_IS(SLP_RECHARGE_CLEARED_BY_SLEEP, THE_RECHARGE_IS_STILL_OWED);
     }
-    return RULE_IS(FRZ_PLAYER_ENEMY_RECHARGE_ASYMMETRY, KEPT_FOR_BOTH_SIDES_BUT_SIMPLY);
+    return !PortRule_RechargeChecksBeforeFlinch() &&
+           RULE_IS(FRZ_PLAYER_ENEMY_RECHARGE_ASYMMETRY, KEPT_FOR_BOTH_SIDES_BUT_SIMPLY);
 }
 
 // Freeze
@@ -134,7 +139,7 @@ void Rules_Frozen(BattleMonRuntime* mon) {
 
 // before a frozen Pokémon's move
 s32 PortRule_ThawsBeforeMoving(void) {
-    return RULE_IS(FRZ_THAW_CHANCE, 20_BEFORE_EACH_MOVE_ATTEMPT) && PortRule_ChanceComesUp(Battle_Random(), 20);
+    return RULE_IS(FRZ_THAW_CHANCE, 20_BEFORE_EACH_MOVE_ATTEMPT) && Rules_PlainChanceComesUp(Battle_Random(), 20);
 }
 
 // The orders of a turn are in: the last turn has ended, so its thawing is due
@@ -249,7 +254,7 @@ s32 PortRule_StatusDamage(BattleMonRuntime* mon) {
 // whether a confused Pokémon hurts itself
 s32 PortRule_SelfHitComesUp(s32 roll) {
     if (RULE_IS(CNF_SELF_HIT_CHANCE, 33)) {
-        return PortRule_ChanceComesUp(0xFF - roll, 33);
+        return Rules_PlainChanceComesUp(0xFF - roll, 33);
     }
     return roll >= 0x80;
 }
@@ -282,6 +287,10 @@ s32 PortRule_CannotBeMadeToFlinch(BattleMonRuntime* target) {
 
 // a turn lost to sleep or freeze
 void PortRule_LostAsleepOrFrozen(BattleMonRuntime* mon) {
+    if ((mon->pendingStatusCondition & STATUS_FREEZE) ? PortRule_RechargeChecksBeforeFlinch()
+                                                      : RULE_IS(SLP_RECHARGE_CLEARED_BY_SLEEP, THE_RECHARGE_RUNS_OUT_ASLEEP)) {
+        mon->volatileStatusFlags &= ~VOLATILE_STATUS_RECHARGE;
+    }
     if (RULE_IS(FLN_SLEEP_FREEZE_FLAG, IT_IS_MARKED_BUT_THE_FLINCH)) {
         mon->immobilizedReason &= ~IMMOBILIZED_FLINCHED;
     }

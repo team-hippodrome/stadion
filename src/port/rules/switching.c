@@ -98,6 +98,7 @@ static s32 Priority(s32 move) {
         case ROAR:
         case WHIRLWIND:
             return RULE_IS(SM_ROAR_WHIRLWIND, FORCE_A_RANDOM_SWITCH_BUT_ONLY)    ? -1
+                   : RULE_IS(SM_ROAR_WHIRLWIND, FORCE_A_RANDOM_SWITCH_BUT_CAN_MISS) ? -6
                    : RULE_IS(SM_ROAR_WHIRLWIND, FORCE_A_RANDOM_SWITCH_AND_NEVER) ? -6
                                                                                  : 0;
         case TELEPORT:

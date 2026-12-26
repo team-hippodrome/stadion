@@ -13,6 +13,7 @@ struct RuleSet {
     const char* name;
     const char* shortName;
     bool preset; // offered as a whole; the others' options can only be picked one by one
+    const char* about;
 };
 
 struct RuleOption {
@@ -57,6 +58,8 @@ void ChooseRuleOption(int rule, int option);
 
 void ChooseRuleSet(int ruleSet);
 int ChosenRuleSet(); // the preset that all rules that matter match, or -1: a mix of the player's own
+int OwnRuleSet();    // Stadium 1, this game's own
+bool RuleChanged(int rule); // it matters, and does not work as in this game's own rule set
 
 // The choice as one line of text: a rule set, then the rules that differ from it ("stadium1 hb.recharge_on_ko=no").
 // Reading one skips what this version does not know. PORT_RULES overrides the setting (and is then not saved).

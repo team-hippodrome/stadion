@@ -8,12 +8,10 @@ s32 PortRule_CritDoublesLevel(void) {
     return RULE_IS(CRIT_DAMAGE_MULTIPLIER, LEVEL_DOUBLED);
 }
 
-// raw: the damage before the limit and the 2 that are added
-s32 PortRule_CritRaw(s32 raw, s32 crit) {
-    return (crit == 1 && RULE_IS(CRIT_DAMAGE_MULTIPLIER, DAMAGE_X2)) ? raw * 2 : raw;
-}
-
 s32 PortRule_CritDamage(s32 damage, s32 crit) {
+    if (crit == 1 && RULE_IS(CRIT_DAMAGE_MULTIPLIER, DAMAGE_X2_AFTER)) {
+        return damage * 2;
+    }
     return (crit == 1 && RULE_IS(CRIT_DAMAGE_MULTIPLIER, DAMAGE_X1_5)) ? damage + damage / 2 : damage;
 }
 
@@ -24,11 +22,11 @@ s32 PortRule_ExplosionHalvesDefense(void) {
 // Burn and screens
 
 s32 PortRule_BurnCutsTheStat(void) {
-    return !RULE_IS(DMG_BURN_HALVING_WHERE, HALVES_THE_FINAL_DAMAGE_OF_PHYSICAL);
+    return RULE_IS(DMG_BURN_HALVING_WHERE, HALVES_THE_STORED_ATTACK_STAT);
 }
 
 s32 Rules_ScreensDouble(void) {
-    return !RULE_IS(DMG_SCREENS_EFFECT, HALVE_DAMAGE);
+    return RULE_IS(DMG_SCREENS_EFFECT, DOUBLE_DEFENSE);
 }
 
 // The screens that stand against a hit: the target's, but a confused Pokémon's self-hit looks elsewhere
@@ -48,11 +46,35 @@ static s32 IsSelfHit(void) {
     return sBattleScene.scene->moveEffectKind == MOVE_PRESENTATION_CONFUSION_SELF_HIT;
 }
 
+static s32 ScreenStands(const BattleMonRuntime* user, const BattleMonRuntime* target, s32 special, s32 self_hit) {
+    return ScreensAgainst(user, target, self_hit) & (special ? UNIQUE_STATUS_LIGHT_SCREEN : UNIQUE_STATUS_REFLECT);
+}
+
 // whether the defending stat is doubled, before a critical hit is looked at
 s32 PortRule_ScreenDoubles(const BattleMonRuntime* user, const BattleMonRuntime* target, s32 special) {
     // the computer's estimates come in with their own copies, whatever the last action was
     return Rules_ScreensDouble() &&
-           (ScreensAgainst(user, target, user == sBattleUser && IsSelfHit()) & (special ? UNIQUE_STATUS_LIGHT_SCREEN : UNIQUE_STATUS_REFLECT));
+           ScreenStands(user, target, special, user == sBattleUser && IsSelfHit());
+}
+
+// raw: the damage before the limit and the 2 that are added
+s32 PortRule_RawDamage(s32 raw, BattleMonRuntime* user, BattleMonRuntime* target, s32 special, s32 crit) {
+    s32 self_hit = user == sBattleUser && IsSelfHit();
+
+    if (crit == 1 && RULE_IS(CRIT_DAMAGE_MULTIPLIER, DAMAGE_X2)) {
+        raw *= 2;
+    }
+    if (!special && RULE_IS(DMG_BURN_HALVING_WHERE, HALVES_BEFORE_2) && Rules_BurnCounts(user, target, crit == 1)) {
+        raw /= 2;
+    }
+    if (RULE_IS(DMG_SCREENS_EFFECT, HALVE_BEFORE_2) && ScreenStands(user, target, special, self_hit) &&
+        Rules_ScreenCounts(user, target, special, crit == 1)) {
+        raw /= 2;
+    }
+    if (raw == 0 && !special && RULE_IS(DMG_BURN_HALVING_WHERE, HALVES_BEFORE_2)) {
+        return 1;
+    }
+    return raw;
 }
 
 // What comes after the type matchup
@@ -62,11 +84,12 @@ static s32 Halved(s32 damage) {
 
 static s32 Finish(s32 damage, BattleMonRuntime* user, BattleMonRuntime* target, s32 special, s32 crit, s32 self_hit,
                   s32 doubled) {
-    if (!special && !self_hit && !PortRule_BurnCutsTheStat() && Rules_BurnCounts(user, target, crit == 1)) {
+    if (!special && !self_hit && RULE_IS(DMG_BURN_HALVING_WHERE, HALVES_THE_FINAL_DAMAGE_OF_PHYSICAL) &&
+        Rules_BurnCounts(user, target, crit == 1)) {
         damage = Halved(damage);
     }
-    if (!Rules_ScreensDouble() && Rules_ScreenCounts(user, target, special, crit == 1) &&
-        (ScreensAgainst(user, target, self_hit) & (special ? UNIQUE_STATUS_LIGHT_SCREEN : UNIQUE_STATUS_REFLECT))) {
+    if (RULE_IS(DMG_SCREENS_EFFECT, HALVE_DAMAGE) && Rules_ScreenCounts(user, target, special, crit == 1) &&
+        ScreenStands(user, target, special, self_hit)) {
         if (doubled) { // twice and half are one step
             return damage;
         }

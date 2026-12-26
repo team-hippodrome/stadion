@@ -16,6 +16,8 @@ typedef struct {
     u8 mimic_pick; // the move the player ordered Mimic to copy
     u8 picking;    // the player's move menu shows the other side's moves
     u8 disable_over; // Disable ended with the last turn, and nobody has been told yet
+    u8 taken;      // the last move that was aimed at it and hit
+    u8 hit;        // the same, called ones too, since its own last action; a miss clears it
     u8 leaving;    // FORCED or LEAVES: it is to be switched at the end of the turn
 } SideMemory;
 
@@ -58,6 +60,8 @@ void PortRule_MonEntered(ActivePokemon* pokemon) {
     BattleMonRuntime* mon = &pokemon->state.runtime;
     SideMemory* side = &sSide[SideOf(mon)];
 
+    sSide[0].taken = sSide[1].taken = 0;
+    side->hit = 0;
     side->own_move = side->called = side->own_pp = side->mimic_pick = side->picking = side->disable_over = 0;
     side->leaving = STAYS;
     Rules_PoisonedMonEnters(pokemon);
@@ -174,6 +178,8 @@ s32 PortRule_SwitchingMove(void) {
         }
     } else if (sBattleTarget->immobilizedReason & IMMOBILIZED_SEMI_INVULNERABLE) {
         count = 0;
+    } else if (RULE_IS(SM_ROAR_WHIRLWIND, FORCE_A_RANDOM_SWITCH_BUT_CAN_MISS)) {
+        HandleMoveEffectFlags();
     }
     if (count == 0 || sBattleMoveFailed != 0) {
         sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_FAILED;
@@ -232,9 +238,39 @@ static s32 CanBeMirrored(s32 move) {
     return TRUE;
 }
 
-// the foe has a last move: whether Mirror Move fails all the same
+// One side's action is worked out: what its target remembers of it
+void PortRule_MoveTaken(void) {
+    BattleMonRuntime* user = sBattleUser;
+    s32 move = user->usedMove;
+    s32 aimed_at_foe = move == COUNTER || move == STRUGGLE || (move != SOFTBOILED && CanBeMirrored(move));
+    s32 side = SideOf(user);
+
+    sSide[side].hit = 0;
+    if (move == 0 || move > STRUGGLE || !aimed_at_foe) {
+        return;
+    }
+    sSide[!side].hit = 0;
+    if (!Rules_LostTurn(side) && sBattleMoveFailed == 0 &&
+        sBattleScene.scene->moveEffectKind != MOVE_PRESENTATION_FAILED &&
+        sBattleScene.scene->moveEffectKind != MOVE_PRESENTATION_CONFUSION_SELF_HIT) {
+        sSide[!side].hit = move;
+        if (!Rules_CalledMove(side)) {
+            sSide[!side].taken = move;
+        }
+    }
+}
+
+s32 StatusMoves_HitSinceMoved(const ActivePokemon* pokemon) {
+    return sSide[SideOf(&pokemon->state.runtime)].hit;
+}
+
+s32 PortRule_MoveToMirror(const BattleMonRuntime* user, const BattleMonRuntime* foe) {
+    return RULE_IS(SM_MIRROR_MOVE, IF_NOTHING_HAS_HIT_THE_USER) ? sSide[SideOf(user)].taken : foe->lastMove;
+}
+
+// there is a move to copy: whether Mirror Move fails all the same
 s32 PortRule_MirrorFails(BattleMonRuntime* user, BattleMonRuntime* foe) {
-    if (foe->lastMove == STRUGGLE && RULE_IS(SM_MIRROR_STRUGGLE_FREE, NO_IT_FAILS)) {
+    if (PortRule_MoveToMirror(user, foe) == STRUGGLE && RULE_IS(SM_MIRROR_STRUGGLE_FREE, NO_IT_FAILS)) {
         return TRUE;
     }
     if (RULE_IS(SM_MIRROR_MOVE, IF_THE_FOE_HAS_NO_LAST_MOVE_OR_THE_USER_KNOWS_THAT_MOVE)) {
@@ -298,7 +334,8 @@ static s32 PlayerPicksMimic(const BattleMonRuntime* user) {
 s32 PortRule_MimicMove(BattleMonRuntime* user, BattleMonRuntime* target) {
     SideMemory* side = &sSide[SideOf(user)];
 
-    if (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_TRANSFORM) &&
+    if ((RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_TRANSFORM) ||
+         RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_METRONOME)) &&
         (user->uniqueStatusFlags & UNIQUE_STATUS_TRANSFORM)) {
         return 0;
     }
@@ -317,6 +354,10 @@ s32 PortRule_MimicMove(BattleMonRuntime* user, BattleMonRuntime* target) {
 s32 PortRule_MimicRefuses(BattleMonRuntime* user, s32 move) {
     if (move == STRUGGLE && (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE) ||
                              RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_TRANSFORM))) {
+        return TRUE;
+    }
+    if (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_METRONOME) &&
+        (move == STRUGGLE || move == MIMIC || move == METRONOME)) {
         return TRUE;
     }
     if (RULE_IS(SM_MIMIC_COPIES_ANYTHING, STRUGGLE_MIMIC_AND_TRANSFORM) &&
@@ -474,6 +515,9 @@ static s32 DisableTicksEveryTurn(void) {
 s32 PortRule_DisableCount(s32 roll) {
     s32 count = DisableCount(roll);
 
+    if (RULE_IS(SM_DISABLE_DURATION, 2_TO_5_TURNS)) { // the turn of its use is one of them, whoever moved first
+        return (roll & 3) + 2;
+    }
     return DisableTicksEveryTurn() && sActions < 2 ? count - 1 : count;
 }
 

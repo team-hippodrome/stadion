@@ -1,6 +1,5 @@
 // What single moves do apart from their numbers (move_data.c) and their category (move_category.c).
 #include "rule_answers.h"
-#include "../../../game/src/gb_save.h" // D_8007596C: height and weight of the species
 
 // Minimize leaves a mark on its user until it leaves. One option wants it only after evasion went up.
 #define MINIMIZE_USED 1
@@ -112,9 +111,21 @@ s32 PortRule_CrashLeftForCounter(s32 damage) {
     return RULE_IS(MOVE_CRASH_THEN_COUNTER, NO) ? 0 : damage;
 }
 
+// The Pokédex's weights in tenths of a kilogram, by species number, MissingNo.'s from Red and Blue last. The game's own
+// table is in pounds, which puts four species on the wrong side of a step, and the Japanese game has none.
+static const u16 sWeights[] = {
+    0, 69, 130, 1000, 85, 190, 905, 90, 225, 855, 29, 99, 320, 32, 100, 295, 18, 300, 395, 35, 185, 20, 380, 69,
+    650, 60, 300, 120, 295, 70, 200, 600, 90, 195, 620, 75, 400, 99, 199, 55, 120, 75, 550, 54, 86, 186, 54, 295,
+    300, 125, 8, 333, 42, 320, 196, 766, 280, 320, 190, 1550, 124, 200, 540, 195, 565, 480, 195, 705, 1300, 40, 64,
+    155, 455, 550, 200, 1050, 3000, 300, 950, 360, 785, 60, 600, 150, 392, 852, 900, 1200, 300, 300, 40, 1325, 1, 1,
+    405, 2100, 324, 756, 65, 600, 104, 666, 25, 1200, 65, 450, 498, 502, 655, 10, 95, 1150, 1200, 346, 350, 800, 80,
+    250, 150, 390, 345, 800, 545, 560, 406, 300, 445, 550, 884, 100, 2350, 2200, 40, 65, 290, 245, 250, 365, 75,
+    350, 115, 405, 590, 4600, 554, 526, 600, 33, 165, 2100, 1220, 40, 15908,
+};
+
 // power: the move's own. target NULL: asked before there is one, 0 if the power depends on it
 s32 PortRule_MovePower(s32 move, s32 power, const BattleMonRuntime* target) {
-    s32 weight; // in tenths of a kilogram
+    s32 weight;
 
     if (move != LOW_KICK || !RULE_IS(MOVE_LOW_KICK, 20_TO_120_BY_THE_TARGETS)) {
         return power;
@@ -122,7 +133,6 @@ s32 PortRule_MovePower(s32 move, s32 power, const BattleMonRuntime* target) {
     if (target == NULL) {
         return 0;
     }
-    // the species table has tenths of a pound
-    weight = ((u64)D_8007596C[target->id].unk_02 * 45359237 + 50000000) / 100000000;
+    weight = sWeights[target->id];
     return weight < 100 ? 20 : weight < 250 ? 40 : weight < 500 ? 60 : weight < 1000 ? 80 : weight < 2000 ? 100 : 120;
 }

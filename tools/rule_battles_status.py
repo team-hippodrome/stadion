@@ -95,7 +95,8 @@ BATTLES = {
     # 7 is one of 1 to 7 and 3 of 1 to 3; in the last option it is rolled again, and 2 stands
     "slp.duration": (Battle(mon(SNORLAX, SPORE), mon(CHANSEY, SPLASH, **FAST), "m0", "m0",
                             Battle_Random_at_BattleEffect_Sleep="7,2"),
-                     status, {"one_to_seven": 7, "one_to_three": 3, "1_to_3_turns_but_1": 2}),
+                     status, {"one_to_seven": 7, "one_to_three": 3, "1_to_3_turns_but_1": 2,
+                              "one_to_four": 4}),
     "slp.act_on_wake": (Battle(mon(SNORLAX, SWORDS_DANCE, status=1), idle, "m0", "m0"), stage(0, "atk"),
                         {"waking_up_uses_the_whole_turn": 7, "the_pokemon_wakes_up_and_moves": 9}),
     # asleep, b asks for its second move: (the move stored, the slot highlighted)
@@ -108,7 +109,8 @@ BATTLES = {
         tuple(Battle(mon(MEWTWO, SPORE, **BIG), [mon(SNORLAX, HYPER_BEAM, atk=50, **FAST)] + rest, "m0", "m0",
                      **LONG_SLEEP) for rest in ([], [mon(CHANSEY, SPLASH, status=5)])),
         b_owes_recharge, {"always_cancelled": (False, False), "kept_if_clause_blocks": (False, True),
-                          "the_recharge_is_still_owed": (True, True)}),
+                          "the_recharge_is_still_owed": (True, True),
+                          "the_recharge_runs_out_asleep": (True, True)}),
     "slp.on_recharging": (Battle(mon(MEWTWO, SPORE, spd=10, **BIG), mon(SNORLAX, HYPER_BEAM, atk=50, status=PARALYZED, **FAST), "m0",
                                  "m0", **LONG_SLEEP),
                           status, {"always_hits_and_replaces_any_other": 3, "no_special_case": PARALYZED}),

@@ -2966,34 +2966,35 @@ class LauncherWindow : public Ship::GuiWindow {
     static constexpr int kEnhancementPages = 7;
     static constexpr int kGagsPage = 5;
 
-    // Enhancements > Rules: the battle rules (rules/rules.h). A rule set as a whole, then the rules most players look
-    // for, then all others by level and chapter, folded away behind a warning (rules.json sets the levels and the order).
-    // A rule that the chosen ones make useless is left out.
+    // Enhancements > Rules: the battle rules (rules/rules.h). For a rule set as a whole, what it changes from this game's
+    // own rules; for "Custom", every rule with its options. Either way the ones most players look for come first, and all
+    // others by level and chapter are folded away (rules.json sets the levels and the order).
     float RulesRows(float x, float y, float w) {
-        const float lx = x + 14, cx = x + 190;
+        const float lx = x + 14, cx = x + 190, right = x + w - 24;
         float ry = y + Hint(lx, y + 1, w - 40, Tr("RULES_HINT")) + 16;
 
         // the rule sets
         const int chosen = Port::ChosenRuleSet();
+        const bool custom = mCustomRules || chosen < 0;
         Text(lx, ry + 5, Tr("RULES_SET"), gFonts.body, Theme::text, cx - lx - 8);
         std::vector<int> presets;
         for (int s = 0; s < (int)Port::RuleSets().size(); s++) {
             if (Port::RuleSets()[s].preset) presets.push_back(s);
         }
         const int columns = 4;
-        const float gap = 4, bw = (x + w - 24 - cx - (columns - 1) * gap) / columns;
+        const float gap = 4, bw = (right - cx - (columns - 1) * gap) / columns;
         for (int i = 0; i <= (int)presets.size(); i++) {
             const float bx = cx + (i % columns) * (bw + gap), by = ry + (i / columns) * 30;
-            const bool custom = i == (int)presets.size(); // (a label, not a choice: it lights up by itself)
-            const bool on = custom ? chosen < 0 : chosen == presets[i];
-            ImGui::BeginDisabled(custom && !on);
-            if (ColorButton(custom ? Tr("CUSTOM") : TrRule(Port::RuleSets()[presets[i]].name), bx, by, bw, 26,
-                            on ? 0x23406B : Theme::button, on ? 0x23406B : Theme::buttonHover) && !custom) {
-                Port::ChooseRuleSet(presets[i]);
+            const bool last = i == (int)presets.size();
+            const bool on = last ? custom : !custom && chosen == presets[i];
+            if (ColorButton(last ? Tr("CUSTOM") : TrRule(Port::RuleSets()[presets[i]].name), bx, by, bw, 26,
+                            on ? 0x23406B : Theme::button, on ? 0x23406B : Theme::buttonHover)) {
+                mCustomRules = last; // (it starts from the rule set that was chosen)
+                if (!last) Port::ChooseRuleSet(presets[i]);
             }
-            ImGui::EndDisabled();
         }
-        ry += 30 * ((int)presets.size() / columns + 1) + 10;
+        ry += 30 * ((int)presets.size() / columns + 1) + 4;
+        ry += Hint(cx, ry, right - cx, custom ? Tr("RULES_CUSTOM_HINT") : TrRule(Port::RuleSets()[chosen].about)) + 14;
 
         // the choice as text, to share it
         Text(lx, ry + 5, Tr("RULES_SHARE"), gFonts.body, Theme::text, cx - lx - 8);
@@ -3003,44 +3004,58 @@ class LauncherWindow : public Ship::GuiWindow {
         }
         if (Button(Tr("RULES_PASTE"), cx + bw + gap, ry, bw, 26)) {
             const char* text = ImGui::GetClipboardText();
-            mRulesNote = text != nullptr && Port::ReadRulesText(text) ? "RULES_PASTED" : "RULES_NO_CODE";
+            const bool read = text != nullptr && Port::ReadRulesText(text);
+            mRulesNote = read ? "RULES_PASTED" : "RULES_NO_CODE";
+            if (read) mCustomRules = false;
         }
         if (mRulesNote != nullptr) {
             const float nx = cx + 2 * (bw + gap) + 6;
-            Text(nx, ry + 7, Tr(mRulesNote), gFonts.small, Theme::dim, x + w - 24 - nx);
+            Text(nx, ry + 7, Tr(mRulesNote), gFonts.small, Theme::dim, right - nx);
         }
         ry += 40;
+        if (!custom && chosen == Port::OwnRuleSet()) return ry; // it changes nothing
 
-        ry = RulesHeading(x, ry, w, Tr("RULES_TOP"));
+        const auto shown = [custom](int rule) { return custom ? Port::RuleActive(rule) : Port::RuleChanged(rule); };
+        ry = RulesHeading(x, ry, w, Tr(custom ? "RULES_TOP" : "RULES_CHANGES"));
+        int others = 0;
         for (int rule = 0; rule < (int)Port::Rules().size(); rule++) {
-            if (Port::Rules()[rule].level == Port::RuleLevel::Top) ry = RuleRow(x, ry, w, rule);
+            if (!shown(rule)) continue;
+            if (Port::Rules()[rule].level != Port::RuleLevel::Top) others++;
+            else ry = custom ? RuleRow(x, ry, w, rule) : RuleChangeRow(x, ry, w, rule);
         }
+        if (others == 0) return ry;
 
-        ry = RulesHeading(x, ry, w, Tr("RULES_ADVANCED"));
-        ry += Hint(lx, ry, w - 40, Tr("RULES_ADVANCED_WARNING")) + 10;
-        if (Button(Tr(mAdvancedRules ? "RULES_ADVANCED_HIDE" : "RULES_ADVANCED_SHOW"), lx, ry, 168, 26)) mAdvancedRules = !mAdvancedRules;
+        ry = RulesHeading(x, ry, w, custom ? Tr("RULES_ADVANCED") : Tr("RULES_SMALLER", { std::to_string(others) }));
+        if (custom) ry += Hint(lx, ry, w - 40, Tr("RULES_ADVANCED_WARNING")) + 10;
+        if (Button(Tr(mAdvancedRules ? "RULES_ADVANCED_HIDE" : custom ? "RULES_ADVANCED_SHOW" : "RULES_SMALLER_SHOW"), lx, ry, 168, 26)) {
+            mAdvancedRules = !mAdvancedRules;
+        }
         ry += 40;
         if (!mAdvancedRules) return ry;
-        ry = RulesLevel(x, ry, w, Port::RuleLevel::Common, Tr("RULES_COMMON"));
-        ry = RulesLevel(x, ry, w, Port::RuleLevel::Uncommon, Tr("RULES_UNCOMMON"));
-        ry = RulesLevel(x, ry, w, Port::RuleLevel::Edgecase, Tr("RULES_EDGECASE"));
+        ry = RulesLevel(x, ry, w, Port::RuleLevel::Common, Tr("RULES_COMMON"), !custom);
+        ry = RulesLevel(x, ry, w, Port::RuleLevel::Uncommon, Tr("RULES_UNCOMMON"), !custom);
+        ry = RulesLevel(x, ry, w, Port::RuleLevel::Edgecase, Tr("RULES_EDGECASE"), !custom);
         return ry;
     }
 
-    // the advanced options of one level, by chapter
-    float RulesLevel(float x, float y, float w, Port::RuleLevel level, const std::string& title) {
-        float ry = RulesHeading(x, y, w, title);
+    // the rules of one level, by chapter; changes: only what differs from this game's own, and how
+    float RulesLevel(float x, float y, float w, Port::RuleLevel level, const std::string& title, bool changes) {
+        float ry = y;
+        bool any = false;
         for (int chapter = 0; chapter < (int)Port::RuleChapters().size(); chapter++) {
             bool headed = false;
             for (int rule = 0; rule < (int)Port::Rules().size(); rule++) {
                 const Port::Rule& r = Port::Rules()[rule];
-                if (r.level != level || r.chapter != chapter || !Port::RuleActive(rule)) continue;
+                if (r.level != level || r.chapter != chapter) continue;
+                if (changes ? !Port::RuleChanged(rule) : !Port::RuleActive(rule)) continue;
+                if (!any) ry = RulesHeading(x, y, w, title);
+                any = true;
                 if (!headed) {
                     Text(x + 14, ry, TrRule(Port::RuleChapters()[chapter]), gFonts.body, Theme::dim);
                     ry += 26;
                     headed = true;
                 }
-                ry = RuleRow(x, ry, w, rule);
+                ry = changes ? RuleChangeRow(x, ry, w, rule) : RuleRow(x, ry, w, rule);
             }
         }
         return ry;
@@ -3050,6 +3065,18 @@ class LauncherWindow : public Ship::GuiWindow {
         ImGui::GetWindowDrawList()->AddRectFilled(P(x + 14, y), P(x + w - 24, y + 1), Hex(Theme::cardBorder));
         Text(x + 14, y + 10, title, gFonts.body, Theme::text);
         return y + 38;
+    }
+
+    // one rule of a rule set: its title and question, the answer of that set, and what this means
+    float RuleChangeRow(float x, float y, float w, int rule) {
+        const Port::Rule& r = Port::Rules()[rule];
+        const Port::RuleOption& o = Port::RuleOptions(rule)[Port::RuleChoice(rule)];
+        const float lx = x + 14, cx = x + 250, dx = cx + 180;
+        const float titleH = Paragraph(lx, y, cx - lx - 14, TrRule(r.title), gFonts.body);
+        const float leftH = titleH + 3 + Hint(lx, y + titleH + 3, cx - lx - 14, TrRule(r.question));
+        const float labelH = Paragraph(cx, y + 2, dx - cx - 14, TrRule(o.label), gFonts.small);
+        const float detailH = Hint(dx, y + 2, x + w - 24 - dx, TrRule(o.detail));
+        return y + std::max({ leftH, labelH + 2, detailH + 2 }) + 14;
     }
 
     // one rule: its title and question, and beside them its options, each with the rule sets that have it
@@ -4033,6 +4060,7 @@ class LauncherWindow : public Ship::GuiWindow {
     Port::GraphicsPick mPick;
     bool mEnhancements = false;   // in the graphics panel: the enhancements page
     bool mAdvancedRules = getenv("PORT_LAUNCHER_ADVANCED_RULES") != nullptr; // the rules page: Advanced options unfolded (test hook)
+    bool mCustomRules = false; // ... "Custom" was clicked, though the choice still matches a rule set
     const char* mRulesNote = nullptr; // ... and what became of its last copy or paste
     int mEnhancementsPage = 0;    // in the enhancements panel: its page (EnhancementsPanel's tabs)
     bool mEnhancementsPageTestSet = false;

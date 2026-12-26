@@ -130,7 +130,8 @@ BATTLES = {
         against_com(mon(SNORLAX, SPLASH, **BIG), mon(MEWTWO, PSYWAVE), Battle_Random_at_Battle_ResolveMoveDamage="0,120",
                     Battle_Random_at_PortRule_RollsPsywave="0,120", Battle_Random_at_RollBelow="0,120"),
         lambda s: lost(s, 0), {"player_1_com_0_up": 0, "1_up_to_1_5_x_level": 120, "1_up_to_1_5_x_level_for_both_sides": 1,
-                               "50_to_150_of_the_users": 50}),
+                               "50_to_150_of_the_users": 50,
+                               "50_to_150_in_steps_of_10": 50}),
     # 51 of 256 with Mewtwo's Speed, 31 with Ditto's
     "crit.base_speed_source": (Battle(mon(DITTO, TRANSFORM, spd=5, **BIG), mon(MEWTWO, TACKLE, SPLASH, atk=50, **BIG), "m0 m0", "m1 m1",
                                       turns=2, Battle_Random_at_Battle_CheckCriticalHit=40),

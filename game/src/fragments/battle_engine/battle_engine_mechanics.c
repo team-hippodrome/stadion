@@ -571,7 +571,7 @@ s32 Battle_CalcDamage(void) {
     }
 
     port_damage = sBattleDamage + (((((D_843C4DCC * 2) / 5) + 2) * D_843C4DC6 * D_843C4DC8) / D_843C4DCA) / 50; // PORT: battle rules
-    port_damage = PortRule_CritRaw(port_damage, sBattleCritFlag); // PORT: battle rules
+    port_damage = PortRule_RawDamage(port_damage, sBattleUser, sBattleTarget, PortRule_AttackIsSpecial(), sBattleCritFlag); // PORT: battle rules
     sBattleDamage = port_damage;
     if (sBattleDamage > 0x3E4) {
         sBattleDamage = 0x3E4;
@@ -1257,8 +1257,10 @@ void func_843718DC(void) {
 
 /* Load Mirror Move's copied move after rejecting an absent or recursive target move. */
 s32 Battle_TryLoadFollowupMoveFromTarget(void) {
-    if ((sBattleTarget->lastMove == 0x77) || (sBattleTarget->lastMove == 0) ||
-        PortRule_CannotMirror(sBattleTarget->lastMove) || PortRule_MirrorFails(sBattleUser, sBattleTarget)) { // PORT: battle rules
+    s32 port_move = PortRule_MoveToMirror(sBattleUser, sBattleTarget); // PORT: battle rules
+
+    if ((port_move == 0x77) || (port_move == 0) ||
+        PortRule_CannotMirror(port_move) || PortRule_MirrorFails(sBattleUser, sBattleTarget)) { // PORT: battle rules
 #if !defined(VERSION_JP)
         if (PortRule_FailedMirrorMoveIsUnannounced()) { // PORT: battle rules
             sBattleMessageQueues->buffer[13][0] = 0;
@@ -1270,7 +1272,7 @@ s32 Battle_TryLoadFollowupMoveFromTarget(void) {
         return 0;
     }
 
-    sBattleUser->usedMove = sBattleTarget->lastMove;
+    sBattleUser->usedMove = port_move; // PORT: battle rules
     PortRule_CallsMove(sBattleUser); // PORT: battle rules
     if (PortRule_MirrorMoveGetsPpBack(sBattleUser->usedMove)) { // PORT: battle rules
         Battle_RefundSelectedMovePP();
@@ -1533,6 +1535,10 @@ port_thawed:
         BATTLE_QUEUE_MESSAGE1(sBattleMessageQueues->buffer[1], 8, Battle_GetActiveMonNickname(sActivePokemon[sBattleScene.scene->actingSide]));
         sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_UNABLE_TO_ACT;
         return 0;
+    }
+
+    if (PortRule_RechargeChecksBeforeFlinch() && (sBattleUser->volatileStatusFlags & 0x20)) { // PORT: battle rules
+        goto port_recharge;
     }
 
     if (sBattleUser->immobilizedReason & 8) {
@@ -2255,6 +2261,7 @@ void Battle_ResolveMonAction(void) {
     PortReplay_BeforeAction(); // PORT: Showdown replay (src/port/enhancements/showdown_battle.c)
     PortRule_PpActionStarts(); // PORT: battle rules
     ProcessBattleTurn();
+    PortRule_MoveTaken(); // PORT: battle rules
     PortReplay_AfterMove(); // PORT: Showdown replay
     // PORT: in harder Vs. Mewtwo's Round 2, Mewtwo takes residual damage after its second action, not its first
     if (!PortEnh_MewtwoSkipResidual()) {

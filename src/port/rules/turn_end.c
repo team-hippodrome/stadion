@@ -254,6 +254,23 @@ static s32 RunStep(s32 side, s32 kind) {
     return TRUE;
 }
 
+static s32 Spared(s32 side) {
+    return sTurn.spared[side] || (sTurn.entered[side] && !RULE_IS(SW_PASSIVE_SWITCH_DAMAGE, YES_AT_THE_END));
+}
+
+static void QueueByPokemon(const s32* order) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (!Spared(order[i])) {
+            Queue(order[i], STEP_SEED);
+            Queue(order[i], STEP_POISON);
+            Queue(order[i], STEP_BURN);
+        }
+        Queue(order[i], STEP_HOLD);
+    }
+}
+
 static void QueueTurnEnd(void) {
     s32 order[2] = { 0, 1 };
     s32 i, side;
@@ -272,10 +289,13 @@ static void QueueTurnEnd(void) {
         s32 by_kind = RULE_IS(ORDER_RESIDUAL_ORDER, LEECH_SEED_FOR_BOTH_POKEMON_FIRST);
         s32 kinds = by_kind ? 3 : 2;
 
+        if (RULE_IS(ORDER_RESIDUAL_ORDER, ONE_POKEMON_AT_A_TIME)) {
+            QueueByPokemon(order);
+            return;
+        }
         for (i = 0; i < 2 * kinds; i++) {
             side = order[by_kind ? i % 2 : i / 2];
-            if (sTurn.spared[side] ||
-                (sTurn.entered[side] && !RULE_IS(SW_PASSIVE_SWITCH_DAMAGE, YES_AT_THE_END))) {
+            if (Spared(side)) {
                 continue;
             }
             Queue(side, by_kind ? sByKind[i / 2] : sBySide[i % 2]);

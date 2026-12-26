@@ -5,9 +5,11 @@ extern u8 Battle_Random(void);
 
 #define STREAMS 3   // the battle's, the accuracy rolls' and the computer's
 #define LIST 10
+#define COUNTS_PER_FRAME 781250 // of osGetCount
 
 typedef struct Stream {
     u32 reading;    // stands in for the timer
+    u32 frame;      // at the last roll
     u32 state;      // of the generators with one word
     u8 add, sub, carry;
     u8 list[LIST];  // of exchanged numbers
@@ -37,6 +39,7 @@ void Random_Begin(void) {
         Stream* stream = &sStreams[s];
 
         stream->reading = seed + s;
+        stream->frame = osGetCount() / COUNTS_PER_FRAME;
         stream->state = seed ^ (s * 0x6C078965);
         stream->add = seed >> 8;
         stream->sub = seed >> 16;
@@ -81,6 +84,23 @@ static u8 FromDivider(Stream* stream, s32 number) {
     return stream->add;
 }
 
+static void Step(Stream* stream) {
+    stream->state = stream->state * 1103515245 + 24691;
+}
+
+// a number that every frame moves on as well, whether or not there was a roll
+static u8 FromFrames(Stream* stream) {
+    u32 frame = osGetCount() / COUNTS_PER_FRAME;
+
+    if (!RULE_IS(RNG_TIMER_STEPPED, YES_SEED_AND_CHOICES_DECIDE_EVERYTHING)) {
+        for (; stream->frame != frame; stream->frame = (stream->frame + 1) % (0xFFFFFFFF / COUNTS_PER_FRAME + 1)) {
+            Step(stream);
+        }
+    }
+    Step(stream);
+    return stream->state >> 16;
+}
+
 static s32 ComInBattle(void) {
     return IsCom(&sActivePokemon[0]->state.runtime) || IsCom(&sActivePokemon[1]->state.runtime);
 }
@@ -97,6 +117,8 @@ s32 PortRule_RollsByTimer(s32 stream, s32* roll) {
         *roll = ComInBattle() ? FromDivider(at, stream) : FromList(at, LIST - 1);
     } else if (RULE_IS(RNG_GENERATOR, TEN_BYTES_EACH_STEPPING_BY_5N)) {
         *roll = FromList(at, LIST);
+    } else if (RULE_IS(RNG_GENERATOR, LINEAR_GENERATOR_STEPPED_EVERY_FRAME)) {
+        *roll = FromFrames(at);
     } else if (RULE_IS(RNG_GENERATOR, HIGH_QUALITY_GENERATOR)) {
         u32 z = at->state += 0x9E3779B9;
 

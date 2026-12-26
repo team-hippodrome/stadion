@@ -19,7 +19,7 @@ s32 PortRule_DamageAfterSubstitute(s32 damage, s32 hp) {
     return damage;
 }
 
-// a move's damage is about to be calculated. Gen 2 does not forget for a status move.
+// a move's damage is about to be calculated. Stadium 2 does not forget for a status move.
 u16 PortRule_DamageBeforeMove(u16 last, s32 power) {
     return (power == 0 && RULE_IS(DMG_LAST_DAMAGE_CLEARED_BY_STATUS_MOVES, START_OF_EACH_TURN_AND_EVERY)) ? last : 0;
 }

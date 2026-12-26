@@ -95,6 +95,10 @@ void Rules_TypesChecked(s32 immune) {
     sImmune = immune;
 }
 
+s32 Rules_TargetIsImmune(void) {
+    return sImmune;
+}
+
 s32 PortRule_CrashHappens(void) {
     return !sImmune || !RULE_IS(CRASH_JUMP_KICK_ON_IMMUNITY, NO);
 }
@@ -102,6 +106,11 @@ s32 PortRule_CrashHappens(void) {
 s32 PortRule_CrashDamage(BattleMonRuntime* user, s32 games_own) {
     if (RULE_IS(CRASH_JUMP_KICK_AMOUNT, AN_EIGHTH_OF_THE_DAMAGE)) {
         return AtLeast1(sDamageOfFailedMove >> 3);
+    }
+    if (RULE_IS(CRASH_JUMP_KICK_AMOUNT, HALF_THE_DAMAGE)) {
+        s32 most = sBattleTarget->maxHp / 2;
+
+        return AtLeast1(sDamageOfFailedMove / 2 < most ? sDamageOfFailedMove / 2 : most);
     }
     if (RULE_IS(CRASH_JUMP_KICK_AMOUNT, HALF_THE_USERS_MAXIMUM_HP)) {
         return AtLeast1(user->maxHp / 2);
