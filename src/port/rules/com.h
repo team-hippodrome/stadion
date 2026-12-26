@@ -1,4 +1,4 @@
-// Shared by the computer opponents of com_by_points.c and com_by_teams.c (com.c).
+// Shared by the computer opponents of com_by_points.c, com_by_scripts.c and com_by_teams.c (com.c).
 #ifndef PORT_RULE_COM_H
 #define PORT_RULE_COM_H
 
@@ -34,6 +34,11 @@ const u8* Com_SeenMoves(s32 slot);
 s32 ComPoints_Move(void);        // a move slot
 s32 ComPoints_Switch(void);      // the party slot to withdraw for, or NONE
 void ComPoints_Reset(void);
+
+// com_by_scripts.c
+s32 ComScripts_Move(void);
+s32 ComScripts_Switch(void);
+s32 ComScripts_Replacement(void); // a party slot, or NONE
 
 // com_by_teams.c
 s32 ComTeams_Choose(s32 may_switch); // a move slot, or 4 + a party slot

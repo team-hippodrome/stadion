@@ -5,11 +5,12 @@
 
 // The highest chance the games know is 255 in 256; an exact one is certain.
 static s32 AtItsCap(s32 chance) {
-    return (chance == 255 && RULE_IS(RNG_CHANCES, EXACT)) ? 256 : chance;
+    return (chance == 255 && (RULE_IS(RNG_CHANCES, EXACT) || RULE_IS(RNG_CHANCES, SIDE_EFFECTS_ONE_MORE))) ? 256 : chance;
 }
 
 // The fixed chances of the later games, by stage
 static const s32 sStages17[5] = { 17, 32, 64, 85, 128 }; // of 256
+static const s32 sStages16[5] = { 16, 32, 64, 85, 128 }; // of 256
 static const s32 sStages24[5] = { 1, 3, 12, 24, 24 };    // of 24
 
 static s32 Of256(const s32* table, s32 stage) {
@@ -31,10 +32,12 @@ s32 PortRule_CritChance(const BattleMonRuntime* user, s32 chance, s32 base_speed
     s32 focus_energy = raised && (user->volatileStatusFlags & VOLATILE_STATUS_FOCUS_ENERGY);
     s32 high_crit = raised && high_move;
     const s32* fixed = RULE_IS(CRIT_RATE_FORMULA, FIXED_STAGES_FROM_17_OUT)     ? sStages17
+                       : RULE_IS(CRIT_RATE_FORMULA, FIXED_STAGES_FROM_1_IN_16) ? sStages16
                        : RULE_IS(CRIT_RATE_FORMULA, FIXED_STAGES_FROM_1_IN_24) ? sStages24
                                                                                : NULL;
     s32 focus_stages = !focus_energy                                       ? 0
                        : RULE_IS(CRIT_FOCUS_ENERGY, ONE_STAGE_UP_32_OUT)   ? 1
+                       : RULE_IS(CRIT_FOCUS_ENERGY, TWO_STAGES_UP_1_IN_4)  ? 2
                        : RULE_IS(CRIT_FOCUS_ENERGY, TWO_STAGES_UP_1_IN_2)  ? 2
                                                                            : 0;
     s32 high_stages = !high_crit                                            ? 0
@@ -72,7 +75,9 @@ s32 PortRule_CritChance(const BattleMonRuntime* user, s32 chance, s32 base_speed
             chance = chance * table[high_stages] / table[0];
         }
         if (focus_stages != 0) {
-            const s32* table = focus_stages == 1 ? sStages17 : sStages24;
+            const s32* table = focus_stages == 1                                 ? sStages17
+                               : RULE_IS(CRIT_FOCUS_ENERGY, TWO_STAGES_UP_1_IN_4) ? sStages16
+                                                                                  : sStages24;
 
             chance = chance * table[focus_stages] / table[0];
         }

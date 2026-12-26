@@ -1,5 +1,6 @@
 // Which computer opponent answers: the engine's own, the one that goes down a list of priorities (com_by_priority.c,
-// which calls in here and has the last word), the one that gives points (com_by_points.c) or the one that compares all
+// which calls in here and has the last word), the one that gives points (com_by_points.c), the one that
+// scores by scripts (com_by_scripts.c) or the one that compares all
 // of its Pokémon (com_by_teams.c). Its moves, voluntary switches and replacements are each a rule of their own.
 #include "com.h"
 
@@ -162,6 +163,8 @@ s32 Com_ChooseByOthers(s32 games_own) {
     s32 switches_by_class = RULE_IS(AI_SWITCH, ONLY_JUGGLER_AGATHA_AND_COOLTRAINER_F) ||
                             RULE_IS(AI_SWITCH, THE_SAME_THREE_WITH_OTHER_CHANCES);
     s32 switches_by_score = RULE_IS(AI_SWITCH, WHEN_A_SWITCH_SCORES_HIGHER_THAN);
+    s32 scripts = RULE_IS(AI_MOVE_CHOICE, POINTS_FROM_SCRIPTS);
+    s32 switches_by_hit = RULE_IS(AI_SWITCH, WHEN_A_TEAMMATE_SUITS_BETTER);
     s32 choice = games_own, slot;
 
     if (Com_Mon(US)->displayHp == 0) {
@@ -170,11 +173,13 @@ s32 Com_ChooseByOthers(s32 games_own) {
             slot = NextInOrder();
         } else if (RULE_IS(RULE_TRAINER_SENDOUT_ORDER, THE_BEST_SCORING_POKEMON_AND_MOVE)) {
             slot = ComTeams_Replacement();
+        } else if (RULE_IS(RULE_TRAINER_SENDOUT_ORDER, A_SUPER_EFFECTIVE_MOVE_OR_THE_MOST_DAMAGE)) {
+            slot = ComScripts_Replacement();
         }
         return slot != NONE ? slot + 4 : games_own;
     }
-    if (switches_by_class) {
-        slot = ComPoints_Switch();
+    if (switches_by_class || switches_by_hit) {
+        slot = switches_by_class ? ComPoints_Switch() : ComScripts_Switch();
         if (slot != NONE) {
             return slot + 4;
         }
@@ -185,12 +190,14 @@ s32 Com_ChooseByOthers(s32 games_own) {
         }
     }
     // no switch by another rule's way, so a move
-    if (choice >= 4 && (switches_by_class || switches_by_score)) {
-        choice = points || compares ? Com_AnyMove(Com_Mon(US)) : BattleAI_ChooseMoveWithoutSwitch();
+    if (choice >= 4 && (switches_by_class || switches_by_hit || switches_by_score)) {
+        choice = points || scripts || compares ? Com_AnyMove(Com_Mon(US)) : BattleAI_ChooseMoveWithoutSwitch();
     }
     if (choice < 4) {
         if (points) {
             choice = ComPoints_Move();
+        } else if (scripts) {
+            choice = ComScripts_Move();
         } else if (compares) {
             choice = ComTeams_BestMove();
         }

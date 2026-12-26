@@ -10,6 +10,9 @@ SLEEP = 0x07
 
 # the computer breaks a tie with the first of the moves
 FIRST = {"BattleAI_RandomBelowInclusive_at_ComPoints_Move": 0, "BattleAI_RandomBelowInclusive_at_ComPoints_Switch": "0" + ",255" * 60}
+# the scripts' computer: no lucky roll keeps points back, and a teammate that would do is taken
+SCRIPTS = {"BattleAI_RandomBelowInclusive_at_Chance": 255, "BattleAI_RandomBelowInclusive_at_Defender": 0,
+           "BattleAI_RandomBelowInclusive_at_ComScripts_Switch": 9}
 POINTS = "ai.move_choice=points_per_move_from_up"
 
 
@@ -57,19 +60,36 @@ BATTLES = {
     # Toxic, Psychic and Thunder Wave against Snorlax. Points: nothing tells them apart. With the fourth rule's wrong
     # comparison the neutral attack counts as super effective. By damage and effect, Psychic's 64 of 255 in 900 HP
     # (times 98) is worth more than paralysis (38 times 128)
-    "ai.move_choice": (com([mon(MEWTWO, TOXIC_MOVE, PSYCHIC_MOVE, THUNDER_WAVE)], **FIRST), first_choice, {
-        "points_per_move_from_up": (MEWTWO, TOXIC_MOVE), "the_same_system_with_a_fourth": (MEWTWO, PSYCHIC_MOVE),
-        "a_fixed_list_of_priorities": (MEWTWO, TOXIC_MOVE),
-        "score_from_an_exchange_of_damage": (MEWTWO, PSYCHIC_MOVE),
-        "score_for_every_move_of_every": (MEWTWO, PSYCHIC_MOVE)}),
+    # The scripts find paralysis worth more, for the slower Chansey; they do not try it on a Pokémon that has a status.
+    "ai.move_choice": (com([mon(MEWTWO, TOXIC_MOVE, PSYCHIC_MOVE, THUNDER_WAVE)], **FIRST).also(
+                           com([mon(CHANSEY, PSYCHIC_MOVE, THUNDER_WAVE, spd=20)], **SCRIPTS),
+                           com([mon(CHANSEY, PSYCHIC_MOVE, THUNDER_WAVE, spd=20)],
+                               mon(SNORLAX, SPLASH, maxhp=900, hp=900, status=8), **SCRIPTS)),
+                       lambda s: (first_choice(s), s["also"][0]["1.rt.used_move"], s["also"][1]["1.rt.used_move"]), {
+        "points_per_move_from_up": ((MEWTWO, TOXIC_MOVE), THUNDER_WAVE, PSYCHIC_MOVE),
+        "the_same_system_with_a_fourth": ((MEWTWO, PSYCHIC_MOVE), PSYCHIC_MOVE, PSYCHIC_MOVE),
+        "a_fixed_list_of_priorities": ((MEWTWO, TOXIC_MOVE), THUNDER_WAVE, PSYCHIC_MOVE),
+        "score_from_an_exchange_of_damage": ((MEWTWO, PSYCHIC_MOVE), THUNDER_WAVE, PSYCHIC_MOVE),
+        "score_for_every_move_of_every": ((MEWTWO, PSYCHIC_MOVE), THUNDER_WAVE, PSYCHIC_MOVE),
+        "points_from_scripts": ((MEWTWO, TOXIC_MOVE), THUNDER_WAVE, PSYCHIC_MOVE)}),
     # frozen; the Juggler makes its roll, and the next one in the party comes in
+    # Second battle: a faster Chansey takes an Earthquake, and Gyarados is immune to it and can Surf Geodude.
     "ai.switch": (named("JUGGLER", com([mon(MEWTWO, TACKLE, status=0x20), mon(CHANSEY, TACKLE),
-                                        mon(GENGAR, TACKLE, 153)], **STAYS, **FIRST)), species, {
-        **old("ai.switch"), "only_juggler_agatha_and_cooltrainer_f": CHANSEY,
-        "the_same_three_with_other_chances": CHANSEY, "when_a_switch_scores_higher_than": MEWTWO}),
-    "rule.trainer_sendout_order": (STADIUM0["rule.trainer_sendout_order"][0], species, {
-        **old("rule.trainer_sendout_order"), "the_next_living_pokemon_in_party": CHANSEY,
-        "the_best_scoring_pokemon_and_move": SNORLAX}),
+                                        mon(GENGAR, TACKLE, 153)], **STAYS, **FIRST)).also(
+                      com([mon(CHANSEY, TACKLE, **FAST), mon(SNORLAX, SURF), mon(GYARADOS, SURF)],
+                          mon(GEODUDE, 89, atk=20, maxhp=900, hp=900), "m0 m0", turns=2, **STAYS, **SCRIPTS)),
+                  lambda s: (species(s), species(s["also"][0])), {
+        "when_frozen_badly_poisoned_asleep": (GENGAR, GYARADOS), "by_a_probability_from_comparing_match": (MEWTWO, CHANSEY),
+        "only_juggler_agatha_and_cooltrainer_f": (CHANSEY, CHANSEY), "the_same_three_with_other_chances": (CHANSEY, CHANSEY),
+        "when_a_switch_scores_higher_than": (MEWTWO, GYARADOS), "when_a_teammate_suits_better": (MEWTWO, GYARADOS)}),
+    # Second battle: Venusaur and Blastoise both have a super effective move for Geodude, Dragonite only a strong one.
+    "rule.trainer_sendout_order": (STADIUM0["rule.trainer_sendout_order"][0].also(
+        com([mon(CATERPIE, SPLASH, maxhp=20, hp=1), mon(DRAGONITE, SLASH, atk=900), mon(VENUSAUR, VINE_WHIP),
+             mon(BLASTOISE, SURF)], mon(GEODUDE, TACKLE, **BIG, **FAST), "m0 m0", turns=2, **STAYS)),
+        lambda s: (species(s), species(s["also"][0])), {
+        "the_best_match_up_relaxing": (GENGAR, BLASTOISE), "best_match_up_or_a_random": (SNORLAX, VENUSAUR),
+        "the_next_living_pokemon_in_party": (CHANSEY, DRAGONITE), "the_best_scoring_pokemon_and_move": (SNORLAX, BLASTOISE),
+        "a_super_effective_move_or_the_most_damage": (SNORLAX, VENUSAUR)}),
     "ai.predicts_switch": (STADIUM0["ai.predicts_switch"][0], first_choice, {
         **old("ai.predicts_switch"), "yes_unless_the_trainers_profile_forbids": (34, ICE_BEAM)}),
     # Lt. Surge against Gyarados, second turn: Thunderbolt is super effective, Swords Dance sets up

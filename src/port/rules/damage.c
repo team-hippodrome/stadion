@@ -99,8 +99,13 @@ s32 PortRule_RollsPsywave(BattleMonRuntime* user, s32* damage) {
         *damage = RollBelow(most) + 1;
         return TRUE;
     }
-    if (RULE_IS(FIXED_NIGHT_SHADE_PSYWAVE_PSYWAVE_RANGE, 50_TO_150_OF_THE_USERS)) {
-        *damage = level * (RollBelow(202) % 101 + 50) / 100;
+    if (RULE_IS(FIXED_NIGHT_SHADE_PSYWAVE_PSYWAVE_RANGE, 50_TO_150_OF_THE_USERS) ||
+        RULE_IS(FIXED_NIGHT_SHADE_PSYWAVE_PSYWAVE_RANGE, 50_TO_150_IN_STEPS_OF_10)) {
+        s32 percent = RULE_IS(FIXED_NIGHT_SHADE_PSYWAVE_PSYWAVE_RANGE, 50_TO_150_OF_THE_USERS)
+                          ? RollBelow(202) % 101 + 50
+                          : RollBelow(253) % 11 * 10 + 50;
+
+        *damage = level * percent / 100;
         if (*damage == 0) {
             *damage = 1;
         }

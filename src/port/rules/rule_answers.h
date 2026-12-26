@@ -47,6 +47,7 @@ void Rules_ScreensTurn(void);
 void Rules_DamageTurn(void);
 void Rules_SayThawed(void);
 void Rules_MoveChosen(BattleMonRuntime* user);
+s32 StatusMoves_HitSinceMoved(const ActivePokemon* pokemon); // the foe's move that hit it since its own last action
 void StatusMoves_Reset(void);
 void StatusMoves_Turn(s32 switched);
 void StatusMoves_Action(void);
@@ -57,6 +58,7 @@ s32 Rules_SaysNoScratch(void);
 s32 Rules_SpecialIsSplit(void);
 struct StatStageMultiplier* Rules_StatStages(void);
 void Rules_Frozen(struct BattleMonRuntime* mon);
+s32 Rules_PlainChanceComesUp(s32 roll, s32 percent);  // PortRule_ChanceComesUp for what is not a side effect
 s32 Rules_ConfusionChanceComesUp(s32 roll);         // the same for Confusion's and Psybeam's 10%
 void Rules_StatusBattleBegin(void);
 s32 Rules_WakerMoves(void);
@@ -104,6 +106,7 @@ s32 Rules_SeedFirst(const BattleMonRuntime* mon);
 void Rules_RecoilReset(void);
 void Rules_RecoilNewAction(void);
 void Rules_TypesChecked(s32 immune);
+s32 Rules_TargetIsImmune(void); // to the move in use
 s32 Rules_DamageForBide(s32 damage); // damage.c
 
 // Whether a held Pokémon's switch always ends the turn. Otherwise it does so only if the Pokémon had already lost a

@@ -40,12 +40,18 @@ void PortRule_ChargeTurn(BattleMonRuntime* user) {
 
 // Battle_CheckMonCanAct: the order of its tests
 s32 PortRule_DisableChecksBeforeConfusion(void) {
-    return RULE_IS(ORDER_ACTION_BLOCK_ORDER, RECHARGE_SLEEP_OR_FREEZE_FLINCH_DISABLE);
+    return RULE_IS(ORDER_ACTION_BLOCK_ORDER, RECHARGE_SLEEP_OR_FREEZE_FLINCH_DISABLE) ||
+           RULE_IS(ORDER_ACTION_BLOCK_ORDER, SLEEP_FREEZE_RECHARGE_FLINCH_DISABLE);
+}
+
+// ... but after sleep and freeze
+s32 PortRule_RechargeChecksBeforeFlinch(void) {
+    return RULE_IS(ORDER_ACTION_BLOCK_ORDER, SLEEP_FREEZE_RECHARGE_FLINCH_DISABLE);
 }
 
 s32 PortRule_RechargeChecksFirst(void) {
     return RULE_IS(ORDER_ACTION_BLOCK_ORDER, RECHARGE_SLEEP_FREEZE_FLINCH_CONFUSION) ||
-           PortRule_DisableChecksBeforeConfusion();
+           RULE_IS(ORDER_ACTION_BLOCK_ORDER, RECHARGE_SLEEP_OR_FREEZE_FLINCH_DISABLE);
 }
 
 // Battle_CheckMonCanAct, the charged move is disabled
@@ -76,7 +82,8 @@ void PortRule_TurnLost(BattleMonRuntime* user, s32 reason, s32 slept) {
 // ProcessBattleTurn: the move failed
 void PortRule_MoveFailed(BattleMonRuntime* user) {
     RuleTrap_MoveFailed();
-    if (RULE_IS(RAMPAGE_INTERRUPT_MISS, YES)) {
+    if (RULE_IS(RAMPAGE_INTERRUPT_MISS, YES) ||
+        (RULE_IS(RAMPAGE_INTERRUPT_MISS, ONLY_AN_IMMUNE_TARGET) && Rules_TargetIsImmune())) {
         user->immobilizedReason &= ~IMMOBILIZED_THRASHING;
     }
 }

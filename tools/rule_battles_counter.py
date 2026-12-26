@@ -348,7 +348,8 @@ BATTLES = {
                          {"yes_always": 20, "no_a_knockout_cancels_recoil": 0, "yes_except_on_the_knockout": 10}),
     # the hit would have done 146
     "crash.jump_kick/amount": (a_hits(HI_JUMP_KICK, Battle_RandomAccuracy=255), lambda s: lost(s, 0),
-                               {"always_1_hp": 1, "an_eighth_of_the_damage": 18, "half_the_users_maximum_hp": 450}),
+                               {"always_1_hp": 1, "an_eighth_of_the_damage": 18, "half_the_users_maximum_hp": 450,
+                                "half_the_damage": 73}),
     "crash.jump_kick/on_immunity": (a_hits(JUMP_KICK, b=slow(GENGAR, SPLASH)), lambda s: lost(s, 0), {"yes": 1, "no": 0}),
     # Double-Edge breaks a Substitute of 100 HP; a's own loss from it
     "recoil.after_sub_uncapped": (behind(DOUBLE_EDGE, sub_maxhp=400), lambda s: 900 - s["all"][-1]["0.rt.hp"],

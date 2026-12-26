@@ -216,6 +216,15 @@ int ChosenRuleSet() {
     return -1;
 }
 
+int OwnRuleSet() {
+    return kOwnRuleSet;
+}
+
+bool RuleChanged(int rule) {
+    static const Answers own = AnswersIn(AnswersOf(kOwnRuleSet));
+    return RuleActive(rule) && (!Active(rule, own) || RuleChoice(rule) != own[rule]);
+}
+
 std::string RulesText() {
     return Write(Current());
 }

@@ -85,11 +85,15 @@ BATTLES = {
                      b("status"), {"one_to_seven": 7, "one_to_three": 3}),
     "sec.blizzard": (Battle(mon(MEWTWO, 59, spc=100), idle, "m0", "m0", Battle_Random_at_BattleEffect_SecondaryStatusChance=50),
                      lambda s: s["1.rt.status"] != 0, {"chance_30_percent": True, "chance_10_percent": False}),
-    # a paralysis roll of 63 (25% is 64 of 256), then Flamethrower's burn on 25 (10% is 25.6)
+    # a paralysis roll of 63 (25% is 64 of 256), then Flamethrower's burn on 25 (10% is 25.6); without paralysis, a burn
+    # on 27 (11% is 28.2)
     "rng.chances": (Battle(mon(MEWTWO, 53, spc=100, status=64), idle, "m0", "m0", Battle_Random_at_Battle_CheckMonCanAct=63,
-                           Battle_Random_at_BattleEffect_SecondaryStatusChance=25),
-                    lambda s: (b_hurt(s), s["1.rt.status"] != 0),
-                    {"x_of_256": (True, True), "one_less": (True, False), "exact": (False, False)}),
+                           Battle_Random_at_BattleEffect_SecondaryStatusChance=25).also(
+                        Battle(mon(MEWTWO, 53, spc=100), idle, "m0", "m0",
+                               Battle_Random_at_BattleEffect_SecondaryStatusChance=27)),
+                    lambda s: (b_hurt(s), s["1.rt.status"] != 0, s["also"][0]["1.rt.status"] != 0),
+                    {"x_of_256": (True, True, False), "one_less": (True, False, False), "exact": (False, False, False),
+                     "side_effects_one_more": (False, False, True)}),
     "rng.chances_confusion": (Battle(mon(MEWTWO, 60, spc=100), idle, "m0", "m0", Battle_Random_at_BattleEffect_ConfuseChance=25),
                               flag(b("unk_4C"), 0x80), {"yes": False, "no": True}),
     # Growl twice

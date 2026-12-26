@@ -177,7 +177,8 @@ int32_t PortRule_StatMessage(int32_t stat);
 
 // formula.c. crit: sBattleCritFlag, 1 for a critical hit
 int32_t PortRule_CritDoublesLevel(void);
-int32_t PortRule_CritRaw(int32_t raw, int32_t crit);
+int32_t PortRule_RawDamage(int32_t raw, struct BattleMonRuntime* user, struct BattleMonRuntime* target, int32_t special,
+                           int32_t crit);
 int32_t PortRule_CritDamage(int32_t damage, int32_t crit);
 int32_t PortRule_ExplosionHalvesDefense(void);
 int32_t PortRule_BurnCutsTheStat(void);
@@ -289,6 +290,7 @@ int32_t PortRule_ReachesHidden(struct BattleMonRuntime* user, struct BattleMonRu
 int32_t PortRule_AlwaysHits(struct BattleMonRuntime* user);
 int32_t PortRule_ChargeWasBroken(struct ActivePokemon* pokemon);
 int32_t PortRule_RechargeChecksFirst(void);
+int32_t PortRule_RechargeChecksBeforeFlinch(void);
 int32_t PortRule_DisableChecksBeforeConfusion(void);
 
 // pp.c
@@ -317,6 +319,8 @@ int32_t PortRule_SwitchingMove(void);                                   // Roar,
 void PortRule_MoveRecorded(struct BattleMonRuntime* user);
 int32_t PortRule_LastMoveAfterSleep(int32_t last);
 int32_t PortRule_LastMoveOfStayer(int32_t last);
+void PortRule_MoveTaken(void);
+int32_t PortRule_MoveToMirror(const struct BattleMonRuntime* user, const struct BattleMonRuntime* foe);
 int32_t PortRule_MirrorFails(struct BattleMonRuntime* user, struct BattleMonRuntime* foe);
 int32_t PortRule_MirrorMoveGetsPpBack(int32_t move);
 int32_t PortRule_MetronomeRedraws(struct BattleMonRuntime* user, int32_t move);

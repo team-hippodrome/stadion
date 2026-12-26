@@ -2574,6 +2574,9 @@
 #define ComPoints_Move ComPoints_Move_cp2j
 #define ComPoints_Reset ComPoints_Reset_cp2j
 #define ComPoints_Switch ComPoints_Switch_cp2j
+#define ComScripts_Move ComScripts_Move_cp2j
+#define ComScripts_Replacement ComScripts_Replacement_cp2j
+#define ComScripts_Switch ComScripts_Switch_cp2j
 #define ComTeams_BestMove ComTeams_BestMove_cp2j
 #define ComTeams_Choose ComTeams_Choose_cp2j
 #define ComTeams_Pick ComTeams_Pick_cp2j
@@ -7166,7 +7169,6 @@
 #define PortRule_CritDamage PortRule_CritDamage_cp2j
 #define PortRule_CritDoublesLevel PortRule_CritDoublesLevel_cp2j
 #define PortRule_CritHits PortRule_CritHits_cp2j
-#define PortRule_CritRaw PortRule_CritRaw_cp2j
 #define PortRule_CritSpecies PortRule_CritSpecies_cp2j
 #define PortRule_CritStats PortRule_CritStats_cp2j
 #define PortRule_CutLeavesOne PortRule_CutLeavesOne_cp2j
@@ -7295,6 +7297,8 @@
 #define PortRule_MoveOrder PortRule_MoveOrder_cp2j
 #define PortRule_MovePower PortRule_MovePower_cp2j
 #define PortRule_MoveRecorded PortRule_MoveRecorded_cp2j
+#define PortRule_MoveTaken PortRule_MoveTaken_cp2j
+#define PortRule_MoveToMirror PortRule_MoveToMirror_cp2j
 #define PortRule_MovesApply PortRule_MovesApply_cp2j
 #define PortRule_MovesRestore PortRule_MovesRestore_cp2j
 #define PortRule_MovesSetPickedPp PortRule_MovesSetPickedPp_cp2j
@@ -7333,7 +7337,9 @@
 #define PortRule_RampageTurns PortRule_RampageTurns_cp2j
 #define PortRule_RandomBeforeBonus PortRule_RandomBeforeBonus_cp2j
 #define PortRule_RandomFactor PortRule_RandomFactor_cp2j
+#define PortRule_RawDamage PortRule_RawDamage_cp2j
 #define PortRule_ReachesHidden PortRule_ReachesHidden_cp2j
+#define PortRule_RechargeChecksBeforeFlinch PortRule_RechargeChecksBeforeFlinch_cp2j
 #define PortRule_RechargeChecksFirst PortRule_RechargeChecksFirst_cp2j
 #define PortRule_RechargeComesFirst PortRule_RechargeComesFirst_cp2j
 #define PortRule_RecoilDamage PortRule_RecoilDamage_cp2j
@@ -7758,6 +7764,7 @@
 #define Rules_MonInBattle Rules_MonInBattle_cp2j
 #define Rules_MoveChosen Rules_MoveChosen_cp2j
 #define Rules_PartyStat Rules_PartyStat_cp2j
+#define Rules_PlainChanceComesUp Rules_PlainChanceComesUp_cp2j
 #define Rules_PoisonedMonEnters Rules_PoisonedMonEnters_cp2j
 #define Rules_PoisonedMonLeaves Rules_PoisonedMonLeaves_cp2j
 #define Rules_RageActionBegins Rules_RageActionBegins_cp2j
@@ -7782,6 +7789,7 @@
 #define Rules_StatStages Rules_StatStages_cp2j
 #define Rules_StatusBattleBegin Rules_StatusBattleBegin_cp2j
 #define Rules_SubstituteLost Rules_SubstituteLost_cp2j
+#define Rules_TargetIsImmune Rules_TargetIsImmune_cp2j
 #define Rules_Turn Rules_Turn_cp2j
 #define Rules_TypesChecked Rules_TypesChecked_cp2j
 #define Rules_UndoTypeData Rules_UndoTypeData_cp2j
@@ -7978,6 +7986,7 @@
 #define State_VictoryPalace State_VictoryPalace_cp2j
 #define State_VsMewtwo State_VsMewtwo_cp2j
 #define StatusMoves_Action StatusMoves_Action_cp2j
+#define StatusMoves_HitSinceMoved StatusMoves_HitSinceMoved_cp2j
 #define StatusMoves_Reset StatusMoves_Reset_cp2j
 #define StatusMoves_Turn StatusMoves_Turn_cp2j
 #define Status_ToDisplayIconIndex Status_ToDisplayIconIndex_cp2j

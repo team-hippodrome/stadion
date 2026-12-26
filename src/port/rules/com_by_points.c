@@ -175,7 +175,7 @@ s32 ComPoints_Switch(void) {
 static s32 FirstRow(s32 type, const BattleMonRuntime* target) {
     const TypeEffectivenessEntry* row;
 
-    for (row = (const TypeEffectivenessEntry*) sTypeEffects; row->unk_00 != 0xFF; row++) {
+    for (row = (const TypeEffectivenessEntry*) PortRule_TypeChart(); row->unk_00 != 0xFF; row++) {
         if (row->unk_00 == type && (row->unk_01 == target->types[0] || row->unk_01 == target->types[1])) {
             if (RULE_IS(AI_DEWGONG_TYPE_BLIND, YES_40_OF_THE_TIME) && Class()->who == LORELEI_CLASS &&
                 Com_Mon(US)->id == DEWGONG && Com_Random(255) < 102) {

@@ -151,7 +151,8 @@ BATTLES = {
         Battle([mon(SNORLAX, LEECH_SEED, SPLASH, status=POISONED, hp=10, maxhp=160, **QUICK), splash],
                mon(CHANSEY, SPLASH, hp=640, maxhp=640), "m0 m1", "m0 m0", turns=2,
                rules="order.end_of_turn_timing=at_the_end_of_the_turn"),
-        turn_2(hp(0), species(0)), {"each_pokemon_poison_or_burn_first": (900, CHANSEY), "leech_seed_for_both_pokemon_first": (40, SNORLAX)}),
+        turn_2(hp(0), species(0)), {"each_pokemon_poison_or_burn_first": (900, CHANSEY), "leech_seed_for_both_pokemon_first": (40, SNORLAX),
+                                    "one_pokemon_at_a_time": (900, CHANSEY)}),
     # the same, and the question is who goes first: the faster b
     "order.end_of_turn_phases": (
         Battle([mon(SNORLAX, LEECH_SEED, SPLASH, status=POISONED, hp=10, maxhp=160, **SLOW), splash],
@@ -177,7 +178,8 @@ BATTLES = {
                      Battle_Random_at_BattleEffect_Disable="0,3,3,3")),
         both(said("flinch"), also(0, lambda s: any("confus" in t for t in texts(s["all"][-1])))),
         {"sleep_freeze_held_flinch_recharge_confusion": (True, True), "recharge_sleep_freeze_flinch_confusion": (False, True),
-         "recharge_sleep_or_freeze_flinch_disable": (False, False)}),
+         "recharge_sleep_or_freeze_flinch_disable": (False, False),
+         "sleep_freeze_recharge_flinch_disable": (False, False)}),
     # a falls asleep after a Quick Attack and picks Splash; a switches while b picks Quick Attack
     "order.stale_move_priority": (
         Battle(mon(SNORLAX, QUICK_ATTACK, SPLASH, atk=20, **SLOW, **BIG), mon(CHANSEY, SPORE, SPLASH, **QUICK, **BIG),
@@ -325,7 +327,8 @@ BATTLES = {
     "rampage.interrupt/miss": (
         Battle(mon(SNORLAX, THRASH, SPLASH, atk=20), splash, "m0 m1 m1", "m0 " * 3, turns=3,
                Battle_Random_at_BattleEffect_Thrash=0, Battle_RandomAccuracy="0,255,255,0"),
-        times_hurt(1), {"no_it_goes_on": 2, "yes": 1}),
+        times_hurt(1), {"no_it_goes_on": 2, "yes": 1,
+                        "only_an_immune_target": 2}),
     "rampage.name_shown": (
         Battle(mon(SNORLAX, PETAL_DANCE, atk=20), splash, "m0", "m0 m0", turns=2), a("last_move"),
         {"thrash": THRASH, "petal_dance": PETAL_DANCE}),
