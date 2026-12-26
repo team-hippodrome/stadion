@@ -476,6 +476,16 @@ int32_t PortCheat_SureHit(struct BattleMonRuntime* user);
 int32_t PortCheat_MoveOrder(int32_t first_side);       // Battle_StartTurn: the side that acts first
 int32_t PortCheat_MoveOrderForced(void);               // whether that cheat decides it
 void PortCheat_InitRuntime(struct ActivePokemon* ap);  // end of Battle_InitPokemonRuntimeState: stats
+// Enter any Pokémon (enhancements/cheats_entry.c). EntryFree: 1 = the player on this controller port enters what they
+// like: the species, level, duplicate and total level checks of the team screens, the battle order screen and Event
+// Battle ask it. EntryAny: it is on for some player. EntryRentalsLoad: Rental_LoadRosterForMode, the mode's roster and
+// the one that supplies the species it lacks (NULL: nothing to add); EntryRentals: Rental_PrimeCarousel, the list this
+// player picks from.
+struct RentalRoster;
+int32_t PortCheat_EntryFree(int32_t port);
+int32_t PortCheat_EntryAny(void);
+void PortCheat_EntryRentalsLoad(const struct RentalRoster* roster, const struct RentalRoster* donor);
+struct RentalRoster* PortCheat_EntryRentals(struct RentalRoster* roster, int32_t port);
 // More room for display list buffers (Gfx_InitDisplayListBuffers' size) for the summary bars' card models.
 uint32_t PortEnh_OrderSelectDisplayListRoom(void);
 uint32_t PortEnh_BattleDisplayListRoom(void);

@@ -7,6 +7,9 @@
 // Pokémon of the players it is ticked for, or, for "Opponent ...", on what their opponents do. They change the running
 // battle only (enhancements/cheats_battle.c): nothing is written to the N64 save or to a Game Boy cartridge.
 //
+// Enter any Pokémon works where a party is picked, not in the battle (enhancements/cheats_entry.c). A team registered
+// with it is saved like any other registered team, and stays when the cheat is off.
+//
 // Game Boy cheats are GameShark codes (01VVLLHH: write VV to Game Boy address HHLL) for the cartridge in each Transfer
 // Pak, applied at the end of every Game Boy frame while the GB Tower runs it (gb_core.c; D000-DFFF goes to the work RAM
 // bank the game has switched in, as a GameShark on a Game Boy Color writes it). Only work RAM (C000-DFFF) is accepted, never the cartridge's own save RAM, but whatever they put in work RAM is kept in the cartridge save if the
@@ -27,6 +30,7 @@ enum PortCheat {
     PORT_CHEAT_MOVE_FIRST,      // you act first every turn
     PORT_CHEAT_PERFECT_STATS,   // your Pokémon battle with perfect DVs and stat experience (Attack/Defense/Speed/Special)
     PORT_CHEAT_FOE_MIN_STATS,   // your opponents' Pokémon battle with zero DVs and stat experience
+    PORT_CHEAT_ENTER_ANY,       // parties: any species at any level, the same one more than once (cheats_entry.c)
     PORT_CHEAT_COUNT
 };
 

@@ -902,6 +902,8 @@ u8 EventBattle_CheckPartyEligibility(EventBattleTrainerParty* trainer_card, s16 
     s16 i;
     s16 j;
 
+    const s32 free_entry = PortCheat_EntryFree(trainer_card->controllerPort); // PORT
+
     pokemon = trainer_card->pokemon;
 
     for (i = 0; i < 3; i++) {
@@ -922,7 +924,12 @@ u8 EventBattle_CheckPartyEligibility(EventBattleTrainerParty* trainer_card, s16 
                     }
                 }
 
-                for (j = 0; j < i; j++) {
+                // PORT: cheat Enter any Pokémon (cheats_entry.c): any species and level, and no duplicate check
+                if (free_entry) {
+                    pokemon->unk_25 = 0;
+                }
+
+                for (j = 0; (j < i) && !free_entry; j++) {
                     if (pokemon->species.id == trainer_card->pokemon[j].species.id) {
                         pokemon->unk_25 = 1;
                         trainer_card->pokemon[j].unk_25 = 1;
@@ -955,6 +962,7 @@ u8 EventBattle_CheckPartyEligibility(EventBattleTrainerParty* trainer_card, s16 
     trainer_card->allPokemonEligible = j == 6;
     if (trainer_card->allPokemonEligible) {
         trainer_card->levelCapCompliancePossible =
+            free_entry || // PORT: cheat Enter any Pokémon
             sCupRules[rule_category - 1].levelCap >= (lowest_levels[0] + lowest_levels[1] + lowest_levels[2]);
     } else {
         trainer_card->levelCapCompliancePossible = 1;
