@@ -18,6 +18,10 @@ uint32_t PortEnh_SpeciesIcon(u8 species);
 hu_tm_key PortEnh_TmKey(s32 mode, s32 division, s32 round2, s32 slot);
 // The key of the COM trainer the session's current round is against; 0 when the mode has no memory.
 s32 PortEnh_TmKeyForSession(hu_tm_key* key);
+// The memory keeps speed estimates with the species' own base Speed. Under battle rules that raise it, what the memory
+// knows as this battle's range, and the other way around (up to 1 wider where the stat's rounding is unknown).
+hu_speed_range PortEnh_TmSpeedToBattle(u8 species, u8 level, hu_speed_range range);
+hu_speed_range PortEnh_TmSpeedFromBattle(u8 species, u8 level, hu_speed_range range);
 // Team_LoadOpponentPreset loaded that trainer: records its name and team (StadionPort.h).
 void PortEnh_TmTrainerLoaded(void);
 // The name to show for a trainer of the memory, in the game's encoding

@@ -6943,6 +6943,7 @@
 #define PortCheat_InitRuntime PortCheat_InitRuntime_cp2j
 #define PortCheat_KeepPp PortCheat_KeepPp_cp2j
 #define PortCheat_MoveOrder PortCheat_MoveOrder_cp2j
+#define PortCheat_MoveOrderForced PortCheat_MoveOrderForced_cp2j
 #define PortCheat_ShieldDamage PortCheat_ShieldDamage_cp2j
 #define PortCheat_SureHit PortCheat_SureHit_cp2j
 #define PortEnh_A2DGameState PortEnh_A2DGameState_cp2j
@@ -7060,6 +7061,8 @@
 #define PortEnh_TmLoadPortraits PortEnh_TmLoadPortraits_cp2j
 #define PortEnh_TmName PortEnh_TmName_cp2j
 #define PortEnh_TmScreenKeys PortEnh_TmScreenKeys_cp2j
+#define PortEnh_TmSpeedFromBattle PortEnh_TmSpeedFromBattle_cp2j
+#define PortEnh_TmSpeedToBattle PortEnh_TmSpeedToBattle_cp2j
 #define PortEnh_TmTrainerLoaded PortEnh_TmTrainerLoaded_cp2j
 #define PortEnh_TurnOrder PortEnh_TurnOrder_cp2j
 #define PortReplay_Active PortReplay_Active_cp2j
@@ -7305,6 +7308,7 @@
 #define PortRule_ParalysisImmune PortRule_ParalysisImmune_cp2j
 #define PortRule_ParalysisSpeedShift PortRule_ParalysisSpeedShift_cp2j
 #define PortRule_PartnerPikachuSpeaks PortRule_PartnerPikachuSpeaks_cp2j
+#define PortRule_PartySpeed PortRule_PartySpeed_cp2j
 #define PortRule_PoisonDamage PortRule_PoisonDamage_cp2j
 #define PortRule_PoisonFollowsSeed PortRule_PoisonFollowsSeed_cp2j
 #define PortRule_PoisonIsShown PortRule_PoisonIsShown_cp2j
@@ -7384,6 +7388,8 @@
 #define PortRule_SpDefFollows PortRule_SpDefFollows_cp2j
 #define PortRule_SpDefUnstaged PortRule_SpDefUnstaged_cp2j
 #define PortRule_SpeciesType PortRule_SpeciesType_cp2j
+#define PortRule_SpeedDecidedOrder PortRule_SpeedDecidedOrder_cp2j
+#define PortRule_SpeedRules PortRule_SpeedRules_cp2j
 #define PortRule_StageAtStatLimit PortRule_StageAtStatLimit_cp2j
 #define PortRule_Staged PortRule_Staged_cp2j
 #define PortRule_StagedAccuracy PortRule_StagedAccuracy_cp2j

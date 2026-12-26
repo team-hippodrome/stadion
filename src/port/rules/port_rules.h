@@ -158,6 +158,9 @@ int32_t PortRule_ComSuperFangHp(const struct BattleMonRuntime* user, const struc
 // stats.c. stat: an index of statChanges
 struct BattleMon;
 int32_t PortRule_BaseSpeed(int32_t species, int32_t games_own);
+uint16_t PortRule_PartySpeed(const struct BattleMon* mon);
+struct hu_speed_rules;
+void PortRule_SpeedRules(struct hu_speed_rules* out);
 struct BattleMon* PortRule_EnteringMon(struct ActivePokemon* pokemon, struct BattleMon* mon);
 void PortRule_ComStats(struct BattleMonRuntime* copy);
 uint16_t PortRule_Staged(uint16_t stat, int32_t stage);
@@ -267,6 +270,7 @@ void PortRule_FaintCancelsSwitch(struct ActivePokemon* pokemon);
 int32_t PortRule_OrderMove(struct ActivePokemon* pokemon);
 int32_t PortRule_MoveOrder(int32_t first_move, int32_t second_move, struct BattleMonRuntime* first,
                            struct BattleMonRuntime* second);
+int32_t PortRule_SpeedDecidedOrder(int32_t first_side);
 int32_t PortRule_ComMayLeaveLock(struct BattleMonRuntime* mon);
 int32_t PortRule_ComAction(int32_t action, struct ActivePokemon* opponent);
 int32_t PortRule_UsableMoves(struct ActivePokemon* pokemon, int32_t pp);

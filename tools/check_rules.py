@@ -56,10 +56,12 @@ def main():
             before = text.split("\n")[max(0, number - 2):number]
             if hooks and not any("PORT:" in l for l in before):
                 errors.append(f"{where}: a hook without its PORT: mark: {line.strip()}")
+    for path in sorted((ROOT / "src/port/enhancements").glob("*.c")):  # they may ask as well
+        called |= set(re.findall(r"\bPortRule_\w+", path.read_text(encoding="utf-8")))
     for name in sorted(declared ^ defined):
         errors.append(f"{name}: " + ("declared, not written" if name in declared else "written, not in port_rules.h"))
     for name in sorted(defined - called):
-        errors.append(f"{name}: never called by the game")
+        errors.append(f"{name}: never called by the game or an enhancement")
 
     for rule in json.loads((RULES / "rules.json").read_text(encoding="utf-8"))["rules"]:
         for option in rule["options"]:

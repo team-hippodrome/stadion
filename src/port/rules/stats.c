@@ -5,6 +5,8 @@
 #include "rule_answers.h"
 #include "src/gb_data.h"
 
+#include <hippodrome/stats.h>
+
 #define SP_DEF_STAGE 6 // the game leaves this one unused
 #define NEUTRAL 7
 #define SPECIAL_STAGE 3
@@ -161,6 +163,17 @@ BattleMon* PortRule_EnteringMon(ActivePokemon* pokemon, BattleMon* mon) {
     return &revised[side];
 }
 
+// a party member's Speed as it comes into battle
+u16 PortRule_PartySpeed(const BattleMon* mon) {
+    BattleMon revised;
+
+    if (mon->species.id < 1 || mon->species.id > 151) {
+        return mon->speed;
+    }
+    Revise(&revised, mon);
+    return revised.speed;
+}
+
 // a party member's stat without any change, for a critical hit that reads it
 u16 Rules_PartyStat(const BattleMon* mon, s32 special, s32 defending) {
     BattleMon revised;
@@ -224,6 +237,20 @@ u16 PortRule_LoweredStat(u16 stat, s32 stage) {
 // the highest a stat gets
 s32 PortRule_StatLimit(void) {
     return RULE_IS(STAT_CAP_999, NO_CAP) ? 0xFFFF : 999;
+}
+
+// How the live Speed comes from the raw one, for the speed estimate
+void PortRule_SpeedRules(hu_speed_rules* out) {
+    const StatStageMultiplier* factors = Rules_StatStages();
+    s32 i;
+
+    for (i = 0; i < 13; i++) {
+        out->stages[i].num = factors[i].multiplier;
+        out->stages[i].den = factors[i].divisor;
+    }
+    out->paralysis.num = 1;
+    out->paralysis.den = 1 << PortRule_ParalysisSpeedShift();
+    out->cap = PortRule_StatLimit();
 }
 
 // whether a stat that stands at 999 or 1 refuses a stage change

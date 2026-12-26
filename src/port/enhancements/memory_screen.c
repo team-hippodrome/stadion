@@ -142,6 +142,7 @@ static void Enter(void) {
     sPrevDown = (Chooser() != NULL) ? Chooser()->buttonDown : 0xFFFF; // (a button held on entering is not a press)
     sSwallow = 0;
     hu_window_anim_init(&sAnim, 8, 6);
+    Port_FreezeRules(FALSE); // the estimates are shown as under the chosen rules
     sRows = PortEnh_TmScreenKeys(sKeys, PORT_MEM_ROWS);
     for (i = 0; i < sRows; i++) {
         const hu_tm_trainer* t = hu_tm_find(tm, sKeys[i]);
@@ -196,6 +197,9 @@ static void Publish(s32 hint) {
         out->level = m->level;
         out->iconKey = PortEnh_SpeciesIcon(m->species);
         out->hasSpeed = hu_tm_mon_speed(m, base, se_lo, se_hi, &out->speed) ? 1 : 0;
+        if (out->hasSpeed) {
+            out->speed = PortEnh_TmSpeedToBattle(m->species, m->level, out->speed);
+        }
         out->moveCount = HU_TM_MOVES;
         if (Port_Enh_HarderMewtwo() != 0 && gSessionContext.mode == SESSION_MODE_VS_MEWTWO && t->team_count == 1 &&
             m->species == MEWTWO) {
