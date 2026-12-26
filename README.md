@@ -49,3 +49,13 @@ To download the game, please see the [latest release](https://github.com/team-hi
 ---
 
 Part of the [R.A.I.D. (Retro AI Development) Community](https://discord.gg/tCpZzcFwv8)
+
+## Verify a release download
+
+For a release with [Minisign](https://jedisct1.github.io/minisign/) signatures, download the package and its matching `.minisig` file into the same directory. Replace `PACKAGE` with the package filename and run the following command.
+
+```sh
+minisign -Vm PACKAGE -P RWRr+rK0dKvxwhsCRkosXJqlMER9uDB+5PtCH8ZYp/sZpaWb7y9DpPmi
+```
+
+The [Team Hippodrome public key](team-hippodrome.pub) verifies release packages for Stadion, Plethron, and Diaulos. Check that the filename in the verified comment matches the package and version you intended to download.
