@@ -474,6 +474,7 @@ int32_t PortCheat_KeepPp(int32_t side);                      // Battle_Decrement
 int32_t PortCheat_ForceMiss(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
 int32_t PortCheat_SureHit(struct BattleMonRuntime* user);
 int32_t PortCheat_MoveOrder(int32_t first_side);       // Battle_StartTurn: the side that acts first
+int32_t PortCheat_MoveOrderForced(void);               // whether that cheat decides it
 void PortCheat_InitRuntime(struct ActivePokemon* ap);  // end of Battle_InitPokemonRuntimeState: stats
 // More room for display list buffers (Gfx_InitDisplayListBuffers' size) for the summary bars' card models.
 uint32_t PortEnh_OrderSelectDisplayListRoom(void);

@@ -16,6 +16,7 @@
 #include "variables.h"
 #include "sections.h"
 #include "versions.h"
+#include "src/gb_data.h"
 #include "src/jpeg_stream.h"
 #include "src/memory.h"
 
@@ -67,6 +68,34 @@ s32 PortEnh_TmKeyForSession(hu_tm_key* key) {
     }
     *key = PortEnh_TmKey(mode, gSessionContext.modeSelection, gSessionContext.inRound2, slot);
     return 1;
+}
+
+// How much more Speed a Pokémon has for its raised base Speed: 2 * level / 100 a point, rounded down or up, which
+// depends on its hidden DV and stat experience
+static void SpeedRaise(u8 species, u8 level, s32* least, s32* most) {
+    s32 own = (species >= 1 && species <= 151) ? gSpeciesData[species - 1].baseSpeed : 0;
+    s32 raise = (PortRule_BaseSpeed(species, own) - own) * 2 * level;
+
+    *least = raise / 100;
+    *most = (raise + 99) / 100;
+}
+
+hu_speed_range PortEnh_TmSpeedToBattle(u8 species, u8 level, hu_speed_range range) {
+    s32 least, most;
+
+    SpeedRaise(species, level, &least, &most);
+    range.min += least;
+    range.max += most;
+    return range;
+}
+
+hu_speed_range PortEnh_TmSpeedFromBattle(u8 species, u8 level, hu_speed_range range) {
+    s32 least, most;
+
+    SpeedRaise(species, level, &least, &most);
+    range.min -= most;
+    range.max -= least;
+    return range;
 }
 
 // Team_LoadOpponentPreset has loaded the COM trainer: the battle prep screen now shows its name and team.

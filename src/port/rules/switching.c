@@ -123,6 +123,12 @@ s32 PortRule_MoveOrder(s32 first_move, s32 second_move, BattleMonRuntime* first,
     return Battle_Random() >= 0x80;
 }
 
+// Whether Speed decided that first_side goes first this turn, and not a priority, a hold or a switch that waits
+s32 PortRule_SpeedDecidedOrder(s32 first_side) {
+    return !sDelayed && !PortRule_HeldGoesSecond(RuntimeOf(!first_side)) &&
+           Priority(PortRule_OrderMove(sActivePokemon[0])) == Priority(PortRule_OrderMove(sActivePokemon[1]));
+}
+
 // Whether the computer, locked into something, may still use a trainer's switch
 s32 PortRule_ComMayLeaveLock(BattleMonRuntime* mon) {
     s32 recharging = mon->volatileStatusFlags & VOLATILE_STATUS_RECHARGE;

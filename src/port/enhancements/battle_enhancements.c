@@ -97,8 +97,13 @@ static hu_status StatusOf(u8 condition, u8 toxic) {
     return HU_STATUS_NONE;
 }
 
-static u8 BaseSpeed(u8 species) {
+static u8 OwnBaseSpeed(u8 species) {
     return (species >= 1 && species <= ARRAY_COUNT(gSpeciesData)) ? gSpeciesData[species - 1].baseSpeed : 0;
+}
+
+// under this battle's rules
+static u8 BaseSpeed(u8 species) {
+    return PortRule_BaseSpeed(species, OwnBaseSpeed(species));
 }
 
 // The card's picture: the game's own menu icon of the species (the model icon archive the team select screens load,
@@ -203,7 +208,7 @@ static hu_speed_range InitialOpponentSpeed(const BattleMon* mon, const TeamRoste
     if (OpponentStatExp(&stat_exp_min, &stat_exp_max) && IsCom(roster)) {
         hu_speed_range clamped = hu_speed_intersect(
             range, hu_speed_initial_se(BaseSpeed(mon->species.id), mon->level, stat_exp_min, stat_exp_max));
-        range = hu_speed_validate(clamped, mon->speed, range, NULL);
+        range = hu_speed_validate(clamped, PortRule_PartySpeed(mon), range, NULL);
     }
     return range;
 }
@@ -273,7 +278,7 @@ static void InitSideFrom(s32 s, BattleSessionTeams* t, TeamRoster* fallback, s32
         u16 moves[4];
         for (j = 0; j < 4; j++) moves[j] = mon->moves[j];
         hu_side_set_mon(&sSides[s], i, mon->species.id, mon->level, mon->hp, mon->maxHp, moves,
-                        BaseSpeed(mon->species.id), s == sViewer ? mon->speed : 0);
+                        BaseSpeed(mon->species.id), s == sViewer ? PortRule_PartySpeed(mon) : 0);
         if (s != sViewer) {
             // the widest range under the opponents' Stat Exp setting (SPEED_STAT_ESTIMATE)
             hu_card* c = &sSides[s].cards[i];
@@ -322,15 +327,18 @@ static void InitMemory(void) {
         const hu_tm_mon* m = hu_tm_find_mon(t, c->species);
         hu_speed_range known;
         if (m == NULL) continue;
-        if (hu_tm_mon_speed(m, BaseSpeed(c->species), lo, hi, &known)) {
+        if (hu_tm_mon_speed(m, OwnBaseSpeed(c->species), lo, hi, &known)) {
             const BattleMon* mon = sCardMon[hidden][i];
-            hu_speed_range merged = hu_speed_intersect(c->speed, known);
+            hu_speed_range merged;
+            known = PortEnh_TmSpeedToBattle(c->species, m->level, known);
+            merged = hu_speed_intersect(c->speed, known);
             if (mon != NULL) {
+                u16 speed = PortRule_PartySpeed(mon);
                 bool was_reset = false;
-                c->speed = hu_speed_validate(merged, mon->speed, c->speed, &was_reset);
+                c->speed = hu_speed_validate(merged, speed, c->speed, &was_reset);
                 if (was_reset) {
                     EnhLog("speed estimate failsafe: side %d card %d memory %u-%u excludes true speed %u; resetting to %u-%u",
-                           (int)hidden, (int)i, known.min, known.max, mon->speed, c->speed.min, c->speed.max);
+                           (int)hidden, (int)i, known.min, known.max, speed, c->speed.min, c->speed.max);
                     hu_tm_clear_speed(Port_Enh_Memory(), sKey, c->species);
                 }
             } else {
@@ -381,15 +389,33 @@ static s32 CardOf(s32 s, s32 shown) {
 // The stage and paralysis cuts that take the active Pokémon's raw Speed to its live one, read back from the engine's own
 // numbers. Not from its status: Transform copies the target's Speed with its cut, but not its paralysis. Every cut
 // happens on screen, so this is information the player has.
-static hu_speed_mods ModsOf(const BattleMonRuntime* rt) {
+static hu_speed_mods ModsUnder(const BattleMonRuntime* rt, const hu_speed_rules* rules) {
     hu_speed_mods m = hu_speed_mods_none();
     u16 v;
     m.stage = (s8)(rt->statChanges[2] - 7);
-    v = hu_apply_stage(&hu_gb_speed_rules, rt->unmodifiedSpeed, m.stage);
+    v = hu_effective_speed(rules, rt->unmodifiedSpeed, m);
     while (v > rt->modifiedSpeed && v > 1) {
-        v = v >> 2;
-        if (v == 0) v = 1;
         m.paralysis_cuts++;
+        v = hu_effective_speed(rules, rt->unmodifiedSpeed, m);
+    }
+    return m;
+}
+
+// rules: receives how this battle's rules turn the raw Speed into the live one
+static hu_speed_mods ModsOf(const BattleMonRuntime* rt, hu_speed_rules* rules) {
+    hu_speed_mods m;
+    PortRule_SpeedRules(rules);
+    m = ModsUnder(rt, rules);
+    if (hu_effective_speed(rules, rt->unmodifiedSpeed, m) != rt->modifiedSpeed) {
+        // some rules lift the limit once a stage was lowered: then the live Speed fits only without it
+        hu_speed_rules unlimited = *rules;
+        hu_speed_mods u;
+        unlimited.cap = 0;
+        u = ModsUnder(rt, &unlimited);
+        if (hu_effective_speed(&unlimited, rt->unmodifiedSpeed, u) == rt->modifiedSpeed) {
+            *rules = unlimited;
+            m = u;
+        }
     }
     return m;
 }
@@ -483,13 +509,6 @@ static void Poll(void) {
     }
 }
 
-// Stadium's priority brackets (Battle_DetermineMoveOrder): Quick Attack first, Counter last, everything else by Speed.
-static s32 MovePriority(u8 move) {
-    if (move == QUICK_ATTACK) return 1;
-    if (move == COUNTER) return -1;
-    return 0;
-}
-
 void PortEnh_TurnOrder(int first_side) {
     if (!sReady) return;
     sPendingSlot[0] = sPendingSlot[1] = -1;
@@ -503,7 +522,7 @@ void PortEnh_TurnOrder(int first_side) {
         const BattleMonRuntime* theirs = &sActivePokemon[h]->state.runtime;
         s32 c = CardOf(h, 0);
         if (c >= 0 && !IsSwitch(mine->usedMove) && !IsSwitch(theirs->usedMove) &&
-            MovePriority(mine->usedMove) == MovePriority(theirs->usedMove) && !(mine->uniqueStatusFlags & 8) &&
+            PortRule_SpeedDecidedOrder(first_side) && !PortCheat_MoveOrderForced() && !(mine->uniqueStatusFlags & 8) &&
             !(theirs->uniqueStatusFlags & 8)) {
             hu_card* card = &sSides[h].cards[c];
             const BattleMon* mon = sCardMon[h][c];
@@ -512,15 +531,17 @@ void PortEnh_TurnOrder(int first_side) {
                 ? InitialOpponentSpeed(mon, roster)
                 : hu_speed_initial(card->species ? BaseSpeed(card->species) : 0, card->level);
             bool was_reset = false;
+            hu_speed_rules rules;
+            hu_speed_mods mods = ModsOf(theirs, &rules);
             if (hu_speed_observe_checked(&card->speed, first_side == h ? HU_MOVED_FIRST : HU_MOVED_SECOND,
-                                         mine->modifiedSpeed, &hu_gb_speed_rules, ModsOf(theirs),
+                                         mine->modifiedSpeed, &rules, mods,
                                          theirs->unmodifiedSpeed, fallback, &was_reset)) {
                 EnhLog("speed estimate: side %d card %d now %u-%u", (int)h, (int)c, card->speed.min, card->speed.max);
                 if (sHasKey) {
                     u16 lo, hi;
                     OpponentStatExp(&lo, &hi);
-                    hu_tm_record_speed_se(Port_Enh_Memory(), sKey, card->species, BaseSpeed(card->species),
-                                          card->speed, lo, hi);
+                    hu_tm_record_speed_se(Port_Enh_Memory(), sKey, card->species, OwnBaseSpeed(card->species),
+                                          PortEnh_TmSpeedFromBattle(card->species, card->level, card->speed), lo, hi);
                 }
             } else if (was_reset) {
                 EnhLog("speed estimate failsafe: side %d card %d reset to %u-%u (true speed %u)", (int)h, (int)c,
@@ -660,7 +681,9 @@ static void Publish(void) {
                 if (s == sViewer && !(c->flags & HU_CARD_F_TRANSFORMED) && !(rt->uniqueStatusFlags & 8)) {
                     sr = hu_speed_exact(rt->modifiedSpeed);
                 } else {
-                    sr = hu_speed_shown(sr, &hu_gb_speed_rules, ModsOf(rt));
+                    hu_speed_rules rules;
+                    hu_speed_mods mods = ModsOf(rt, &rules);
+                    sr = hu_speed_shown(sr, &rules, mods);
                 }
             }
             v.speed[s][i] = sr;
@@ -754,6 +777,7 @@ void PortEnh_OrderSelectFrame(const uint8_t required[2], const uint8_t picked[2]
     }
     if (!sOrderSelect) {
         s32 com0 = IsCom(t[0].tagTeamMember[0]), com1 = IsCom(t[1].tagTeamMember[0]);
+        Port_FreezeRules(FALSE); // the cards show the coming battle's Speeds
         sOrderSelect = 1;
         sReady = 0;
         sNeedInit = 1; // (the battle starts its own)

@@ -206,6 +206,11 @@ int32_t PortCheat_MoveOrder(int32_t first_side) {
     return side;
 }
 
+int32_t PortCheat_MoveOrderForced(void) {
+    return Cheat_OnFor(PORT_CHEAT_MOVE_FIRST, sActivePokemon[0]) !=
+           Cheat_OnFor(PORT_CHEAT_MOVE_FIRST, sActivePokemon[1]);
+}
+
 // Gen 1 stat formula (pokered CalcStat, ComputePokemonStat): ((base + DV) * 2 + ceil(sqrt(stat exp)) / 4) * level / 100
 // + 5, the square root capped at 255. Perfect: DV 15, stat exp 65535 (255 / 4 = 63); minimum: DV 0, stat exp 0.
 static u16 Cheat_Stat(u32 base, s32 perfect, u32 level) {
