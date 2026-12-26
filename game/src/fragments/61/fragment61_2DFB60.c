@@ -934,6 +934,11 @@ s32 Rental_BuildBoxFilterIndex(RentalCarouselState* arg0, s16 arg1, s16 arg2) {
                         break;
                 }
 
+                // PORT: cheat Enter any Pokémon (cheats_entry.c): every species at every level (not a glitch Pokémon)
+                if (PortCheat_EntryFree(arg0->controllerIndex)) {
+                    var_s0 = (sp50.species.id > 0) && (sp50.species.id < 0x98) && Rental_MonHasLegalMoveset(&sp50);
+                }
+
                 if (var_s0 != 0) {
 #if defined(VERSION_JP)
                     ptr->unk_02[ptr->unk_00] = var_s2;
@@ -974,7 +979,7 @@ s32 Rental_PrimeCarousel(RentalCarouselState* arg0, RentalTeamTray* arg1, unk_D_
     arg0->homeX = arg4;
     arg0->x = arg4;
     arg0->homeY = arg5;
-    arg0->rentalRoster = arg8;
+    arg0->rentalRoster = PortCheat_EntryRentals(arg8, arg6); // PORT: cheat Enter any Pokémon; was arg8
     arg0->teamTray = arg1;
     arg0->preview = arg2;
     arg0->topRow = &arg0->rows[0];

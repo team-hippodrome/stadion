@@ -3558,7 +3558,7 @@ class LauncherWindow : public Ship::GuiWindow {
                 }
                 Tip(Tr("CHEATS_FOR_PLAYER", { name, std::to_string(p + 1) }));
             }
-            ry += 30;
+            ry += 27;
         }
         Text(lx, ry + 6, Tr("CHEATS_PLAYERS_NOTE"), gFonts.small,
              Theme::dim, 520 - 14 - 24);

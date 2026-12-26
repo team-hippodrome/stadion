@@ -22,6 +22,7 @@ namespace {
 const Port::CheatInfo kCheats[PORT_CHEAT_COUNT] = {
     { "InfiniteHp" }, { "InfinitePp" }, { "NoStatus" }, { "NeverMiss" },
     { "FoeNeverHits" }, { "MoveFirst" }, { "PerfectStats" }, { "FoeMinStats" },
+    { "EnterAny" },
 };
 
 std::string Key(int cheat) {

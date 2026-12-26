@@ -1146,6 +1146,28 @@ s32 RegisteredTeam_Manage(void) {
     return 1;
 }
 
+// PORT: one roster of the archive; what Rental_LoadRosterForMode does with its file, shared with the Enter any Pokémon
+// cheat's
+static RentalRoster* Rental_LoadRosterFile(BinArchive* archive, s16 file) {
+    RentalRoster* roster = BinArchive_GetFile(archive, file);
+
+    // PORT: the roster is big-endian ROM data, swapped in place once. The archive may hand out the same buffer
+    // again, so whether it is already swapped is read from the count (small in host order, huge when not).
+    if ((roster != NULL) && (roster->count > 0x1000)) {
+        u32 n = Port_Swap32(roster->count);
+        u32 k;
+
+        roster->count = n;
+        for (k = 0; k < n; k++) {
+            BattleMon tmp = roster->pokemon[k];
+            Port_BattleMonFromBE(&roster->pokemon[k], &tmp);
+        }
+        // PORT: Stat Exp difficulty (an enhancement, Vanilla by default), once per loaded roster
+        PortEnh_StatExpRentals(roster->pokemon, n);
+    }
+    return roster;
+}
+
 void Rental_LoadRosterForMode(void) {
     BinArchive* temp_a0;
     s16 var_a1;
@@ -1200,23 +1222,11 @@ void Rental_LoadRosterForMode(void) {
         if (gSessionContext.inRound2 != 0) {
             var_a1 += 0x1F;
         }
-        D_84211B38 = BinArchive_GetFile(temp_a0, var_a1);
-        // PORT: the roster is big-endian ROM data, swapped in place once. The archive may hand out the same buffer
-        // again, so whether it is already swapped is read from the count (small in host order, huge when not).
-        if ((D_84211B38 != NULL) && (D_84211B38->count > 0x1000)) {
-            u32 n = Port_Swap32(D_84211B38->count);
-            u32 k;
-
-            D_84211B38->count = n;
-            for (k = 0; k < n; k++) {
-                BattleMon tmp = D_84211B38->pokemon[k];
-                Port_BattleMonFromBE(&D_84211B38->pokemon[k], &tmp);
-            }
-            // PORT: Stat Exp difficulty (an enhancement, Vanilla by default), once per loaded roster
-            PortEnh_StatExpRentals(D_84211B38->pokemon, n);
-        }
+        D_84211B38 = Rental_LoadRosterFile(temp_a0, var_a1); // PORT: was BinArchive_GetFile
         // PORT: the Missingno Rental gag (src/port/enhancements/gags.c)
         D_84211B38 = PortEnh_MissingnoRentals(D_84211B38);
+        // PORT: the Enter any Pokémon cheat (cheats_entry.c) fills the list up from Round 2's Prime Cup, the longest one
+        PortCheat_EntryRentalsLoad(D_84211B38, PortCheat_EntryAny() ? Rental_LoadRosterFile(temp_a0, 0x38) : NULL);
     }
 }
 

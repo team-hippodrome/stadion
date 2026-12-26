@@ -276,6 +276,10 @@ s32 Rental_CheckTeamLevelCap(RentalTeamTray* arg0) {
     s16 i;
     s16 sp8[3];
 
+    if (PortCheat_EntryFree(arg0->controllerIndex)) { // PORT: cheat Enter any Pokémon (cheats_entry.c)
+        return 0;
+    }
+
     for (i = 0; i < 3; i++) {
         sp8[i] = 0x3E7;
     }
@@ -945,6 +949,10 @@ s32 Rental_CanAddMonToTeam(RentalTeamTray* arg0, unk_D_838067F0_0168_0000* arg1)
         return 0;
     }
 
+    if (PortCheat_EntryFree(arg0->controllerIndex)) { // PORT: cheat Enter any Pokémon: the same one again too
+        return 1;
+    }
+
     for (i = 0; i < 6; i++, ptr++) {
         if ((ptr->unk_004.species.id != 0) && !(ptr->raw & 0x80000000)) {
             if (gSessionContext.ruleCategory == 0) {
@@ -965,6 +973,10 @@ s32 Rental_TeamContainsMon(RentalTeamTray* arg0, unk_D_838067F0_0168_0000* arg1)
     unk_D_838067F0_0168_0000* ptr;
 
     if (arg1->unk_004.species.id == 0) {
+        return 0;
+    }
+
+    if (PortCheat_EntryFree(arg0->controllerIndex)) { // PORT: cheat Enter any Pokémon: it stays in the list to pick again
         return 0;
     }
 

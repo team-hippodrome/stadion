@@ -254,6 +254,11 @@ visible, in amber, while any cheat is set.
   miss, Opponent never hits, Always your turn first, Perfect stats and Opponent
   minimum stats. Each is ticked per player (1P to 4P, by controller port) and never
   applies to the COM. They change the running battle only, never the N64 save.
+- **Enter any Pokémon** (in the same list) lifts the entry rules when that player picks
+  or registers a party: any species at any level, and the same Pokémon as often as you
+  like, in every cup, with no total level limit. The rental list has all 151 species, at
+  the level of the cup's own rentals. A team registered this way is saved as usual and
+  can still be used after the cheat is turned off.
 - **Game Boy**: GameShark codes (`01VVLLHH`, work RAM `C000`-`DFFF`) for the cartridge
   in each Transfer Pak, written every Game Boy frame while the GB Tower runs it. If
   you save in the Game Boy game, what the codes changed is kept in its save.

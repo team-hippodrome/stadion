@@ -6939,6 +6939,10 @@
 #define PortA_RelocateSoundBank PortA_RelocateSoundBank_cp2j
 #define PortA_SpinWait PortA_SpinWait_cp2j
 #define PortCheat_BattleFrame PortCheat_BattleFrame_cp2j
+#define PortCheat_EntryAny PortCheat_EntryAny_cp2j
+#define PortCheat_EntryFree PortCheat_EntryFree_cp2j
+#define PortCheat_EntryRentals PortCheat_EntryRentals_cp2j
+#define PortCheat_EntryRentalsLoad PortCheat_EntryRentalsLoad_cp2j
 #define PortCheat_ForceMiss PortCheat_ForceMiss_cp2j
 #define PortCheat_InitRuntime PortCheat_InitRuntime_cp2j
 #define PortCheat_KeepPp PortCheat_KeepPp_cp2j

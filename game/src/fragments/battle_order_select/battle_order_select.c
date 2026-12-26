@@ -1024,7 +1024,8 @@ s32 BattleMenu_PicksExceedLevelCap(BattleOrderInputState* input_state) {
     s32 i;
     s32 level_sum = 0;
 
-    if (!(input_state->roster->isHuman & 0x2)) {
+    // PORT: cheat Enter any Pokémon (cheats_entry.c)
+    if (!(input_state->roster->isHuman & 0x2) && !PortCheat_EntryFree(input_state->controllerPort)) {
         for (i = 0; i < input_state->numberOfPokemonPicked; i++) {
             level_sum += input_state->pokemon[input_state->pickedSlots[i]].level;
         }
