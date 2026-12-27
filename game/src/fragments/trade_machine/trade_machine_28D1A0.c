@@ -8,6 +8,12 @@
 #include "src/text_system.h"
 #include "src/audio_sfx.h"
 #include "src/memory.h"
+#include <stdlib.h>
+#include "rules/port_rules.h"
+extern const char* Port_TextPortString(const char*);
+// MOCK
+static s32 Mock(void) { const char* e = getenv("PORT_MOCK"); return e != NULL ? e[0] : 0; }
+
 
 static unk_D_82F20A10 D_82F20A10;
 static s16 D_82F20A38;
@@ -415,20 +421,22 @@ void Trade_DrawInfoBox(unk_D_82F20A10* arg0) {
         sprintf(sp94, "%d", sp11C->hp);
         Font_Printf((arg0->unk_04 + temp_s1_3) - Font_MeasureTextExtent(0, 0, sp94), arg0->unk_06 + 0x44, sp94);
         Font_SetActive(8, 0);
-        Font_Printf(arg0->unk_04 + 0x144, arg0->unk_06 + 0x6A, Text_GetString(NULL, 0, gTradeStrings, 0xD));
-        Font_Printf(arg0->unk_04 + 0x144, arg0->unk_06 + 0x80, Text_GetString(NULL, 0, gTradeStrings, 0xE));
-        Font_Printf(arg0->unk_04 + 0x144, arg0->unk_06 + 0x96, Text_GetString(NULL, 0, gTradeStrings, 0xF));
-        Font_Printf(arg0->unk_04 + 0x144, arg0->unk_06 + 0xAC, Text_GetString(NULL, 0, gTradeStrings, 0x10));
-        Font_SetActive(8, 0);
-
-        sprintf(sp94, "%d", sp11C->attack);
-        Font_Printf((arg0->unk_04 - Font_MeasureTextExtent(0, 0, sp94)) + 0x1D0, arg0->unk_06 + 0x6A, sp94);
-        sprintf(sp94, "%d", sp11C->defense);
-        Font_Printf((arg0->unk_04 - Font_MeasureTextExtent(0, 0, sp94)) + 0x1D0, arg0->unk_06 + 0x80, sp94);
-        sprintf(sp94, "%d", sp11C->speed);
-        Font_Printf((arg0->unk_04 - Font_MeasureTextExtent(0, 0, sp94)) + 0x1D0, arg0->unk_06 + 0x96, sp94);
-        sprintf(sp94, "%d", sp11C->special);
-        Font_Printf((arg0->unk_04 - Font_MeasureTextExtent(0, 0, sp94)) + 0x1D0, arg0->unk_06 + 0xAC, sp94);
+        {
+            static const s16 yn[] = { 0x2A, 0x40, 0x56, 0x6C }, yt[] = { 0x28, 0x3A, 0x4C, 0x5E, 0x70 };
+            u16 sa, sd; s32 k, m = PortRule_ShownSpecials(sp11C, &sa, &sd) ? Mock() : 0, bx = arg0->unk_04 + 0xE0, by = arg0->unk_06 + 0x40;
+            const char* l[5] = { Text_GetString(NULL, 0, gTradeStrings, 0xD), Text_GetString(NULL, 0, gTradeStrings, 0xE), Text_GetString(NULL, 0, gTradeStrings, 0xF), Text_GetString(NULL, 0, gTradeStrings, 0x10) };
+            char v[5][12];
+            sprintf(v[0], "%d", sp11C->attack); sprintf(v[1], "%d", sp11C->defense); sprintf(v[2], "%d", sp11C->speed); sprintf(v[3], "%d", sp11C->special);
+            if (m == 'A' || m == 'B') { l[3] = Port_TextPortString("PORT_CARD_SP_ATK"); l[4] = Port_TextPortString("PORT_CARD_SP_DEF"); sprintf(v[3], "%d", sa); sprintf(v[4], "%d", sd); }
+            if (m == 'C') sprintf(v[3], "%d/%d", sa, sd);
+            for (k = 0; k < (m == 'A' || m == 'B' ? 5 : 4); k++) {
+                s32 lx = bx + 0x64, rx = bx + 0xF0, yy = by + (m == 'A' ? yt : yn)[m == 'B' && k > 2 ? k - 3 : k];
+                if (m == 'B') { lx = bx + (k > 2 ? 0xA0 : 0xC); rx = lx + 0x84; }
+                if (m == 'C') { rx += 0x0; if (k == 3) rx += Font_MeasureTextExtent(0, 0, "/") + Font_MeasureTextExtent(0, 0, "999") * (sd > 99 ? 1 : 1) - (sd > 99 ? 0 : Font_MeasureTextExtent(0, 0, "9")); }
+                Font_Printf(lx, yy, "%s", l[k]);
+                Font_Printf(rx - Font_MeasureTextExtent(0, 0, v[k]), yy, "%s", v[k]);
+            }
+        }
         Font_SetActive(8, 0);
 
 #endif

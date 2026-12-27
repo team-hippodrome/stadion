@@ -17,6 +17,12 @@
 #include "src/stage_loader.h"
 #include "src/pokemon_stats.h"
 #include "StadionPort.h"
+#include <stdlib.h>
+#include "rules/port_rules.h"
+extern const char* Port_TextPortString(const char*);
+// MOCK
+static s32 Mock(void) { const char* e = getenv("PORT_MOCK"); return e != NULL ? e[0] : 0; }
+
 
 typedef void (*ThreadEntries)(unk_func_8820BE14*);
 
@@ -1522,10 +1528,12 @@ s32 LabPC_DrawPokemonInfoCard(unk_func_8820BE14_02C_070* arg0, s32 arg1, s32 arg
     s32 i;
     s32 spB0;
     unk_func_88205880_00D0* ptr = arg0->unk_002C;
+    u16 sa, sd; s32 m;
 
     if (ptr == NULL) {
         return 0;
     }
+    m = PortRule_ShownSpecials(&ptr->unk_000[0], &sa, &sd) ? Mock() : 0;
 
     spB0 = BattleMon_CountMoves(ptr);
 
@@ -1575,10 +1583,13 @@ s32 LabPC_DrawPokemonInfoCard(unk_func_8820BE14_02C_070* arg0, s32 arg1, s32 arg
         Gfx_SetEnvColor(0xFF, 0xC8, 0xC8, 0xFF);
         Font_SetActive(4, 0);
 
-        Font_Printf(arg1 + 6, arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x13, "こうげき"));
-        Font_Printf(arg1 + 0x91, arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x14, "ぼうぎょ"));
-        Font_Printf(arg1 + 0x11C, arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x15, "すばやさ"));
-        Font_Printf(arg1 + 0x1A7, arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x16, "とくしゅ"));
+        Font_Printf(arg1 + (m == 'A' ? 6 : 0x6), arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x13, "こうげき"));
+        Font_Printf(arg1 + (m == 'A' ? 117 : 0x91), arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x14, "ぼうぎょ"));
+        Font_Printf(arg1 + (m == 'A' ? 228 : 0x11C), arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x15, "すばやさ"));
+        if (m == 'A') { Font_Printf(arg1 + 339, arg2 + 0x56, "%s", Port_TextPortString("PORT_CARD_SP_ATK")); Font_Printf(arg1 + 450, arg2 + 0x56, "%s", Port_TextPortString("PORT_CARD_SP_DEF")); }
+        else if (m == 'C') { Font_Printf(arg1 + 0x1A7, arg2 + 0x48, "%s", Port_TextPortString("PORT_CARD_SP_ATK")); Font_Printf(arg1 + 0x1A7, arg2 + 0x58, "%s", Port_TextPortString("PORT_CARD_SP_DEF")); }
+        else
+            Font_Printf(arg1 + (m == 'B' ? 0x198 : 0x1A7), arg2 + 0x56, LABPC_TEXT(sPcPokemonText, 0x16, "とくしゅ"));
 
         Gfx_SetEnvColor(D_88217E3C.r, D_88217E3C.g, D_88217E3C.b, D_88217E3C.a);
         Font_SetActive(8, 0);
@@ -1590,10 +1601,14 @@ s32 LabPC_DrawPokemonInfoCard(unk_func_8820BE14_02C_070* arg0, s32 arg1, s32 arg
 #endif
 
         Font_Printf(arg1 + 0x44, arg2 + 0x24, "%3d", arg0->unk_002C->unk_000[0].maxHp);
-        Font_Printf(arg1 + 0x46, arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].attack);
-        Font_Printf(arg1 + 0xD1, arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].defense);
-        Font_Printf(arg1 + 0x15C, arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].speed);
-        Font_Printf(arg1 + 0x1E7, arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].special);
+        Font_Printf(arg1 + (m == 'A' ? 70 : 0x46), arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].attack);
+        Font_Printf(arg1 + (m == 'A' ? 181 : 0xD1), arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].defense);
+        Font_Printf(arg1 + (m == 'A' ? 292 : 0x15C), arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].speed);
+        if (m == 'A') { Font_Printf(arg1 + 339 + 64, arg2 + 0x54, "%3d", sa); Font_Printf(arg1 + 450 + 64, arg2 + 0x54, "%3d", sd); }
+        else if (m == 'B') Font_Printf(arg1 + 0x1D6, arg2 + 0x54, "%d/%d", sa, sd);
+        else if (m == 'C') { Font_SetActive(4, 0); Font_Printf(arg1 + 0x1E7 + 8, arg2 + 0x48, "%3d", sa); Font_Printf(arg1 + 0x1E7 + 8, arg2 + 0x58, "%3d", sd); Font_SetActive(8, 0); }
+        else
+            Font_Printf(arg1 + 0x1E7, arg2 + 0x54, "%3d", arg0->unk_002C->unk_000[0].special);
     }
 
     for (i = 0; i < spB0; i++) {

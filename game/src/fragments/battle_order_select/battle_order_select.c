@@ -19,6 +19,12 @@
 #include "src/memory.h"
 #include "src/stage_loader.h"
 #include "StadionPort.h"
+#include <stdlib.h>
+#include "rules/port_rules.h"
+extern const char* Port_TextPortString(const char*);
+// MOCK
+static s32 Mock(void) { const char* e = getenv("PORT_MOCK"); return e != NULL ? e[0] : 0; }
+
 
 // JP has the text inline; the other versions read it from the team select text table.
 #if defined(VERSION_JP)
@@ -758,6 +764,7 @@ void BattleMenu_DrawOrderSelectPanel_Ready(BattleOrderInputState* input_state) {
 void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_state) {
     s32 i;
     s16 x;
+    u16 sa, sd; s32 split, ys[5]; char sp[16];
     s8 slot_to_summarize;
     PokemonTypeStyle* move_type_style;
     s32 type_index;
@@ -769,6 +776,9 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
     y = input_state->y;
     pokemon_to_summarize = PortRule_ShownMon(&input_state->pokemon[slot_to_summarize]); // PORT: battle rules
 
+    split = PortRule_ShownSpecials(&input_state->pokemon[slot_to_summarize], &sa, &sd) ? Mock() : 0;
+    for (i = 0; i < 5; i++) ys[i] = split == 'B' ? 5 + 17 * i : 7 + 20 * i;
+    sprintf(sp, "%3d/%d", sa, sd);
     BattleMenu_DrawPanelBorder(x, y, 471, 94, input_state->controllerPort);
 
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
@@ -782,36 +792,42 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
     Font_SetActive(4, -2);
     Font_Printf(x + 50, y + 7, input_state->pokemon[slot_to_summarize].nickname);
     Font_Printf(x + 50, y + 27, "HP");
-    Font_Printf(x + 190, y + 7, "こうげき");
-    Font_Printf(x + 190, y + 27, "ぼうぎょ");
-    Font_Printf(x + 190, y + 47, "すばやさ");
-    Font_Printf(x + 190, y + 67, "とくしゅ");
-    Font_Printf(x + 50, y + 47, "タイプ１／");
+    Font_Printf(x + 190, y + ys[0], "こうげき");
+    Font_Printf(x + 190, y + ys[1], "ぼうぎょ");
+    Font_Printf(x + 190, y + ys[2], "すばやさ");
+    if (split == 'B') Font_Printf(x + 190, y + ys[3], "%s", Port_TextPortString("PORT_CARD_SP_ATK"));
+    if (split == 'C') Font_Printf(x + 50, y + 67, "%s", Port_TextPortString("PORT_CARD_SP_ATK"));
+    if (split == 'B' || split == 'C') Font_Printf(x + 190, y + ys[split == 'B' ? 4 : 3], "%s", Port_TextPortString("PORT_CARD_SP_DEF"));
+    if (split != 'B' && split != 'C') Font_Printf(x + 190, y + ys[3], "とくしゅ");
+    if (split != 'C') Font_Printf(x + 50, y + 47, "タイプ１／");
 
-    if (pokemon_to_summarize->type1 != pokemon_to_summarize->type2) {
+    if (split != 'C' && pokemon_to_summarize->type1 != pokemon_to_summarize->type2) {
         Font_Printf(x + 50, y + 67, "タイプ２／");
     }
 
     type_index = PokemonType_ToDisplayIndex(pokemon_to_summarize->type1);
     Gfx_SetEnvColor(sPokemonTypeStyles[type_index].color.r, sPokemonTypeStyles[type_index].color.g,
                     sPokemonTypeStyles[type_index].color.b, 0xFF);
-    Font_Printf(x + 122, y + 47, D_80071D88[PokemonType_ToDisplayIndex(pokemon_to_summarize->type1)].type_name);
+    Font_Printf(x + (split == 'C' ? 50 : 122), y + 47, D_80071D88[PokemonType_ToDisplayIndex(pokemon_to_summarize->type1)].type_name);
 
     if (pokemon_to_summarize->type1 != pokemon_to_summarize->type2) {
         type_index = PokemonType_ToDisplayIndex(pokemon_to_summarize->type2);
         Gfx_SetEnvColor(sPokemonTypeStyles[type_index].color.r, sPokemonTypeStyles[type_index].color.g,
                         sPokemonTypeStyles[type_index].color.b, 0xFF);
-        Font_Printf(x + 122, y + 67, D_80071D88[PokemonType_ToDisplayIndex(pokemon_to_summarize->type2)].type_name);
+        Font_Printf(split == 'C' ? x + 120 : x + 122, split == 'C' ? y + 47 : y + 67, D_80071D88[PokemonType_ToDisplayIndex(pokemon_to_summarize->type2)].type_name);
     }
 
     Font_SetActive(4, -4);
     Gfx_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF); // #FFFFFF
     Font_Printf(x + 125, y + 7, "L%d", input_state->pokemon[slot_to_summarize].level);
     Font_Printf(x + 82, y + 27, "%3d", pokemon_to_summarize->maxHp);
-    Font_Printf(x + 250, y + 7, "%3d", pokemon_to_summarize->attack);
-    Font_Printf(x + 250, y + 27, "%3d", pokemon_to_summarize->defense);
-    Font_Printf(x + 250, y + 47, "%3d", pokemon_to_summarize->speed);
-    Font_Printf(x + 250, y + 67, "%3d", pokemon_to_summarize->special);
+    Font_Printf(x + 250, y + ys[0], "%3d", pokemon_to_summarize->attack);
+    Font_Printf(x + 250, y + ys[1], "%3d", pokemon_to_summarize->defense);
+    Font_Printf(x + 250, y + ys[2], "%3d", pokemon_to_summarize->speed);
+    if (split == 'A') Font_Printf(x + 250, y + ys[3], "%s", sp);
+    else if (split == 'B') { Font_Printf(x + 250, y + ys[3], "%3d", sa); Font_Printf(x + 250, y + ys[4], "%3d", sd); }
+    else if (split == 'C') { Font_Printf(x + 122, y + 67, "%3d", sa); Font_Printf(x + 250, y + ys[3], "%3d", sd); }
+    else Font_Printf(x + 250, y + ys[3], "%3d", pokemon_to_summarize->special);
 
     for (i = 0; i < 4; i++) {
         if (pokemon_to_summarize->moves[i] == 0) {
@@ -829,27 +845,30 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
     Font_SetActive(4, 0);
     Font_Printf(x + 50, y + 7, input_state->pokemon[slot_to_summarize].nickname);
     Font_Printf(x + 50, y + 27, "%s", Text_GetString(NULL, 0, sPokemonDetailText, 8));
-    Font_Printf(x + 190, y + 7, Text_GetString(NULL, 0, sTeamSelectText, 9));
-    Font_Printf(x + 190, y + 27, Text_GetString(NULL, 0, sTeamSelectText, 10));
-    Font_Printf(x + 190, y + 47, Text_GetString(NULL, 0, sTeamSelectText, 11));
-    Font_Printf(x + 190, y + 67, Text_GetString(NULL, 0, sTeamSelectText, 12));
-    Font_Printf(x + 50, y + 47, Text_GetString(NULL, 0, sTeamSelectText, 13));
+    Font_Printf(x + 190, y + ys[0], Text_GetString(NULL, 0, sTeamSelectText, 9));
+    Font_Printf(x + 190, y + ys[1], Text_GetString(NULL, 0, sTeamSelectText, 10));
+    Font_Printf(x + 190, y + ys[2], Text_GetString(NULL, 0, sTeamSelectText, 11));
+    if (split == 'B') Font_Printf(x + 190, y + ys[3], "%s", Port_TextPortString("PORT_CARD_SP_ATK"));
+    if (split == 'C') Font_Printf(x + 50, y + 67, "%s", Port_TextPortString("PORT_CARD_SP_ATK"));
+    if (split == 'B' || split == 'C') Font_Printf(x + 190, y + ys[split == 'B' ? 4 : 3], "%s", Port_TextPortString("PORT_CARD_SP_DEF"));
+    if (split != 'B' && split != 'C') Font_Printf(x + 190, y + ys[3], Text_GetString(NULL, 0, sTeamSelectText, 12));
+    if (split != 'C') Font_Printf(x + 50, y + 47, Text_GetString(NULL, 0, sTeamSelectText, 13));
 
-    if (pokemon_to_summarize->type1 != pokemon_to_summarize->type2) {
+    if (split != 'C' && pokemon_to_summarize->type1 != pokemon_to_summarize->type2) {
         Font_Printf(x + 50, y + 67, Text_GetString(NULL, 0, sTeamSelectText, 14));
     }
 
     type_index = PokemonType_ToDisplayIndex(pokemon_to_summarize->type1);
     Gfx_SetEnvColor(sPokemonTypeStyles[type_index].color.r, sPokemonTypeStyles[type_index].color.g,
                     sPokemonTypeStyles[type_index].color.b, 0xFF);
-    Font_Printf(x + 122, y + 47,
+    Font_Printf(x + (split == 'C' ? 50 : 122), y + 47,
                 Text_GetString(NULL, 0, sTypeNameTable, PokemonType_ToDisplayIndex(pokemon_to_summarize->type1)));
 
     if (pokemon_to_summarize->type1 != pokemon_to_summarize->type2) {
         type_index = PokemonType_ToDisplayIndex(pokemon_to_summarize->type2);
         Gfx_SetEnvColor(sPokemonTypeStyles[type_index].color.r, sPokemonTypeStyles[type_index].color.g,
                         sPokemonTypeStyles[type_index].color.b, 0xFF);
-        Font_Printf(x + 122, y + 67,
+        Font_Printf(split == 'C' ? x + 120 : x + 122, split == 'C' ? y + 47 : y + 67,
                     Text_GetString(NULL, 0, sTypeNameTable, PokemonType_ToDisplayIndex(pokemon_to_summarize->type2)));
     }
 
@@ -858,10 +877,13 @@ void BattleMenu_DrawOrderSelectPanel_MonDetail(BattleOrderInputState* input_stat
     Font_Printf(x + 140, y + 7, "%s%d", Text_GetString(NULL, 0, sPokemonDetailText, 21),
                 input_state->pokemon[slot_to_summarize].level);
     Font_Printf(x + 82, y + 27, "%3d", pokemon_to_summarize->maxHp);
-    Font_Printf(x + 250, y + 7, "%3d", pokemon_to_summarize->attack);
-    Font_Printf(x + 250, y + 27, "%3d", pokemon_to_summarize->defense);
-    Font_Printf(x + 250, y + 47, "%3d", pokemon_to_summarize->speed);
-    Font_Printf(x + 250, y + 67, "%3d", pokemon_to_summarize->special);
+    Font_Printf(x + 250, y + ys[0], "%3d", pokemon_to_summarize->attack);
+    Font_Printf(x + 250, y + ys[1], "%3d", pokemon_to_summarize->defense);
+    Font_Printf(x + 250, y + ys[2], "%3d", pokemon_to_summarize->speed);
+    if (split == 'A') Font_Printf(x + 250, y + ys[3], "%s", sp);
+    else if (split == 'B') { Font_Printf(x + 250, y + ys[3], "%3d", sa); Font_Printf(x + 250, y + ys[4], "%3d", sd); }
+    else if (split == 'C') { Font_Printf(x + 122, y + 67, "%3d", sa); Font_Printf(x + 250, y + ys[3], "%3d", sd); }
+    else Font_Printf(x + 250, y + ys[3], "%3d", pokemon_to_summarize->special);
 
     for (i = 0; i < 4; i++) {
         if (pokemon_to_summarize->moves[i] == 0) {

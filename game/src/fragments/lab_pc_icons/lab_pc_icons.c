@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "lab_pc_icons.h"
 #include "StadionPort.h"
 #include "src/display_object_textures.h"
@@ -702,6 +703,11 @@ void LabPC_SetStatMon(unk_func_88205880_0098_008_04C* arg0, BattleMon* arg1) {
     arg0->unk_2C = arg1;
 }
 
+
+#include "rules/port_rules.h"
+extern const char* Port_TextPortString(const char*);
+// MOCK
+static s32 Mock(void) { const char* e = getenv("PORT_MOCK"); return e != NULL ? e[0] : 0; }
 s32 LabPC_DrawStatWidget(unk_func_88205880_0098_008_04C* arg0, s32 arg1, s32 arg2) {
     static Color_RGBA8 D_88605AF8 = { 0xF0, 0xF0, 0xF0, 0xFF };
 #if defined(VERSION_JP)
@@ -754,10 +760,12 @@ s32 LabPC_DrawStatWidget(unk_func_88205880_0098_008_04C* arg0, s32 arg1, s32 arg
     Font_SetActive(8, 0);
     Gfx_SetEnvColor(D_88605AF8.r, D_88605AF8.g, D_88605AF8.b, D_88605AF8.a);
     Font_Printf(sp54 + 4, arg2 + 4, Text_GetString(NULL, 0, D_8861C510, 8));
+    if (arg0->unk_2C->species.id <= 0 || arg0->unk_2C->species.id >= 0x98) {
     Font_Printf(sp54 + 4, arg2 + 0x2A, Text_GetString(NULL, 0, D_8861C510, 9));
     Font_Printf(sp54 + 4, arg2 + 0x40, Text_GetString(NULL, 0, D_8861C510, 0xA));
     Font_Printf(sp54 + 4, arg2 + 0x56, Text_GetString(NULL, 0, D_8861C510, 0xB));
     Font_Printf(sp54 + 4, arg2 + 0x6C, Text_GetString(NULL, 0, D_8861C510, 0xC));
+    }
 
     if ((arg0->unk_2C->species.id <= 0) || (arg0->unk_2C->species.id >= 0x98)) {
         sp50 = Font_MeasureTextExtent(0, 0, D_88605AFC);
@@ -773,14 +781,22 @@ s32 LabPC_DrawStatWidget(unk_func_88205880_0098_008_04C* arg0, s32 arg1, s32 arg
                     arg2 + 4, "%s/", sp4C);
         sprintf(sp4C, "%d", arg0->unk_2C->maxHp);
         Font_Printf((sp54 - Font_MeasureTextExtent(0, 0, sp4C)) + 0x8C, arg2 + 4, sp4C);
-        sprintf(sp4C, "%d", arg0->unk_2C->attack);
-        Font_Printf((sp54 - Font_MeasureTextExtent(0, 0, sp4C)) + 0x8C, arg2 + 0x2A, sp4C);
-        sprintf(sp4C, "%d", arg0->unk_2C->defense);
-        Font_Printf((sp54 - Font_MeasureTextExtent(0, 0, sp4C)) + 0x8C, arg2 + 0x40, sp4C);
-        sprintf(sp4C, "%d", arg0->unk_2C->speed);
-        Font_Printf((sp54 - Font_MeasureTextExtent(0, 0, sp4C)) + 0x8C, arg2 + 0x56, sp4C);
-        sprintf(sp4C, "%d", arg0->unk_2C->special);
-        Font_Printf((sp54 - Font_MeasureTextExtent(0, 0, sp4C)) + 0x8C, arg2 + 0x6C, sp4C);
+        {
+            static const s16 yn[] = { 0x2A, 0x40, 0x56, 0x6C }, yt[] = { 0x28, 0x3A, 0x4C, 0x5E, 0x70 };
+            u16 sa, sd; s32 k, m = PortRule_ShownSpecials(arg0->unk_2C, &sa, &sd) ? Mock() : 0, bx = arg1, by = arg2;
+            const char* l[5] = { Text_GetString(NULL, 0, D_8861C510, 9), Text_GetString(NULL, 0, D_8861C510, 10), Text_GetString(NULL, 0, D_8861C510, 11), Text_GetString(NULL, 0, D_8861C510, 12) };
+            char v[5][12];
+            sprintf(v[0], "%d", arg0->unk_2C->attack); sprintf(v[1], "%d", arg0->unk_2C->defense); sprintf(v[2], "%d", arg0->unk_2C->speed); sprintf(v[3], "%d", arg0->unk_2C->special);
+            if (m == 'A' || m == 'B') { l[3] = Port_TextPortString("PORT_CARD_SP_ATK"); l[4] = Port_TextPortString("PORT_CARD_SP_DEF"); sprintf(v[3], "%d", sa); sprintf(v[4], "%d", sd); }
+            if (m == 'C') sprintf(v[3], "%d/%d", sa, sd);
+            for (k = 0; k < (m == 'A' || m == 'B' ? 5 : 4); k++) {
+                s32 lx = sp54 + 4, rx = sp54 + 0x8C, yy = by + (m == 'A' ? yt : yn)[m == 'B' && k > 2 ? k - 3 : k];
+                if (m == 'B') { lx = bx + (k > 2 ? 0xA0 : 0xC); rx = lx + 0x84; }
+                if (m == 'C') { rx += 0x0; if (k == 3) rx += Font_MeasureTextExtent(0, 0, "/") + Font_MeasureTextExtent(0, 0, "999") * (sd > 99 ? 1 : 1) - (sd > 99 ? 0 : Font_MeasureTextExtent(0, 0, "9")); }
+                Font_Printf(lx, yy, "%s", l[k]);
+                Font_Printf(rx - Font_MeasureTextExtent(0, 0, v[k]), yy, "%s", v[k]);
+            }
+        }
     }
 #endif
     Font_EndTexturedTextRendering();

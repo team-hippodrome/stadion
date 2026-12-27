@@ -17,6 +17,26 @@
 #include "src/stage_loader.h"
 #include "src/fragments/pokemon_lab_support/pokemon_lab_support.h"
 #include "StadionPort.h"
+#include <stdlib.h>
+#include "rules/port_rules.h"
+extern const char* Port_TextPortString(const char*);
+// MOCK
+static s32 Mock(void) { const char* e = getenv("PORT_MOCK"); return e != NULL ? e[0] : 0; }
+static void MockHeader(s32 x, s32 y, const char* id, s32 c) {
+    const char* t = Port_TextPortString(id);
+    x += 60;
+    gDPPipeSync(gDisplayListHead++);
+    gDPSetCycleType(gDisplayListHead++, G_CYC_FILL);
+    gDPSetRenderMode(gDisplayListHead++, G_RM_NOOP, G_RM_NOOP2);
+    { s32 v = ((0x31 << 8) & 0xF800) | ((0x48 << 3) & 0x7C0) | ((0x6B >> 2) & 0x3E) | 1; gDPSetFillColor(gDisplayListHead++, (v << 16) | v); }
+    gDPFillRectangle(gDisplayListHead++, x, y, x + 59, y + 0x13);
+    Font_BeginTranslucentTextRendering();
+    Gfx_SetEnvColor(0xF0, 0xF0, 0xF0, 0xFF);
+    Font_SetActive(4, 0);
+    Font_Printf(x + (60 - Font_MeasureTextExtent(4, 0, "%s", t)) / 2, y + 2, "%s", t);
+    Font_EndTexturedTextRendering();
+}
+
 
 char** sIdLabelText;
 char** sPcListText;
@@ -721,10 +741,11 @@ s32 LabPCList_HeaderSpecial_Draw(WidgetNode* arg0, s32 arg1, s32 arg2) {
     Font_Printf(arg1 + 4, arg2 + 2, "とくしゅ"); // "Special"
 #else
     Font_SetActive(4, 0);
-    sp1C = Text_GetString(NULL, 0, sPcListText, 0x13);
+    sp1C = Mock() == 'A' ? (char*)Port_TextPortString("PORT_CARD_SP_ATK") : Text_GetString(NULL, 0, sPcListText, 0x13);
     Font_Printf(((arg0->unk_14.unk_00 - Font_MeasureTextExtent(0, 0, sp1C)) / 2) + arg1, arg2 + 2, sp1C);
 #endif
     Font_EndTexturedTextRendering();
+    if (Mock() == 'A') MockHeader(arg1, arg2, "PORT_CARD_SP_DEF", 0);
     return 0;
 }
 
@@ -1032,7 +1053,7 @@ void LabPCList_BuildListScreen(unk_func_8830867C_02C* arg0, s32 arg1, s32 arg2, 
     static s32 D_8831721C[] = {
         0x0000005C, 0x00000034, JP_INTL(0x58, 0x4C), 0x38, 0x48, 0x48,
         JP_INTL(0x6C, 0x69), JP_INTL(0x6C, 0x69), JP_INTL(0x6C, 0x69), JP_INTL(0x6C, 0x69),
-        JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46),
+        JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), JP_INTL(0x48, 0x46), 60,
     };
     s32* D_88317228 = &D_8831721C[3];
     s32* D_88317234 = &D_8831721C[6];
@@ -1065,6 +1086,7 @@ void LabPCList_BuildListScreen(unk_func_8830867C_02C* arg0, s32 arg1, s32 arg2, 
     LabPCList_LoadAllBoxes(&arg0->unk_144);
 
     arg0->unk_0DC = D_8831721C;
+    if (Mock() == 'A') { s32 z; for (z = 10; z < 16; z++) D_8831721C[z] = 60; D_8831721C[16] = 60; }
 
     LabPCList_FlattenEntries(&arg0->unk_03C, &arg0->unk_144);
     LabPCList_LoadDecks(arg0, argF);
@@ -1187,23 +1209,28 @@ void LabPCList_BuildListScreen(unk_func_8830867C_02C* arg0, s32 arg1, s32 arg2, 
     ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(sp64, arg0->unk_070);
 
     arg0->unk_074 = mem_pool_alloc(argF, sizeof(WidgetNode));
-    LabPCList_DrawHeaderHp(arg0->unk_074, JP_INTL(0xC0, 0xCA), 0);
+    LabPCList_DrawHeaderHp(arg0->unk_074, Mock() == 'A' ? 0x84 + 60 : JP_INTL(0xC0, 0xCA), 0);
+    if (Mock() == 'A') arg0->unk_074->unk_14.unk_00 = 60;
     ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(sp64, arg0->unk_074);
 
     arg0->unk_078 = mem_pool_alloc(argF, sizeof(WidgetNode));
-    LabPCList_DrawHeaderAttack(arg0->unk_078, JP_INTL(0x108, 0x110), 0);
+    LabPCList_DrawHeaderAttack(arg0->unk_078, Mock() == 'A' ? 0x84 + 120 : JP_INTL(0x108, 0x110), 0);
+    if (Mock() == 'A') arg0->unk_078->unk_14.unk_00 = 60;
     ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(sp64, arg0->unk_078);
 
     arg0->unk_07C = mem_pool_alloc(argF, sizeof(WidgetNode));
-    LabPCList_DrawHeaderDefense(arg0->unk_07C, JP_INTL(0x150, 0x156), 0);
+    LabPCList_DrawHeaderDefense(arg0->unk_07C, Mock() == 'A' ? 0x84 + 180 : JP_INTL(0x150, 0x156), 0);
+    if (Mock() == 'A') arg0->unk_07C->unk_14.unk_00 = 60;
     ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(sp64, arg0->unk_07C);
 
     arg0->unk_080 = mem_pool_alloc(argF, sizeof(WidgetNode));
-    LabPCList_DrawHeaderSpeed(arg0->unk_080, JP_INTL(0x198, 0x19C), 0);
+    LabPCList_DrawHeaderSpeed(arg0->unk_080, Mock() == 'A' ? 0x84 + 240 : JP_INTL(0x198, 0x19C), 0);
+    if (Mock() == 'A') arg0->unk_080->unk_14.unk_00 = 60;
     ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(sp64, arg0->unk_080);
 
     arg0->unk_084 = mem_pool_alloc(argF, sizeof(WidgetNode));
-    LabPCList_DrawHeaderSpecial(arg0->unk_084, JP_INTL(0x1E0, 0x1E2), 0);
+    LabPCList_DrawHeaderSpecial(arg0->unk_084, Mock() == 'A' ? 0x84 + 300 : JP_INTL(0x1E0, 0x1E2), 0);
+    if (Mock() == 'A') arg0->unk_084->unk_14.unk_00 = 60;
     ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(sp64, arg0->unk_084);
 
     sp60 = mem_pool_alloc(argF, sizeof(WidgetAnimatedFrame));
@@ -1869,7 +1896,33 @@ void func_88304850(s32 arg0, s32 arg1, unk_func_88304850_arg2* arg2, s32 arg3, s
             case 15:
                 temp_s7 = temp_s5->unk_0DC[var_s6] -
                           ((temp_s5->unk_0DC[var_s6] - Font_MeasureTextExtent(0, 0, "000")) / 2);
+                {
+                    u16 sa, sd;
+                    s32 m = PortRule_ShownSpecials((BattleMon*)&mon->unk_08, &sa, &sd) ? Mock() : 0;
+                    if (m == 'A') {
+                        LabPCList_DrawStatNumber(var_s1 + temp_s7, arg1 + 2, "%3d", sa, &mon->unk_08);
+                        break;
+                    }
+                    if (m == 'B') {
+                        char t[12];
+                        sprintf(t, "%d/%d", sa, sd);
+                        Font_BeginTranslucentTextRendering();
+                        Gfx_SetEnvColor(spBC.r, spBC.g, spBC.b, spBC.a);
+                        Font_SetActive(4, 0);
+                        Font_Printf(var_s1 + (70 - Font_MeasureTextExtent(0, 0, t)) / 2, arg1 + 2, "%s", t);
+                        Font_EndTexturedTextRendering();
+                        break;
+                    }
+                }
                 LabPCList_DrawStatNumber(var_s1 + temp_s7, arg1 + 2, "%3d", (u16)mon->unk_36, &mon->unk_08);
+                break;
+            case 16:
+                {
+                    u16 sa, sd;
+                    PortRule_ShownSpecials((BattleMon*)&mon->unk_08, &sa, &sd);
+                    temp_s7 = 60 - ((60 - Font_MeasureTextExtent(0, 0, "000")) / 2);
+                    LabPCList_DrawStatNumber(var_s1 + temp_s7, arg1 + 2, "%3d", sd, &mon->unk_08);
+                }
                 break;
         }
     }
