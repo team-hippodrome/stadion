@@ -171,6 +171,22 @@ using PortOverlay::Text;
 // a 16:9 window leaves 0.22, a 16:9 picture in a 21:9 window 0.29, a 4:3 picture in a 16:10 window only 0.13 (no bars)
 constexpr float kMinSide = 0.18f;
 
+// The room on each side of the picture in a W x H window, 0 when it is too narrow for the cards. The battle order screen
+// is a 2D screen, kept in its 4:3 frame even in a widescreen picture (whose sides then show its background continued,
+// PortEnh_OrderSelectBackdrop): its bars go beside that frame, unless the window is wide enough to hold them beside the
+// whole 16:9 picture (ultrawide)
+float SideRoom(float W, float H, bool orderSelect) {
+    const bool wide = Port::AspectSetting() == 1;
+    float picW = std::min(W, H * (wide ? 16.0f / 9.0f : 4.0f / 3.0f));
+    if (wide && orderSelect && (W - picW) / 2 < kMinSide * H) picW = std::min(W, H * 4.0f / 3.0f);
+    const float side = (W - picW) / 2;
+    return side < kMinSide * H ? 0.0f : side;
+}
+
+// SideRoom's answer for a battle [0] and the battle order screen [1]: written on the render thread, read by the game
+// thread, which draws the cards' models only when the cards show
+std::atomic<bool> gHasRoom[2] = { false, false };
+
 // A move name in its row, fitted by hippodrome-utils' hu_text_fit_line (PARTY_SUMMARY_BARS.md "Moves"): tighter word
 // spacing or a slightly smaller size up to 10% too wide, past that a back-and-forth scroll.
 void DrawMoveName(ImDrawList* dl, ImFont* font, float x, float y, float row, float width, const char* name,
@@ -337,19 +353,14 @@ class SummaryBarsWindow : public Ship::GuiWindow {
     void Draw() override {
         if (!Port_Enh_SummaryBarsEnabled()) return;
         EnsureCardPictures();
-        PortEnhBattleView v;
-        if (!Port_Enh_LatestBattle(&v)) return;
         const ImGuiViewport* vp = ImGui::GetMainViewport();
         const float W = vp->Size.x, H = vp->Size.y;
         if (W <= 0 || H <= 0) return;
-        // the bars go beside the picture. The battle order screen is a 2D screen, kept in its 4:3 frame even in a
-        // widescreen picture (whose sides then show its background continued, PortEnh_OrderSelectBackdrop): its bars go
-        // beside that frame, unless the window is wide enough to hold them beside the whole 16:9 picture (ultrawide)
-        const bool wide = Port::AspectSetting() == 1;
-        float picW = std::min(W, H * (wide ? 16.0f / 9.0f : 4.0f / 3.0f));
-        if (wide && v.orderSelect && (W - picW) / 2 < kMinSide * H) picW = std::min(W, H * 4.0f / 3.0f);
-        const float side = (W - picW) / 2;
-        if (side < kMinSide * H) return; // no room beside the picture: no bars
+        for (int o = 0; o < 2; o++) gHasRoom[o].store(SideRoom(W, H, o == 1) > 0);
+        PortEnhBattleView v;
+        if (!Port_Enh_LatestBattle(&v)) return;
+        const float side = SideRoom(W, H, v.orderSelect != 0);
+        if (side <= 0) return; // no room beside the picture: no bars
 
         // a window of its own, kept just above libultraship's game view ("Main Game") and under every other window
         // (menus): the cards beside the order screen's 4:3 frame lie over the picture, which would cover a background
@@ -418,6 +429,10 @@ class SummaryBarsWindow : public Ship::GuiWindow {
 
 extern "C" int Port_Enh_CardModelFramebuffer(int side) {
     return (side == 0 || side == 1) ? gCardFb[side].load() : 0;
+}
+
+extern "C" int Port_Enh_SummaryBarsHaveRoom(int order_select) {
+    return gHasRoom[order_select ? 1 : 0].load() ? 1 : 0;
 }
 
 void Port_Enh_InstallOverlay(void* gui) {

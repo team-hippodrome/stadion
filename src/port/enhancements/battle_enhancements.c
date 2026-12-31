@@ -732,7 +732,7 @@ static void DrawModels(void) {
         // asleep, the battle model shows cue row 0xAF's event track, held on its end (Battle_ResetEventTrack)
         battle[s].sleepEvents = (cues != NULL && cues->moveCues[0xAF].unk_01 != 0xFF) ? cues->moveCues[0xAF].unk_01 : -1;
     }
-    PortEnh_CardModelsDraw(sSides, battle);
+    PortEnh_CardModelsDraw(sSides, battle, Port_Enh_SummaryBarsHaveRoom(FALSE));
 }
 
 void PortEnh_BattleFrame(void) {
@@ -816,7 +816,8 @@ void PortEnh_OrderSelectFrame(const uint8_t required[2], const uint8_t picked[2]
         none[s].obj = NULL;
         none[s].faintAnim = none[s].sleepAnim = none[s].faintEvents = none[s].sleepEvents = -1;
     }
-    PortEnh_CardModelsDraw(sSides, none); // (in the room PortEnh_OrderSelectDisplayListRoom adds; it checks per model)
+    // (in the room PortEnh_OrderSelectDisplayListRoom adds; it checks per model)
+    PortEnh_CardModelsDraw(sSides, none, Port_Enh_SummaryBarsHaveRoom(TRUE));
     Publish();
 }
 
