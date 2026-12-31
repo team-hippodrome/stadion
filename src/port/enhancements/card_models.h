@@ -13,7 +13,7 @@ void PortEnh_CardModelsLoad(s32 side, s32 card, BattleMon* mon);
 // While transformed: card `card` shows the model of (`from_side`, `from_card`); Restore puts its own back.
 void PortEnh_CardModelsLoadFrom(s32 side, s32 card, s32 from_side, s32 from_card);
 void PortEnh_CardModelsRestore(s32 side, s32 card);
-// Whether the card's model is loaded and the picture exists; whose model it shows (0 none).
+// Whether the card's model is loaded and its picture is being drawn; whose model it shows (0 none).
 s32 PortEnh_CardModelReady(s32 side, s32 card);
 s32 PortEnh_CardModelSpecies(s32 side, s32 card);
 
@@ -26,5 +26,6 @@ typedef struct PortEnhCardBattle {
     s32 sleepAnim;            // its sleeping idle, -1 none
     s32 sleepEvents;          // the event track (closed eyes) the battle shows while it sleeps, -1 none
 } PortEnhCardBattle;
-// Draws the copies into the port's card pictures (after the battle's HUD), animated as the cards' states say.
-void PortEnh_CardModelsDraw(const hu_side sides[2], const PortEnhCardBattle battle[2]);
+// Draws the copies into the port's card pictures (after the battle's HUD), animated as the cards' states say. shown 0
+// (no card shows): nothing is drawn, the copies only follow the cards' states.
+void PortEnh_CardModelsDraw(const hu_side sides[2], const PortEnhCardBattle battle[2], s32 shown);

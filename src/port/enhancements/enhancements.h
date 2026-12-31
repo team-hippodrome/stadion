@@ -164,6 +164,9 @@ typedef struct PortEnhBattleView {
 #define PORT_ENH_CARD_ATLAS_W (PORT_ENH_CARD_CELL * HU_SIDE_MAX)
 #define PORT_ENH_FAINT_FRAMES 40
 int Port_Enh_CardModelFramebuffer(int side);
+// Whether the window has room for the cards beside the picture, as of the last picture shown (order_select: on the
+// battle order screen, a battle otherwise). Without it no card shows, and the models are not drawn.
+int Port_Enh_SummaryBarsHaveRoom(int order_select);
 void Port_Enh_PublishBattle(const PortEnhBattleView* view);
 // The last view if one was published in the last few frames (a battle is on screen); 0 otherwise.
 int Port_Enh_LatestBattle(PortEnhBattleView* out);
