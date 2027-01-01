@@ -41,6 +41,16 @@ constexpr bool RomIsPlayable(PortRomVersion version) {
     return version != PORT_ROM_VERSION_COUNT && version != PORT_ROM_JP;
 #endif
 }
+// The other Japanese Stadium games, easily taken for the one the port runs: that one is ポケモンスタジアム２ in Japan and
+// just Pokémon Stadium everywhere else.
+enum class OtherStadium {
+    None,
+    Japanese0, // ポケモンスタジアム, the first game, only released in Japan
+    Japanese2, // ポケモンスタジアム金銀, Pokémon Stadium 2 elsewhere
+};
+// by the game code in the ROM's header (.z64 byte order)
+OtherStadium OtherStadiumOf(const uint8_t* data, size_t size);
+
 constexpr size_t kRomSize = 32 * 1024 * 1024;
 
 // The version of a ROM by its SHA-1, or PORT_ROM_VERSION_COUNT when it is not one of the dumps this build can run.

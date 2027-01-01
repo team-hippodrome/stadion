@@ -29,6 +29,15 @@ The supported base ROMs are the **US and European releases** (English, French, G
 The launcher verifies the dump before starting. Unlisted revisions and regions,
 patched ROMs, and byte-swapped `.n64` or `.v64` files are not accepted.
 
+Mind the names of the Japanese games: Japan got one Stadium game more than the rest of the world, so the numbers don't
+match. The launcher says so when you pick one of the other two.
+
+| In Japan | Outside Japan | |
+| --- | --- | --- |
+| ポケモンスタジアム | never released | not this one |
+| ポケモンスタジアム２ | Pokémon Stadium | **the one Stadion needs** |
+| ポケモンスタジアム金銀 | Pokémon Stadium 2 | not this one |
+
 #### Restored content (optional extra ROMs)
 
 Under **Enhancements → Restored content** the launcher asks for the other Stadium releases that have what your ROM
