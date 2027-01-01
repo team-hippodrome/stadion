@@ -19,6 +19,7 @@ class ReliabilityTests(unittest.TestCase):
         source.write_text(r"""#include "launcher_reliability.h"
 #include <iostream>
 #include <fstream>
+#include <thread>
 int main(int argc, char** argv) {
     std::string path, directory, second; std::getline(std::cin, path); std::getline(std::cin, directory);
     auto home = std::filesystem::u8path(directory), file = std::filesystem::u8path(path);
@@ -34,6 +35,22 @@ int main(int argc, char** argv) {
         bool ok = mode == "export" ? Port::ExportStadiumSave(file, home, output, error) :
             Port::ExportLauncherDiagnostics(home, "test-build", "Vulkan", "OpenGL", output, error);
         if (!ok) { std::cerr << error; return 1; } std::cout << output; return 0;
+    }
+    if (mode == "watch") {
+        auto put = [&](int value, size_t size) { std::ofstream(file, std::ios::binary) << std::string(size, char(value)); };
+        auto look = [&](Port::SaveFileWatch& w) { bool c = false; for (int i = 0; i < 3; i++) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(260)); c = w.Changed(); } std::cout << c; };
+        { Port::SaveFileWatch w; std::cout << w.Start(file).size(); look(w); put(1, 32768); look(w); }   // no file, then one
+        std::cout << " ";
+        { Port::SaveFileWatch w; std::cout << w.Start(file).size(); look(w); put(1, 32768); look(w);      // the same bytes again
+          std::filesystem::remove(file); look(w); std::cout << w.ChangedNow(); put(1, 32768); look(w);    // gone and back
+          std::vector<uint8_t> own(32768, 2); Port::WriteProtectedSave(file, own.data(), own.size(), error);
+          w.Wrote(own.data(), own.size()); look(w); std::cout << w.ChangedNow();                          // the game's own write
+          put(3, 32768); look(w); put(2, 32768); look(w); }                                               // another program's
+        std::cout << " ";
+        { Port::SaveFileWatch w; w.Start(file); auto time = std::filesystem::last_write_time(file); put(4, 32768);
+          std::filesystem::last_write_time(file, time); look(w); std::cout << w.ChangedNow(); }           // within one clock tick
+        return 0;
     }
     std::array<Port::LauncherSlot, 4> slots;
     for (auto& slot : slots) { std::getline(std::cin, slot.rom); std::getline(std::cin, slot.save); slot.enabled = !slot.rom.empty(); }
@@ -140,6 +157,12 @@ int main(int argc, char** argv) {
             backups = list(Path(str(save)+'.backups').glob('*.bak'))
             self.assertEqual(len(backups), 1)
             self.assertEqual(backups[0].read_bytes(), original)
+
+    def test_watch_sees_other_programs_changes_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            result = self.invoke('watch', home/'red.sav', home)
+            self.assertEqual(result.stdout, '001 3276800000' + '00' + '11 01', result.stderr)
 
     def test_rotates_five_previous_sessions_and_handles_new_saves(self):
         with tempfile.TemporaryDirectory() as tmp:

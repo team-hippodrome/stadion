@@ -406,6 +406,16 @@ int Port_MoveNamesEnglish(void);
 void Port_MoveNamesSetEnglish(int english);
 const char* Port_MoveNamesOptionLabel(void);
 const char* Port_MoveNamesOptionValue(int english);
+// Whether another program changed the save of the Game Boy game on controller `port` (0-3) since the game started
+// (src/port/transfer_pak.cpp): its cartridge reports errors until the next start.
+int Port_GbSaveDisturbed(int port);
+// The run that is suspended when that stops the game (enhancements/suspend_on_changed_save.c). BattleStarts: the round
+// intro of a cup or castle battle; BattleEnds: its result screen; RunEnds: the player leaves the run or finishes it;
+// ForChangedSave: the Transfer Pak error for `port` comes up (does nothing for a real one).
+void Port_SuspendBattleStarts(void);
+void Port_SuspendBattleEnds(void);
+void Port_SuspendRunEnds(void);
+void Port_SuspendForChangedSave(int port);
 // The port's own string `id` (translation/port.csv) in the chosen text language, or the ROM's language when none is
 // chosen, in the game's encoding (as Port_TextLookup's); English when that cell is empty, `id` when there is none.
 const char* Port_TextPortString(const char* id);

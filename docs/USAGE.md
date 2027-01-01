@@ -267,6 +267,15 @@ Tower runs compatible cartridges through the built-in Game Boy core. Use a separ
 save file for each player. **Check setup** reports file and save-size problems before
 you start.
 
+On desktop, Stadion reads the linked save each time it starts, so progress you save in another
+emulator shows up without linking it again. Close Stadion before you play the Game Boy game
+elsewhere. If another program changes the save file while Stadion is running, the game stops
+with a message and leaves the newer save as it is. Close Stadion and start it again to
+continue with the newer save. A Stadium Cup or Gym Leader Castle battle you were playing is
+suspended, as with the game's own save between battles: choose **Pokémon Stadium** on the main menu to
+resume it from the start of the battle. It takes the place of a battle you had suspended
+before. The castle's rival battle can't be suspended.
+
 ### Showdown replays
 
 **REPLAYS** on the main menu, beside Gallery and Options, plays Gen 1 battles from Pokémon Showdown as Stadium battles.

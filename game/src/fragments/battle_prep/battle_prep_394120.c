@@ -580,6 +580,7 @@ s32 BattlePrep_ShowRoundIntro(void) {
     }
 #endif
 
+    Port_SuspendBattleStarts(); // PORT: suspended if the Game Boy save changes (suspend_on_changed_save.c)
     Team_LoadOpponentPreset();
     BattlePrep_InitRoundIntroScene();
     BattlePrepRoster_Load(&sRoster, sBattlePrepState.portraitArchive);
@@ -1451,6 +1452,7 @@ u8 BattlePrep_IsPerfectCupWin(void) {
 s32 BattlePrep_ShowBattleResult(void) {
     s32 next_phase;
 
+    Port_SuspendBattleEnds(); // PORT: as in BattlePrep_ShowRoundIntro
     sBattlePrepState.perfectWin = BattlePrep_IsPerfectCupWin();
     BattlePrep_InitResultScene();
 
@@ -1635,6 +1637,9 @@ s32 BattlePrep_Main(s32 phase, UNUSED s32 unused_arg) {
         }
 
         main_pool_pop_state('eye0');
+    }
+    if (gSessionContext.transitionFlags & 1) {
+        Port_SuspendRunEnds(); // PORT: as in BattlePrep_ShowRoundIntro
     }
 
     StageContext_Deactivate();

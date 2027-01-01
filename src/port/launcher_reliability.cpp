@@ -243,6 +243,66 @@ bool WriteProtectedSave(const fs::path& source, const uint8_t* data, size_t size
     return true;
 }
 
+namespace { constexpr size_t kWatchLimit = 1u << 20; } // (the largest Game Boy battery RAM is 128 KiB)
+
+bool SaveFileWatch::Stamp(fs::file_time_type& fileTime, uintmax_t& fileSize) const {
+    std::error_code ec;
+    if (!fs::is_regular_file(path, ec)) return false;
+    fileTime = fs::last_write_time(path, ec);
+    if (ec) return false;
+    fileSize = fs::file_size(path, ec);
+    return !ec;
+}
+
+const std::vector<uint8_t>& SaveFileWatch::Start(const fs::path& source) {
+    std::error_code ec;
+    path = fs::absolute(source, ec);
+    suspect = changed = false;
+    exists = Stamp(time, size); // before reading: a write in between shows up as a change
+    if (!Read(path, known, kWatchLimit)) known.clear();
+    lastLook = std::chrono::steady_clock::now();
+    return known;
+}
+
+void SaveFileWatch::Wrote(const uint8_t* data, size_t length) {
+    known.assign(data, data + length);
+    exists = Stamp(time, size);
+    suspect = false;
+}
+
+bool SaveFileWatch::Changed() {
+    if (changed) return true;
+    const auto now = std::chrono::steady_clock::now();
+    if (now - lastLook < std::chrono::milliseconds(250)) return false;
+    lastLook = now;
+    return Look(false);
+}
+
+bool SaveFileWatch::ChangedNow() { return changed || Look(true); }
+
+bool SaveFileWatch::Look(bool now) {
+    fs::file_time_type newTime;
+    uintmax_t newSize = 0;
+    if (!Stamp(newTime, newSize)) { // no file: nothing to lose (or another program is just replacing it)
+        suspect = false;
+        return false;
+    }
+    if (!now && exists && newTime == time && newSize == size) {
+        suspect = false;
+        return false;
+    }
+    std::vector<uint8_t> data;
+    if (exists && Read(path, data, kWatchLimit) && data == known) {
+        time = newTime;
+        size = newSize;
+        suspect = false;
+        return false;
+    }
+    changed = now || suspect;
+    suspect = true;
+    return changed;
+}
+
 bool ExportStadiumSave(const fs::path& source, const fs::path& directory, std::string& exported, std::string& error) {
     std::vector<uint8_t> data, normalized;
     if (!Read(source, data, 0x20000) || !NormalizeStadiumSave(data, normalized, error)) {
