@@ -6737,7 +6737,7 @@ extern void port_fn_6726() __asm__(PORT_ASM_NAME("BattleAI_ScoreAllCandidateMove
 extern void port_fn_6727() __asm__(PORT_ASM_NAME("BattleAI_ScoreAllCandidateMovesRatioToMaxHp_cp2j"));
 extern void port_fn_6728() __asm__(PORT_ASM_NAME("BattleAI_ScoreAllCandidateMovesRatioToCurrentHp_cp2j"));
 extern void port_fn_6729() __asm__(PORT_ASM_NAME("func_8437921C_cp2j"));
-extern void port_fn_6730() __asm__(PORT_ASM_NAME("BattleAI_CalcStagedMovePower_cp2j"));
+extern void port_fn_6730() __asm__(PORT_ASM_NAME("BattleAI_CalcStagedAccuracy_cp2j"));
 extern void port_fn_6731() __asm__(PORT_ASM_NAME("BattleAI_ApplyInverseWeightScale_cp2j"));
 extern void port_fn_6732() __asm__(PORT_ASM_NAME("BattleAI_BuildMoveCandidateScores_cp2j"));
 extern void port_fn_6733() __asm__(PORT_ASM_NAME("BattleAI_HasScoredMoveAtValue_cp2j"));
@@ -6785,7 +6785,7 @@ extern void port_fn_6774() __asm__(PORT_ASM_NAME("BattleAI_IsRestrictedRandomMov
 extern void port_fn_6775() __asm__(PORT_ASM_NAME("BattleAI_IsMoveExcludedForSpecies_cp2j"));
 extern void port_fn_6776() __asm__(PORT_ASM_NAME("BattleAI_IsMoveIneffective_cp2j"));
 extern void port_fn_6777() __asm__(PORT_ASM_NAME("BattleAI_SyncTeamStateFromRuntime_cp2j"));
-extern void port_fn_6778() __asm__(PORT_ASM_NAME("func_843831A0_cp2j"));
+extern void port_fn_6778() __asm__(PORT_ASM_NAME("BattleAI_ChooseBattleOrder_cp2j"));
 extern void port_fn_6779() __asm__(PORT_ASM_NAME("BattleAI_RecordUsedMove_cp2j"));
 extern void port_fn_6780() __asm__(PORT_ASM_NAME("BattleAI_ChooseAction_cp2j"));
 extern void port_fn_6781() __asm__(PORT_ASM_NAME("BattleAI_InitTrainerRecords_cp2j"));

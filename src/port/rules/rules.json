@@ -3443,7 +3443,7 @@
           "detail": "Stage n has the factor (3 + n) / 3 for raises and 3 / (3 + n) for drops, so 75, 60, 50, 42, 37 and 33 percent below neutral."
         }
       ],
-      "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers; battle_engine_mechanics.c:D_8438ACD4",
+      "impl": "battle_engine_mechanics.c:ApplyAccuracyStageMultipliers; battle_engine_mechanics.c:sAccuracyStageMultipliers",
       "note": "One Double Team lowers a 100% move to about 66% with the general table and to 75% with the others."
     },
     {
@@ -5216,7 +5216,7 @@
           "detail": "The move fails. A seed planted before the Substitute was made keeps draining the real HP."
         }
       ],
-      "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags; battle_engine_mechanics.c:D_8438ACB0"
+      "impl": "battle_engine_mechanics.c:HandleMoveEffectFlags; battle_engine_mechanics.c:sSubstituteBlockedEffects"
     },
     {
       "id": "sub.break_ends_multihit",
@@ -14097,7 +14097,7 @@
           "detail": "Each Pokémon is scored against the player's, teams whose members resist the same types score lower, one of the best four teams of three is taken and its best scorer leads. Stadium 2's nine profile flags are left out."
         }
       ],
-      "impl": "battle_engine_com_decision_logic.c:func_843831A0; battle_engine_main.c:Battle_SelectComRoster"
+      "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseBattleOrder; battle_engine_main.c:Battle_SelectComRoster"
     },
     {
       "id": "ai.class_rule_table",
@@ -14224,7 +14224,7 @@
           "detail": "Stadium 1 and 2 read the correct entry."
         }
       ],
-      "impl": "battle_engine_com_decision_logic.c:func_843831A0"
+      "impl": "battle_engine_com_decision_logic.c:BattleAI_ChooseBattleOrder"
     },
     {
       "id": "crit.received_crit_ai",

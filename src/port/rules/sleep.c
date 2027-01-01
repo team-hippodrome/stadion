@@ -5,7 +5,7 @@
 #include "StadionPort.h"
 #include "src/text_system.h"
 
-extern unk_D_843C5568 gBattleAI_ActivePokemon[2]; // battle_engine_com_decision_logic.c
+extern BattleAiSideState gBattleAI_ActivePokemon[2]; // battle_engine_com_decision_logic.c
 s32 BattleAI_HasCandidateStatusMask(BattleAiTeamState* arg0, u8 arg1);
 
 s32 PortRule_SleepClause(void) {
@@ -20,7 +20,7 @@ s32 PortRule_SleepClauseKeepsRecharge(void) {
 // The game marks a Pokémon that sleeps from its own Rest: BattleMonRuntime.roster[slot of the team] is not 0 until it
 // wakes up. Its clause means to skip these, but it reads the marker of the Pokémon the move is aimed at.
 static s32 Rests(const ActivePokemon* active, s32 slot) {
-    return slot >= 0 && slot < 6 && active->state.runtime.roster[slot] != 0;
+    return slot >= 0 && slot < 6 && active->state.runtime.restTurnsLeft[slot] != 0;
 }
 
 // whether the sleeping Pokémon of a team slot stops a sleep move; game_slot: of the one the move is aimed at
@@ -41,7 +41,7 @@ void PortRule_SleepClauseSleepLanded(ActivePokemon* target) {
     s32 slot = target->state.rosterIndex + target->state.teamMemberIndex * 3;
 
     if (RULE_IS(SLP_CLAUSE, REST_DOES_NOT_COUNT) && slot >= 0 && slot < 6) {
-        target->state.runtime.roster[slot] = 0;
+        target->state.runtime.restTurnsLeft[slot] = 0;
     }
 }
 
@@ -50,15 +50,15 @@ void PortRule_SleepClauseSleepLanded(ActivePokemon* target) {
 s32 PortRule_ComSeesFoeAsleep(BattleAiTeamState* team) {
     s32 side, member, i;
 
-    for (side = 0; side < 2 && (u8*)team != (u8*)&gBattleAI_ActivePokemon[side].unk_002; side++) {}
+    for (side = 0; side < 2 && (u8*)team != (u8*)&gBattleAI_ActivePokemon[side].trainerCount; side++) {}
     if (!RULE_IS(SLP_CLAUSE, REST_DOES_NOT_COUNT) || side == 2 || sActivePokemon[side] == NULL) {
         return BattleAI_HasCandidateStatusMask(team, 7);
     }
-    for (member = 0; member < team->unk_00 && member < 2; member++) {
-        s32 first = member ? team->unk_01[0] : 0;
+    for (member = 0; member < team->trainerCount && member < 2; member++) {
+        s32 first = member ? team->broughtCounts[0] : 0;
 
-        for (i = 0; i < team->unk_04[member]; i++) {
-            const BattleMonRuntime* mon = &team->unk_14[first + i].unk_12;
+        for (i = 0; i < team->pickedCounts[member]; i++) {
+            const BattleMonRuntime* mon = &team->mons[first + i].runtime;
 
             if ((mon->pendingStatusCondition & 7) && mon->displayHp > 0 && !Rests(sActivePokemon[side], member * 3 + i)) {
                 return TRUE;

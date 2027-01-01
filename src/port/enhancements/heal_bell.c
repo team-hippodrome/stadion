@@ -39,7 +39,7 @@ void PortEnh_HealBellEffect(void) {
     sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_SELF_TARGET;
     sEffectRan = 1;
     user->pendingStatusCondition = 0;
-    state->runtime.roster[state->rosterIndex + state->teamMemberIndex * 3] = 0;
+    state->runtime.restTurnsLeft[state->rosterIndex + state->teamMemberIndex * 3] = 0;
     // the stats burn and paralysis cut, back from the stages
     if (had & STATUS_BURN) {
         BattleEffect_ApplyStatStageMultiplier(&user->modifiedAttack, user->unmodifiedAttack, user->statChanges[0]);

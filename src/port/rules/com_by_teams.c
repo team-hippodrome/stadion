@@ -52,8 +52,8 @@ static void Learnable(s32 species, u8* moves) {
 
     Battle_DmaLoadLevelUpLearnset(species, (uintptr_t) &learnset);
     for (i = 0; i < 10; i++) {
-        if (learnset.unk_00[i] != 0) {
-            moves[learnset.unk_0A[i]] = TRUE;
+        if (learnset.levels[i] != 0) {
+            moves[learnset.moves[i]] = TRUE;
         }
     }
     for (i = 0; i < 4; i++) {

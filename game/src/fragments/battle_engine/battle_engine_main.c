@@ -667,8 +667,8 @@ void Battle_SelectComRoster(void) {
             if (Port_BattleBootActive()) {
                 number_of_pokemon_picked = com_roster->rosterInfo->numberOfPokemonCanBePicked;
             }
-            func_843831A0(player_roster, player_teammate_roster, com_roster, gSessionContext.aiDifficulty,
-                          order_of_picked_pokemon, gSessionContext.ruleCategory, number_of_pokemon_picked);
+            BattleAI_ChooseBattleOrder(player_roster, player_teammate_roster, com_roster, gSessionContext.aiDifficulty,
+                                       order_of_picked_pokemon, gSessionContext.ruleCategory, number_of_pokemon_picked);
         } else {
             if (gSessionContext.ruleCategory == RULE_CATEGORY_VS_MEWTWO) {
                 number_of_pokemon_picked = com_roster->rosterInfo->numberOfPokemonCanBePicked;
@@ -678,8 +678,8 @@ void Battle_SelectComRoster(void) {
             if (Port_BattleBootActive()) {
                 number_of_pokemon_picked = com_roster->rosterInfo->numberOfPokemonCanBePicked;
             }
-            func_843831A0(player_roster, NULL, com_roster, com_roster->unk_018 & 0xFF, order_of_picked_pokemon,
-                          gSessionContext.ruleCategory, number_of_pokemon_picked);
+            BattleAI_ChooseBattleOrder(player_roster, NULL, com_roster, com_roster->unk_018 & 0xFF,
+                                       order_of_picked_pokemon, gSessionContext.ruleCategory, number_of_pokemon_picked);
         }
         PortRule_ComPicksTeam(player_roster, player_teammate_roster, com_roster, order_of_picked_pokemon, // PORT: battle rules
                               number_of_pokemon_picked);

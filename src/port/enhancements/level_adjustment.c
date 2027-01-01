@@ -81,7 +81,7 @@ static hu_la_result Adjust(const hu_la_rules* rules, BattleMon* mon) {
     if (r.status == HU_LA_UP || r.status == HU_LA_DOWN) {
         mon->exp = Pokemon_ExpForLevel(mon->species.id, r.level);
         Pokemon_RecalcStats(mon); // (the level, from the experience, and the stats)
-        mon->unk_04 = mon->level; // the Game Boy record's second copy of it
+        mon->boxLevel = mon->level; // the Game Boy record's second copy of it
         mon->hp = mon->maxHp;
     }
     return r;

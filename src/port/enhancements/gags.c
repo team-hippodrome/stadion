@@ -163,7 +163,7 @@ struct RentalRoster* PortEnh_MissingnoRentals(struct RentalRoster* roster) {
     mon = &sRoster->pokemon[n];
     *mon = roster->pokemon[best];
     mon->species.id = MISSINGNO;
-    mon->species.unk_01 = MISSINGNO_GB_INDEX;
+    mon->species.internalIndex = MISSINGNO_GB_INDEX;
     mon->statusCondition = 0;
     mon->type1 = gSpeciesData[MISSINGNO - 1].type1;
     mon->type2 = gSpeciesData[MISSINGNO - 1].type2;

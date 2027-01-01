@@ -357,7 +357,7 @@ static void DrawMoveDescription(ActivePokemon* a, s32 s, s32 slot, const hu_wind
 
     type = PokemonType_ToDisplayIndex(gMoveData[move - 1].type);
     snprintf(fields[0].value, sizeof(fields[0].value), "%s", Text_GetString(NULL, 0, sTypeText, type));
-    fields[0].color = D_80071D88[type].color;
+    fields[0].color = gTypeDisplayInfo[type].color;
     if (PortRule_MovePower(move, gMoveData[move - 1].power, NULL) >= 2) {
         snprintf(fields[1].value, sizeof(fields[1].value), "%d", gMoveData[move - 1].power);
     } else {
