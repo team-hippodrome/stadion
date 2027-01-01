@@ -267,10 +267,22 @@ static bool RomIsOriginal(const std::string& path) {
         return true;
     }
     char message[1024];
-    snprintf(message, sizeof message,
-             "%s is not an original Pokemon Stadium ROM.\n\nSHA-1 %s (%zu bytes)\nexpected one of (%zu bytes, .z64):\n%s\n"
-             "A patched or translated ROM or a damaged dump does not work with the port.",
-             path.c_str(), sha1.c_str(), Port::RomSize(), Port::kRomSize, Port::KnownRomList().c_str());
+    const Port::OtherStadium other = Port::OtherStadiumOf(Port::RomData(), Port::RomSize());
+    if (other != Port::OtherStadium::None) {
+        snprintf(message, sizeof message,
+                 "%s is a different Pokémon Stadium: %s.\n\nJapan got one Stadium game more than the rest of the world. "
+                 "The one you need is the second Japanese game, ポケモンスタジアム２, called just Pokémon Stadium outside "
+                 "Japan.",
+                 path.c_str(),
+                 other == Port::OtherStadium::Japanese0
+                     ? "ポケモンスタジアム, the first Stadium game, which only came out in Japan"
+                     : "ポケモンスタジアム金銀, called Pokémon Stadium 2 outside Japan");
+    } else {
+        snprintf(message, sizeof message,
+                 "%s is not an original Pokemon Stadium ROM.\n\nSHA-1 %s (%zu bytes)\nexpected one of (%zu bytes, .z64):\n%s\n"
+                 "A patched or translated ROM or a damaged dump does not work with the port.",
+                 path.c_str(), sha1.c_str(), Port::RomSize(), Port::kRomSize, Port::KnownRomList().c_str());
+    }
     fprintf(stderr, "%s\n", message);
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "stadion: wrong ROM", message, nullptr);
     return false;

@@ -77,6 +77,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <utility>
 
 #include <imgui_impl_opengl3.h>
 #ifdef _WIN32
@@ -337,6 +338,9 @@ std::string CheckRom(const std::string& path) {
     if (h[0] != 0x80 || h[1] != 0x37) {
         return Tr("MSG_ROM_NOT_N64");
     }
+    if (Port::OtherStadiumOf(h.data(), h.size()) != Port::OtherStadium::None) {
+        return Tr("MSG_ROM_WRONG_STADIUM");
+    }
     if (memcmp(h.data() + 0x20, "POKEMON STADIUM", 15) != 0) {
         return Tr("MSG_ROM_NOT_STADIUM");
     }
@@ -355,6 +359,11 @@ std::string CheckRom(const std::string& path) {
         sResult = Port::CheckRomDumpFile(path, &sCheckedRomVersion);
     }
     return TrMessage(sResult);
+}
+
+Port::OtherStadium OtherStadiumFile(const std::string& path) {
+    const std::vector<uint8_t> h = ReadFile(path, 0x40);
+    return Port::OtherStadiumOf(h.data(), h.size());
 }
 
 std::string& State::Save() {
@@ -522,6 +531,7 @@ std::string* gPickTarget = nullptr;
 std::string gPickResult, gPickError;
 bool gPickDone = false;
 bool gPickStadiumSave = false;
+std::string* gPickedFile = nullptr; // where ApplyPick just stored a file, until the launcher has looked at it
 Port::StadiumSaveKind gPickSaveKind = Port::StadiumSaveKind::Any; // the save's game, when it is a Stadium save
 std::string gPickExportSource;
 
@@ -708,6 +718,7 @@ bool ApplyPick() {
             }
         } else {
             *gPickTarget = gPickResult;
+            gPickedFile = gPickTarget;
         }
     }
     gPickTarget = nullptr;
@@ -1401,6 +1412,8 @@ class LauncherWindow : public Ship::GuiWindow {
         if (mPromptStep != kPromptNone) {
             if (mPromptStep == kPromptJapanese) {
                 JapaneseTextPromptPanel();
+            } else if (mPromptStep == kPromptWrongStadium) {
+                WrongStadiumPanel();
             } else {
                 LanguagePromptPanel();
             }
@@ -1409,6 +1422,7 @@ class LauncherWindow : public Ship::GuiWindow {
         mChanged = ApplyPick();
         TexturePackPicked();
         ApplyFirstRunGraphics();
+        WrongStadiumPicked();
         // the language prompt opens as soon as a valid Stadium ROM is loaded (as in Diaulos), once per ROM path
         if (s.rom != mPromptCheckedRom) {
             mPromptCheckedRom = s.rom;
@@ -1504,7 +1518,7 @@ class LauncherWindow : public Ship::GuiWindow {
 
   private:
     // ---- the first-boot language prompt (language_prompt.h) ----
-    static constexpr int kPromptNone = 0, kPromptAsk = 1, kPromptAfter = 2, kPromptJapanese = 3;
+    static constexpr int kPromptNone = 0, kPromptAsk = 1, kPromptAfter = 2, kPromptJapanese = 3, kPromptWrongStadium = 4;
     int mPromptStep = kPromptNone;
     bool mPromptTestOpened = false;
     Port::LanguagePrompt mPrompt;
@@ -1530,6 +1544,76 @@ class LauncherWindow : public Ship::GuiWindow {
             return;
         }
         *mPlay = true;
+    }
+
+    // ---- another Japanese Stadium game picked where ポケモンスタジアム２ goes: what it is, and which one is needed ----
+    Port::OtherStadium mWrongStadium = Port::OtherStadium::None;
+    std::string* mWrongStadiumTarget = nullptr; // the ROM it was picked for
+
+    void WrongStadiumPicked() {
+        std::string* target = std::exchange(gPickedFile, nullptr);
+        if (target == nullptr || (target != &mState->rom && target != &mExtraPicks[(int)Port::ExtraRomKind::Japanese] &&
+                                  target != &mExtraPicks[(int)Port::ExtraRomKind::OriginalOrJapanese])) {
+            return;
+        }
+        mWrongStadium = OtherStadiumFile(*target);
+        if (mWrongStadium != Port::OtherStadium::None) {
+            mWrongStadiumTarget = target;
+            mPromptStep = kPromptWrongStadium;
+            mFocusReset = true;
+        }
+    }
+
+    void WrongStadiumPanel() {
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const float designH = Handheld() ? kHandheldH : kH;
+        const float x = 40, w = DesignW() - 80, top = 24;
+        dl->AddRectFilled(P(x - 16, top), P(x + w + 16, designH - 24), Hex(Theme::card), 10 * mScale);
+        dl->AddRect(P(x - 16, top), P(x + w + 16, designH - 24), Hex(Theme::cardBorder), 10 * mScale);
+        const bool first = mWrongStadium == Port::OtherStadium::Japanese0;
+        float y = top + 20;
+        Text(x, y, Tr("WRONG_STADIUM_TITLE"), gFonts.game, Theme::text, w); // (the title font has only Latin)
+        y += 36;
+        y += Paragraph(x, y, w, Tr(first ? "WRONG_STADIUM_0" : "WRONG_STADIUM_2"), gFonts.body) + 10;
+        y += Paragraph(x, y, w, Tr("WRONG_STADIUM_WHY"), gFonts.body) + 18;
+
+        // the three games, by their Japanese and their western names
+        const float jx = x + 14, wx = x + w * 0.36f, mx = x + w * 0.68f, rowH = 38;
+        Text(jx, y, Tr("WRONG_STADIUM_IN_JAPAN"), gFonts.small, Theme::dim, wx - jx - 10);
+        Text(wx, y, Tr("WRONG_STADIUM_ELSEWHERE"), gFonts.small, Theme::dim, mx - wx - 10);
+        y += 20;
+        const struct {
+            const char *japanese, *western;
+        } kGames[3] = { { "WRONG_STADIUM_NAME_0", "WRONG_STADIUM_UNRELEASED" },
+                        { "WRONG_STADIUM_NAME_1", "WRONG_STADIUM_WEST_1" },
+                        { "WRONG_STADIUM_NAME_2", "WRONG_STADIUM_WEST_2" } };
+        for (int i = 0; i < 3; i++) {
+            const bool needed = i == 1, picked = i == (first ? 0 : 2);
+            const uint32_t color = needed ? Theme::green : picked ? Theme::red : Theme::cardBorder;
+            dl->AddRect(P(x, y), P(x + w, y + rowH - 6), Hex(color), 6 * mScale);
+            Text(jx, y + 9, Tr(kGames[i].japanese), gFonts.body, Theme::text, wx - jx - 10);
+            Text(wx, y + 9, Tr(kGames[i].western), gFonts.body, i == 0 ? Theme::dim : Theme::text, mx - wx - 10);
+            if (needed || picked) {
+                Text(mx, y + 9, Tr(needed ? "WRONG_STADIUM_THIS_ONE" : "WRONG_STADIUM_YOURS"), gFonts.body, color,
+                     x + w - mx - 10);
+            }
+            y += rowH;
+        }
+        y += 12;
+        y += Paragraph(x, y, w, Tr("WRONG_STADIUM_NEEDED"), gFonts.body, Theme::green) + 8;
+        if (mWrongStadiumTarget == &mState->rom) { // (an extra ROM is asked for by its release)
+            Paragraph(x, y, w, Tr("WRONG_STADIUM_WESTERN"), gFonts.body);
+        }
+
+        const float bw = (w - 20) / 2, bh = 56, by = designH - 24 - 20 - bh;
+        const bool done = Button(Tr("DONE"), x, by, bw, bh, gFonts.body);
+        mDefaultFocus = (int)mNavItems.size();
+        const bool change = Button(Tr("CHANGE_ROM"), x + bw + 20, by, bw, bh, gFonts.body);
+        if (done || change) {
+            mPromptStep = kPromptNone;
+            mFocusReset = true;
+            if (change) Pick(mWrongStadiumTarget, false, FileKind::Rom);
+        }
     }
 
     // The Japanese ROM: its text with kanji in the port's font, or only in the kana of its own. In the launcher's
@@ -3510,8 +3594,13 @@ class LauncherWindow : public Ship::GuiWindow {
                  row.path.empty() ? Theme::dim : Theme::text);
             if (!row.path.empty()) {
                 const std::string name = ReleaseLabel(row.version);
+                // ポケモンスタジアム２ goes here, and the file is another Japanese Stadium game
+                const bool wrongStadium = Port::ExtraRomFits(row.kind, PORT_ROM_JP) &&
+                                          row.version == PORT_ROM_VERSION_COUNT &&
+                                          OtherStadiumFile(row.path) != Port::OtherStadium::None;
                 Text(sx, ry + 6,
                      row.fits                                  ? name
+                     : wrongStadium                            ? Tr("MSG_ROM_WRONG_STADIUM")
                      : row.version == PORT_ROM_VERSION_COUNT ? Tr("RESTORED_NOT_ACCEPTED")
                                                                : Tr("RESTORED_NOT_USED", { name }),
                      gFonts.small, row.fits ? Theme::green : Theme::red, x + w - 200 - sx);

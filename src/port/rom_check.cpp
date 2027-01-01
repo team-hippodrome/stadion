@@ -162,6 +162,15 @@ std::string KnownRomList() {
     return out;
 }
 
+OtherStadium OtherStadiumOf(const uint8_t* data, size_t size) {
+    if (size < 0x40) {
+        return OtherStadium::None;
+    }
+    return memcmp(data + 0x3B, "CPSJ", 4) == 0   ? OtherStadium::Japanese0
+           : memcmp(data + 0x3B, "NP3J", 4) == 0 ? OtherStadium::Japanese2
+                                                 : OtherStadium::None;
+}
+
 std::string CheckRomDump(const uint8_t* data, size_t size) {
     if (AnyRomAllowed()) {
         return "";
