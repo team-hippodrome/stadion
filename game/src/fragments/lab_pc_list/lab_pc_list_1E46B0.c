@@ -354,14 +354,14 @@ s32 LabPCList_CompareByPointer(void* arg0, void* arg1) {
 // at 0x02. Read through a host pointer the bytes are reversed and the list was sorted by the u16 first; the key is
 // built from the fields in the N64's order instead.
 static s32 LabPCList_SpeciesGroupKey(BattleMon* arg0) {
-    return (s32)(((u32)arg0->species.id << 24) | ((u32)arg0->species.unk_01 << 16) | arg0->hp);
+    return (s32)(((u32)arg0->species.id << 24) | ((u32)arg0->species.internalIndex << 16) | arg0->hp);
 }
 
 s32 LabPCList_CompareBySpeciesGroup(unk_func_8830867C_02C_0CC* arg0, unk_func_8830867C_02C_0CC* arg1) {
 #if defined(VERSION_JP)
     // PORT: the word at 0x04 (unk_04, statusCondition, type1, type2) as the N64 read it, big-endian
-    s32 var_v1 = (s32)Port_Swap32(*(u32*)&arg0->unk_00[0]->unk_08.unk_04) -
-                 (s32)Port_Swap32(*(u32*)&arg1->unk_00[0]->unk_08.unk_04);
+    s32 var_v1 = (s32)Port_Swap32(*(u32*)&arg0->unk_00[0]->unk_08.boxLevel) -
+                 (s32)Port_Swap32(*(u32*)&arg1->unk_00[0]->unk_08.boxLevel);
 #else
     s32 var_v1 =
         LabPCList_SpeciesGroupKey(&arg0->unk_00[0]->unk_08) - LabPCList_SpeciesGroupKey(&arg1->unk_00[0]->unk_08);

@@ -52,7 +52,7 @@ static void MakeMewtwo(BattleMon* mon) {
     s32 i;
 
     mon->species.id = MEWTWO;
-    mon->species.unk_01 = RGBY_MEWTWO;
+    mon->species.internalIndex = RGBY_MEWTWO;
     mon->type1 = gSpeciesData[MEWTWO - 1].type1;
     mon->type2 = gSpeciesData[MEWTWO - 1].type2;
     for (i = 0; i < 4; i++) {
@@ -67,7 +67,7 @@ static void SetLevel(BattleMon* mon, s32 level) {
     const s32 species = mon->species.id;
 
     mon->level = level;
-    mon->unk_04 = level; // the Game Boy record's second copy of it
+    mon->boxLevel = level; // the Game Boy record's second copy of it
     mon->exp = Pokemon_ExpForLevel(species, level);
     mon->maxHp = CalculateStatValue(1, species, mon->hpStatExp, level, mon->dvs);
     mon->attack = CalculateStatValue(2, species, mon->attackStatExp, level, mon->dvs);

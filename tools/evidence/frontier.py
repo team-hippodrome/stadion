@@ -29,13 +29,13 @@ import collections, json, os, re, subprocess, sys, shutil
 
 CLASSES = [
     ("hardware (64DD, Controller Pak, Rumble Pak)", r"Leo[A-Z]|LeoDrive|osPfs|osMotor|Rumble|ControllerPak"),
-    ("random", r"Random|D_843C4DA2"),
+    ("random", r"Random|sBattleRandomRoll"),
     ("rules mode (constant: dead code in the shipped game)", r"sBattleMechanicsSetting\[0\]"),
     ("battle state (moves, status, HP, flags)", r"sBattleUser|sBattleTarget|sActivePokemon|usedMove|moveCache|"
                                                r"runtime|->unk_1[45]\b|state\.|BattleMon"),
     ("session / save / mode", r"gSessionContext|gSave|D_800[0-9A-F]{5}|gGameMode|D_8007|D_800A|D_800B"),
     ("input", r"[Cc]ont|[Bb]utton|[Pp]ad|Input|stick|BTN_"),
-    ("AI decision", r"BattleAI|D_843C5564|D_843C60A[0-9A-F]"),
+    ("AI decision", r"BattleAI|sAi(Difficulty|OwnTeam|FoeTeam|OwnMon)"),
     ("battle scene / presentation state", r"sBattleScene|BattleScene|unk_00->|Camera|[Aa]nim"),
     ("menu or flow step (a switch on a selection or state)", r"^switch \("),
     ("result of a call (a confirmation, a load, a check)", r"^\(*!?\w+\(.*\)\s*(==|!=)?\s*\w*\)*$"),

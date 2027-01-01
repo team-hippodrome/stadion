@@ -26,10 +26,12 @@ header='''#include <assert.h>
 #include <stdio.h>
 #include "fragments/battle_engine/battle_engine.h"
 AIDifficultyConfig profile;
-AIDifficultyConfig* D_843C5564 = &profile;
+AIDifficultyConfig* sAiDifficulty = &profile;
+BattleAiTeamState* sAiOwnTeam;
+s32 PortRule_ComMayLeaveLock(BattleMonRuntime* mon) { return 0; }
 u8 BattleAI_HasExactlyOneUsableCandidate(BattleAiTeamState* a) { return 0; }
 u8 BattleAI_SelectBestSwitchCandidateIndex(BattleAiTeamState* a, BattleAiTeamState* b) { return 0; }
-s32 BattleAI_ScoreAttackOptionDoubles(BattleAiMonState* a, BattleAiMonState* b, BattleAiTeamState* c, u8* out, unk_func_8438220C* scores) { *out = 0; return 0; }
+s32 BattleAI_ScoreAttackOptionDoubles(BattleAiMonState* a, BattleAiMonState* b, BattleAiTeamState* c, u8* out, BattleAiCandidateScores* scores) { *out = 0; return 0; }
 s32 BattleAI_ScoreAttackOption(BattleAiMonState* a, BattleAiMonState* b, BattleAiTeamState* c, u8* out, s32* d, s32* e, s32* f, s32* g, s32* h) { *out = 0; return 0; }
 u8 BattleAI_ScoreCategorySetLowPP(BattleAiMonState* a, BattleAiMonState* b) { return 0; }
 s32 BattleAI_ScaleSignedRatio(s32 a, s32 b) { return 0; }
@@ -41,27 +43,27 @@ main='''
 int main(int argc, char** argv) {
     BattleAiMonState attacker = {0}, defender = {0};
     BattleAiTeamState team = {0}, opponent = {0};
-    unk_func_8438220C* scores = calloc(6, sizeof(*scores));
+    BattleAiCandidateScores* scores = calloc(6, sizeof(*scores));
     u8 choice = 0;
-    profile.unk_00 = 0x4000C0;
-    defender.unk_12.displayHp = 100;
-    attacker.unk_12.maxHp = 100;
-    team.unk_06 = 2;
+    profile.flags = 0x4000C0;
+    defender.runtime.displayHp = 100;
+    attacker.runtime.maxHp = 100;
+    team.totalPicked = 2;
     if (argc > 1) {
-        attacker.unk_12.displayHp = 100;
-        team.unk_14[0].unk_12.displayHp = 100;
+        attacker.runtime.displayHp = 100;
+        team.mons[0].runtime.displayHp = 100;
         for (int index = 0; index < 4; index++) {
-            scores[0].unk_B4 = index;
+            scores[0].bestMove = index;
             for (int damage = 250; damage <= 251; damage++) {
-                scores[0].unk_04[index].unk_0C = damage;
+                scores[0].moves[index].damageRatio = damage;
                 printf("%d %d %u\\n", index, damage, BattleAI_ScoreAttackVsSwitch(&attacker, &defender, &team, &opponent, &choice, scores));
             }
         }
     } else {
-        scores[0].unk_B4 = 167;
+        scores[0].bestMove = 167;
         assert(BattleAI_ScoreAttackVsSwitch(&attacker, &defender, &team, &opponent, &choice, scores) == 0xFF);
         for (int index = 0; index < 256; index++) {
-            scores[0].unk_B4 = index;
+            scores[0].bestMove = index;
             assert(BattleAI_ScoreAttackVsSwitch(&attacker, &defender, &team, &opponent, &choice, scores) == 0xFF);
         }
         puts("Fainted attacker: selected-move bytes 0..255 safely return forced-switch score");

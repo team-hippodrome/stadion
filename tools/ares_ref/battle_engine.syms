@@ -1,5 +1,5 @@
 # battle engine (fragment 51) symbols at their link addresses, from the decomp's build/pokestadium-us.map
-# (8d4b15dd); the ares driver names the caller of each forced random call with them (ARES_REF_XCHECK_SYMS)
+# (6a893bc6); the ares driver names the caller of each forced random call with them (ARES_REF_XCHECK_SYMS)
 84300020 Battle_StageGeoDispatchCallback
 84300058 Battle_StageLightAngleCallbackA
 843000c0 Battle_StageLightAngleCallbackB
@@ -2002,7 +2002,7 @@
 843791ac BattleAI_ScoreAllCandidateMovesRatioToMaxHp
 843791e4 BattleAI_ScoreAllCandidateMovesRatioToCurrentHp
 8437921c func_8437921C
-84379224 BattleAI_CalcStagedMovePower
+84379224 BattleAI_CalcStagedAccuracy
 843793e0 BattleAI_ApplyInverseWeightScale
 843794cc BattleAI_BuildMoveCandidateScores
 8437ac20 BattleAI_HasScoredMoveAtValue
@@ -2050,7 +2050,7 @@
 84382668 BattleAI_IsMoveExcludedForSpecies
 84382840 BattleAI_IsMoveIneffective
 84382acc BattleAI_SyncTeamStateFromRuntime
-843831a0 func_843831A0
+843831a0 BattleAI_ChooseBattleOrder
 8438363c BattleAI_RecordUsedMove
 84383b5c BattleAI_ChooseAction
 84384124 BattleAI_InitTrainerRecords
@@ -2107,9 +2107,9 @@
 8438a980 D_8438A980
 8438ac60 sBattleMechanicsSetting
 8438acb8 sStatStageMultipliers
-8438acd4 D_8438ACD4
+8438acd4 sAccuracyStageMultipliers
 8438acf0 sTypeEffects
-8438afb0 D_8438AFB0
+8438afb0 sAiWrongSwitchPredictions
 8438e778 sSide1PokemonThumbnailImage
 8438e77c sSide2PokemonThumbnailImage
 84390010 sActivePokemon
@@ -2181,7 +2181,7 @@
 843924e0 sBattleAnimResourceTablePointers
 843c4da4 sBattleMoveFailed
 843c4da5 sBattleCritFlag
-843c4da9 D_843C4DA9
+843c4da9 sMoveDealtDamage
 843c4daa D_843C4DAA
 843c4dc4 sBattleDamage
 843c4dec sTypeEffectiveness
@@ -2189,28 +2189,28 @@
 843c4e45 sStatCanBeChangedFurther
 843c5238 sBattleUser
 843c523c sBattleTarget
-843c5310 D_843C5310
-843c5550 D_843C5550
-843c5564 D_843C5564
+843c5310 sAiLearnsets
+843c5550 sAiLearnsetSpecies
+843c5564 sAiDifficulty
 843c5568 gBattleAI_ActivePokemon
 843c60a0 pad_D_843C60A0
-843c60a4 D_843C60A4
-843c60a8 D_843C60A8
-843c60ac D_843C60AC
-843c60b0 D_843C60B0
-843c60b4 D_843C60B4
-843c60b8 D_843C60B8
-843c60bc D_843C60BC
-843c60c0 D_843C60C0
-843c60e8 D_843C60E8
-843c60f0 D_843C60F0
-843c6138 D_843C6138
-843c613a D_843C613A
-843c613c D_843C613C
-843c613e D_843C613E
-843c6140 D_843C6140
-843c6142 D_843C6142
-843c6144 D_843C6144
-843c6148 D_843C6148
-843c6150 D_843C6150
-843c6154 D_843C6154
+843c60a4 sAiOwnTeam
+843c60a8 sAiFoeTeam
+843c60ac sAiOwnMon
+843c60b0 sAiFoeMon
+843c60b4 sAiOwnRuntime
+843c60b8 sAiFoeRuntime
+843c60bc sAiFoeSwitchPredicted
+843c60c0 sAiDecisions
+843c60e8 sAiDecisionIndex
+843c60f0 sAiConfig
+843c6138 sLastRandomMove
+843c613a sAiPredictedDamage
+843c613c sAiDamagePower
+843c613e sAiDamageAttack
+843c6140 sAiDamageDefense
+843c6142 sAiDamageLevel
+843c6144 sAiCritExpected
+843c6148 sAiMoveCache
+843c6150 sAiRandomLcg
+843c6154 sAiRandomLfsr

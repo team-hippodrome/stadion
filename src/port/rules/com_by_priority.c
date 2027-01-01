@@ -245,7 +245,7 @@ static u32 LevelUpAttacks(s32 species) {
     Battle_DmaLoadLevelUpLearnset(species, (uintptr_t) &learnset);
     for (k = 0; k < ARRAY_COUNT(kLevelUpAttacks); k++) {
         for (i = 0; i < 10; i++) {
-            if (learnset.unk_00[i] != 0 && learnset.unk_0A[i] == kLevelUpAttacks[k]) {
+            if (learnset.levels[i] != 0 && learnset.moves[i] == kLevelUpAttacks[k]) {
                 known |= 1 << k;
             }
         }
@@ -1032,7 +1032,7 @@ static void LookAround(void) {
     sCom.own->mon = own->state.runtime;
     if (sCom.own->hp_before != sCom.own->mon.displayHp) {
         sCom.own->damage_taken = sCom.own->hp_before - sCom.own->mon.displayHp;
-        if (sCom.own->mon.unk_5B != 0 && RULE_IS(CRIT_RECEIVED_CRIT_AI, YES_REMEMBERED_AT_HALF)) { // a critical hit
+        if (sCom.own->mon.critFlagTaken != 0 && RULE_IS(CRIT_RECEIVED_CRIT_AI, YES_REMEMBERED_AT_HALF)) { // a critical hit
             sCom.own->damage_taken /= 2;
         }
         sCom.own->hp_before = sCom.own->mon.displayHp;
@@ -1049,10 +1049,10 @@ static void LookAround(void) {
 
     for (i = 0; i < TEAM; i++) {
         if (i < 3) {
-            sCom.com.fighters[i].rest_turns = own->state.runtime.roster[i];
-            sCom.player.fighters[TEAM + i].rest_turns = foe->state.runtime.roster[3 + i];
+            sCom.com.fighters[i].rest_turns = own->state.runtime.restTurnsLeft[i];
+            sCom.player.fighters[TEAM + i].rest_turns = foe->state.runtime.restTurnsLeft[3 + i];
         }
-        sCom.player.fighters[i].rest_turns = foe->state.runtime.roster[i];
+        sCom.player.fighters[i].rest_turns = foe->state.runtime.restTurnsLeft[i];
     }
     if (sCom.switch_margin >= 0.5f) {
         sCom.switch_margin -= 0.05f;

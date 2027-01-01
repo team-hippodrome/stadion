@@ -25,7 +25,7 @@ void Text_InitStringTables(void) {
     sJpTextFile[0x1E][0x9E] = "たたかう";
     sJpTextFile[0x1E][0x9F] = "ポケモン";
     for (i = 0; i <= PORT_TYPE_INDEX_FAIRY; i++) {
-        sJpTextFile[0x26][i] = D_80071D88[i].type_name;
+        sJpTextFile[0x26][i] = gTypeDisplayInfo[i].type_name;
     }
     for (i = 0; i < 165; i++) {
         sJpTextFile[0xB][i] = gMoveDisplayInfo[i].comment; // descriptions

@@ -16,9 +16,9 @@ static s32 Matchup(s32 type, const BattleMonRuntime* target) {
     const TypeEffectivenessEntry* row;
     s32 total = 10;
 
-    for (row = (const TypeEffectivenessEntry*) PortRule_TypeChart(); row->unk_00 != 0xFF; row++) {
-        if (row->unk_00 == type && (row->unk_01 == target->types[0] || row->unk_01 == target->types[1])) {
-            total = total * row->unk_02 / 10;
+    for (row = (const TypeEffectivenessEntry*) PortRule_TypeChart(); row->attackType != 0xFF; row++) {
+        if (row->attackType == type && (row->defenseType == target->types[0] || row->defenseType == target->types[1])) {
+            total = total * row->multiplier / 10;
         }
     }
     return total;

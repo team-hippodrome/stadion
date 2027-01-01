@@ -4,7 +4,7 @@ This directory is the `src/`, `include/` and `lib/ultralib/` of the decompilatio
 [team-hippodrome/pokestadium](https://github.com/team-hippodrome/pokestadium), with the port's changes edited in
 place (marked `PORT` where they are port-only).
 
-Last synced with: `45fa94055cc685760bf69f63b398838b0f72e14f` (`master`, 2026-12-19)
+Last synced with: `e96f63ff74f9ae4d52e1ecdb8faea8baa99b1c1d` (`master`, 2026-12-25)
 
 `.clang-format` is the decomp's (clang-format 14.0.6); `README.md` is the decomp's own README.
 

@@ -23,7 +23,7 @@
 
 BinArchive* D_84211B30;
 void* D_84211B34;
-RentalRoster* D_84211B38;
+RentalRoster* sRentalRoster;
 #if !defined(VERSION_JP)
 char** sRentalSelectPokemonNames;
 char** sRentalSelectMoveNames;
@@ -32,7 +32,7 @@ char** sTeamEntryText;
 char** sRentalSelectDetailText;
 #endif
 RentalTeamTray D_84211B50;
-RentalCarouselState D_842168A0;
+RentalCarouselState sRentalCarousel;
 unk_D_84229EB0 D_84229EB0;
 unk_D_8423D3A8 D_8423D3A8;
 unk_D_8423D3D8 D_8423D3D8[4];
@@ -144,12 +144,12 @@ void TeamSelection_DrawColoredFrame(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 a
 }
 
 // PORT: file scope and drawing split from the step below; was a static of TeamSelection_DrawAnimatedGoldCorners
-static s16 D_84210D58 = 0;
+static s16 sGoldCornerPhase = 0;
 
 // PORT: the corners as they are now, without moving them on: for a second cursor beside an animated one, since all
 // cursors share the phase and it is stepped by drawing
 void TeamSelection_DrawGoldCorners(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    s16 sp56 = SINS(D_84210D58) * 2;
+    s16 sp56 = SINS(sGoldCornerPhase) * 2;
     UNUSED s32 pad[2];
 
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
@@ -166,7 +166,7 @@ void TeamSelection_DrawGoldCorners(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 
 void TeamSelection_DrawAnimatedGoldCorners(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     TeamSelection_DrawGoldCorners(arg0, arg1, arg2, arg3);
-    D_84210D58 += 0x2000;
+    sGoldCornerPhase += 0x2000;
 }
 
 void TeamSelection_DrawTexturedFrame(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7) {
@@ -604,7 +604,7 @@ void TeamSelection_RenderFrame(UNUSED s16 arg0, s16 arg1, s16 arg2) {
     }
 
     if (D_84210D44 & 2) {
-        Rental_CarouselDraw(&D_842168A0, temp_s0);
+        Rental_CarouselDraw(&sRentalCarousel, temp_s0);
     }
 
     if (D_84210D44 & 4) {
@@ -659,7 +659,7 @@ void TeamSelection_Update(UNUSED s16 arg0, UNUSED s32 arg1) {
     }
 
     if (D_84210D44 & 2) {
-        var_a1 |= Rental_CarouselTick(&D_842168A0);
+        var_a1 |= Rental_CarouselTick(&sRentalCarousel);
     }
 
     if (D_84210D44 & 4) {
@@ -685,7 +685,7 @@ void TeamSelection_Open(s16 arg0, s32 arg1, s16 arg2) {
         RegistrationManager_Begin(&D_84229EB0);
     } else {
         Rental_TeamTrayOpen(&D_84211B50, 0);
-        Rental_CarouselOpen(&D_842168A0, 0);
+        Rental_CarouselOpen(&sRentalCarousel, 0);
     }
     Controller_PollInputs();
     TeamSelection_Update(arg0, 0);
@@ -695,16 +695,17 @@ void TeamSelection_Open(s16 arg0, s32 arg1, s16 arg2) {
 void TeamSelection_RunInputLoop(s16 arg0, s16 arg1, s16 arg2) {
     s32 var_s0 = 1;
 
-    Input_SetRepeatController(&gControllers[D_842168A0.controllerIndex]);
+    Input_SetRepeatController(&gControllers[sRentalCarousel.controllerIndex]);
 
     while (var_s0 != 0) {
-        PortEnh_RentalNavBeforePoll(&D_842168A0); // PORT: better rental navigation (an enhancement, on by default)
+        PortEnh_RentalNavBeforePoll(&sRentalCarousel); // PORT: better rental navigation (an enhancement, on by default)
         Controller_PollInputs();
         // PORT: C-Left opens trainer memory while the list (3: the rentals or a box; 2: the registered teams) takes buttons
-        PortEnh_RentalNavFrame((arg0 == 4) ? (D_84229EB0.unk_00001 == 2) : (D_842168A0.state == RENTAL_CAROUSEL_INPUT));
+        PortEnh_RentalNavFrame((arg0 == 4) ? (D_84229EB0.unk_00001 == 2)
+                                           : (sRentalCarousel.state == RENTAL_CAROUSEL_INPUT));
         TeamSelection_Update(arg0, Input_GetRepeatedDPad() & 0xFFFF);
         if (arg0 != 4) {
-            PortEnh_LevelAdjustFrame(&D_842168A0); // PORT: level adjustment: the note for the highlighted Pokémon
+            PortEnh_LevelAdjustFrame(&sRentalCarousel); // PORT: level adjustment: the note for the highlighted Pokémon
         }
         TeamSelection_RenderFrame(arg0, arg1, arg2);
 
@@ -712,7 +713,7 @@ void TeamSelection_RunInputLoop(s16 arg0, s16 arg1, s16 arg2) {
             var_s0 = TeamSelection_RegisteredTeam_GetSelection(&D_84229EB0) == 0;
         } else {
             var_s0 = !Rental_TeamTrayIsIdle(&D_84211B50);
-            var_s0 |= !Rental_CarouselIsIdle(&D_842168A0);
+            var_s0 |= !Rental_CarouselIsIdle(&sRentalCarousel);
         }
     }
     PortEnh_RentalNavEnd(); // PORT: better rental navigation
@@ -758,8 +759,8 @@ void TeamSelection_InitializeSlot(unk_D_8423D3D8* arg0, s16 arg1) {
 #endif
 
     if (arg1 == 4) {
-        D_84210D44 |= TeamSelection_RegisteredTeam_Initialize(&D_84229EB0, &D_84211B50, &D_842168A0, &D_8423D3A8, 0,
-                                                              0x2C, 0x54, arg0->unk_02);
+        D_84210D44 |= TeamSelection_RegisteredTeam_Initialize(&D_84229EB0, &D_84211B50, &sRentalCarousel, &D_8423D3A8,
+                                                              0, 0x2C, 0x54, arg0->unk_02);
         return;
     }
 
@@ -772,10 +773,10 @@ void TeamSelection_InitializeSlot(unk_D_8423D3D8* arg0, s16 arg1) {
         var_v1 = 0;
     }
 
-    D_84210D44 |= Rental_InitTeamTray(&D_84211B50, &D_842168A0, &D_8423D3A8, NULL, 0, var_v1, TRAINER_NAME_STR(sp50),
-                                      0x40, 0x54, arg0->unk_02);
-    D_84210D44 |=
-        Rental_PrimeCarousel(&D_842168A0, &D_84211B50, &D_8423D3A8, 0, 0x68, 0xE4, arg0->unk_02, arg1, D_84211B38);
+    D_84210D44 |= Rental_InitTeamTray(&D_84211B50, &sRentalCarousel, &D_8423D3A8, NULL, 0, var_v1,
+                                      TRAINER_NAME_STR(sp50), 0x40, 0x54, arg0->unk_02);
+    D_84210D44 |= Rental_PrimeCarousel(&sRentalCarousel, &D_84211B50, &D_8423D3A8, 0, 0x68, 0xE4, arg0->unk_02, arg1,
+                                       sRentalRoster);
 }
 
 s32 Team_CommitSelectionToTrainer(unk_D_8423D3D8* arg0, s16 arg1) {
@@ -1078,11 +1079,11 @@ void RegisteredTeam_Register(void) {
 
         ptr = &D_84229EB0;
         D_84210D44 |=
-            TeamSelection_RegisteredTeam_Initialize(ptr, &D_84211B50, &D_842168A0, &D_8423D3A8, 3, 0x2C, 0xBC, 0);
-        D_84210D44 |= Rental_InitTeamTray(&D_84211B50, &D_842168A0, &D_8423D3A8, ptr, 1, var_s1, TRAINER_NAME_STR(sp74),
-                                          0x40, 0x54, 0);
+            TeamSelection_RegisteredTeam_Initialize(ptr, &D_84211B50, &sRentalCarousel, &D_8423D3A8, 3, 0x2C, 0xBC, 0);
+        D_84210D44 |= Rental_InitTeamTray(&D_84211B50, &sRentalCarousel, &D_8423D3A8, ptr, 1, var_s1,
+                                          TRAINER_NAME_STR(sp74), 0x40, 0x54, 0);
         D_84210D44 |=
-            Rental_PrimeCarousel(&D_842168A0, &D_84211B50, &D_8423D3A8, 1, 0x68, 0xE4, 0, temp_v0, D_84211B38);
+            Rental_PrimeCarousel(&sRentalCarousel, &D_84211B50, &D_8423D3A8, 1, 0x68, 0xE4, 0, temp_v0, sRentalRoster);
 
         TeamSelection_Open(temp_v0, 1, 0);
         TeamSelection_RunInputLoop(temp_v0, 1, 0);
@@ -1096,14 +1097,14 @@ void RegisteredTeam_Register(void) {
 }
 
 void RegisteredTeam_Browse(void) {
-    D_84210D44 |=
-        TeamSelection_RegisteredTeam_Initialize(&D_84229EB0, &D_84211B50, &D_842168A0, &D_8423D3A8, 1, 0x2C, 0x54, 0);
+    D_84210D44 |= TeamSelection_RegisteredTeam_Initialize(&D_84229EB0, &D_84211B50, &sRentalCarousel, &D_8423D3A8, 1,
+                                                          0x2C, 0x54, 0);
 
     RegistrationManager_Begin(&D_84229EB0);
     Controller_PollInputs();
     TeamSelection_Update(4, 0);
     TeamSelection_RenderFrame(4, 2, 0);
-    Input_SetRepeatController(&gControllers[D_842168A0.controllerIndex]);
+    Input_SetRepeatController(&gControllers[sRentalCarousel.controllerIndex]);
 
     do {
         Controller_PollInputs();
@@ -1113,14 +1114,14 @@ void RegisteredTeam_Browse(void) {
 }
 
 void RegisteredTeam_Delete(void) {
-    D_84210D44 |=
-        TeamSelection_RegisteredTeam_Initialize(&D_84229EB0, &D_84211B50, &D_842168A0, &D_8423D3A8, 2, 0x2C, 0x54, 0);
+    D_84210D44 |= TeamSelection_RegisteredTeam_Initialize(&D_84229EB0, &D_84211B50, &sRentalCarousel, &D_8423D3A8, 2,
+                                                          0x2C, 0x54, 0);
 
     RegistrationManager_Begin(&D_84229EB0);
     Controller_PollInputs();
     TeamSelection_Update(4, 0);
     TeamSelection_RenderFrame(4, 3, 0);
-    Input_SetRepeatController(&gControllers[D_842168A0.controllerIndex]);
+    Input_SetRepeatController(&gControllers[sRentalCarousel.controllerIndex]);
 
     do {
         Controller_PollInputs();
@@ -1226,16 +1227,16 @@ void Rental_LoadRosterForMode(void) {
     }
 
     if (var_a1 == 0) {
-        D_84211B38 = NULL;
+        sRentalRoster = NULL;
     } else {
         if (gSessionContext.inRound2 != 0) {
             var_a1 += 0x1F;
         }
-        D_84211B38 = Rental_LoadRosterFile(temp_a0, var_a1); // PORT: was BinArchive_GetFile
+        sRentalRoster = Rental_LoadRosterFile(temp_a0, var_a1); // PORT: was BinArchive_GetFile
         // PORT: the Missingno Rental gag (src/port/enhancements/gags.c)
-        D_84211B38 = PortEnh_MissingnoRentals(D_84211B38);
+        sRentalRoster = PortEnh_MissingnoRentals(sRentalRoster);
         // PORT: the Enter any Pokémon cheat (cheats_entry.c) fills the list up from Round 2's Prime Cup, the longest one
-        PortCheat_EntryRentalsLoad(D_84211B38, PortCheat_EntryAny() ? Rental_LoadRosterFile(temp_a0, 0x38) : NULL);
+        PortCheat_EntryRentalsLoad(sRentalRoster, PortCheat_EntryAny() ? Rental_LoadRosterFile(temp_a0, 0x38) : NULL);
     }
 }
 
