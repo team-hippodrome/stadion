@@ -12,7 +12,8 @@
 // The buffers then go to a small SDL3 audio stream of their own (the game's own sound goes through audio_out.cpp),
 // which works like audio_out.cpp's: playback starts once the queue holds its target (a game retrace plus the device's
 // request period), the playback ratio follows the fill level to absorb the difference between host frame pacing and
-// the N64 DAC rate, and a queue that runs dry is filled up again before playback resumes. (GitHub issue #217: the
+// the N64 DAC rate, and a queue that runs dry is filled up again before playback resumes, with a higher target for a
+// while (sound_queue.h). (GitHub issue #217: the
 // stream used to play whatever the tower had queued, and the tower's own pacing kept that to a few milliseconds, less
 // than the device takes at a time, so the device ran dry several times a second: crackling Game Boy sound.)
 //
@@ -22,6 +23,7 @@
 #include <SDL3/SDL.h>
 #include "web_audio.h" // (web build: an AudioWorklet instead of SDL's audio device)
 #include "sound_settings.h" // launcher > Sound: Game Boy volume, master, Sound off, background mute, Sound delay
+#include "sound_queue.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -37,7 +39,6 @@ constexpr double kDefaultQueueTarget = 0.045;
 #else
 constexpr double kDefaultQueueTarget = 0.070;
 #endif
-constexpr double kMaxQueueTarget = 0.120; // the most the target grows to after the queue ran dry (s)
 
 std::mutex gLock;
 SDL_AudioStream* gStream = nullptr;
@@ -50,7 +51,7 @@ uint64_t gVirtQueued = 0;
 uint64_t gVirtTick = 0;
 double gVirtFrac = 0;
 // output stream pacing (as audio_out.cpp)
-double gQueueTarget = kDefaultQueueTarget;
+Port::AdaptiveQueueTarget gQueueTarget;
 double gRatio = 1.0;
 double gRateIntegral = 0.0;
 double gQueueAvg = 0.0;  // smoothed fill level (s)
@@ -107,25 +108,27 @@ void OpenStream(int freq) {
         return;
     }
     SDL_AudioSpec spec = { SDL_AUDIO_S16, 2, freq };
-    gStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    gStream = Port::OpenSoundStream(spec);
     if (gStream == nullptr) {
         gEnabled = 0;
         return;
     }
     gStreamFreq = freq;
-    gQueueTarget = kDefaultQueueTarget;
-#if !defined(__EMSCRIPTEN__)
+    double target = kDefaultQueueTarget;
+#if defined(__ANDROID__)
+    target = Port::AndroidQueueTarget(gStream, kDefaultQueueTarget);
+#elif !defined(__EMSCRIPTEN__)
     // one game retrace plus the device's request period, with a floor for scheduling jitter (as audio_out.cpp)
     SDL_AudioSpec deviceSpec = {};
     int periodFrames = 0;
     if (SDL_GetAudioDeviceFormat(SDL_GetAudioStreamDevice(gStream), &deviceSpec, &periodFrames) &&
         deviceSpec.freq > 0 && periodFrames > 0) {
         const double period = static_cast<double>(periodFrames) / deviceSpec.freq;
-        gQueueTarget = std::clamp(1.0 / kViRate + period, 0.023, kDefaultQueueTarget);
+        target = std::clamp(1.0 / kViRate + period, 0.023, kDefaultQueueTarget);
     }
 #endif
-    gQueueTarget = Port::SoundQueueTarget(gQueueTarget); // launcher > Sound > Sound delay
-    if (Trace()) fprintf(stderr, "[gb-audio] %d Hz, queue target %.1f ms\n", freq, gQueueTarget * 1000);
+    gQueueTarget.Reset(Port::SoundQueueTarget(target)); // launcher > Sound > Sound delay
+    if (Trace()) fprintf(stderr, "[gb-audio] %d Hz, queue target %.1f ms\n", freq, gQueueTarget.Get() * 1000);
     gGain = -1.0f;
     gRatio = 1.0;
     gRateIntegral = 0.0;
@@ -140,7 +143,7 @@ void Output(const void* samples, uint32_t bytes) {
             return;
         }
     }
-    constexpr double kMaxQueue = 0.280, kKp = 0.16, kKi = 0.01, kSmoothing = 0.5; // (audio_out.cpp Output)
+    constexpr double kMaxQueue = 0.280, kSmoothing = 0.5; // (audio_out.cpp Output)
     const double bytesPerSecond = gStreamFreq * 4.0;
     int queued = SDL_GetAudioStreamQueued(gStream);
     // a queue that ran dry is filled up again before playback resumes (instead of a succession of short buffers);
@@ -153,9 +156,9 @@ void Output(const void* samples, uint32_t bytes) {
         if (drained) gRuns++;
         if (Trace()) fprintf(stderr, "[gb-audio] rebuffering (%s)\n", drained ? "empty queue" : "excess backlog");
         // ran dry without a long stall: the host's frames come too unevenly for the target, so keep more queued
-        if (drained && sinceLast < 0.1 && gQueueTarget < kMaxQueueTarget) {
-            gQueueTarget = std::min(gQueueTarget * 1.5, kMaxQueueTarget);
-            if (Trace()) fprintf(stderr, "[gb-audio] queue target raised to %.1f ms\n", gQueueTarget * 1000);
+        // until the sound has been fine for some time
+        if (drained && sinceLast < 0.1 && gQueueTarget.RanDry()) {
+            if (Trace()) fprintf(stderr, "[gb-audio] queue target raised to %.1f ms\n", gQueueTarget.Get() * 1000);
         }
         SDL_PauseAudioStreamDevice(gStream);
         SDL_ClearAudioStream(gStream);
@@ -167,11 +170,10 @@ void Output(const void* samples, uint32_t bytes) {
     }
     const double dt = std::min(sinceLast, 0.1);
     gLastOutNs = now;
+    gQueueTarget.Advance(dt);
     if (gPlaying) {
         gQueueAvg += (queued / bytesPerSecond - gQueueAvg) * std::min(1.0, dt / kSmoothing);
-        const double err = gQueueAvg - gQueueTarget; // s
-        gRateIntegral = std::clamp(gRateIntegral + err * kKi * dt, -0.03, 0.03);
-        gRatio = std::clamp(1.0 + gRateIntegral + std::clamp(err * kKp, -0.005, 0.005), 0.97, 1.03);
+        gRatio = Port::QueuePlaybackRatio(gQueueAvg, gQueueTarget.Get(), dt, gRateIntegral);
         SDL_SetAudioStreamFrequencyRatio(gStream, (float)gRatio);
     }
     const float gain = Port::SoundOutputGain(true);
@@ -180,9 +182,9 @@ void Output(const void* samples, uint32_t bytes) {
         gGain = gain;
     }
     SDL_PutAudioStreamData(gStream, samples, (int)bytes);
-    if (!gPlaying && SDL_GetAudioStreamQueued(gStream) >= gQueueTarget * bytesPerSecond) {
+    if (!gPlaying && SDL_GetAudioStreamQueued(gStream) >= gQueueTarget.Get() * bytesPerSecond) {
         gPlaying = true;
-        gQueueAvg = gQueueTarget;
+        gQueueAvg = gQueueTarget.Get();
         SDL_ResumeAudioStreamDevice(gStream);
     }
     if (Trace()) {
@@ -190,7 +192,7 @@ void Output(const void* samples, uint32_t bytes) {
         if (now - lastNs > 2000000000ull) {
             lastNs = now;
             fprintf(stderr, "[gb-audio] queued %.1f ms (avg %.1f, target %.1f) ratio %.4f, ran dry %llu times\n",
-                    queued * 1000.0 / bytesPerSecond, gQueueAvg * 1000.0, gQueueTarget * 1000.0, gRatio,
+                    queued * 1000.0 / bytesPerSecond, gQueueAvg * 1000.0, gQueueTarget.Get() * 1000.0, gRatio,
                     (unsigned long long)gRuns);
         }
     }

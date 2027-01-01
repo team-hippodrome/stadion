@@ -234,7 +234,8 @@ their original resolution with any pack. Older `.htc` packs cannot be used.
 - **Sound**: on or off. **In the background**: keep playing or mute while another
   window is in front.
 - **Sound delay**: short, normal or long. Long helps when the sound crackles on a slow
-  PC; it applies when the game starts.
+  PC or phone; it applies when the game starts. If the sound breaks up, Stadion keeps
+  more of it ready for a while and then goes back to the chosen delay.
 
 Stereo or mono is set in the game's own Options menu.
 
