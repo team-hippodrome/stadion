@@ -269,9 +269,12 @@ you start.
 
 On desktop, Stadion reads the linked save each time it starts, so progress you save in another
 emulator shows up without linking it again. Close Stadion before you play the Game Boy game
-elsewhere. If the save file changes while Stadion is running, the game shows its Transfer Pak
-error screen, as if the cartridge had been pulled out, and leaves the newer save as it is.
-Close Stadion and start it again to continue with the newer save.
+elsewhere. If another program changes the save file while Stadion is running, the game stops
+with a message and leaves the newer save as it is. Close Stadion and start it again to
+continue with the newer save. A Stadium Cup or Gym Leader Castle battle you were playing is
+suspended, as with the game's own save between battles: choose **Pokémon Stadium** on the main menu to
+resume it from the start of the battle. It takes the place of a battle you had suspended
+before. The castle's rival battle can't be suspended.
 
 ### Showdown replays
 

@@ -6,6 +6,7 @@
 #include "src/gfx_buffer.h"
 #include "src/memory.h"
 #include "src/stage_loader.h"
+#include "StadionPort.h"
 
 // Controller port (0-3) whose Transfer Pak failed; selects where the diagram's cable is plugged in.
 static s32 sErrorPort;
@@ -81,6 +82,12 @@ void TransferPakError_DrawMessagePanel(s32 message_id) {
     Font_BeginTranslucentTextRendering();
     Font_SetActive(2, 0);
     Font_SetLineHeight(0x10);
+    // PORT: another program changed the Game Boy save while the game was running: the port's own message
+    if (Port_GbSaveDisturbed(sErrorPort)) {
+        Font_Printf(0x52, 0x21, "%s", Port_TextPortString("PORT_GB_SAVE_CHANGED"));
+        Font_EndTexturedTextRendering();
+        return;
+    }
 #if defined(VERSION_JP)
     Font_Printf(0x52, 0x21, sTransferPakErrorText[message_id - 1]);
 #else

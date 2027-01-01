@@ -7490,6 +7490,10 @@
 #define Port_RelocateDataBlob Port_RelocateDataBlob_cp2j
 #define Port_ResolveCode Port_ResolveCode_cp2j
 #define Port_SubtitlesDraw Port_SubtitlesDraw_cp2j
+#define Port_SuspendBattleEnds Port_SuspendBattleEnds_cp2j
+#define Port_SuspendBattleStarts Port_SuspendBattleStarts_cp2j
+#define Port_SuspendForChangedSave Port_SuspendForChangedSave_cp2j
+#define Port_SuspendRunEnds Port_SuspendRunEnds_cp2j
 #define Port_VAddrOfLink Port_VAddrOfLink_cp2j
 #define Port_VAlloc Port_VAlloc_cp2j
 #define Port_VFree Port_VFree_cp2j

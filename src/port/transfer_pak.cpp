@@ -383,6 +383,11 @@ s32 osGbpakPower(OSPfs* pfs, s32 flag) {
     return Disturbed(*c) ? PFS_ERR_CONTRFAIL : 0;
 }
 
+extern "C" int Port_GbSaveDisturbed(int port) {
+    std::lock_guard<std::mutex> g(gLock);
+    return port >= 0 && port < 4 && gCarts[port].disturbed;
+}
+
 s32 osGbpakGetStatus(OSPfs* pfs, u8* status) {
     std::lock_guard<std::mutex> g(gLock);
     Cart* c = CartFor(pfs);
