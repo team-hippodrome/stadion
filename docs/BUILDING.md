@@ -79,7 +79,8 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 The app is `android/` (SDL's Java activity, from the SDL version libultraship fetches) around the game built from
 `CMakeLists.txt` as `libmain.so`, with the OpenGL ES 3 renderer. Config, logs and saves live in the app's folder,
 `/sdcard/Android/data/com.teamhippodrome.stadion/files`; files picked in the launcher (ROMs, saves) are copied into
-its `imported/` folder, since Android's file picker hands out content links rather than paths.
+its `imported/` folder, since Android's file picker hands out content links rather than paths. A Game Boy save's copy is kept the same as the
+picked file (`src/port/linked_save.h`).
 
 The version (Windows file version, AppImage, `Info.plist`) is the `project()` version in `CMakeLists.txt` unless
 `-DPORT_VERSION=<version>` says otherwise. `.github/workflows/build.yml` builds Android (arm64), Linux, macOS and Windows (x64, arm64).

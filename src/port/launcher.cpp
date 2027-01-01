@@ -18,6 +18,7 @@
 #include "texture_pack.h"
 #include "gb_cart_art.h"
 #include "launcher_reliability.h"
+#include "linked_save.h"
 #include "gb_jp_save.h"
 #include "language_prompt.h"
 #include "launcher_text.h"
@@ -534,6 +535,9 @@ bool gPickStadiumSave = false;
 std::string* gPickedFile = nullptr; // where ApplyPick just stored a file, until the launcher has looked at it
 Port::StadiumSaveKind gPickSaveKind = Port::StadiumSaveKind::Any; // the save's game, when it is a Stadium save
 std::string gPickExportSource;
+bool gPickGbSave = false;   // the file is a Game Boy save, for the cartridge gPickGbRom
+std::string gPickGbRom;
+bool gPickNoAccess = false; // (Android) the save stays a copy
 
 #if defined(__ANDROID__)
 // Android's file picker returns content:// URIs, which the game's file functions cannot open: copy the picked file into
@@ -614,6 +618,10 @@ std::string ImportPicked(const std::string& uri, std::string& error) {
         error = Tr("IMPORT_INCOMPLETE");
         return "";
     }
+    if (gPickGbSave) { // the copy follows the picked file from now on
+        std::string unused;
+        gPickNoAccess = !Port::KeepAccess(uri) || !Port::LinkSave(destination, uri, unused);
+    }
     return dst;
 }
 #endif
@@ -675,6 +683,8 @@ void Pick(std::string* target, bool save, FileKind kind, const std::string& sugg
         gPickError.clear();
         gPickStadiumSave = stadiumSave;
         gPickSaveKind = saveKind;
+        gPickGbSave = kind == FileKind::GbSave;
+        gPickNoAccess = false;
     }
     const SDL_DialogFileFilter* filters = FileFilter(kind);
     const int nfilters = 2;
@@ -688,6 +698,40 @@ void Pick(std::string* target, bool save, FileKind kind, const std::string& sugg
         std::string dir = start.empty() ? "" : fs::u8path(start).parent_path().string();
         SDL_ShowOpenFileDialog(PickCallback, nullptr, MainWindow(), filters, nfilters, dir.empty() ? nullptr : dir.c_str(),
                                false);
+    }
+}
+
+// A Game Boy save was picked where a copy of the same game was linked that Stadion had changed, and which those changes
+// never left (Android, before copies were kept the same as the picked file): which one does the player want?
+void AskForOwnChanges(const std::string& before, const std::string& picked) {
+    if (before.empty() || before == picked || Port::LinkedSaveOriginal(fs::u8path(picked)).empty() ||
+        !Port::CopyHasOwnChanges(fs::u8path(before))) {
+        return;
+    }
+    const std::vector<uint8_t> own = ReadFile(before), file = ReadFile(picked);
+    const CartInfo a = InspectCart(gPickGbRom, before), b = InspectCart(gPickGbRom, picked);
+    if (own == file || own.size() != file.size() || a.trainer.empty() || a.trainer != b.trainer || a.trainerId != b.trainerId) {
+        return;
+    }
+    const std::string title = Tr("LINK_TITLE"), text = Tr("LINK_OWN_CHANGES"), useFile = Tr("LINK_USE_FILE"),
+                      useCopy = Tr("LINK_USE_COPY");
+    const SDL_MessageBoxButtonData buttons[] = { { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, useFile.c_str() },
+                                                 { 0, 1, useCopy.c_str() } };
+    SDL_MessageBoxData box{};
+    box.flags = SDL_MESSAGEBOX_WARNING;
+    box.window = MainWindow();
+    box.title = title.c_str();
+    box.message = text.c_str();
+    box.numbuttons = 2;
+    box.buttons = buttons;
+    int selected = 0;
+    if (SDL_ShowMessageBox(&box, &selected) && selected == 1) {
+        std::string error; // the picked state goes to the new copy's .backups
+        if (Port::WriteProtectedSave(fs::u8path(picked), own.data(), own.size(), error)) {
+            Port::SyncLinkedSave(fs::u8path(picked));
+        } else {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title.c_str(), TrMessage(error).c_str(), MainWindow());
+        }
     }
 }
 
@@ -717,6 +761,10 @@ bool ApplyPick() {
                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Tr("IMPORT_SAVE_FAILED").c_str(), TrMessage(error).c_str(), MainWindow());
             }
         } else {
+            if (gPickGbSave) AskForOwnChanges(*gPickTarget, gPickResult);
+            if (gPickNoAccess) {
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, Tr("LINK_TITLE").c_str(), Tr("LINK_NO_ACCESS").c_str(), MainWindow());
+            }
             *gPickTarget = gPickResult;
             gPickedFile = gPickTarget;
         }
@@ -797,6 +845,7 @@ void OpenSaveEditor(const State& s, int gbSlot = -1) {
     for (int i = 0; i < 4; i++) {
         const GbSlot& g = s.gb[i];
         const bool shown = (g.enabled && !g.rom.empty()) || i == gbSlot;
+        if (shown) Port::SyncLinkedSave(fs::u8path(GbSave(g)));
         gbs.push_back({ "Player " + std::to_string(i + 1), shown ? GbSave(g) : "", g.rom });
     }
     std::string error;
@@ -1392,6 +1441,27 @@ class LauncherWindow : public Ship::GuiWindow {
     }
     // A new configuration starts with the Recommended settings of this machine (Engine.cpp marks it): set them the
     // first time the launcher is up, when the renderer can say which graphics chip it has.
+#if defined(__ANDROID__)
+    // Once: saves picked before the launcher kept the access to the picked file are copies that nothing updates, and only
+    // picking the file again can change that.
+    void OldCopiesNotice() {
+        if (CVarGetInteger("gLauncher.OldCopiesNotice", 0) != 0) return;
+        CVarSetInteger("gLauncher.OldCopiesNotice", 1);
+        CVarSave();
+        const auto imported = fs::u8path(Ship::Context::GetPathRelativeToAppDirectory("imported"));
+        for (const GbSlot& g : mState->gb) {
+            const auto save = fs::u8path(g.save);
+            std::error_code ec;
+            if (!g.rom.empty() && !g.save.empty() && save.parent_path().parent_path() == imported && fs::exists(save, ec) &&
+                Port::LinkedSaveOriginal(save).empty()) {
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, Tr("LINK_TITLE").c_str(),
+                                         Tr("LINK_OLD_COPIES").c_str(), MainWindow());
+                return;
+            }
+        }
+    }
+#endif
+
     void ApplyFirstRunGraphics() {
         if (CVarGetInteger("gPort.Graphics.TunePending", 0) == 0) return;
         CVarClear("gPort.Graphics.TunePending");
@@ -1420,6 +1490,9 @@ class LauncherWindow : public Ship::GuiWindow {
             return;
         }
         mChanged = ApplyPick();
+#if defined(__ANDROID__)
+        OldCopiesNotice();
+#endif
         TexturePackPicked();
         ApplyFirstRunGraphics();
         WrongStadiumPicked();
@@ -2397,6 +2470,7 @@ class LauncherWindow : public Ship::GuiWindow {
         Text(x + saveX, y + 300, Shortened(FileName(save), w - 80 - saveX, gFonts.small), gFonts.small);
         if (Button(Tr("CHANGE"), x + w - 76, y + 294, 66, 26)) {
             if (g.save.empty()) g.save = save;
+            gPickGbRom = g.rom;
             Pick(&g.save, false, FileKind::GbSave, save);
         }
 

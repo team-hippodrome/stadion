@@ -17,6 +17,7 @@ class ReliabilityTests(unittest.TestCase):
         cls.build = tempfile.TemporaryDirectory()
         source = Path(cls.build.name) / 'driver.cpp'
         source.write_text(r"""#include "launcher_reliability.h"
+#include "linked_save.h"
 #include <iostream>
 #include <fstream>
 #include <thread>
@@ -29,6 +30,17 @@ int main(int argc, char** argv) {
         bool ok = Port::WriteProtectedSave(file, data.data(), data.size(), error);
         if (ok && mode == "twice") { data[0] = 42; ok = Port::WriteProtectedSave(file, data.data(), data.size(), error); }
         if (!ok) { std::cerr << error; return 1; } return 0;
+    }
+    if (mode == "link") { bool ok = Port::LinkSave(file, directory, error); std::cerr << error; return ok ? 0 : 1; }
+    if (mode == "sync") { std::cout << int(Port::SyncLinkedSave(file)) << Port::LinkedSaveChanged(file) << Port::CopyHasOwnChanges(file); return 0; }
+    if (mode == "linkwatch") { // the original is another program's, then the game's own, then another program's again
+        auto wait = [&](Port::SaveFileWatch& w) { bool c = false; for (int i = 0; i < 16; i++) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(260)); c = w.Changed(); } return c; };
+        Port::SaveFileWatch w; w.Start(file); std::cout << wait(w);
+        std::vector<uint8_t> own(32768, 9); Port::WriteProtectedSave(file, own.data(), own.size(), error);
+        w.Wrote(own.data(), own.size()); Port::SyncLinkedSave(file); std::cout << wait(w) << w.ChangedNow();
+        std::ofstream(home, std::ios::binary) << std::string(32768, char(5)); std::cout << wait(w) << w.ChangedNow();
+        return 0;
     }
     if (mode == "redact") { std::string text((std::istreambuf_iterator<char>(std::cin)), {}); std::cout << Port::RedactDiagnosticLog(text); return 0; }
     if (mode == "export" || mode == "diagnostics") {
@@ -63,7 +75,7 @@ int main(int argc, char** argv) {
         cls.exe = Path(cls.build.name) / ('driver.exe' if os.name == 'nt' else 'driver')
         subprocess.run([compiler, '-std=c++17', '-pthread', *(['-static'] if os.name == 'nt' else []), '-I' + str(ROOT / 'src/port'), str(source),
                         str(ROOT / 'src/port/launcher_files.cpp'), str(ROOT / 'src/port/launcher_reliability.cpp'),
-                        str(ROOT / 'src/port/gb_jp_save.cpp'),
+                        str(ROOT / 'src/port/gb_jp_save.cpp'), str(ROOT / 'src/port/linked_save.cpp'),
                         '-o', str(cls.exe)], check=True, capture_output=True)
         cls.fixture = (ROOT / 'tools/save_editor/fixtures/first_save.flash').read_bytes()
 
@@ -163,6 +175,36 @@ int main(int argc, char** argv) {
             home = Path(tmp)
             result = self.invoke('watch', home/'red.sav', home)
             self.assertEqual(result.stdout, '001 3276800000' + '00' + '11 01', result.stderr)
+
+    def test_linked_save_follows_the_chosen_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp); copy = home/'copy.sav'; file = home/'chosen.sav'; base = Path(str(copy)+'.base')
+            full = lambda value: bytes([value])*32768
+            sync = lambda: self.invoke('sync', copy, file).stdout # state, changed by another program, own changes
+            copy.write_bytes(full(1)); self.assertEqual(sync(), '000')                 # not linked
+            file.write_bytes(full(1)); self.assertEqual(self.invoke('link', copy, file).returncode, 0)
+            self.assertEqual(sync(), '100')
+            file.write_bytes(full(2)); self.assertEqual(sync(), '100')                 # the emulator saved
+            self.assertEqual(copy.read_bytes(), full(2))
+            copy.write_bytes(full(3)); self.assertEqual(sync(), '100')                 # Stadion saved
+            self.assertEqual(file.read_bytes(), full(3))
+            copy.write_bytes(full(4)); file.write_bytes(full(4)[:100]+full(3)[100:])   # ... and was stopped halfway
+            self.assertEqual(sync(), '100'); self.assertEqual(file.read_bytes(), full(4))
+            copy.write_bytes(full(5)); file.write_bytes(full(6)); self.assertEqual(sync(), '200') # both changed
+            self.assertEqual((copy.read_bytes(), file.read_bytes()), (full(6), full(6)))
+            self.assertIn(full(5), [p.read_bytes() for p in Path(str(copy)+'.backups').glob('*.bak')])
+            file.write_bytes(b''); self.assertEqual(sync(), '310')                     # caught while being written
+            file.unlink(); copy.write_bytes(full(7)); self.assertEqual(sync(), '301')  # gone: the copy is played
+            file.write_bytes(full(6)); self.assertEqual(sync(), '100')                 # back, with the changes made since
+            self.assertEqual((file.read_bytes(), base.read_bytes()), (full(7), full(7)))
+
+    def test_watch_looks_at_the_chosen_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp); copy = home/'copy.sav'; file = home/'chosen.sav'
+            copy.write_bytes(bytes(32768)); file.write_bytes(bytes(32768)); self.invoke('link', copy, file)
+            result = self.invoke('linkwatch', copy, file)
+            self.assertEqual(result.stdout, '00011', result.stderr)
+            self.assertEqual(file.read_bytes(), bytes([5])*32768)
 
     def test_rotates_five_previous_sessions_and_handles_new_saves(self):
         with tempfile.TemporaryDirectory() as tmp:

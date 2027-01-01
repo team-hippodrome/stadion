@@ -1,6 +1,7 @@
 #include "launcher_reliability.h"
 #include "launcher_files.h"
 #include "file_io.h"
+#include "linked_save.h"
 #include "gb_jp_save.h"
 #include <algorithm>
 #include <atomic>
@@ -99,6 +100,7 @@ LauncherCheck CheckLauncherFiles(const fs::path& directory, const std::string& s
     };
     checkSave(save, "Stadium save: ", true, 0x20000);
     std::vector<fs::path> selected;
+    std::set<std::string> links;
     if (!save.empty()) selected.push_back(fs::absolute(fs::u8path(save)).lexically_normal());
     for (size_t i = 0; i < slots.size(); i++) {
         const auto& slot = slots[i]; if (!slot.enabled) continue;
@@ -118,8 +120,20 @@ LauncherCheck CheckLauncherFiles(const fs::path& directory, const std::string& s
         static const size_t sizes[] = {0, 0x800, 0x2000, 0x8000, 0x20000, 0x10000};
         const size_t size = rom[0x149] < 6 ? sizes[rom[0x149]] : 0;
         if (size == 0) { result.errors.push_back(label + "Cartridge has no supported battery RAM."); continue; }
+        const auto link = slot.save.empty() ? "" : LinkedSaveOriginal(fs::u8path(slot.save));
+        if (!link.empty()) {
+            const auto state = SyncLinkedSave(fs::u8path(slot.save));
+            if (state == LinkedSaveState::Unreadable)
+                result.warnings.push_back(label + "The save file you chose can't be read, so Stadion uses its own copy. Choose the save again if the file was moved.");
+            else if (state == LinkedSaveState::Unwritable)
+                result.warnings.push_back(label + "Stadion can't write to the save file you chose. Changes made in Stadion are only in its own copy.");
+            else if (state == LinkedSaveState::Conflict)
+                result.warnings.push_back(label + "The save file you chose was changed while Stadion's copy had changes that were not written to it yet. The file is used; the copy is kept in: " + slot.save + ".backups");
+        }
         checkSave(slot.save, label, false, size, japanese);
         if (!slot.save.empty()) {
+            const bool chosenTwice = !link.empty() && !links.insert(link).second;
+            if (chosenTwice) result.errors.push_back(label + "Two active cartridges share the same save file. Choose separate saves.");
             const auto battery = fs::absolute(fs::u8path(slot.save)).lexically_normal();
             for (const auto& other : selected) {
                 std::error_code sameError;
@@ -257,7 +271,8 @@ bool SaveFileWatch::Stamp(fs::file_time_type& fileTime, uintmax_t& fileSize) con
 const std::vector<uint8_t>& SaveFileWatch::Start(const fs::path& source) {
     std::error_code ec;
     path = fs::absolute(source, ec);
-    suspect = changed = false;
+    suspect = changed = originalSuspect = false;
+    linked = !LinkedSaveOriginal(path).empty();
     exists = Stamp(time, size); // before reading: a write in between shows up as a change
     if (!Read(path, known, kWatchLimit)) known.clear();
     lastLook = std::chrono::steady_clock::now();
@@ -275,10 +290,26 @@ bool SaveFileWatch::Changed() {
     const auto now = std::chrono::steady_clock::now();
     if (now - lastLook < std::chrono::milliseconds(250)) return false;
     lastLook = now;
-    return Look(false);
+    return Look(false) || (linked && LookAtOriginal());
 }
 
-bool SaveFileWatch::ChangedNow() { return changed || Look(true); }
+bool SaveFileWatch::LookAtOriginal() {
+    if (originalLook.valid()) {
+        if (originalLook.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return false;
+        const bool differs = originalLook.get();
+        changed = differs && originalSuspect;
+        originalSuspect = differs;
+    } else if (lastLook - lastOriginalLook >= std::chrono::seconds(1)) {
+        lastOriginalLook = lastLook;
+        originalLook = std::async(std::launch::async, [copy = path] { return LinkedSaveChanged(copy); });
+    }
+    return changed;
+}
+
+bool SaveFileWatch::ChangedNow() {
+    if (!changed && linked) changed = LinkedSaveChanged(path);
+    return changed || Look(true);
+}
 
 bool SaveFileWatch::Look(bool now) {
     fs::file_time_type newTime;
