@@ -21,12 +21,18 @@
 // The game reaches the cartridge through osGbpakReadWrite with Game Boy bus addresses: 0x0000-0x7FFF read ROM through
 // the cartridge's mapper and write mapper registers, 0xA000-0xBFFF read/write the battery RAM. The mapper (MBC1, MBC3
 // or MBC5, from the header) is emulated here.
+//
+// The save file is read once, when the game starts. If another program (a Game Boy emulator) changes it after that, the
+// cartridge in memory is no longer the one on disk: every call fails from then on, like with a Transfer Pak that was
+// pulled out, so the game shows its own Transfer Pak error screen, and the newer file is never written over. The screen
+// has no way back, as on the console; the next start reads the new file.
 #include <ultra64.h>
 #include <port_compat.h>
 #include <PR/os_gbpak.h>
 
 #include "port_platform.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -42,6 +48,8 @@ struct Cart {
     std::vector<uint8_t> rom;
     std::vector<uint8_t> ram;
     std::string savePath;
+    Port::SaveFileWatch watch;
+    bool disturbed = false; // another program changed the save file
     int mbc = 0; // 0 none, 1 MBC1, 3 MBC3, 5 MBC5
     bool ramEnabled = false;
     uint32_t romBank = 1;
@@ -188,9 +196,10 @@ void LoadCarts() {
             size_t dot = c.savePath.find_last_of('.');
             c.savePath = (dot == std::string::npos ? c.savePath : c.savePath.substr(0, dot)) + ".sav";
         }
-        if (FILE* s = Port::OpenFileUtf8(c.savePath.c_str(), "rb")) {
-            size_t n = fread(c.ram.data(), 1, c.ram.size(), s);
-            fclose(s);
+        const std::vector<uint8_t>& saved = c.watch.Start(std::filesystem::u8path(c.savePath));
+        if (!saved.empty()) {
+            const size_t n = std::min(saved.size(), c.ram.size());
+            memcpy(c.ram.data(), saved.data(), n);
             fprintf(stderr, "[gbpak] controller %d: save %s (%zu bytes)\n", ch + 1, c.savePath.c_str(), n);
         } else {
             fprintf(stderr, "[gbpak] controller %d: no save file %s (empty battery RAM)\n", ch + 1, c.savePath.c_str());
@@ -219,13 +228,23 @@ void LoadCarts() {
     }
 }
 
+bool Disturbed(Cart& c, bool now = false) {
+    if (!c.disturbed && (now ? c.watch.ChangedNow() : c.watch.Changed())) {
+        c.disturbed = true;
+        fprintf(stderr, "[gbpak] controller %d: another program changed the save file while the game was running; it is "
+                        "left as it is and the cartridge reports an error until the next start\n", (int)(&c - gCarts) + 1);
+    }
+    return c.disturbed;
+}
+
 void FlushSave(Cart& c) {
-    if (!c.ramDirty || c.savePath.empty()) {
+    if (!c.ramDirty || c.savePath.empty() || Disturbed(c, true)) {
         return;
     }
     std::string error;
     if (Port::WriteProtectedSave(std::filesystem::u8path(c.savePath), c.ram.data(), c.ram.size(), error)) {
         c.ramDirty = false;
+        c.watch.Wrote(c.ram.data(), c.ram.size());
         Port_SaveWritten();
     } else {
         Port::ReportSaveFailure(error);
@@ -361,7 +380,7 @@ s32 osGbpakPower(OSPfs* pfs, s32 flag) {
     if (!c->power) {
         FlushSave(*c);
     }
-    return 0;
+    return Disturbed(*c) ? PFS_ERR_CONTRFAIL : 0;
 }
 
 s32 osGbpakGetStatus(OSPfs* pfs, u8* status) {
@@ -370,6 +389,10 @@ s32 osGbpakGetStatus(OSPfs* pfs, u8* status) {
     if (c == nullptr) {
         *status = 0;
         return PFS_ERR_NOPACK;
+    }
+    if (Disturbed(*c)) {
+        *status = 0;
+        return PFS_ERR_CONTRFAIL;
     }
     *status = OS_GBPAK_GBCART_ON | OS_GBPAK_RSTB_STATUS | (c->power ? OS_GBPAK_POWER : 0);
     return 0;
@@ -380,6 +403,9 @@ s32 osGbpakReadWrite(OSPfs* pfs, u16 flag, u16 address, u8* buffer, u16 size) {
     Cart* c = CartFor(pfs);
     if (c == nullptr) {
         return PFS_ERR_NOPACK;
+    }
+    if (Disturbed(*c)) {
+        return PFS_ERR_CONTRFAIL;
     }
     const bool raw = gRawPfs[pfs->channel] == pfs;
     for (u32 i = 0; i < size; i++) {
@@ -399,7 +425,7 @@ s32 osGbpakReadWrite(OSPfs* pfs, u16 flag, u16 address, u8* buffer, u16 size) {
     if (flag != OS_READ) {
         FlushSave(*c);
     }
-    return 0;
+    return c->disturbed ? PFS_ERR_CONTRFAIL : 0;
 }
 
 s32 osGbpakReadId(OSPfs* pfs, OSGbpakId* id, u8* status) {
@@ -408,6 +434,10 @@ s32 osGbpakReadId(OSPfs* pfs, OSGbpakId* id, u8* status) {
     if (c == nullptr) {
         *status = 0;
         return PFS_ERR_NOPACK;
+    }
+    if (Disturbed(*c)) {
+        *status = 0;
+        return PFS_ERR_CONTRFAIL;
     }
     c->power = true; // libultra powers the cartridge on to read the header
     *status = OS_GBPAK_GBCART_ON | OS_GBPAK_RSTB_STATUS | OS_GBPAK_POWER;
@@ -436,6 +466,10 @@ s32 osGbpakCheckConnector(OSPfs* pfs, u8* status) {
     if (c == nullptr) {
         *status = 0;
         return PFS_ERR_NOPACK;
+    }
+    if (Disturbed(*c)) {
+        *status = 0;
+        return PFS_ERR_CONTRFAIL;
     }
     c->power = true; // libultra powers the cartridge on to read and compare the header through the connector
     *status = OS_GBPAK_GBCART_ON | OS_GBPAK_RSTB_STATUS | OS_GBPAK_POWER;

@@ -267,6 +267,12 @@ Tower runs compatible cartridges through the built-in Game Boy core. Use a separ
 save file for each player. **Check setup** reports file and save-size problems before
 you start.
 
+On desktop, Stadion reads the linked save each time it starts, so progress you save in another
+emulator shows up without linking it again. Close Stadion before you play the Game Boy game
+elsewhere. If the save file changes while Stadion is running, the game shows its Transfer Pak
+error screen, as if the cartridge had been pulled out, and leaves the newer save as it is.
+Close Stadion and start it again to continue with the newer save.
+
 ### Showdown replays
 
 **REPLAYS** on the main menu, beside Gallery and Options, plays Gen 1 battles from Pokémon Showdown as Stadium battles.
