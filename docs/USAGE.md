@@ -276,6 +276,11 @@ suspended, as with the game's own save between battles: choose **Pokémon Stadiu
 resume it from the start of the battle. It takes the place of a battle you had suspended
 before. The castle's rival battle can't be suspended.
 
+On Android, **Change** under a player's save keeps access to the file you pick. Stadion reads it
+at each start and writes trades and moved Pokémon back to it, through a copy in the app's own
+files. Saves linked with a version before this was added are plain copies: pick them again once.
+If the file is moved, or your storage app gives no lasting access, Stadion says so and uses its copy.
+
 ### Showdown replays
 
 **REPLAYS** on the main menu, beside Gallery and Options, plays Gen 1 battles from Pokémon Showdown as Stadium battles.

@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include <future>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,8 @@ LauncherCheck CheckLauncherFiles(const std::filesystem::path& directory, const s
 bool WriteProtectedSave(const std::filesystem::path& path, const uint8_t* data, size_t size, std::string& error);
 // Watches a save file the game holds in memory: has another program changed it since the game read or wrote it?
 // A file that is missing, or that holds the same bytes again (a sync tool), has not changed. Once it has, it stays so.
+// For the copy of a file elsewhere (linked_save.h) it watches that file too, once per second from another thread, as
+// Android may take a while to open it.
 class SaveFileWatch {
 public:
     // Reads the file and returns what it holds (nothing when there is no file yet).
@@ -31,13 +34,16 @@ public:
 
 private:
     bool Look(bool now);
+    bool LookAtOriginal();
     bool Stamp(std::filesystem::file_time_type& time, uintmax_t& size) const;
     std::filesystem::path path;
     std::vector<uint8_t> known;
     bool exists = false, suspect = false, changed = false;
     std::filesystem::file_time_type time{};
     uintmax_t size = 0;
-    std::chrono::steady_clock::time_point lastLook{};
+    std::chrono::steady_clock::time_point lastLook{}, lastOriginalLook{};
+    bool linked = false, originalSuspect = false;
+    std::future<bool> originalLook;
 };
 bool ExportStadiumSave(const std::filesystem::path& source, const std::filesystem::path& directory,
                         std::string& exported, std::string& error);

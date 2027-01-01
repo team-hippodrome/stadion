@@ -1,5 +1,6 @@
 #include "file_io.h"
 #include "launcher_reliability.h"
+#include "linked_save.h"
 #include "launcher_files.h"
 #include "gb_jp_save.h"
 #include "rom_version.h"
@@ -196,6 +197,7 @@ void LoadCarts() {
             size_t dot = c.savePath.find_last_of('.');
             c.savePath = (dot == std::string::npos ? c.savePath : c.savePath.substr(0, dot)) + ".sav";
         }
+        Port::SyncLinkedSave(std::filesystem::u8path(c.savePath)); // (Android: the file the player chose)
         const std::vector<uint8_t>& saved = c.watch.Start(std::filesystem::u8path(c.savePath));
         if (!saved.empty()) {
             const size_t n = std::min(saved.size(), c.ram.size());
@@ -245,6 +247,9 @@ void FlushSave(Cart& c) {
     if (Port::WriteProtectedSave(std::filesystem::u8path(c.savePath), c.ram.data(), c.ram.size(), error)) {
         c.ramDirty = false;
         c.watch.Wrote(c.ram.data(), c.ram.size());
+        if (Port::SyncLinkedSave(std::filesystem::u8path(c.savePath)) == Port::LinkedSaveState::Unwritable) {
+            Port::ReportSaveFailure("Could not write to the Game Boy save file you chose. The changes are in Stadion's own copy.");
+        }
         Port_SaveWritten();
     } else {
         Port::ReportSaveFailure(error);

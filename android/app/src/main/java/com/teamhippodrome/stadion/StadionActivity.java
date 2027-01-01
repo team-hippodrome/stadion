@@ -1,7 +1,9 @@
 package com.teamhippodrome.stadion;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 
 import org.libsdl.app.SDLActivity;
@@ -37,5 +39,26 @@ public class StadionActivity extends SDLActivity {
             // fall back to the link's last part
         }
         return null;
+    }
+
+    // Keeps the access to a picked file after the app is closed, for reading and writing. 1 when Android allows it.
+    // Called from linked_save.cpp, as openPicked is.
+    public int keepAccess(String uri) {
+        try {
+            getContentResolver().takePersistableUriPermission(
+                Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            return 1;
+        } catch (Exception e) { // the app that offers the file does not allow it
+            return 0;
+        }
+    }
+
+    // A file descriptor of a picked file, which the caller closes, or -1. mode: "r", or "rw" to write over it.
+    public int openPicked(String uri, String mode) {
+        try (ParcelFileDescriptor file = getContentResolver().openFileDescriptor(Uri.parse(uri), mode)) {
+            return file != null ? file.detachFd() : -1;
+        } catch (Exception e) { // deleted, moved, or the access was taken back
+            return -1;
+        }
     }
 }
