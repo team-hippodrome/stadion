@@ -1739,7 +1739,11 @@ void GbPak_ServiceThread(s32 arg0) {
                             break;
                         }
                         emu->status &= ~1;
-                        osGbpakPower((OSPfs*)&emu->pfs, 0);
+                        // PORT: an error here means that another program changed the save file (transfer_pak.cpp):
+                        // re-attaching the cartridge, as the "Unable to SAVE" screen asks, cannot help.
+                        if (osGbpakPower((OSPfs*)&emu->pfs, 0) != 0) {
+                            goto disconnect;
+                        }
                         retries = 0x3C;
                         emu->pakState = 8;
                         goto retry;
