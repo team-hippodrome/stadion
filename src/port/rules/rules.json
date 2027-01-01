@@ -13798,9 +13798,9 @@
         },
         {
           "id": "banned_in_smogon_formats_allowed",
-          "label": "Banned in Smogon formats, allowed in official ones",
+          "label": "Banned",
           "sets": ["modern"],
-          "detail": "A banned move cannot be chosen in battle. The OHKO Clause bans Fissure, Guillotine and Horn Drill; the Evasion Moves Clause bans Double Team and Minimize. Official tournament rules ban neither."
+          "detail": "A banned move cannot be chosen in battle. In Smogon formats, the OHKO Clause bans Fissure, Guillotine and Horn Drill; the Evasion Moves Clause bans Double Team and Minimize. Official tournament rules ban neither."
         }
       ],
       "impl": "event_battle.c:EventBattle_CheckPartyEligibility"
