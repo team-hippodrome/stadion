@@ -1059,7 +1059,7 @@ const RuleOption kRuleOptions[] = { // id, rule sets (bits), label, detail, cond
     { "the_player_loses_in_link_both", 0x11F, "The player loses; in link both sides lose", "The party of the player is tested first in both faint routines. Each linked Game Boy therefore shows a loss for its own player. There is no draw." },
     { "the_explosion_user_loses", 0x2E0, "The side that used Explosion loses", "The side whose Pokémon used Self-Destruct or Explosion loses (seen in Stadium 1's code as it runs). In Stadion no other move or damage takes both last Pokémon at once: a battle is over as soon as one side has none left." },
     { "no_ban", 0x1FF, "No ban", "Neither the battle code nor the entry checks look at these moves." },
-    { "banned_in_smogon_formats_allowed", 0x200, "Banned in Smogon formats, allowed in official ones", "A banned move cannot be chosen in battle. The OHKO Clause bans Fissure, Guillotine and Horn Drill; the Evasion Moves Clause bans Double Team and Minimize. Official tournament rules ban neither." },
+    { "banned_in_smogon_formats_allowed", 0x200, "Banned", "A banned move cannot be chosen in battle. In Smogon formats, the OHKO Clause bans Fissure, Guillotine and Horn Drill; the Evasion Moves Clause bans Double Team and Minimize. Official tournament rules ban neither." },
     { "the_teams_of_both_partners_count", 0x0E0, "The teams of both partners count together", "All Pokémon of both tag partners are searched." },
     { "only_the_own_team", 0x200, "Only the own team of the target counts", "The optional rule searches the party of the side that owns the target." },
     { "yes", 0x01F, "Yes", "The COM move is selected after the player's menu action, so it already sees the types and status of the new Pokémon." },
