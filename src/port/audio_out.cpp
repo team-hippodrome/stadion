@@ -9,7 +9,8 @@
 // Accepted buffers are copied to an SDL3 audio stream. Playback starts once the queue reaches its target. The playback
 // ratio then follows the fill level to absorb the difference between host frame pacing and the N64 DAC rate. If the
 // stream falls far behind, the queue is dropped and filled again instead of lagging. A queue that ran dry without a
-// long stall raises the target (a host whose frames come unevenly, e.g. a slow GPU).
+// long stall raises the target (a host whose frames come unevenly, e.g. a slow GPU); it sinks back once the sound has
+// been fine for a while (sound_queue.h).
 // Output is on at normal speed; PORT_SPEED other than 1 turns it off, PORT_SOUND=0/1 overrides.
 // The launcher's Sound settings (sound_settings.h) set the stream's gain (master, Sound off, background mute) and
 // the queue target (Sound delay).
@@ -18,6 +19,7 @@
 #include <SDL3/SDL.h>
 #include "web_audio.h" // (web build: an AudioWorklet instead of SDL's audio device)
 #include "sound_settings.h"
+#include "sound_queue.h"
 
 #include <algorithm>
 #include <cmath>
@@ -53,8 +55,7 @@ constexpr double kDefaultQueueTarget = 0.045;
 #else
 constexpr double kDefaultQueueTarget = 0.070;
 #endif
-double gQueueTarget = kDefaultQueueTarget;
-constexpr double kMaxQueueTarget = 0.120; // the most the target grows to after underruns (s)
+Port::AdaptiveQueueTarget gQueueTarget;
 double gRatio = 1.0;
 double gRateIntegral = 0.0;
 double gQueueAvg = 0.0;   // smoothed fill level (s)
@@ -121,7 +122,7 @@ void OpenStream() {
     const bool setPeriod = SDL_GetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES) == nullptr &&
                            SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "256");
 #endif
-    gStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    gStream = Port::OpenSoundStream(spec);
 #if defined(__APPLE__)
     if (setPeriod) {
         SDL_ResetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES);
@@ -133,6 +134,10 @@ void OpenStream() {
         return;
     }
     gStreamFreq = gFreq;
+    double target = kDefaultQueueTarget;
+#if defined(__ANDROID__)
+    target = Port::AndroidQueueTarget(gStream, kDefaultQueueTarget);
+#endif
 #if defined(__APPLE__)
     // Let the device start pulling before the game submits its first sound.
     // A slow device startup would otherwise put the opening cue behind a
@@ -159,16 +164,14 @@ void OpenStream() {
     if (SDL_GetAudioDeviceFormat(SDL_GetAudioStreamDevice(gStream), &deviceSpec, &periodFrames) &&
         deviceSpec.freq > 0 && periodFrames > 0) {
         const double period = static_cast<double>(periodFrames) / deviceSpec.freq;
-        gQueueTarget = std::clamp(1.0 / kViRate + period, 0.023, kDefaultQueueTarget);
+        target = std::clamp(1.0 / kViRate + period, 0.023, kDefaultQueueTarget);
         if (getenv("PORT_TRACE_AUDIO_OUT")) {
-            fprintf(stderr, "[audio-out] device period %.1f ms, target %.1f ms\n", period * 1000, gQueueTarget * 1000);
+            fprintf(stderr, "[audio-out] device period %.1f ms, target %.1f ms\n", period * 1000, target * 1000);
         }
-    } else {
-        gQueueTarget = kDefaultQueueTarget;
     }
 #endif
-    gQueueTarget = Port::SoundQueueTarget(gQueueTarget); // launcher > Sound > Sound delay
-    if (getenv("PORT_TRACE_AUDIO_OUT")) fprintf(stderr, "[audio-out] queue target %.1f ms\n", gQueueTarget * 1000);
+    gQueueTarget.Reset(Port::SoundQueueTarget(target)); // launcher > Sound > Sound delay
+    if (getenv("PORT_TRACE_AUDIO_OUT")) fprintf(stderr, "[audio-out] queue target %.1f ms\n", gQueueTarget.Get() * 1000);
     gGain = -1.0f;
     gRatio = 1.0;
     gRateIntegral = 0.0;
@@ -184,13 +187,7 @@ void Output(const void* data, uint32_t bytes) {
     if (gStream == nullptr) {
         return;
     }
-    // Playback speed follows the fill level: a PI control around the target, on the level smoothed over ~0.5 s (the
-    // device takes the queue in chunks of several ms). A real device needs ~0.3 % (the host paces frames at 60 Hz, the
-    // N64 at ~59.83 Hz); imprecise ones (SDL's disk driver: ~3 % slow) up to 3 %. The gains are per second and per
-    // second of fill error: the loop settles in ~30 s, critically damped (ω ≈ 0.1/s, ζ ≈ 0.8), so the ratio moves by
-    // hundredths of a percent, never audibly. (It used to step per buffer with a strong integral: an underdamped
-    // ~10 s oscillation of up to ±1.5 %, a wobbling pitch.)
-    constexpr double kMaxQueue = 0.280, kKp = 0.16, kKi = 0.01, kSmoothing = 0.5;
+    constexpr double kMaxQueue = 0.280, kSmoothing = 0.5; // s
     const double bytesPerSecond = gFreq * 4.0;
     static const bool trace = getenv("PORT_TRACE_AUDIO_OUT") != nullptr;
     int queued = SDL_GetAudioStreamQueued(gStream);
@@ -207,10 +204,9 @@ void Output(const void* data, uint32_t bytes) {
                     drained ? "empty queue" : "excess backlog");
         }
         // The queue ran dry without a long stall (loading, which no queue covers): the host's frames come too
-        // unevenly for the target (a slow GPU), so keep more queued from now on, up to kMaxQueueTarget.
-        if (drained && sinceLast < 0.1 && gTick > 600 && gQueueTarget < kMaxQueueTarget) {
-            gQueueTarget = std::min(gQueueTarget * 1.5, kMaxQueueTarget);
-            if (trace) fprintf(stderr, "[audio-out] queue target raised to %.1f ms\n", gQueueTarget * 1000);
+        // unevenly for the target (a slow GPU), so keep more queued for a while.
+        if (drained && sinceLast < 0.1 && gTick > 600 && gQueueTarget.RanDry()) {
+            if (trace) fprintf(stderr, "[audio-out] queue target raised to %.1f ms\n", gQueueTarget.Get() * 1000);
         }
         SDL_PauseAudioStreamDevice(gStream);
         SDL_ClearAudioStream(gStream);
@@ -222,11 +218,10 @@ void Output(const void* data, uint32_t bytes) {
     }
     const double dt = std::min(sinceLast, 0.1);
     gLastOutNs = now;
+    gQueueTarget.Advance(dt);
     if (gPlaying) {
         gQueueAvg += (queued / bytesPerSecond - gQueueAvg) * std::min(1.0, dt / kSmoothing);
-        const double err = gQueueAvg - gQueueTarget; // s
-        gRateIntegral = std::clamp(gRateIntegral + err * kKi * dt, -0.03, 0.03);
-        gRatio = std::clamp(1.0 + gRateIntegral + std::clamp(err * kKp, -0.005, 0.005), 0.97, 1.03);
+        gRatio = Port::QueuePlaybackRatio(gQueueAvg, gQueueTarget.Get(), dt, gRateIntegral);
         SDL_SetAudioStreamFrequencyRatio(gStream, (float)gRatio);
     }
     const float gain = Port::SoundOutputGain(false); // master volume, Sound off, muted in the background
@@ -235,9 +230,9 @@ void Output(const void* data, uint32_t bytes) {
         gGain = gain;
     }
     SDL_PutAudioStreamData(gStream, data, (int)bytes);
-    if (!gPlaying && SDL_GetAudioStreamQueued(gStream) >= gQueueTarget * bytesPerSecond) {
+    if (!gPlaying && SDL_GetAudioStreamQueued(gStream) >= gQueueTarget.Get() * bytesPerSecond) {
         gPlaying = true;
-        gQueueAvg = gQueueTarget;
+        gQueueAvg = gQueueTarget.Get();
         SDL_ResumeAudioStreamDevice(gStream);
     }
     static uint64_t lastTrace = 0, put = 0, lastPut = 0;
@@ -246,8 +241,8 @@ void Output(const void* data, uint32_t bytes) {
     if (trace && gTick >= lastTrace + 120) {
         double t = SDL_GetTicks() / 1000.0;
         uint64_t consumed = put - (uint64_t)SDL_GetAudioStreamQueued(gStream);
-        fprintf(stderr, "[audio-out] t %.3f frame %llu queued %.1f ms (avg %.1f) ratio %.4f, played %.0f Hz\n", t,
-                (unsigned long long)gTick, queued * 1000.0 / (gFreq * 4.0), gQueueAvg * 1000.0, gRatio, (consumed - lastPut) / 4.0 / (t - lastT));
+        fprintf(stderr, "[audio-out] t %.3f frame %llu queued %.1f ms (avg %.1f, target %.1f) ratio %.4f, played %.0f Hz\n", t,
+                (unsigned long long)gTick, queued * 1000.0 / (gFreq * 4.0), gQueueAvg * 1000.0, gQueueTarget.Get() * 1000.0, gRatio, (consumed - lastPut) / 4.0 / (t - lastT));
         lastTrace = gTick;
         lastPut = consumed;
         lastT = t;

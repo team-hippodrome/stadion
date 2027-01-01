@@ -80,9 +80,10 @@ float SoundOutputGain(bool gameBoy) {
 
 double SoundQueueTarget(double autoTarget) {
     switch (gDelay.load(std::memory_order_relaxed)) {
-        case 1: // short: 60 % of the normal target (macOS ~23 ms -> 20 ms, Windows/Linux 70 ms -> 42 ms)
+        case 1: // short: 60 % of the normal target (macOS ~23 ms -> 20 ms, Android 40 -> 24, Windows/Linux
+                // 70 -> 42)
             return std::max(0.020, autoTarget * 0.6);
-        case 2: // long: what the adaptive target grows to on a slow PC anyway (audio_out.cpp kMaxQueueTarget)
+        case 2: // long: what the adaptive target grows to on a slow PC anyway (sound_queue.h)
             return std::max(0.120, autoTarget);
         default:
             return autoTarget;
